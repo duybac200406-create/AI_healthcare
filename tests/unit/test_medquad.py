@@ -134,3 +134,31 @@ def test_every_snapshot_document_is_valid_and_chunks_completely(path):
     assert chunks[0].start_char == 0 and chunks[-1].end_char == len(doc.content)
     assert all(c.content == doc.content[c.start_char : c.end_char] for c in chunks)
     assert all(len(c.content) <= 1200 for c in chunks)
+
+
+NHLBI_DATA = REPO / "data" / "samples" / "medquad_nhlbi_v1"
+NHLBI_MANIFEST = REPO / "data" / "manifests" / "medquad_nhlbi_v1.json"
+
+
+def test_nhlbi_snapshot_matches_its_manifest():
+    manifest = json.loads(NHLBI_MANIFEST.read_text(encoding="utf-8"))
+    ids = {s["document_id"] for s in manifest["sources"]}
+    assert ids == {p.stem for p in NHLBI_DATA.glob("*.json")} and len(ids) == 88
+    assert manifest["license"] == "CC BY 4.0" and manifest["dataset_commit"]
+    domains = {s["medical_domain"] for s in manifest["sources"]}
+    assert domains <= {"cardiovascular", "respiratory", "neurology", "endocrine_metabolic", "other"}
+
+
+@pytest.mark.parametrize(
+    "path", sorted(NHLBI_DATA.glob("*.json")), ids=lambda p: p.stem[len("doc_medquad_nhlbi_"):]
+)
+def test_every_nhlbi_document_is_valid_and_chunks_completely(path):
+    doc = normalize_document(
+        MedicalDocument.model_validate(json.loads(path.read_text(encoding="utf-8")))
+    )
+    assert doc.source_name.startswith("NHLBI") and "CC BY 4.0" in doc.license
+    assert doc.content.split("\n")[0].endswith("?")
+    chunks = chunk_document_structured(doc, max_chars=1200)
+    assert chunks[0].start_char == 0 and chunks[-1].end_char == len(doc.content)
+    assert all(c.content == doc.content[c.start_char : c.end_char] for c in chunks)
+    assert all(len(c.content) <= 1200 for c in chunks)

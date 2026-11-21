@@ -125,3 +125,9 @@ def test_filter_never_repeats_or_exceeds_the_limit(asked, proposed, limit):
     assert len(kept) <= limit
     for i, q in enumerate(kept):
         assert not is_repeat(q, [*asked, *kept[:i]])
+
+
+def test_evidence_ids_written_inside_question_text_are_removed():
+    c, _ = make(Provider(ask("Where exactly is it located? (E1, E2)")))
+    d = decide(c)
+    assert d.questions == ("Where exactly is it located?",)

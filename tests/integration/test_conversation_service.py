@@ -12,6 +12,7 @@ from ai_healthcare.agents.commander import Commander
 from ai_healthcare.agents.medical_rag import MedicalRAGAgent
 from ai_healthcare.agents.symptom import SymptomAgent
 from ai_healthcare.orchestration.clarifier import EvidenceGroundedClarifier
+from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
 from ai_healthcare.orchestration.agent_registry import AgentRegistry
 from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.schemas.conversation import ConversationState
@@ -98,14 +99,15 @@ RAG_OUT = {
 
 
 class Rig:
-    def __init__(self, symptom=symptom_fn, rag=None, clarifier_fn=None):
+    def __init__(self, symptom=symptom_fn, rag=None, clarifier_fn=None, isolate=False):
         self.cmd = Scripted(commander_fn)
         self.sym = Scripted(symptom)
         self.rag = Scripted(rag or (lambda u: RAG_OUT))
         self.retriever = FakeRetriever((make_search_result(),))
+        search = UserTextRetriever(self.retriever) if isolate else self.retriever
         sym_agent = SymptomAgent(provider=self.sym, system_prompt="T")
         rag_agent = MedicalRAGAgent(
-            provider=self.rag, retriever=self.retriever, system_prompt="T"
+            provider=self.rag, retriever=search, system_prompt="T"
         )
         registry = AgentRegistry()
         registry.register(sym_agent)
@@ -122,7 +124,7 @@ class Rig:
         clarifier = (
             EvidenceGroundedClarifier(
                 provider=self.clar,
-                retriever=self.retriever,
+                retriever=search,
                 system_prompt="T",
             )
             if self.clar
@@ -450,3 +452,32 @@ def test_a_short_reply_keeps_its_question_for_answering_but_not_for_extraction()
     # so it cannot "extract" symptoms from a question.
     assert question not in rig.sym.calls[-1]
     assert "No" in rig.sym.calls[-1]
+
+
+def test_a_system_question_naming_other_symptoms_never_steers_retrieval():
+    def clar(payload):
+        if payload["already_asked"]:
+            return {"decision": "answer", "questions": []}
+        return {
+            "decision": "ask",
+            "questions": [
+                {
+                    "text": "Do you have heartburn or upper stomach pain? (E1, E2)",
+                    "evidence_ids": ["E1"],
+                }
+            ],
+        }
+
+    rig = Rig(clarifier_fn=clar, isolate=True)
+    r1 = rig.say("I have symptom-X. Since yesterday and it is severe.")
+    assert r1.questions == ("Do you have heartburn or upper stomach pain?",)
+
+    rig.retriever.queries.clear()
+    assert rig.say("also chest pain").kind == "answer"
+    assert rig.retriever.queries, "retrieval must have run"
+    for query in rig.retriever.queries:
+        assert "heartburn" not in query and "Hệ thống hỏi" not in query
+        assert "also chest pain" in query
+
+    # The answer model still sees the question the reply belongs to.
+    assert "heartburn" in rig.rag.calls[-1]

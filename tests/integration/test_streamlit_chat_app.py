@@ -65,7 +65,7 @@ def test_clarification_round_trip_keeps_history(app):
     assert not at.exception
     assert len(at.chat_message) == 4  # history preserved across reruns
     assert len(rig.retriever.queries) == 1
-    assert "Nguồn:" in _texts(at)
+    assert "Nguồn tham khảo" in _texts(at)
 
 
 def test_new_conversation_button_clears_history(app):

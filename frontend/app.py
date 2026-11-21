@@ -12,6 +12,7 @@ import streamlit as st
 from ai_healthcare.schemas.conversation import ConversationState, TurnResult
 from ai_healthcare.schemas.medical_response import MedicalRAGOutput
 from ai_healthcare.services import runtime as runtime_module
+from ai_healthcare.services.text_hygiene import strip_evidence_markers
 
 st.set_page_config(
     page_title="AI Healthcare — Chat Demo",
@@ -42,15 +43,38 @@ if "state" not in st.session_state:
 
 def render_answer(result: TurnResult) -> None:
     output: MedicalRAGOutput = result.medical_output
-    titles = {e.evidence_id: e.title for e in output.retrieved_evidence}
+    by_id = {e.evidence_id: e for e in output.retrieved_evidence}
 
     if output.status == "answered":
+        # One footnote per source document, numbered by first use, so the
+        # same title is never repeated under every claim.
+        numbers: dict[str, int] = {}
         for claim in output.claims:
-            st.markdown(f"- {claim.text}")
-            sources = ", ".join(
-                f"{titles.get(eid, eid)} ({eid})" for eid in claim.evidence_ids
-            )
-            st.caption(f"Nguồn: {sources}")
+            marks = []
+            for evidence_id in claim.evidence_ids:
+                evidence = by_id.get(evidence_id)
+                title = evidence.title if evidence else evidence_id
+                numbers.setdefault(title, len(numbers) + 1)
+                mark = f"[{numbers[title]}]"
+                if mark not in marks:
+                    marks.append(mark)
+            st.markdown(f"- {strip_evidence_markers(claim.text)} {''.join(marks)}")
+
+        st.markdown("**Nguồn tham khảo**")
+        grouped: dict[str, list] = {}
+        for claim in output.claims:
+            for evidence_id in claim.evidence_ids:
+                evidence = by_id.get(evidence_id)
+                if evidence is not None:
+                    grouped.setdefault(evidence.title, []).append(evidence)
+        for title, number in numbers.items():
+            items = grouped.get(title, [])
+            if not items:
+                continue
+            first = items[0]
+            ids = ", ".join(dict.fromkeys(e.evidence_id for e in items))
+            link = f" — [mở nguồn]({first.source_url})" if first.source_url else ""
+            st.caption(f"[{number}] {title} · {first.source_name} ({ids}){link}")
     else:
         st.warning(output.answer_text)
 
@@ -113,7 +137,7 @@ def render_result(result: TurnResult) -> None:
     if result.kind == "clarification":
         st.markdown("Để hiểu rõ hơn, bạn cho mình biết thêm:")
         for question in result.questions:
-            st.markdown(f"- {question}")
+            st.markdown(f"- {strip_evidence_markers(question)}")
     elif result.kind == "answer" and result.medical_output is not None:
         render_answer(result)
     elif result.kind == "social":

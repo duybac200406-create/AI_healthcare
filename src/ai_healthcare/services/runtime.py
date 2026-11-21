@@ -24,12 +24,13 @@ from ai_healthcare.providers.ollama_embedding_provider import (
 )
 from ai_healthcare.providers.ollama_provider import OllamaProvider
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
+from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
 from ai_healthcare.schemas.vector import VectorStoreConfig
 from ai_healthcare.services.conversation_service import ConversationService
 from ai_healthcare.vectorstores.qdrant_store import QdrantVectorStore
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_COLLECTION = "medical_knowledge_bge_m3_4b_lite_niddk_structured_v1"
+DEFAULT_COLLECTION = "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1"
 DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v3.md"
 DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system.md"
 
@@ -131,7 +132,10 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
 
     try:
         store.ensure_collection()  # validates the existing configuration
-        retriever = DenseRetriever(embedding_provider=embedder, vector_store=store)
+        # Search with the user's own words only, never with system questions.
+        retriever = UserTextRetriever(
+            DenseRetriever(embedding_provider=embedder, vector_store=store)
+        )
 
         symptom_agent = SymptomAgent(provider=llm)
         rag_agent = MedicalRAGAgent(

@@ -29,6 +29,7 @@ from ai_healthcare.schemas.evidence import EvidenceReference
 from ai_healthcare.schemas.vector import VectorSearchResult
 from ai_healthcare.services.input_guard import fold_diacritics
 from ai_healthcare.services.language import detect_language
+from ai_healthcare.services.text_hygiene import strip_evidence_markers
 
 logger = logging.getLogger(__name__)
 
@@ -69,9 +70,10 @@ def filter_questions(
     for question in output.questions:
         if not set(question.evidence_ids) <= allowed_ids:
             continue
-        if is_repeat(question.text, [*asked, *kept]):
+        text = strip_evidence_markers(question.text)
+        if len(text) < 8 or is_repeat(text, [*asked, *kept]):
             continue
-        kept.append(question.text.strip())
+        kept.append(text)
         if len(kept) == max_questions:
             break
     return tuple(kept)

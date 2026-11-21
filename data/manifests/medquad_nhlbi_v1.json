@@ -1,0 +1,1465 @@
+{
+  "set_name": "medquad_nhlbi_v1",
+  "dataset": "MedQuAD",
+  "dataset_repository": "https://github.com/abachaa/MedQuAD",
+  "dataset_commit": "577bd37b96c02d1833b2c9eed2de9f96964e96cb",
+  "license": "CC BY 4.0",
+  "attribution": "Ben Abacha A, Demner-Fushman D. A Question-Entailment Approach to Question Answering. BMC Bioinformatics 20, 511 (2019). Dataset licensed CC BY 4.0; underlying content from NIH.",
+  "captured_at": "2026-11-21T17:50:01.574453+00:00",
+  "selection_rules": {
+    "folder": "8_NHLBI_QA_XML",
+    "all_topics_in_folder": true,
+    "domain_assignment": "project judgment (table in capture script); unlisted topics are 'other'",
+    "excluded_title_fragment": "For Health Care Professionals",
+    "excluded_question_types": [
+      "considerations"
+    ]
+  },
+  "known_limitations": [
+    "Source URLs are as recorded by MedQuAD and were not checked live.",
+    "The source data may join words where a dash was removed (for example 'radiologista'); left unrepaired.",
+    "No page date is available in MedQuAD; source_last_updated is unset."
+  ],
+  "excluded": [],
+  "sources": [
+    {
+      "document_id": "doc_medquad_nhlbi_alpha_1_antitrypsin_deficiency",
+      "title": "Alpha-1 Antitrypsin Deficiency",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000001.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/aat",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 11789
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_anemia",
+      "title": "Anemia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000002.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/anemia",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 19767
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_aneurysm",
+      "title": "Aneurysm",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000003.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/arm",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 15329
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_angina",
+      "title": "Angina",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000004.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/angina",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 23901
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_antiphospholipid_antibody_syndrome",
+      "title": "Antiphospholipid Antibody Syndrome",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000005.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/aps",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 12777
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_aplastic_anemia",
+      "title": "Aplastic Anemia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000006.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/aplastic",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 16504
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_ards",
+      "title": "ARDS",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000007.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/ards",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 11222
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_arrhythmia",
+      "title": "Arrhythmia",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000008.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/arr",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 18727
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_asbestos_related_lung_diseases",
+      "title": "Asbestos-Related Lung Diseases",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000009.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/asb",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 17958
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_asthma",
+      "title": "Asthma",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000010.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/asthma",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 31904
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_atherosclerosis",
+      "title": "Atherosclerosis",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000012.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/atherosclerosis",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 28806
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_atrial_fibrillation",
+      "title": "Atrial Fibrillation",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000013.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/af",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 24752
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_broken_heart_syndrome",
+      "title": "Broken Heart Syndrome",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000019.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/broken-heart-syndrome",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 18118
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_bronchiectasis",
+      "title": "Bronchiectasis",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000020.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/brn",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 15718
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_bronchitis",
+      "title": "Bronchitis",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000021.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/brnchi",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 9275
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_bronchopulmonary_dysplasia",
+      "title": "Bronchopulmonary Dysplasia",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000022.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/bpd",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 14682
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_cardiogenic_shock",
+      "title": "Cardiogenic Shock",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000028.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/shock",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 17468
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_cardiomyopathy",
+      "title": "Cardiomyopathy",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000029.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/cm",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 26036
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_carotid_artery_disease",
+      "title": "Carotid Artery Disease",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000031.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/catd",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 23499
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_childhood_interstitial_lung_disease",
+      "title": "Childhood Interstitial Lung Disease",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000038.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/chld",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 15472
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_congenital_heart_defects",
+      "title": "Congenital Heart Defects",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000039.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/chd",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 10992
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_coronary_heart_disease",
+      "title": "Coronary Heart Disease",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000044.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/cad",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 27742
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_coronary_heart_disease_risk_factors",
+      "title": "Coronary Heart Disease Risk Factors",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000045.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hd",
+      "question_types": [
+        "information",
+        "susceptibility",
+        "prevention"
+      ],
+      "content_chars": 23294
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_coronary_microvascular_disease",
+      "title": "Coronary Microvascular Disease",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000046.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/cmd",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 19710
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_cough",
+      "title": "Cough",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000047.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/cough",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 13268
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_cystic_fibrosis",
+      "title": "Cystic Fibrosis",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000049.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/cf",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 20008
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_deep_vein_thrombosis",
+      "title": "Deep Vein Thrombosis",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000051.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/dvt",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 12536
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_diabetic_heart_disease",
+      "title": "Diabetic Heart Disease",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000052.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/dhd",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 30202
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_disseminated_intravascular_coagulation",
+      "title": "Disseminated Intravascular Coagulation",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000053.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/dic",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 11476
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_electrocardiogram",
+      "title": "Electrocardiogram",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000055.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/ekg",
+      "question_types": [
+        "information",
+        "outlook",
+        "outlook",
+        "outlook",
+        "susceptibility"
+      ],
+      "content_chars": 4257
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_endocarditis",
+      "title": "Endocarditis",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000056.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/endo",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 14069
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_fanconi_anemia",
+      "title": "Fanconi Anemia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000057.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/fanconi",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 23535
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_heart_attack",
+      "title": "Heart Attack",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000058.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/heartattack",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 27863
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_heart_block",
+      "title": "Heart Block",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000059.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hb",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 13039
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_heart_disease_in_women",
+      "title": "Heart Disease in Women",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000060.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hdw",
+      "question_types": [
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 38053
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_heart_failure",
+      "title": "Heart Failure",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000061.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hf",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 25900
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_heart_murmur",
+      "title": "Heart Murmur",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000062.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/heartmurmur",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 12848
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_heart_palpitations",
+      "title": "Heart Palpitations",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000063.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hpl",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 12842
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_heart_valve_disease",
+      "title": "Heart Valve Disease",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000066.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hvd",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 30106
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_hemochromatosis",
+      "title": "Hemochromatosis",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000067.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hemo",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 15421
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_hemolytic_anemia",
+      "title": "Hemolytic Anemia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000068.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/ha",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 19287
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_hemophilia",
+      "title": "Hemophilia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000069.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hemophilia",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 15367
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_high_blood_cholesterol",
+      "title": "High Blood Cholesterol",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000070.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hbc",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 17418
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_high_blood_pressure",
+      "title": "High Blood Pressure",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000071.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hbp",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 24760
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_holes_in_the_heart",
+      "title": "Holes in the Heart",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000072.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/holes",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 13668
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_hypersensitivity_pneumonitis",
+      "title": "Hypersensitivity Pneumonitis",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000076.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hp",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 13170
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_hypotension",
+      "title": "Hypotension",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000077.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/hyp",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 17320
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_idiopathic_pulmonary_fibrosis",
+      "title": "Idiopathic Pulmonary Fibrosis",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000078.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/idiopathic-pulmonary-fibrosis",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 14847
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_immune_thrombocytopenia",
+      "title": "Immune Thrombocytopenia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000079.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/itp",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 11506
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_insomnia",
+      "title": "Insomnia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000081.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/inso",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 14925
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_iron_deficiency_anemia",
+      "title": "Iron-Deficiency Anemia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000082.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health-topics/topics/ida",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 21837
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_kawasaki_disease",
+      "title": "Kawasaki Disease",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000083.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/kd",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 11247
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_marfan_syndrome",
+      "title": "Marfan Syndrome",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000089.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/mar",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 18251
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_metabolic_syndrome",
+      "title": "Metabolic Syndrome",
+      "medical_domain": "endocrine_metabolic",
+      "source_file": "8_NHLBI_QA_XML/0000090.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/ms",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 19453
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_mitral_valve_prolapse",
+      "title": "Mitral Valve Prolapse",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000091.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/mvp",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 13566
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_narcolepsy",
+      "title": "Narcolepsy",
+      "medical_domain": "neurology",
+      "source_file": "8_NHLBI_QA_XML/0000092.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/nar",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 14282
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_obesity_hypoventilation_syndrome",
+      "title": "Obesity Hypoventilation Syndrome",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000094.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/ohs",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 17453
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_overweight_and_obesity",
+      "title": "Overweight and Obesity",
+      "medical_domain": "endocrine_metabolic",
+      "source_file": "8_NHLBI_QA_XML/0000095.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/obe",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 41393
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_oxygen_therapy",
+      "title": "Oxygen Therapy",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000096.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/oxt",
+      "question_types": [
+        "information",
+        "outlook",
+        "outlook",
+        "susceptibility"
+      ],
+      "content_chars": 9372
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_patent_ductus_arteriosus",
+      "title": "Patent Ductus Arteriosus",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000098.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/pda",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 10165
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_pericarditis",
+      "title": "Pericarditis",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000100.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/peri",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 10598
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_peripheral_artery_disease",
+      "title": "Peripheral Artery Disease",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000101.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/pad",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 16008
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_pernicious_anemia",
+      "title": "Pernicious Anemia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000102.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/prnanmia",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 17631
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_pleurisy_and_other_pleural_disorders",
+      "title": "Pleurisy and Other Pleural Disorders",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000104.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/pleurisy",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 16041
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_pneumonia",
+      "title": "Pneumonia",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000105.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/pnu",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 18926
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_polycythemia_vera",
+      "title": "Polycythemia Vera",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000106.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/poly",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 14923
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_primary_ciliary_dyskinesia",
+      "title": "Primary Ciliary Dyskinesia",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000107.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/pcd",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 18246
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_pulmonary_embolism",
+      "title": "Pulmonary Embolism",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000108.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/pe",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 14676
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_pulmonary_hypertension",
+      "title": "Pulmonary Hypertension",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000109.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/pah",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 16559
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_respiratory_distress_syndrome",
+      "title": "Respiratory Distress Syndrome",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000112.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/rds",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 11980
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_respiratory_failure",
+      "title": "Respiratory Failure",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000113.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/rf",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 11474
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_restless_legs_syndrome",
+      "title": "Restless Legs Syndrome",
+      "medical_domain": "neurology",
+      "source_file": "8_NHLBI_QA_XML/0000114.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/rls",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 14803
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_rh_incompatibility",
+      "title": "Rh Incompatibility",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000115.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/rh",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 13734
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_sarcoidosis",
+      "title": "Sarcoidosis",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000116.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/sarc",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 16267
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_sickle_cell_disease",
+      "title": "Sickle Cell Disease",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000117.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/sca",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 42387
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_sleep_apnea",
+      "title": "Sleep Apnea",
+      "medical_domain": "respiratory",
+      "source_file": "8_NHLBI_QA_XML/0000118.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/sleepapnea",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 17786
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_sleep_deprivation_and_deficiency",
+      "title": "Sleep Deprivation and Deficiency",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000119.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/sdd",
+      "question_types": [
+        "information",
+        "susceptibility",
+        "symptoms"
+      ],
+      "content_chars": 7928
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_smoking_and_your_heart",
+      "title": "Smoking and Your Heart",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000121.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/smo",
+      "question_types": [
+        "susceptibility"
+      ],
+      "content_chars": 4283
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_stroke",
+      "title": "Stroke",
+      "medical_domain": "neurology",
+      "source_file": "8_NHLBI_QA_XML/0000124.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/stroke",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 29600
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_sudden_cardiac_arrest",
+      "title": "Sudden Cardiac Arrest",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000125.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/scda",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 23762
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_tetralogy_of_fallot",
+      "title": "Tetralogy of Fallot",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000126.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/tof",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 12741
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_thalassemias",
+      "title": "Thalassemias",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000127.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/thalassemia",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 16702
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_thrombocythemia_and_thrombocytosis",
+      "title": "Thrombocythemia and Thrombocytosis",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000129.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/thrm",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 14646
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_thrombocytopenia",
+      "title": "Thrombocytopenia",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000130.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/thcp",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 16972
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_thrombotic_thrombocytopenic_purpura",
+      "title": "Thrombotic Thrombocytopenic Purpura",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000131.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/ttp",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 15924
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_varicose_veins",
+      "title": "Varicose Veins",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000135.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/vv",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 15844
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_vasculitis",
+      "title": "Vasculitis",
+      "medical_domain": "cardiovascular",
+      "source_file": "8_NHLBI_QA_XML/0000136.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/vas",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 12873
+    },
+    {
+      "document_id": "doc_medquad_nhlbi_von_willebrand_disease",
+      "title": "Von Willebrand Disease",
+      "medical_domain": "other",
+      "source_file": "8_NHLBI_QA_XML/0000139.xml",
+      "source_url": "http://www.nhlbi.nih.gov/health/health-topics/topics/vwd",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 10507
+    }
+  ]
+}

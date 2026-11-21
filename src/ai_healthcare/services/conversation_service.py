@@ -43,6 +43,7 @@ from ai_healthcare.schemas.conversation import (
 from ai_healthcare.schemas.medical_response import MedicalRAGOutput
 from ai_healthcare.schemas.symptom import SymptomExtractionOutput
 from ai_healthcare.services.social import REPLIES, SocialKind, classify_social
+from ai_healthcare.services.dialogue import render_dialogue
 from ai_healthcare.services.input_guard import (
     MAX_USER_MESSAGE_CHARS,
     is_patient_record_request,
@@ -93,18 +94,6 @@ def symptom_workflow_plan() -> CommanderPlan:
         status="ready",
         tasks=(_SYMPTOM_TASK, _RAG_TASK),
     )
-
-
-def render_dialogue(turns: tuple[Turn, ...]) -> str:
-    """Readable transcript of an episode for the answer and clarifier models."""
-
-    lines = []
-    for turn in turns:
-        if turn.role == "user":
-            lines.append(f"Người dùng: {turn.text}")
-        else:
-            lines.append("Hệ thống hỏi: " + " / ".join(turn.text.split("\n")))
-    return "\n".join(lines)
 
 
 def build_coverage_notice(

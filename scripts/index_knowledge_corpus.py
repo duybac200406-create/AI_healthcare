@@ -3,6 +3,7 @@
 Source sets (each validated against its own manifest and rules):
   medlineplus_4b_lite       MedlinePlus symptom-focused summaries (14)
   medquad_niddk_digestive   MedQuAD / NIDDK digestive-diseases pages (36)
+  medquad_nhlbi             MedQuAD / NHLBI heart, lung, blood and sleep pages (88)
 
 Uses the structure-aware chunker. Existing collections are never overwritten.
 
@@ -38,13 +39,14 @@ ROOT = Path(__file__).resolve().parents[1]
 QDRANT_URL = "http://127.0.0.1:6333"
 EMBEDDING_MODEL = DEFAULT_EMBEDDING_MODEL
 VECTOR_SIZE = 1024
-DEFAULT_COLLECTION = "medical_knowledge_bge_m3_4b_lite_niddk_structured_v1"
+DEFAULT_COLLECTION = "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1"
 PROTECTED = frozenset(
     {
         "medical_knowledge_bge_m3_multidomain_pilot_v1",
         "medical_knowledge_bge_m3_multidomain_plaintext_v1",
         "medical_knowledge_bge_m3_symptom_4b_lite_plaintext_v1",
         "medical_knowledge_bge_m3_symptom_4b_lite_structured_v1",
+        "medical_knowledge_bge_m3_4b_lite_niddk_structured_v1",
     }
 )
 
@@ -85,6 +87,21 @@ def _validate_medquad(doc: MedicalDocument) -> list[str]:
     return problems
 
 
+def _validate_medquad_nhlbi(doc: MedicalDocument) -> list[str]:
+    problems = []
+    if doc.source_type != "other":
+        problems.append("unexpected source_type")
+    if doc.source_url is None or "nhlbi.nih.gov" not in str(doc.source_url.host):
+        problems.append("source URL must be on nhlbi.nih.gov")
+    if not doc.source_name.startswith("NHLBI"):
+        problems.append("unexpected source organization")
+    if not doc.license or "CC BY 4.0" not in doc.license:
+        problems.append("missing CC BY 4.0 attribution")
+    if len(doc.content.strip()) < 1000:
+        problems.append("content shorter than 1000 characters")
+    return problems
+
+
 @dataclass(frozen=True)
 class SourceSet:
     name: str
@@ -107,6 +124,12 @@ SETS = {
             ROOT / "data" / "samples" / "medquad_niddk_digestive_v1",
             ROOT / "data" / "manifests" / "medquad_niddk_digestive_v1.json",
             _validate_medquad,
+        ),
+        SourceSet(
+            "medquad_nhlbi",
+            ROOT / "data" / "samples" / "medquad_nhlbi_v1",
+            ROOT / "data" / "manifests" / "medquad_nhlbi_v1.json",
+            _validate_medquad_nhlbi,
         ),
     )
 }
