@@ -180,6 +180,9 @@ class GatedAgent(BaseAgent):
         policy: GatePolicy = GatePolicy(),
         enforce: bool = True,
         asked: frozenset[str] = frozenset(),
+        clarifier: Any = None,
+        asked_questions: tuple[str, ...] = (),
+        dialogue: str | None = None,
     ) -> None:
         if not isinstance(inner, BaseAgent):
             raise TypeError("inner must be a BaseAgent.")
@@ -188,6 +191,9 @@ class GatedAgent(BaseAgent):
         self._policy = policy
         self._enforce = enforce
         self._asked = asked
+        self._clarifier = clarifier
+        self._asked_questions = asked_questions
+        self._dialogue = dialogue
         self.last_decision: GateDecision | None = None
 
     @property
@@ -205,11 +211,35 @@ class GatedAgent(BaseAgent):
             policy=self._policy,
             asked=self._asked,
         )
+        decision = self._consult_clarifier(decision, symptom_output, context)
         self.last_decision = decision
 
         if not decision.allow:
             return ClarificationNeeded(decision=decision)
+        if self._dialogue:
+            # The answer must see which question each reply belongs to.
+            context = {**context, "user_message": self._dialogue}
         return self._inner.execute(task, context)
+
+    _CLARIFIABLE = frozenset({"sufficient", "insufficient_attributes", "already_asked"})
+
+    def _consult_clarifier(self, decision, symptom_output, context):
+        """Let the evidence-grounded clarifier replace slot logic while rounds remain."""
+
+        if (
+            self._clarifier is None
+            or decision.reason_code not in self._CLARIFIABLE
+            or self._rounds >= self._policy.max_clarification_rounds
+        ):
+            return decision
+        names = [m.name for m in symptom_output.symptoms if m.polarity == "present"]
+        proposed = self._clarifier.decide(
+            message=context["user_message"],
+            symptom_names=names,
+            asked=self._asked_questions,
+            dialogue=self._dialogue,
+        )
+        return proposed if proposed is not None else decision
 
     @staticmethod
     def _find_symptom_output(

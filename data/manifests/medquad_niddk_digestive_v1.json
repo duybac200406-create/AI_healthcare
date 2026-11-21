@@ -1,0 +1,645 @@
+{
+  "set_name": "medquad_niddk_digestive_v1",
+  "dataset": "MedQuAD",
+  "dataset_repository": "https://github.com/abachaa/MedQuAD",
+  "dataset_commit": "577bd37b96c02d1833b2c9eed2de9f96964e96cb",
+  "license": "CC BY 4.0",
+  "attribution": "Ben Abacha A, Demner-Fushman D. A Question-Entailment Approach to Question Answering. BMC Bioinformatics 20, 511 (2019). Dataset licensed CC BY 4.0; underlying content from NIDDK, NIH.",
+  "captured_at": "2026-11-19T03:15:36.867453+00:00",
+  "selection_rules": {
+    "folder": "5_NIDDK_QA",
+    "url_category": "digestive-diseases",
+    "excluded_title_fragment": "For Health Care Professionals",
+    "excluded_question_types": [
+      "considerations"
+    ]
+  },
+  "known_limitations": [
+    "Source URLs are as recorded by MedQuAD and were not checked live.",
+    "The source data may join words where a dash was removed (for example 'motilitythe'); left unrepaired.",
+    "No page date is available in MedQuAD; source_last_updated is unset."
+  ],
+  "excluded": [
+    {
+      "title": "Dermatitis Herpetiformis: Skin Manifestation of Celiac Disease (For Health Care Professionals)",
+      "reason": "clinician audience"
+    }
+  ],
+  "sources": [
+    {
+      "document_id": "doc_medquad_niddk_abdominal_adhesions",
+      "title": "Abdominal Adhesions",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000083.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/abdominal-adhesions/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "complications",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 7942
+    },
+    {
+      "document_id": "doc_medquad_niddk_celiac_disease",
+      "title": "Celiac Disease",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000088.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/celiac-disease/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "frequency",
+        "symptoms",
+        "symptoms",
+        "exams and tests",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 14983
+    },
+    {
+      "document_id": "doc_medquad_niddk_chronic_diarrhea_in_children",
+      "title": "Chronic Diarrhea in Children",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000089.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/diarrhea/Pages/diarrhea-in-children-facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "causes",
+        "treatment"
+      ],
+      "content_chars": 22455
+    },
+    {
+      "document_id": "doc_medquad_niddk_crohn_s_disease",
+      "title": "Crohn's Disease",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000093.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/crohns-disease/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "complications"
+      ],
+      "content_chars": 22646
+    },
+    {
+      "document_id": "doc_medquad_niddk_cyclic_vomiting_syndrome",
+      "title": "Cyclic Vomiting Syndrome",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000094.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/cyclic-vomiting-syndrome/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "frequency",
+        "symptoms",
+        "complications",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 17871
+    },
+    {
+      "document_id": "doc_medquad_niddk_diarrhea",
+      "title": "Diarrhea",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000096.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/diarrhea/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 8966
+    },
+    {
+      "document_id": "doc_medquad_niddk_diverticular_disease",
+      "title": "Diverticular Disease",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000097.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/diverticular-disease/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "information",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "treatment"
+      ],
+      "content_chars": 17906
+    },
+    {
+      "document_id": "doc_medquad_niddk_dumping_syndrome",
+      "title": "Dumping Syndrome",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000098.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/dumping-syndrome/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 6689
+    },
+    {
+      "document_id": "doc_medquad_niddk_fecal_incontinence",
+      "title": "Fecal Incontinence",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000099.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/fecal-incontinence/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "susceptibility",
+        "information",
+        "causes",
+        "exams and tests",
+        "treatment",
+        "information"
+      ],
+      "content_chars": 18032
+    },
+    {
+      "document_id": "doc_medquad_niddk_foodborne_illnesses",
+      "title": "Foodborne Illnesses",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000100.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/foodborne-illnesses/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "complications",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 14553
+    },
+    {
+      "document_id": "doc_medquad_niddk_gallstones",
+      "title": "Gallstones",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000101.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/gallstones/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "information",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 15342
+    },
+    {
+      "document_id": "doc_medquad_niddk_gas_in_the_digestive_tract",
+      "title": "Gas in the Digestive Tract",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000102.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/gas/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "causes",
+        "symptoms",
+        "causes",
+        "treatment"
+      ],
+      "content_chars": 10579
+    },
+    {
+      "document_id": "doc_medquad_niddk_gastritis",
+      "title": "Gastritis",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000103.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/gastritis/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "symptoms",
+        "complications",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 15840
+    },
+    {
+      "document_id": "doc_medquad_niddk_gastroparesis",
+      "title": "Gastroparesis",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000107.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/gastroparesis/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "treatment",
+        "information"
+      ],
+      "content_chars": 9283
+    },
+    {
+      "document_id": "doc_medquad_niddk_hemorrhoids",
+      "title": "Hemorrhoids",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000108.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/hemorrhoids/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "symptoms",
+        "frequency",
+        "causes",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 5771
+    },
+    {
+      "document_id": "doc_medquad_niddk_indigestion",
+      "title": "Indigestion",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000109.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/indigestion/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 6661
+    },
+    {
+      "document_id": "doc_medquad_niddk_inguinal_hernia",
+      "title": "Inguinal Hernia",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000110.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/inguinal-hernia/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "symptoms",
+        "complications",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 11679
+    },
+    {
+      "document_id": "doc_medquad_niddk_intestinal_pseudo_obstruction",
+      "title": "Intestinal Pseudo-obstruction",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000111.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/intestinal-pseudo-obstruction/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 18023
+    },
+    {
+      "document_id": "doc_medquad_niddk_irritable_bowel_syndrome_in_children",
+      "title": "Irritable Bowel Syndrome in Children",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000113.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/ibs-in-children/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "frequency",
+        "symptoms",
+        "causes",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 10669
+    },
+    {
+      "document_id": "doc_medquad_niddk_lactose_intolerance",
+      "title": "Lactose Intolerance",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000114.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/lactose-intolerance/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "information",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 8186
+    },
+    {
+      "document_id": "doc_medquad_niddk_mntriers_disease",
+      "title": "Mntriers Disease",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000115.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/menetriers-disease/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "susceptibility",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 9235
+    },
+    {
+      "document_id": "doc_medquad_niddk_microscopic_colitis_collagenous_colitis_and_lymphocytic_colitis",
+      "title": "Microscopic Colitis: Collagenous Colitis and Lymphocytic Colitis",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000116.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/microscopic-colitis/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention",
+        "susceptibility"
+      ],
+      "content_chars": 19617
+    },
+    {
+      "document_id": "doc_medquad_niddk_proctitis",
+      "title": "Proctitis",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000119.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/proctitis/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 14301
+    },
+    {
+      "document_id": "doc_medquad_niddk_short_bowel_syndrome",
+      "title": "Short Bowel Syndrome",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000120.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/short-bowel-syndrome/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "information",
+        "causes",
+        "frequency",
+        "symptoms",
+        "complications",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention",
+        "information"
+      ],
+      "content_chars": 16734
+    },
+    {
+      "document_id": "doc_medquad_niddk_smoking_and_the_digestive_system",
+      "title": "Smoking and the Digestive System",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000121.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/smoking/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "susceptibility",
+        "information"
+      ],
+      "content_chars": 1526
+    },
+    {
+      "document_id": "doc_medquad_niddk_ulcerative_colitis",
+      "title": "Ulcerative Colitis",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000122.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/ulcerative-colitis/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "complications"
+      ],
+      "content_chars": 22021
+    },
+    {
+      "document_id": "doc_medquad_niddk_viral_gastroenteritis",
+      "title": "Viral Gastroenteritis",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000123.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/viral-gastroenteritis/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "symptoms",
+        "complications",
+        "causes",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 6929
+    },
+    {
+      "document_id": "doc_medquad_niddk_what_i_need_to_know_about_crohn_s_disease",
+      "title": "What I need to know about Crohn's Disease",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000126.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/crohns-disease/Pages/ez.aspx",
+      "question_types": [
+        "information",
+        "susceptibility",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "information",
+        "treatment"
+      ],
+      "content_chars": 13962
+    },
+    {
+      "document_id": "doc_medquad_niddk_what_i_need_to_know_about_diarrhea",
+      "title": "What I need to know about Diarrhea",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000127.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/diarrhea/Pages/ez.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 6259
+    },
+    {
+      "document_id": "doc_medquad_niddk_what_i_need_to_know_about_diverticular_disease",
+      "title": "What I need to know about Diverticular Disease",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000128.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/diverticular-disease/Pages/ez.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "symptoms",
+        "susceptibility",
+        "treatment",
+        "treatment",
+        "treatment",
+        "information"
+      ],
+      "content_chars": 5170
+    },
+    {
+      "document_id": "doc_medquad_niddk_what_i_need_to_know_about_gas",
+      "title": "What I need to know about Gas",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000129.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/gas/Pages/ez.aspx",
+      "question_types": [
+        "information",
+        "causes",
+        "causes",
+        "symptoms",
+        "causes",
+        "treatment"
+      ],
+      "content_chars": 6004
+    },
+    {
+      "document_id": "doc_medquad_niddk_what_i_need_to_know_about_hirschsprung_disease",
+      "title": "What I need to know about Hirschsprung Disease",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000130.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/hirschsprung-disease/Pages/ez.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "causes",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 6162
+    },
+    {
+      "document_id": "doc_medquad_niddk_what_i_need_to_know_about_lactose_intolerance",
+      "title": "What I need to know about Lactose Intolerance",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000131.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/lactose-intolerance/Pages/ez.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "symptoms"
+      ],
+      "content_chars": 2493
+    },
+    {
+      "document_id": "doc_medquad_niddk_whipple_disease",
+      "title": "Whipple Disease",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000132.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/whipple-disease/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "symptoms",
+        "complications",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 11244
+    },
+    {
+      "document_id": "doc_medquad_niddk_wilson_disease",
+      "title": "Wilson Disease",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000133.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/wilson-disease/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "symptoms",
+        "complications",
+        "exams and tests",
+        "treatment",
+        "prevention"
+      ],
+      "content_chars": 16608
+    },
+    {
+      "document_id": "doc_medquad_niddk_zollinger_ellison_syndrome",
+      "title": "Zollinger-Ellison Syndrome",
+      "medical_domain": "gastrointestinal",
+      "source_file": "5_NIDDK_QA/0000134.xml",
+      "source_url": "http://www.niddk.nih.gov/health-information/health-topics/digestive-diseases/zollinger-ellison-syndrome/Pages/facts.aspx",
+      "question_types": [
+        "information",
+        "information",
+        "causes",
+        "frequency",
+        "symptoms",
+        "symptoms",
+        "exams and tests",
+        "treatment"
+      ],
+      "content_chars": 13438
+    }
+  ]
+}

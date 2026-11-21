@@ -17,6 +17,7 @@ from ai_healthcare.agents.commander import Commander
 from ai_healthcare.agents.medical_rag import MedicalRAGAgent
 from ai_healthcare.agents.symptom import SymptomAgent
 from ai_healthcare.orchestration.agent_registry import AgentRegistry
+from ai_healthcare.orchestration.clarifier import EvidenceGroundedClarifier
 from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.providers.ollama_embedding_provider import (
     OllamaEmbeddingProvider,
@@ -28,8 +29,9 @@ from ai_healthcare.services.conversation_service import ConversationService
 from ai_healthcare.vectorstores.qdrant_store import QdrantVectorStore
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_COLLECTION = "medical_knowledge_bge_m3_symptom_4b_lite_plaintext_v1"
-DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v2.md"
+DEFAULT_COLLECTION = "medical_knowledge_bge_m3_4b_lite_niddk_structured_v1"
+DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v3.md"
+DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system.md"
 
 
 @dataclass(frozen=True)
@@ -40,7 +42,12 @@ class RuntimeConfig:
     qdrant_url: str = "http://127.0.0.1:6333"
     collection: str = DEFAULT_COLLECTION
     rag_prompt_path: Path = DEFAULT_RAG_PROMPT
-    top_k: int = 5
+    clarifier_prompt_path: Path = DEFAULT_CLARIFIER_PROMPT
+    top_k: int = 8
+    # Output budget of the answer-generation call. The provider default (512
+    # tokens) is too small for a detailed Vietnamese answer in JSON.
+    rag_num_predict: int = 1536
+    clarifier_enabled: bool = True
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -53,6 +60,12 @@ class RuntimeConfig:
             rag_prompt_path=Path(
                 env("AI_HEALTHCARE_RAG_PROMPT_PATH", str(DEFAULT_RAG_PROMPT))
             ),
+            top_k=int(env("AI_HEALTHCARE_TOP_K", str(cls.top_k))),
+            rag_num_predict=int(
+                env("AI_HEALTHCARE_RAG_NUM_PREDICT", str(cls.rag_num_predict))
+            ),
+            clarifier_enabled=env("AI_HEALTHCARE_CLARIFIER", "on").lower()
+            not in {"off", "0", "false"},
         )
 
 
@@ -80,6 +93,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         if not probe.collection_exists(config.collection):
             raise RuntimeError(
                 f"Qdrant collection '{config.collection}' does not exist. "
+                "Index it first (scripts/index_knowledge_corpus.py) or set "
+                "AI_HEALTHCARE_QDRANT_COLLECTION. "
                 "Refusing to create an empty collection automatically."
             )
         point_count = probe.count(
@@ -95,6 +110,12 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
     rag_prompt = config.rag_prompt_path.read_text(encoding="utf-8")
 
     llm = OllamaProvider(base_url=config.ollama_url, model=config.chat_model)
+    rag_llm = OllamaProvider(
+        base_url=config.ollama_url,
+        model=config.chat_model,
+        num_predict=config.rag_num_predict,
+        timeout=300.0,
+    )
     embedder = OllamaEmbeddingProvider(
         base_url=config.ollama_url, model=config.embedding_model
     )
@@ -114,7 +135,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
 
         symptom_agent = SymptomAgent(provider=llm)
         rag_agent = MedicalRAGAgent(
-            provider=llm,
+            provider=rag_llm,
             retriever=retriever,
             top_k=config.top_k,
             system_prompt=rag_prompt,
@@ -128,20 +149,32 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         )
         commander = Commander(provider=llm, orchestrator=orchestrator)
 
+        clarifier = None
+        if config.clarifier_enabled:
+            clarifier = EvidenceGroundedClarifier(
+                provider=llm,
+                retriever=retriever,
+                system_prompt=config.clarifier_prompt_path.read_text(
+                    encoding="utf-8"
+                ),
+            )
+
         service = ConversationService(
             commander=commander,
             symptom_agent=symptom_agent,
             medical_rag_agent=rag_agent,
+            clarifier=clarifier,
         )
     except Exception:
         store.close()
         embedder.close()
         llm.close()
+        rag_llm.close()
         raise
 
     return Runtime(
         service=service,
         config=config,
         point_count=point_count,
-        closers=(store.close, embedder.close, llm.close),
+        closers=(store.close, embedder.close, llm.close, rag_llm.close),
     )

@@ -23,6 +23,8 @@ GateReason = Literal[
     "max_rounds_reached",
     "already_asked",
     "no_symptom_identified",
+    "clarifier_asked",
+    "clarifier_enough",
 ]
 
 AskedAttribute = Literal["temporal", "severity"]
@@ -90,6 +92,11 @@ class ConversationState(BaseModel):
     clarification_rounds: int = Field(default=0, ge=0)
     # Symptom attributes already asked in this episode; never asked twice.
     asked_attributes: tuple[AskedAttribute, ...] = ()
+    # Every clarification question already shown in this episode.
+    asked_questions: tuple[str, ...] = ()
+    # User messages and the clarification questions shown between them, in
+    # order, so a short reply ("no", "upper abdomen") keeps its meaning.
+    episode_dialogue: tuple[Turn, ...] = ()
 
     @classmethod
     def new(cls, conversation_id: str) -> "ConversationState":
@@ -101,6 +108,8 @@ class ConversationState(BaseModel):
             self.episode_user_texts
             or self.pending_questions
             or self.asked_attributes
+            or self.asked_questions
+            or self.episode_dialogue
         ):
             raise ValueError("An idle state cannot hold an open episode.")
         if self.phase != "idle" and not self.episode_user_texts:

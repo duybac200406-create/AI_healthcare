@@ -18,6 +18,7 @@ from __future__ import annotations
 import logging
 import time
 import uuid
+from typing import Any
 
 from ai_healthcare.agents.base import BaseAgent
 from ai_healthcare.agents.commander import (
@@ -94,6 +95,18 @@ def symptom_workflow_plan() -> CommanderPlan:
     )
 
 
+def render_dialogue(turns: tuple[Turn, ...]) -> str:
+    """Readable transcript of an episode for the answer and clarifier models."""
+
+    lines = []
+    for turn in turns:
+        if turn.role == "user":
+            lines.append(f"Người dùng: {turn.text}")
+        else:
+            lines.append("Hệ thống hỏi: " + " / ".join(turn.text.split("\n")))
+    return "\n".join(lines)
+
+
 def build_coverage_notice(
     output: MedicalRAGOutput,
     *,
@@ -131,12 +144,14 @@ class ConversationService:
         medical_rag_agent: BaseAgent,
         policy: GatePolicy | None = None,
         assembler: ResponseAssembler | None = None,
+        clarifier: Any = None,
     ) -> None:
         self._commander = commander
         self._symptom_agent = symptom_agent
         self._rag_agent = medical_rag_agent
         self._policy = policy or GatePolicy()
         self._assembler = assembler or ResponseAssembler()
+        self._clarifier = clarifier
 
     # ------------------------------------------------------------------ API
 
@@ -182,6 +197,15 @@ class ConversationService:
         if len(effective) > MAX_USER_MESSAGE_CHARS:
             return self._terminal(state, "error", MSG_TOO_LONG, text, reset=True)
 
+        dialogue_turns = (
+            (*state.episode_dialogue, Turn(role="user", text=text))
+            if resumed_symptom and state.episode_dialogue
+            else None
+        )
+        dialogue = render_dialogue(dialogue_turns) if dialogue_turns else None
+        if dialogue is not None and len(dialogue) > MAX_USER_MESSAGE_CHARS:
+            return self._terminal(state, "error", MSG_TOO_LONG, text, reset=True)
+
         proposed: CommanderPlan | None = None
         if resumed_symptom:
             plan, gated = symptom_workflow_plan(), True
@@ -219,6 +243,7 @@ class ConversationService:
 
         return self._execute(
             state, text, effective, plan, gated, proposed,
+            dialogue=dialogue,
             episode=(*episode, text),
             rounds=state.clarification_rounds if resumed_symptom else 0,
             resumed_routing=resumed_routing,
@@ -233,6 +258,7 @@ class ConversationService:
         gated: bool,
         proposed: CommanderPlan | None,
         *,
+        dialogue: str | None = None,
         episode: tuple[str, ...],
         rounds: int,
         resumed_routing: bool,
@@ -246,6 +272,9 @@ class ConversationService:
             policy=self._policy,
             enforce=gated,
             asked=frozenset(state.asked_attributes) if rounds else frozenset(),
+            clarifier=self._clarifier,
+            asked_questions=state.asked_questions if rounds else (),
+            dialogue=dialogue,
         )
         registry = AgentRegistry()
         registry.register(self._symptom_agent)
@@ -299,6 +328,11 @@ class ConversationService:
                         asked=tuple(
                             dict.fromkeys((*state.asked_attributes, *d.asked))
                         ),
+                        asked_questions=(
+                            *(state.asked_questions if rounds else ()),
+                            *d.questions,
+                        ),
+                        prior_dialogue=state.episode_dialogue if rounds else (),
                         **common,
                     )
                 return self._terminal(
@@ -388,6 +422,8 @@ class ConversationService:
         rounds: int,
         user_text: str,
         asked: tuple[str, ...] = (),
+        asked_questions: tuple[str, ...] = (),
+        prior_dialogue: tuple[Turn, ...] = (),
         **extra,
     ) -> TurnResult:
         turns = self._append_turns(state, user_text, "\n".join(questions))
@@ -399,6 +435,12 @@ class ConversationService:
             pending_questions=questions,
             clarification_rounds=rounds,
             asked_attributes=asked,
+            asked_questions=asked_questions,
+            episode_dialogue=(
+                *prior_dialogue,
+                Turn(role="user", text=user_text[:8000]),
+                Turn(role="assistant", text="\n".join(questions)[:8000]),
+            ),
         )
         return TurnResult(
             kind="clarification",

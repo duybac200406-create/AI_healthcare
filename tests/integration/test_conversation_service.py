@@ -11,6 +11,7 @@ import unicodedata
 from ai_healthcare.agents.commander import Commander
 from ai_healthcare.agents.medical_rag import MedicalRAGAgent
 from ai_healthcare.agents.symptom import SymptomAgent
+from ai_healthcare.orchestration.clarifier import EvidenceGroundedClarifier
 from ai_healthcare.orchestration.agent_registry import AgentRegistry
 from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.schemas.conversation import ConversationState
@@ -97,7 +98,7 @@ RAG_OUT = {
 
 
 class Rig:
-    def __init__(self, symptom=symptom_fn, rag=None):
+    def __init__(self, symptom=symptom_fn, rag=None, clarifier_fn=None):
         self.cmd = Scripted(commander_fn)
         self.sym = Scripted(symptom)
         self.rag = Scripted(rag or (lambda u: RAG_OUT))
@@ -115,10 +116,23 @@ class Rig:
         commander = Commander(
             self.cmd, orchestrator=orchestrator, system_prompt="T"
         )
+        self.clar = (
+            Scripted(lambda u: clarifier_fn(json.loads(u))) if clarifier_fn else None
+        )
+        clarifier = (
+            EvidenceGroundedClarifier(
+                provider=self.clar,
+                retriever=self.retriever,
+                system_prompt="T",
+            )
+            if self.clar
+            else None
+        )
         self.service = ConversationService(
             commander=commander,
             symptom_agent=sym_agent,
             medical_rag_agent=rag_agent,
+            clarifier=clarifier,
         )
         self.state = ConversationState.new("c1")
 
@@ -342,3 +356,97 @@ def test_english_question_is_never_retried():
     r = rig.say("[info] a general question written in English words")
     assert r.language_outcome == "not_applicable"
     assert len(rig.rag.calls) == 1
+
+
+def _clarifier(payload):
+    # Asks once; after any reply (already_asked is non-empty) it answers.
+    if payload["already_asked"]:
+        return {"decision": "answer", "questions": []}
+    return {
+        "decision": "ask",
+        "questions": [
+            {"text": "Where on the body does it occur?", "evidence_ids": ["E1"]},
+            {"text": "Does anything bring it on?", "evidence_ids": ["E1"]},
+        ],
+    }
+
+
+def test_clarifier_questions_replace_the_fixed_slots_and_any_reply_is_accepted():
+    rig = Rig(clarifier_fn=_clarifier)
+    # The message already has timing and severity: slot logic alone would pass.
+    r1 = rig.say("I have symptom-X. Since yesterday and it is severe.")
+    assert r1.kind == "clarification"
+    assert r1.gate.reason_code == "clarifier_asked"
+    assert r1.questions == ("Where on the body does it occur?", "Does anything bring it on?")
+    assert r1.state.asked_questions == r1.questions
+    assert rig.rag.calls == []
+
+    # A free-form reply that matches none of the old slots still moves on.
+    r2 = rig.say("Honestly no idea, it just happens.")
+    assert r2.kind == "answer"
+    assert r2.gate.reason_code == "clarifier_enough"
+    assert r2.state.asked_questions == ()
+    assert len(rig.rag.calls) == 1
+
+
+def test_a_clarifier_that_repeats_itself_cannot_trap_the_user():
+    def stubborn(payload):
+        return {
+            "decision": "ask",
+            "questions": [
+                {"text": "Where on the body does it occur?", "evidence_ids": ["E1"]}
+            ],
+        }
+
+    rig = Rig(clarifier_fn=stubborn)
+    assert rig.say("I have symptom-X.").kind == "clarification"
+    r2 = rig.say("Not sure.")
+    assert r2.kind == "answer"  # the repeated question was filtered out
+
+
+def test_clarifier_failure_falls_back_to_the_deterministic_gate():
+    def broken(payload):
+        raise RuntimeError("down")
+
+    rig = Rig(clarifier_fn=broken)
+    r = rig.say("I have symptom-X.")
+    assert r.kind == "clarification"
+    assert r.gate.reason_code == "insufficient_attributes"
+
+
+def test_clarifier_rounds_are_capped():
+    texts = [
+        "Where on the body does it occur?",
+        "Did anything trigger it recently?",
+        "Is anything else happening alongside it?",
+    ]
+
+    def always_new(payload):
+        n = len(payload["already_asked"])
+        return {
+            "decision": "ask",
+            "questions": [{"text": texts[n], "evidence_ids": ["E1"]}],
+        }
+
+    rig = Rig(clarifier_fn=always_new)
+    assert rig.say("I have symptom-X. Since yesterday and it is severe.").kind == "clarification"
+    assert rig.say("Reply one.").kind == "clarification"
+    r = rig.say("Reply two.")
+    assert r.kind == "answer"  # rounds exhausted: answer, never an endless interview
+
+
+def test_a_short_reply_keeps_its_question_for_answering_but_not_for_extraction():
+    rig = Rig(clarifier_fn=_clarifier)
+    r1 = rig.say("I have symptom-X. Since yesterday and it is severe.")
+    question = r1.questions[0]
+    assert rig.say("No").kind == "answer"
+
+    # The answer model and the clarifier both see which question "No" answers.
+    assert question in rig.rag.calls[-1] and "Người dùng: No" in rig.rag.calls[-1]
+    conversation = json.loads(rig.clar.calls[-1])["conversation"]
+    assert question in conversation and "Người dùng: No" in conversation
+
+    # The symptom extractor sees only what the user wrote, never our questions,
+    # so it cannot "extract" symptoms from a question.
+    assert question not in rig.sym.calls[-1]
+    assert "No" in rig.sym.calls[-1]
