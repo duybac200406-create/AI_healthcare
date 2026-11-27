@@ -13,6 +13,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ai_healthcare.orchestration.response_assembler import AssembledResponse
 from ai_healthcare.schemas.agent import CommanderPlan
 from ai_healthcare.schemas.medical_response import MedicalRAGOutput
+from ai_healthcare.schemas.medication import MedicationAgentOutput
+from ai_healthcare.schemas.psychology import PsychologySupportOutput
 from ai_healthcare.schemas.symptom import SymptomExtractionOutput
 
 GateReason = Literal[
@@ -33,6 +35,7 @@ ConversationPhase = Literal[
     "idle",
     "awaiting_symptom_details",
     "awaiting_routing_clarification",
+    "awaiting_medication_clarification",
 ]
 
 TurnKind = Literal["answer", "clarification", "social", "unsupported", "error"]
@@ -132,6 +135,8 @@ class TurnResult(BaseModel):
     gate: GateDecision | None = None
     symptom_output: SymptomExtractionOutput | None = None
     medical_output: MedicalRAGOutput | None = None
+    medication_output: MedicationAgentOutput | None = None
+    psychology_output: PsychologySupportOutput | None = None
     coverage_notice: str | None = None
     language_notice: str | None = None
     language_outcome: str | None = None

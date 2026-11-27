@@ -21,6 +21,7 @@ import uuid
 from typing import Any
 
 from ai_healthcare.agents.base import BaseAgent
+from ai_healthcare.agents.psychology_support import PsychologySupportAgent
 from ai_healthcare.agents.commander import (
     Commander,
     CommanderError,
@@ -41,6 +42,8 @@ from ai_healthcare.schemas.conversation import (
     TurnResult,
 )
 from ai_healthcare.schemas.medical_response import MedicalRAGOutput
+from ai_healthcare.schemas.medication import MedicationAgentOutput
+from ai_healthcare.schemas.psychology import PsychologySupportOutput
 from ai_healthcare.schemas.symptom import SymptomExtractionOutput
 from ai_healthcare.services.social import REPLIES, SocialKind, classify_social
 from ai_healthcare.services.dialogue import render_dialogue
@@ -58,7 +61,7 @@ MSG_TOO_LONG = (
 )
 MSG_UNSUPPORTED = (
     "Yêu cầu này nằm ngoài phạm vi hiện tại của hệ thống demo "
-    "(thông tin y khoa chung và mô tả triệu chứng)."
+    "(thông tin y khoa chung, thuốc và mô tả triệu chứng)."
 )
 MSG_RECORD = (
     "Hệ thống demo không truy cập hồ sơ cá nhân hay hồ sơ bệnh án."
@@ -93,6 +96,19 @@ def symptom_workflow_plan() -> CommanderPlan:
         intent="mixed",
         status="ready",
         tasks=(_SYMPTOM_TASK, _RAG_TASK),
+    )
+
+
+def medication_workflow_plan() -> CommanderPlan:
+    """Resume a medication clarification with the already-selected specialist."""
+    return CommanderPlan(
+        intent="medication_question",
+        status="ready",
+        tasks=(AgentTask(
+            task_id="task_1",
+            agent="medication",
+            objective="Answer the medication question using identified medicine concepts and source evidence.",
+        ),),
     )
 
 
@@ -131,6 +147,8 @@ class ConversationService:
         commander: Commander,
         symptom_agent: BaseAgent,
         medical_rag_agent: BaseAgent,
+        medication_agent: BaseAgent | None = None,
+        psychology_agent: PsychologySupportAgent | None = None,
         policy: GatePolicy | None = None,
         assembler: ResponseAssembler | None = None,
         clarifier: Any = None,
@@ -138,6 +156,8 @@ class ConversationService:
         self._commander = commander
         self._symptom_agent = symptom_agent
         self._rag_agent = medical_rag_agent
+        self._medication_agent = medication_agent
+        self._psychology_agent = psychology_agent
         self._policy = policy or GatePolicy()
         self._assembler = assembler or ResponseAssembler()
         self._clarifier = clarifier
@@ -165,6 +185,12 @@ class ConversationService:
 
     # ------------------------------------------------------------- internals
 
+    def _can_dispatch_medication(self, message: str) -> bool:
+        if self._medication_agent is None:
+            return False
+        checker = getattr(self._medication_agent, "is_medication_question", None)
+        return bool(checker(message)) if callable(checker) else False
+
     def _handle(self, state: ConversationState, message: str) -> TurnResult:
         text = normalize_user_text(message)
 
@@ -178,9 +204,17 @@ class ConversationService:
         if is_patient_record_request(text):
             return self._terminal(state, "unsupported", MSG_RECORD, text)
 
+        # Screen explicit self-harm language before Commander or any other
+        # specialist runs. A detected signal gets a deterministic response.
+        if self._psychology_agent is not None:
+            safety_output = self._psychology_agent.screen_message(text)
+            if safety_output is not None:
+                return self._psychology_answer(state, text, safety_output)
+
         episode = state.episode_user_texts
         resumed_symptom = state.phase == "awaiting_symptom_details"
         resumed_routing = state.phase == "awaiting_routing_clarification"
+        resumed_medication = state.phase == "awaiting_medication_clarification"
 
         effective = "\n".join((*episode, text)) if episode else text
         if len(effective) > MAX_USER_MESSAGE_CHARS:
@@ -188,47 +222,116 @@ class ConversationService:
 
         dialogue_turns = (
             (*state.episode_dialogue, Turn(role="user", text=text))
-            if resumed_symptom and state.episode_dialogue
+            if (resumed_symptom or resumed_routing or resumed_medication)
+            and state.episode_dialogue
             else None
         )
         dialogue = render_dialogue(dialogue_turns) if dialogue_turns else None
+        if (resumed_routing or resumed_medication) and dialogue is not None:
+            effective = dialogue
+        candidate_confirmation_pending = (
+            resumed_medication
+            and any(
+                "có phải bạn muốn nói" in question.casefold()
+                or "có muốn nói đến" in question.casefold()
+                for question in state.pending_questions
+            )
+        )
+        if candidate_confirmation_pending:
+            reply = text.strip().casefold()
+            negative = reply in {"không", "khong", "không phải", "khong phai", "no"} or reply.startswith(("không phải", "khong phai", "no,", "no "))
+            affirmative = reply in {"đúng", "đúng rồi", "chính xác", "phải", "yes", "yeah", "correct"} or reply.startswith(("đúng", "chính xác", "yes ", "yes,", "correct"))
+            if negative:
+                user_only_history = tuple(
+                    turn for turn in state.episode_dialogue if turn.role == "user"
+                )
+                return self._open_episode(
+                    state, "awaiting_medication_clarification",
+                    texts=(*episode, text),
+                    questions=("Không sao. Bạn nhập lại đúng tên thuốc như trên bao bì nhé.",),
+                    rounds=0, user_text=text, prior_dialogue=user_only_history,
+                )
+            if not affirmative:
+                exact_reply = ()
+                preview = getattr(self._medication_agent, "preview_mentions", None)
+                if callable(preview):
+                    exact_reply, _ = preview(text)
+                if exact_reply:
+                    user_only_history = tuple(
+                        turn for turn in state.episode_dialogue if turn.role == "user"
+                    )
+                    effective = render_dialogue((*user_only_history, Turn(role="user", text=text)))
+                    dialogue = effective
+                else:
+                    return self._open_episode(
+                        state, "awaiting_medication_clarification",
+                        texts=(*episode, text),
+                        questions=(state.pending_questions[-1] + " Bạn trả lời ‘đúng’ để xác nhận, hoặc nhập lại tên thuốc khác nhé.",),
+                        rounds=0, user_text=text, prior_dialogue=state.episode_dialogue,
+                    )
         if dialogue is not None and len(dialogue) > MAX_USER_MESSAGE_CHARS:
             return self._terminal(state, "error", MSG_TOO_LONG, text, reset=True)
 
         proposed: CommanderPlan | None = None
-        if resumed_symptom:
+        if resumed_medication:
+            plan, gated = medication_workflow_plan(), False
+        elif resumed_symptom:
             plan, gated = symptom_workflow_plan(), True
         else:
+            medication_fallback = False
             try:
                 proposed = self._commander.plan(effective)
             except CommanderPolicyError:
-                return self._terminal(
-                    state, "unsupported", MSG_UNSUPPORTED, text, reset=True
-                )
+                if self._can_dispatch_medication(effective):
+                    medication_fallback = True
+                else:
+                    return self._terminal(
+                        state, "unsupported", MSG_UNSUPPORTED, text, reset=True
+                    )
             except CommanderError:
-                return self._terminal(state, "error", MSG_ERROR, text)
+                if self._can_dispatch_medication(effective):
+                    medication_fallback = True
+                else:
+                    return self._terminal(state, "error", MSG_ERROR, text)
             except Exception as exc:  # provider/network failures
                 logger.warning("commander failed: %s", type(exc).__name__)
-                return self._terminal(state, "error", MSG_ERROR, text)
+                if self._can_dispatch_medication(effective):
+                    medication_fallback = True
+                else:
+                    return self._terminal(state, "error", MSG_ERROR, text)
 
-            if proposed.status == "unsupported":
-                return self._terminal(
-                    state, "unsupported", MSG_UNSUPPORTED, text,
-                    reset=True, proposed_plan=proposed,
-                )
-            if proposed.status == "needs_clarification":
-                question = proposed.clarification_question or MSG_UNSUPPORTED
-                return self._open_episode(
-                    state, "awaiting_routing_clarification",
-                    texts=(*episode, text), questions=(question,),
-                    rounds=0, user_text=text, proposed_plan=proposed,
-                )
-
-            agents = {t.agent for t in proposed.tasks}
-            if agents == {"symptom"}:
-                plan, gated = symptom_workflow_plan(), True
+            if medication_fallback:
+                plan, gated = medication_workflow_plan(), False
             else:
-                plan, gated = proposed, False
+                if proposed is None:
+                    return self._terminal(state, "error", MSG_ERROR, text)
+                if proposed.status == "unsupported":
+                    if self._can_dispatch_medication(effective):
+                        plan, gated = medication_workflow_plan(), False
+                    else:
+                        return self._terminal(
+                            state, "unsupported", MSG_UNSUPPORTED, text,
+                            reset=True, proposed_plan=proposed,
+                        )
+                elif proposed.status == "needs_clarification":
+                    if proposed.intent == "medication_question" and self._medication_agent is not None:
+                        # Do not ask the user to repeat medicine names. The
+                        # MedicationAgent checks exact RxNorm matches and asks
+                        # only for an unresolved/ambiguous name.
+                        plan, gated = medication_workflow_plan(), False
+                    else:
+                        question = proposed.clarification_question or MSG_UNSUPPORTED
+                        return self._open_episode(
+                            state, "awaiting_routing_clarification",
+                            texts=(*episode, text), questions=(question,),
+                            rounds=0, user_text=text, proposed_plan=proposed,
+                        )
+                else:
+                    agents = {t.agent for t in proposed.tasks}
+                    if agents == {"symptom"}:
+                        plan, gated = symptom_workflow_plan(), True
+                    else:
+                        plan, gated = proposed, False
 
         return self._execute(
             state, text, effective, plan, gated, proposed,
@@ -268,8 +371,15 @@ class ConversationService:
         registry = AgentRegistry()
         registry.register(self._symptom_agent)
         registry.register(gate_agent)
+        enabled_agents = {"symptom", "medical_rag"}
+        if self._medication_agent is not None:
+            registry.register(self._medication_agent)
+            enabled_agents.add("medication")
+        if self._psychology_agent is not None:
+            registry.register(self._psychology_agent)
+            enabled_agents.add("psychology_support")
         orchestrator = Orchestrator(
-            enabled_agents={"symptom", "medical_rag"}, registry=registry
+            enabled_agents=enabled_agents, registry=registry
         )
 
         try:
@@ -286,6 +396,22 @@ class ConversationService:
             return self._terminal(state, "error", MSG_ERROR, text, proposed_plan=proposed)
 
         by_agent = {r.agent: r for r in results}
+        medication_result = by_agent.get("medication")
+        medication_output = (
+            medication_result.output
+            if medication_result is not None
+            and medication_result.status == "succeeded"
+            and isinstance(medication_result.output, MedicationAgentOutput)
+            else None
+        )
+        psychology_result = by_agent.get("psychology_support")
+        psychology_output = (
+            psychology_result.output
+            if psychology_result is not None
+            and psychology_result.status == "succeeded"
+            and isinstance(psychology_result.output, PsychologySupportOutput)
+            else None
+        )
         sym = by_agent.get("symptom")
         rag = by_agent.get("medical_rag")
 
@@ -304,6 +430,7 @@ class ConversationService:
             assembled=assembled,
             gate=decision,
             symptom_output=symptom_output,
+            psychology_output=psychology_output,
         )
 
         if rag is not None and rag.status == "succeeded":
@@ -339,16 +466,45 @@ class ConversationService:
                     if gated
                     else None
                 )
+                language_notice = (
+                    MSG_LANGUAGE
+                    if language_outcome == "retried_still_mismatch"
+                    else None
+                )
+                if medication_output is not None and medication_output.status == "needs_clarification":
+                    return self._medication_answer(
+                        state, text, medication_output, medical_output=rag.output,
+                        episode=episode, rounds=rounds, **common
+                    )
+                if medication_output is not None or psychology_output is not None:
+                    return self._combined_answer(
+                        state, text,
+                        psychology_output=psychology_output,
+                        medication_output=medication_output,
+                        medical_output=rag.output,
+                        coverage_notice=notice,
+                        language_notice=language_notice,
+                        language_outcome=language_outcome,
+                        **{k: v for k, v in common.items() if k != "psychology_output"},
+                    )
                 return self._answer(
                     state, text, rag.output, notice,
-                    language_notice=(
-                        MSG_LANGUAGE
-                        if language_outcome == "retried_still_mismatch"
-                        else None
-                    ),
+                    language_notice=language_notice,
                     language_outcome=language_outcome,
                     **common,
                 )
+
+        if medication_output is not None and medication_output.status == "needs_clarification":
+            return self._medication_answer(
+                state, text, medication_output, episode=episode, rounds=rounds, **common
+            )
+        if medication_output is not None or psychology_output is not None:
+            return self._combined_answer(
+                state, text,
+                psychology_output=psychology_output,
+                medication_output=medication_output,
+                **{k: v for k, v in common.items() if k != "psychology_output"},
+            )
 
         # An agent failed, was skipped, or is not implemented.
         return self._terminal(state, "error", MSG_ERROR, text, **common)
@@ -438,7 +594,109 @@ class ConversationService:
             **extra,
         )
 
+    def _psychology_answer(
+        self,
+        state: ConversationState,
+        user_text: str,
+        output: PsychologySupportOutput,
+        **extra,
+    ) -> TurnResult:
+        return self._combined_answer(
+            state,
+            user_text,
+            psychology_output=output,
+            reset=True,
+            **extra,
+        )
+
+    def _combined_answer(
+        self,
+        state: ConversationState,
+        user_text: str,
+        *,
+        psychology_output: PsychologySupportOutput | None = None,
+        medication_output: MedicationAgentOutput | None = None,
+        medical_output: MedicalRAGOutput | None = None,
+        coverage_notice: str | None = None,
+        language_notice: str | None = None,
+        language_outcome: str | None = None,
+        **extra,
+    ) -> TurnResult:
+        """Render independently completed specialist results in one turn."""
+        parts: list[str] = []
+        if psychology_output is not None:
+            parts.append(psychology_output.answer_text)
+        if medication_output is not None:
+            parts.append(medication_output.answer_text)
+        if medical_output is not None:
+            parts.append(medical_output.answer_text)
+        shown = "\n\n".join(part for part in parts if part.strip())
+        if not shown:
+            return self._terminal(
+                state, "error", MSG_ERROR, user_text,
+                psychology_output=psychology_output,
+                medication_output=medication_output,
+                medical_output=medical_output,
+                **extra,
+            )
+        return self._terminal(
+            state,
+            "answer",
+            shown,
+            user_text,
+            psychology_output=psychology_output,
+            medication_output=medication_output,
+            medical_output=medical_output,
+            coverage_notice=coverage_notice,
+            language_notice=language_notice,
+            language_outcome=language_outcome,
+            **extra,
+        )
+
+    def _medication_answer(
+        self,
+        state: ConversationState,
+        user_text: str,
+        output: MedicationAgentOutput,
+        *,
+        medical_output: MedicalRAGOutput | None = None,
+        episode: tuple[str, ...] = (),
+        rounds: int = 0,
+        **extra,
+    ) -> TurnResult:
+        if output.status == "needs_clarification":
+            question = output.clarification_question or "Bạn cho mình biết rõ tên thuốc nhé."
+            return self._open_episode(
+                state,
+                "awaiting_medication_clarification",
+                texts=episode or (user_text,),
+                questions=(question,),
+                rounds=0,
+                user_text=user_text,
+                medication_output=output,
+                prior_dialogue=state.episode_dialogue,
+                **extra,
+            )
+
+        shown = output.answer_text
+        if medical_output is not None:
+            shown = shown + "\n\n" + medical_output.answer_text
+        turns = self._append_turns(state, user_text, shown)
+        new_state = ConversationState(
+            conversation_id=state.conversation_id,
+            turns=turns,
+        )
+        return TurnResult(
+            kind="answer",
+            state=new_state,
+            message=shown,
+            medication_output=output,
+            medical_output=medical_output,
+            **extra,
+        )
+
     def _answer(
+
         self,
         state: ConversationState,
         user_text: str,

@@ -15,6 +15,8 @@ from qdrant_client import QdrantClient
 
 from ai_healthcare.agents.commander import Commander
 from ai_healthcare.agents.medical_rag import MedicalRAGAgent
+from ai_healthcare.agents.medication import MedicationAgent
+from ai_healthcare.agents.psychology_support import PsychologySupportAgent
 from ai_healthcare.agents.symptom import SymptomAgent
 from ai_healthcare.orchestration.agent_registry import AgentRegistry
 from ai_healthcare.orchestration.clarifier import EvidenceGroundedClarifier
@@ -26,6 +28,7 @@ from ai_healthcare.providers.ollama_provider import OllamaProvider
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
 from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
 from ai_healthcare.schemas.vector import VectorStoreConfig
+from ai_healthcare.services.medication_data_store import MedicationDataStore
 from ai_healthcare.services.conversation_service import ConversationService
 from ai_healthcare.vectorstores.qdrant_store import QdrantVectorStore
 
@@ -49,6 +52,7 @@ class RuntimeConfig:
     # tokens) is too small for a detailed Vietnamese answer in JSON.
     rag_num_predict: int = 1536
     clarifier_enabled: bool = True
+    medication_db_path: Path = Path("data/local/medication_sources/medication_store.sqlite3")
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -67,6 +71,7 @@ class RuntimeConfig:
             ),
             clarifier_enabled=env("AI_HEALTHCARE_CLARIFIER", "on").lower()
             not in {"off", "0", "false"},
+            medication_db_path=Path(env("AI_HEALTHCARE_MEDICATION_DB", "data/local/medication_sources/medication_store.sqlite3")),
         )
 
 
@@ -130,6 +135,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         ),
     )
 
+    medication_store = None
     try:
         store.ensure_collection()  # validates the existing configuration
         # Search with the user's own words only, never with system questions.
@@ -138,6 +144,12 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         )
 
         symptom_agent = SymptomAgent(provider=llm)
+        medication_store = MedicationDataStore(config.medication_db_path)
+        medication_agent = MedicationAgent(
+            provider=rag_llm,
+            data_store=medication_store,
+        )
+        psychology_agent = PsychologySupportAgent(provider=llm)
         rag_agent = MedicalRAGAgent(
             provider=rag_llm,
             retriever=retriever,
@@ -148,8 +160,11 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         registry = AgentRegistry()
         registry.register(symptom_agent)
         registry.register(rag_agent)
+        registry.register(medication_agent)
+        registry.register(psychology_agent)
         orchestrator = Orchestrator(
-            enabled_agents={"symptom", "medical_rag"}, registry=registry
+            enabled_agents={"symptom", "medical_rag", "medication", "psychology_support"},
+            registry=registry,
         )
         commander = Commander(provider=llm, orchestrator=orchestrator)
 
@@ -168,8 +183,12 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             symptom_agent=symptom_agent,
             medical_rag_agent=rag_agent,
             clarifier=clarifier,
+            medication_agent=medication_agent,
+            psychology_agent=psychology_agent,
         )
     except Exception:
+        if medication_store is not None:
+            medication_store.close()
         store.close()
         embedder.close()
         llm.close()
@@ -180,5 +199,5 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         service=service,
         config=config,
         point_count=point_count,
-        closers=(store.close, embedder.close, llm.close, rag_llm.close),
+        closers=(store.close, embedder.close, llm.close, rag_llm.close, medication_store.close),
     )
