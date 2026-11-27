@@ -1,0 +1,3 @@
+.venv/
+conversation_adapter/processed/
+conversation_adapter/__pycache__/

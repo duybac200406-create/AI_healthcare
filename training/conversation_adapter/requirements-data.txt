@@ -1,0 +1,3 @@
+# Lightweight dependencies for dataset inspection/preparation; install in the project .venv.
+pyarrow>=19,<25
+pandas>=2.2,<3

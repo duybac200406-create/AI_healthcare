@@ -1,0 +1,3 @@
+# Install CUDA-enabled PyTorch separately to match the NVIDIA driver first.
+# Then install Unsloth; it manages compatible Transformers/TRL dependencies.
+unsloth
