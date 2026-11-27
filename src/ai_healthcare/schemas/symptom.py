@@ -21,24 +21,32 @@ SymptomExtractionStatus = Literal[
 
 
 class SymptomMention(BaseModel):
-    """One symptom explicitly mentioned or denied by the user.
+    """One patient-reported health manifestation.
 
-    Text fields ending in '_text' must be exact excerpts from user_message.
-    The name field is a concise normalized symptom label.
+    A mention may describe a symptom, an observable sign, or a
+    functional change explicitly reported by the user.
+
+    Include manifestations reported after medication use, but
+    do not classify them as adverse drug reactions or infer causes.
+
+    Text fields ending in '_text' must be exact excerpts from
+    user_message. The name field is a concise normalized label.
     """
-
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: str = Field(
         min_length=1,
         max_length=120,
         description=(
-            "Concise normalized label identifying the core symptom. "
-            "Normalize wording when appropriate, but preserve clinically "
-            "meaningful symptom subtypes and defining modifiers. "
-            "Do not broaden a specific symptom into a less specific label; "
-            "for example, preserve 'ho khan' rather than reducing it to 'ho'. "
-            "The value does not need to be an exact substring of user_message."
+            "Concise normalized label identifying one explicitly "
+            "reported health manifestation. This may be a symptom, "
+            "observable sign, or functional change. Normalize "
+            "conservatively while preserving clinically meaningful "
+            "subtypes and modifiers. Do not convert the manifestation "
+            "into a disease diagnosis or infer its cause. Do not label "
+            "it as an adverse drug reaction."
+            " The value does not need to be an exact substring "
+            "of user_message."
         )
     )
     reported_text: str = Field(
@@ -46,12 +54,18 @@ class SymptomMention(BaseModel):
         max_length=500,
         description=(
             "Exact, uninterrupted substring copied from user_message. "
-            "For present symptoms, select the shortest span that identifies "
-            "the symptom, preserving defining modifiers while excluding "
-            "unnecessary grammatical carriers and reporting expressions. "
-            "For absent symptoms, preserve the negation evidence. "
-            "For uncertain symptoms, preserve the uncertainty evidence. "
-            "Never paraphrase, translate, normalize, or reconstruct this field."
+            "It must match a complete source phrase, not only part "
+            "of a token. "
+            "Each mention must describe one distinct health manifestation. "
+            "Each mention must describe one distinct health manifestation. "
+            "Select the shortest span that preserves its meaning and "
+            "polarity. For present manifestations, preserve defining "
+            "modifiers while excluding unnecessary grammatical carriers "
+            "and unrelated information. For absent manifestations, "
+            "preserve the negation evidence. For uncertain manifestations, "
+            "preserve the uncertainty evidence. Do not combine separate "
+            "manifestations into one span. Never paraphrase, translate, "
+            "normalize, or reconstruct this field."
         )
     )
     polarity: SymptomPolarity
@@ -149,6 +163,11 @@ class SymptomExtractionOutput(BaseModel):
         if any(not question.strip() for question in questions):
             raise ValueError("Follow-up questions cannot be blank.")
 
+        if any(len(question) > 300 for question in questions):
+            raise ValueError(
+                "Each follow-up question must not exceed 300 characters."
+            )
+
         return questions
 
     @model_validator(mode="after")
@@ -176,17 +195,4 @@ class SymptomExtractionOutput(BaseModel):
             raise ValueError(
                 "A needs_clarification result requires follow-up questions."
             )
-
-        fingerprints = [
-            (
-                item.name.casefold(),
-                item.reported_text.casefold(),
-                item.polarity,
-            )
-            for item in self.symptoms
-        ]
-
-        if len(fingerprints) != len(set(fingerprints)):
-            raise ValueError("Duplicate symptom mentions are not allowed.")
-
         return self

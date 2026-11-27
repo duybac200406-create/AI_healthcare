@@ -3,6 +3,8 @@ from ai_healthcare.agents.symptom_span_resolver import (
     resolve_present_carrier_spans,
 )
 import json
+import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +22,7 @@ DEFAULT_SYMPTOM_PROMPT_PATH = (
     / "symptom_extraction_system.md"
 )
 
-
+logger = logging.getLogger(__name__)
 class SymptomAgentError(RuntimeError):
     """Base error raised by SymptomAgent."""
 
@@ -34,7 +36,13 @@ class SymptomGenerationError(SymptomAgentError):
 
 
 class SymptomAgent(BaseAgent):
-    """Extract user-reported symptoms without making diagnoses."""
+    """Extract user-reported health manifestations without
+    diagnosing conditions or inferring their causes.
+
+    Include manifestations reported in connection with
+    medication use without classifying them as adverse
+    drug reactions.
+    """
 
     _PATIENT_CONTEXT_KEYS = frozenset(
         {
@@ -187,18 +195,65 @@ class SymptomAgent(BaseAgent):
             extraction = SymptomExtractionOutput.model_validate_json(
                 raw_output
             )
-        except (ValidationError, ValueError, TypeError) as exc:
+        except ValidationError as exc:
+            error_details = []
+
+            for error in exc.errors(include_input=False)[:8]:
+                location = ".".join(
+                    str(part)
+                    for part in error.get("loc", ())
+                ) or "$"
+
+                error_type = error.get(
+                    "type",
+                    "validation_error",
+                )
+                entry = f"{location}:{error_type}"
+
+                if error_type == "value_error":
+                    message = str(error.get("msg", ""))
+                    message = message.removeprefix("Value error, ")
+                    entry += f" [{message[:120]}]"
+
+                error_details.append(entry)
+
+            detail = "; ".join(error_details)
+
             raise SymptomGenerationError(
-                "Model output did not satisfy the SymptomExtractionOutput contract."
+                "Model output did not satisfy the "
+                "SymptomExtractionOutput contract"
+                + (f" ({detail})." if detail else ".")
             ) from exc
 
-               
-        self._validate_source_spans(extraction, message)
+        except (ValueError, TypeError) as exc:
+            raise SymptomGenerationError(
+                "Model output could not be parsed "
+                f"({type(exc).__name__})."
+            ) from exc
+        extraction = self._align_reported_text_spans(
+            extraction,
+            message,
+        )
+
+        extraction = self._sanitize_optional_source_spans(
+            extraction,
+            message,
+        )
+
         extraction = resolve_present_carrier_spans(
             extraction,
             message,
         )
-        self._validate_source_spans(extraction, message)
+
+        self._validate_source_spans(
+            extraction,
+            message,
+        )
+
+        extraction = self._canonicalize_duplicate_mentions(
+            extraction,
+            message,
+        )
 
         return extraction
 
@@ -230,3 +285,321 @@ class SymptomAgent(BaseAgent):
                         f"does not match user_message "
                         f"(symptom index {index}, field {field_name})."
                     )
+
+    @staticmethod
+    def _count_exact_source_occurrences(
+        span: str,
+        user_message: str,
+    ) -> int:
+        """Count exact phrase occurrences with word boundaries."""
+
+        if not span:
+            return 0
+
+        def is_word_char(char: str) -> bool:
+            return char.isalnum() or char == "_"
+
+        count = 0
+        search_from = 0
+
+        while True:
+            start = user_message.find(span, search_from)
+
+            if start < 0:
+                break
+
+            end = start + len(span)
+
+            left_ok = (
+                not is_word_char(span[0])
+                or start == 0
+                or not is_word_char(user_message[start - 1])
+            )
+
+            right_ok = (
+                not is_word_char(span[-1])
+                or end == len(user_message)
+                or not is_word_char(user_message[end])
+            )
+
+            if left_ok and right_ok:
+                count += 1
+
+            # Count non-overlapping occurrences only.
+            search_from = end
+
+        return count
+
+    @classmethod
+    def _align_reported_text_spans(
+        cls,
+        extraction: SymptomExtractionOutput,
+        user_message: str,
+    ) -> SymptomExtractionOutput:
+        """Align case-only variants to exact source text.
+
+        Never reconstruct, paraphrase, or join non-contiguous
+        source fragments.
+        """
+
+        aligned_mentions = []
+        case_aligned_count = 0
+
+        for index, symptom in enumerate(extraction.symptoms):
+            span = symptom.reported_text
+
+            # Preserve an already valid, exact source span.
+            if cls._count_exact_source_occurrences(
+                span,
+                user_message,
+            ) > 0:
+                aligned_mentions.append(symptom)
+                continue
+
+            # Search for contiguous, case-insensitive matches.
+            pattern = re.compile(
+                rf"(?=({re.escape(span)}))",
+                flags=re.IGNORECASE,
+            )
+
+            matches = list(pattern.finditer(user_message))
+
+            if not matches:
+                raise SymptomGenerationError(
+                    "Model output contains a source span in "
+                    "reported_text that does not match user_message "
+                    f"(symptom index {index}, "
+                    f"reported_text={span[:120]!r}, "
+                    f"reported_text_length={len(span)})."
+                )
+
+            # Keep only complete source phrases, not partial tokens.
+            valid_source_surfaces = set()
+
+            for match in matches:
+                source_surface = match.group(1)
+
+                if cls._count_exact_source_occurrences(
+                    source_surface,
+                    user_message,
+                ) > 0:
+                    valid_source_surfaces.add(source_surface)
+
+            if not valid_source_surfaces:
+                raise SymptomGenerationError(
+                    "Model output contains a reported_text that only "
+                    "matches part of a source token, not a complete "
+                    f"source phrase (symptom index {index}, "
+                    f"reported_text={span[:120]!r})."
+                )
+
+            # Different source casing creates ambiguity.
+            if len(valid_source_surfaces) > 1:
+                raise SymptomGenerationError(
+                    "Model output contains a case-insensitive "
+                    "reported_text that matches multiple source "
+                    f"surfaces (symptom index {index}, "
+                    f"reported_text={span[:120]!r})."
+                )
+
+            exact_source_span = next(
+                iter(valid_source_surfaces)
+            )
+
+            aligned_mentions.append(
+                symptom.model_copy(
+                    update={
+                        "reported_text": exact_source_span,
+                    }
+                )
+            )
+
+            case_aligned_count += 1
+
+        if case_aligned_count:
+            logger.info(
+                "Aligned case-only reported_text spans "
+                "to exact source casing: count=%d",
+                case_aligned_count,
+            )
+
+            return extraction.model_copy(
+                update={
+                    "symptoms": tuple(aligned_mentions),
+                }
+            )
+
+        return extraction
+
+    @staticmethod
+    def _normalize_mention_name(name: str) -> str:
+        return " ".join(name.casefold().split())
+
+    @classmethod
+    def _canonicalize_duplicate_mentions(
+        cls,
+        extraction: SymptomExtractionOutput,
+        user_message: str,
+    ) -> SymptomExtractionOutput:
+        """Remove over-reported identical mentions conservatively."""
+
+        names_by_span: dict[str, set[str]] = {}
+
+        polarities_by_span_name: dict[
+            tuple[str, str], set[str]
+        ] = {}
+
+        occurrence_limits: dict[str, int] = {}
+
+        # First pass: collect source occurrence counts and conflicts.
+        for mention in extraction.symptoms:
+            span = mention.reported_text
+            name = cls._normalize_mention_name(mention.name)
+
+            names_by_span.setdefault(span, set()).add(name)
+
+            span_name_key = (span, name)
+
+            polarities_by_span_name.setdefault(
+                span_name_key, set()
+            ).add(mention.polarity)
+
+            if span not in occurrence_limits:
+                occurrence_limits[span] = (
+                    cls._count_exact_source_occurrences(
+                        span,
+                        user_message,
+                    )
+                )
+
+            if occurrence_limits[span] == 0:
+                raise SymptomGenerationError(
+                    "Cannot canonicalize a reported_text without "
+                    "a valid source occurrence."
+                )
+
+        # Identify conflicts, but never arbitrarily select a polarity.
+        conflicting_polarity_groups = {
+            key
+            for key, polarities in polarities_by_span_name.items()
+            if len(polarities) > 1
+        }
+
+        retained = []
+
+        retained_counts: dict[
+            tuple[str, str, str], int
+        ] = {}
+
+        removed_count = 0
+
+        # Second pass: preserve each distinct group up to its
+        # source occurrence count.
+        for mention in extraction.symptoms:
+            span = mention.reported_text
+            name = cls._normalize_mention_name(mention.name)
+
+            group_key = (
+                span,
+                name,
+                mention.polarity,
+            )
+
+            occurrence_limit = occurrence_limits[span]
+            retained_count = retained_counts.get(group_key, 0)
+
+            if retained_count >= occurrence_limit:
+                removed_count += 1
+                continue
+
+            retained.append(mention)
+            retained_counts[group_key] = retained_count + 1
+
+        shared_span_multiple_names = sum(
+            len(names) > 1
+            for names in names_by_span.values()
+        )
+
+        shared_span_multiple_polarities = len(
+            conflicting_polarity_groups
+        )
+
+        if (
+            removed_count
+            or shared_span_multiple_names
+            or shared_span_multiple_polarities
+        ):
+            logger.warning(
+                "Symptom mention canonicalization: "
+                "removed_duplicate_mentions=%d, "
+                "shared_span_multiple_names=%d, "
+                "shared_span_multiple_polarities=%d",
+                removed_count,
+                shared_span_multiple_names,
+                shared_span_multiple_polarities,
+            )
+
+        if removed_count == 0:
+            return extraction
+
+        return extraction.model_copy(
+            update={"symptoms": tuple(retained)}
+        )
+
+    @staticmethod
+    def _sanitize_optional_source_spans(
+        extraction: SymptomExtractionOutput,
+        user_message: str,
+    ) -> SymptomExtractionOutput:
+        """Discard unsupported optional attributes without losing mentions."""
+
+        optional_fields = (
+            "onset_text",
+            "duration_text",
+            "severity_text",
+            "body_site_text",
+        )
+
+        invalid_counts = {
+            field_name: 0
+            for field_name in optional_fields
+        }
+
+        sanitized_mentions = []
+
+        for symptom in extraction.symptoms:
+            updates = {}
+
+            for field_name in optional_fields:
+                span = getattr(symptom, field_name)
+
+                if span is not None and span not in user_message:
+                    updates[field_name] = None
+                    invalid_counts[field_name] += 1
+
+            if updates:
+                symptom = symptom.model_copy(update=updates)
+
+            sanitized_mentions.append(symptom)
+
+        total_invalid = sum(invalid_counts.values())
+
+        if total_invalid:
+            details = ", ".join(
+                f"{field_name}={count}"
+                for field_name, count in invalid_counts.items()
+                if count > 0
+            )
+
+            logger.warning(
+                "Discarded optional source spans that did not match "
+                "user_message: total=%d; %s",
+                total_invalid,
+                details,
+            )
+
+        return extraction.model_copy(
+            update={
+                "symptoms": tuple(sanitized_mentions),
+            }
+        )

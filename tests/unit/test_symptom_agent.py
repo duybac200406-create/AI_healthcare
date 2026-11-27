@@ -1,4 +1,5 @@
 import json
+import logging
 
 import pytest
 
@@ -182,7 +183,8 @@ def test_no_symptoms_is_a_valid_result():
     assert output.symptoms == ()
 
 
-def test_needs_clarification_requires_questions():
+
+def test_needs_clarification_accepts_follow_up_questions():
     agent, _ = make_agent(
         make_output(
             status="needs_clarification",
@@ -199,6 +201,23 @@ def test_needs_clarification_requires_questions():
 
     assert output.status == "needs_clarification"
     assert len(output.follow_up_questions) == 1
+
+
+def test_needs_clarification_rejects_missing_follow_up_questions():
+    agent, provider = make_agent(
+        make_output(
+            status="needs_clarification",
+            follow_up_questions=[],
+        )
+    )
+
+    with pytest.raises(SymptomGenerationError):
+        agent.execute(
+            make_task(),
+            {"user_message": "Tôi cảm thấy có gì đó không ổn."},
+        )
+
+    assert len(provider.calls) == 1
 
 
 def test_rejects_source_text_not_present_in_user_message():
@@ -224,7 +243,7 @@ def test_rejects_source_text_not_present_in_user_message():
     assert len(provider.calls) == 1
 
 
-def test_rejects_optional_attribute_not_present_in_source():
+def test_discards_optional_attribute_not_present_in_source():
     agent, _ = make_agent(
         make_output(
             symptoms=[
@@ -236,14 +255,13 @@ def test_rejects_optional_attribute_not_present_in_source():
         )
     )
 
-    with pytest.raises(
-        SymptomGenerationError,
-        match="duration_text",
-    ):
-        agent.execute(
-            make_task(),
-            {"user_message": "Tôi bị nổi mẩn đỏ."},
-        )
+    output = agent.execute(
+        make_task(),
+        {"user_message": "Tôi bị nổi mẩn đỏ."},
+    )
+
+    assert len(output.symptoms) == 1
+    assert output.symptoms[0].duration_text is None
 
 
 @pytest.mark.parametrize(
@@ -396,6 +414,8 @@ def test_agent_runs_through_existing_orchestrator():
         results[0].output,
         SymptomExtractionOutput,
     )
+
+
 def test_no_symptoms_rejects_unnecessary_follow_up_questions():
     agent, provider = make_agent(
         make_output(
@@ -413,6 +433,8 @@ def test_no_symptoms_rejects_unnecessary_follow_up_questions():
         )
 
     assert len(provider.calls) == 1
+
+
 def test_extracts_multiple_symptoms_using_independent_exact_spans():
     message = "Mấy bữa nay tui bị nhức đầu với chóng mặt."
 
@@ -445,6 +467,8 @@ def test_extracts_multiple_symptoms_using_independent_exact_spans():
 
     for symptom in output.symptoms:
         assert symptom.reported_text in message
+
+
 def test_temporal_schema_fields_have_distinct_descriptions():
     agent, _ = make_agent()
 
@@ -467,12 +491,16 @@ def test_system_prompt_distinguishes_onset_and_duration():
 
     prompt = agent._system_prompt
 
-    assert "Onset vs. Duration" in prompt
+    assert "## 5.1 Onset" in prompt
+    assert "## 5.2 Duration" in prompt
+    assert "Do not use an onset phrase as a duration." in prompt
     assert "Never copy the same phrase into both fields." in prompt
     assert (
         "If the message only states an elapsed duration, populate"
         in prompt
     )
+
+
 def test_rejects_normalized_name_as_non_verbatim_reported_text():
     message = (
         "Mấy hôm nay em cứ buồn nôn, "
@@ -530,3 +558,291 @@ def test_accepts_normalized_name_with_verbatim_reported_text():
     assert symptom.reported_text == "ăn gì cũng thấy khó chịu"
     assert symptom.duration_text == "Mấy hôm nay"
     assert symptom.onset_text is None
+
+
+def test_preserves_same_text_at_distinct_source_occurrences():
+    message = (
+        "Hôm qua tôi bị đau đầu. "
+        "Hôm nay tôi lại bị đau đầu."
+    )
+
+    generated = make_output(
+        symptoms=[
+            make_symptom(
+                name="đau đầu",
+                reported_text="đau đầu",
+            ),
+            make_symptom(
+                name="đau đầu",
+                reported_text="đau đầu",
+            ),
+        ]
+    )
+
+    agent, _ = make_agent(generated)
+    output = agent.execute(
+        make_task(),
+        {"user_message": message},
+    )
+
+    assert len(output.symptoms) == 2
+    assert [
+        item.reported_text for item in output.symptoms
+    ] == ["đau đầu", "đau đầu"]
+
+
+def test_removes_duplicate_beyond_source_occurrences(caplog):
+    message = "Tôi bị đau đầu."
+
+    generated = make_output(
+        symptoms=[
+            make_symptom(
+                name="đau đầu",
+                reported_text="đau đầu",
+            ),
+            make_symptom(
+                name="đau đầu",
+                reported_text="đau đầu",
+            ),
+        ]
+    )
+
+    agent, _ = make_agent(generated)
+
+    with caplog.at_level(
+        logging.WARNING,
+        logger="ai_healthcare.agents.symptom",
+    ):
+        output = agent.execute(
+            make_task(),
+            {"user_message": message},
+        )
+
+    assert len(output.symptoms) == 1
+    assert "removed_duplicate_mentions=1" in caplog.text
+    assert output.symptoms[0].name == "đau đầu"
+    assert output.symptoms[0].polarity == "present"
+
+
+def test_preserves_shared_span_with_distinct_names(caplog):
+    message = "Tôi bị đau đầu và chóng mặt."
+    shared_span = "đau đầu và chóng mặt"
+
+    generated = make_output(
+        symptoms=[
+            make_symptom(
+                name="đau đầu",
+                reported_text=shared_span,
+            ),
+            make_symptom(
+                name="chóng mặt",
+                reported_text=shared_span,
+            ),
+        ]
+    )
+
+    agent, _ = make_agent(generated)
+
+    with caplog.at_level(
+        logging.WARNING,
+        logger="ai_healthcare.agents.symptom",
+    ):
+        output = agent.execute(
+            make_task(),
+            {"user_message": message},
+        )
+
+    assert len(output.symptoms) == 2
+    assert "shared_span_multiple_names=1" in caplog.text
+    assert {
+        item.name
+        for item in output.symptoms
+    } == {"đau đầu", "chóng mặt"}
+
+    assert {
+        item.reported_text
+        for item in output.symptoms
+    } == {shared_span}
+
+def test_preserves_conflicting_polarities_and_logs_conflict(caplog):
+    message = "Tôi bị đau đầu."
+
+    generated = make_output(
+        symptoms=[
+            make_symptom(
+                name="đau đầu",
+                reported_text="đau đầu",
+                polarity="present",
+            ),
+            make_symptom(
+                name="đau đầu",
+                reported_text="đau đầu",
+                polarity="present",
+            ),
+            make_symptom(
+                name="đau đầu",
+                reported_text="đau đầu",
+                polarity="absent",
+            ),
+            make_symptom(
+                name="đau đầu",
+                reported_text="đau đầu",
+                polarity="absent",
+            ),
+        ]
+    )
+
+    agent, _ = make_agent(generated)
+
+    with caplog.at_level(
+        logging.WARNING,
+        logger="ai_healthcare.agents.symptom",
+    ):
+        output = agent.execute(
+            make_task(),
+            {"user_message": message},
+        )
+
+    assert len(output.symptoms) == 2
+
+    assert {
+        item.polarity for item in output.symptoms
+    } == {"present", "absent"}
+
+    assert "removed_duplicate_mentions=2" in caplog.text
+    assert "shared_span_multiple_polarities=1" in caplog.text
+
+
+def test_rejects_reported_text_that_is_only_part_of_a_word():
+    message = "Tôi thấy nauseated."
+
+    generated = make_output(
+        symptoms=[
+            make_symptom(
+                name="nausea",
+                reported_text="nausea",
+            )
+        ]
+    )
+
+    agent, _ = make_agent(generated)
+
+    with pytest.raises(
+        SymptomGenerationError,
+        match="part of a source token",
+    ):
+        agent.execute(
+            make_task(),
+            {"user_message": message},
+        )
+
+
+def test_occurrence_count_respects_word_boundaries():
+    message = "Tôi thấy nausea và nauseated."
+
+    generated = make_output(
+        symptoms=[
+            make_symptom(
+                name="nausea",
+                reported_text="nausea",
+            ),
+            make_symptom(
+                name="nausea",
+                reported_text="nausea",
+            ),
+        ]
+    )
+
+    agent, _ = make_agent(generated)
+
+    output = agent.execute(
+        make_task(),
+        {"user_message": message},
+    )
+
+    assert len(output.symptoms) == 1
+    assert output.symptoms[0].reported_text == "nausea"
+    assert output.symptoms[0].name == "nausea"
+
+
+def test_aligns_case_only_reported_text_to_exact_source():
+    message = "Emotions were very flat for the first month or so."
+
+    generated = make_output(
+        symptoms=[
+            make_symptom(
+                name="flat affect",
+                reported_text="emotions were very flat",
+            )
+        ]
+    )
+
+    agent, _ = make_agent(generated)
+
+    output = agent.execute(
+        make_task(),
+        {"user_message": message},
+    )
+
+    assert len(output.symptoms) == 1
+    assert output.symptoms[0].reported_text == (
+        "Emotions were very flat"
+    )
+    assert (
+        output.symptoms[0].reported_text in message
+    )
+
+
+def test_rejects_ambiguous_case_insensitive_source_matches():
+    message = "Pain was mild. Later, pain returned."
+
+    generated = make_output(
+        symptoms=[
+            make_symptom(
+                name="pain",
+                reported_text="PAIN",
+            )
+        ]
+    )
+
+    agent, _ = make_agent(generated)
+
+    with pytest.raises(
+        SymptomGenerationError,
+        match="multiple source surfaces",
+    ):
+        agent.execute(
+            make_task(),
+            {"user_message": message},
+        )
+
+
+def test_rejects_non_contiguous_span_with_omitted_quotes():
+    message = (
+        'The only reason I came off was "noise" '
+        "in my head similar to an electric arc "
+        "from a welding machine."
+    )
+
+    generated = make_output(
+        symptoms=[
+            make_symptom(
+                name="brain zaps",
+                reported_text=(
+                    "noise in my head similar to an electric arc "
+                    "from a welding machine"
+                ),
+            )
+        ]
+    )
+
+    agent, _ = make_agent(generated)
+
+    with pytest.raises(
+        SymptomGenerationError,
+        match="source span",
+    ):
+        agent.execute(
+            make_task(),
+            {"user_message": message},
+        )
