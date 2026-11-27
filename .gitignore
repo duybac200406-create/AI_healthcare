@@ -56,3 +56,8 @@ checkpoints/
 *.egg-info/
 echo "*.zip" >> .gitignore
 git add .gitignore
+# Local training artifacts (large; reproducible from training/conversation_adapter)
+training/hf_cache/
+training/outputs/
+training/conversation_adapter/processed/
+unsloth_compiled_cache/
