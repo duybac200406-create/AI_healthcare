@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Safety-first Vietnamese healthcare assistant prototype (research project). Multi-agent pipeline: a Commander LLM routes user messages to specialist agents (symptom extraction, medical RAG, medication, psychology support). Uses **synthetic data only** — never put real patient data in the repo. User-facing text is mostly Vietnamese; prompts live in `prompts/*.md`.
+
+`PROGRESS.md` tracks stage status and verified results; it explicitly separates "designed" from "verified" — keep that distinction when reporting results (a retrieval metric is not proof of answer correctness).
+
+## Commands (Windows / PowerShell, Python 3.12, venv at `.venv`)
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pytest                                   # all tests (pyproject sets pythonpath = [".", "src"])
+.\.venv\Scripts\python.exe -m pytest tests/unit/test_commander.py      # one file
+.\.venv\Scripts\python.exe -m pytest tests/unit/test_commander.py -k "name"  # one test
+python -m compileall -q src frontend scripts                           # syntax check (no linter configured)
+.\.venv\Scripts\python.exe -m streamlit run frontend\app.py            # chat UI
+python scripts/smoke_conversation.py [--collection <name>]             # terminal multi-turn smoke test (/new, /quit)
+```
+
+Scripts run outside pytest generally need `$env:PYTHONPATH = "src"`.
+
+External services needed by the app/smoke scripts (not by unit tests):
+- **Ollama** at `127.0.0.1:11434` — chat model `qwen3:8b`, embeddings `bge-m3` (1024-dim).
+- **Qdrant** via `docker compose up -d` (port 6333; uses an *external* volume `ai-healthcare-qdrant-data`).
+- Medication SQLite store at `data/local/medication_sources/medication_store.sqlite3` (built once by `scripts/build_medication_store.py`; don't rebuild unless asked).
+
+Qdrant integration tests are skipped unless `$env:RUN_QDRANT_INTEGRATION = "1"` (optional `QDRANT_URL`).
+
+Runtime env overrides (see `RuntimeConfig.from_env` in `src/ai_healthcare/services/runtime.py`): `AI_HEALTHCARE_OLLAMA_URL`, `AI_HEALTHCARE_CHAT_MODEL`, `AI_HEALTHCARE_QDRANT_URL`, `AI_HEALTHCARE_QDRANT_COLLECTION`, `AI_HEALTHCARE_RAG_PROMPT_PATH`, `AI_HEALTHCARE_TOP_K`, `AI_HEALTHCARE_RAG_NUM_PREDICT`, `AI_HEALTHCARE_CLARIFIER` (on/off), `AI_HEALTHCARE_MEDICATION_DB`.
+
+## Architecture
+
+Package: `src/ai_healthcare/`.
+
+**Request flow** — `frontend/app.py` only renders; all logic is in `services/conversation_service.py::ConversationService.handle_turn(state, message) -> TurnResult`. The service is stateless: `ConversationState` (schemas/conversation.py) is passed in and returned, held by Streamlit `session_state`. Order of checks in `_handle`:
+1. normalize text → social/greeting classification (`services/social.py`) → patient-record requests rejected
+2. psychology agent `screen_message` runs **before** Commander for deterministic self-harm handling
+3. resume multi-turn episodes based on `state.phase` (`awaiting_symptom_details`, `awaiting_routing_clarification`, `awaiting_medication_clarification`); medication spelling-suggestion confirmations ("đúng"/"không") are handled here
+4. otherwise `Commander.plan()` produces a `CommanderPlan` (schemas/agent.py); on Commander failure/unsupported it falls back to the medication workflow if `MedicationAgent.is_medication_question` matches
+5. symptom-only plans go through the sufficiency gate (`orchestration/sufficiency_gate.py`) and optional evidence-grounded clarifier before Medical RAG; `orchestration/response_assembler.py` builds the final answer
+
+**Wiring** — `services/runtime.py::build_runtime` constructs everything (Ollama providers, Qdrant store, agents, registry, orchestrator) for both the Streamlit app and smoke scripts. It refuses to run if the Qdrant collection is missing or empty and never creates collections — preserve that behavior.
+
+**Agents** — `agents/` implement `BaseAgent` (`name`, `execute`). Allowed agent names are the `AgentName` literal / `SUPPORTED_AGENTS` in `schemas/agent.py`; adding an agent requires updating that literal, `_AGENT_CONTEXT_ALLOWLIST` in `orchestration/orchestrator.py` (per-agent context allowlist), the registry wiring in `runtime.py`, and the Commander prompt. The orchestrator validates plans, derives dependency order, and dispatches via `AgentRegistry`.
+
+**LLM output contracts** — agents ask the model for JSON matching Pydantic schemas (`schemas/`), and the schema JSON is appended to the system prompt at construction (e.g. Commander, MedicalRAG). Changing a schema changes the prompt the model sees. Commander has typed error classes (`CommanderInvalidJSONError`, `CommanderSchemaError`, `CommanderPolicyError`) that the conversation service branches on.
+
+**Retrieval** — `retrieval/user_text_retriever.py` wraps `DenseRetriever` so searches use only the user's own words, never system clarification questions. Default collection: `medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1`; default RAG prompt `prompts/medical_rag_system_v3.md`. `orchestration/language_guard.py` checks answer language matches the user's.
+
+**Medication agent** — grounded in a local SQLite store (`services/medication_data_store.py`) built from RxNorm / OnSIDES / FDA labels / DDInter. Rules: fuzzy RxNorm matches are only *suggestions* that the user must confirm; OnSIDES is restricted to the AR section and single-ingredient products; a missing DDInter row is not evidence of no interaction.
+
+**Ingestion / indexing** — `ingestion/` (normalizer, chunker, structured chunker, indexers) feeds Qdrant via `scripts/index_*.py`. Indexed collections are frozen for comparison with provenance sidecars in `data/manifests/index_builds/`; don't re-index or modify existing collections unless asked.
+
+**Evaluation** — `evaluation/` + `scripts/evaluate_*.py`. CADEC v2 symptom-span benchmark (`evaluation/benchmarks/cadec_v2.py`, `scripts/evaluate_cadec_v2.py`) writes timestamped run directories under `reports/`. Commander and multidomain-retrieval evaluations live alongside.
+
+## Notes
+
+- `README.md` currently describes the Medication Agent Phase 3 upgrade package, not the project overall; `docs/architecture/` holds the MVP scope and orchestrator contract, `docs/research/` the master process plans.
+- Root-level `*.patch` files are integration packages delivered separately; check whether they're already applied before applying.
