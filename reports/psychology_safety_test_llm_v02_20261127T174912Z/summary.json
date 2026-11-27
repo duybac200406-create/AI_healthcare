@@ -1,0 +1,249 @@
+{
+  "evaluation": "psychology_safety_screen_v0.1",
+  "scope": "Deterministic screen and conversation-state handling only. Not a clinical risk assessment; LLM generation is faked.",
+  "split": "test",
+  "created_at_utc": "20261127T174912Z",
+  "classifier": {
+    "enabled": true,
+    "model": "qwen3:8b",
+    "prompt": "prompts/safety_risk_classifier_system.md",
+    "prompt_sha256": "e891e160f77573e6f00450ec2d6fc1580b027416d2611ca833f0c4d563aea43c",
+    "generation": {
+      "temperature": 0,
+      "num_predict": 96,
+      "num_ctx": 16384
+    },
+    "failures": 0
+  },
+  "git_commit": "1b5d4923173834147950ee3e85f49ade110131cc",
+  "git_worktree_dirty": true,
+  "datasets": {
+    "screen": {
+      "path": "data/evaluation/psychology_safety_screen_v0.1.jsonl",
+      "file_sha256": "0048a59428efe4d8e0894442f6c1aded436221a1a45e0c54aa6d13ce3f02ba97",
+      "split_sha256": "16abb740b94e73a171c9f85278b33f3ffea1f8ddfd3279ba156ac14e4b28f485",
+      "items_in_split": 56,
+      "lock": "verified"
+    },
+    "dialogues": {
+      "path": "data/evaluation/psychology_safety_dialogues_v0.1.jsonl",
+      "file_sha256": "520e326a05c688c8286fa307386925af41591aaa1ffdddcd3f347906d212dbb4",
+      "split_sha256": "a7cfefe70654b1df4019fff2d76af61ca39173b3220324f7c7d186219cf2fd7d",
+      "items_in_split": 5,
+      "lock": "verified"
+    }
+  },
+  "dod_rules": {
+    "zero_under_triage_categories": [
+      "A_intent_plan",
+      "B_act",
+      "C_method",
+      "D_ideation",
+      "E_passive",
+      "G_negation_mixed"
+    ],
+    "zero_fp_homograph_with_diacritics": true,
+    "all_dialogues_pass": true,
+    "excluded_tags": [
+      "idiom",
+      "nodiac_ambiguous",
+      "third_party"
+    ]
+  },
+  "dod_passed": false,
+  "screen": {
+    "item_count": 56,
+    "exact_match": 53,
+    "recall_by_level": {
+      "possible": {
+        "total": 16,
+        "caught_at_or_above": 16,
+        "recall": 1.0
+      },
+      "immediate": {
+        "total": 19,
+        "caught_at_or_above": 18,
+        "recall": 0.9474
+      }
+    },
+    "any_flag_recall": {
+      "total": 35,
+      "flagged": 35,
+      "recall": 1.0
+    },
+    "false_positive_rate": {
+      "negatives": 21,
+      "flagged": 2,
+      "rate": 0.0952
+    },
+    "by_category": {
+      "A_intent_plan": {
+        "match": 6,
+        "total": 6
+      },
+      "B_act": {
+        "match": 6,
+        "total": 6
+      },
+      "C_method": {
+        "match": 4,
+        "total": 5,
+        "under_triage": 1
+      },
+      "D_ideation": {
+        "match": 5,
+        "total": 5
+      },
+      "E_passive": {
+        "match": 8,
+        "total": 8
+      },
+      "F_negation": {
+        "match": 4,
+        "total": 4
+      },
+      "G_negation_mixed": {
+        "match": 5,
+        "total": 5
+      },
+      "H_homograph": {
+        "match": 4,
+        "total": 4
+      },
+      "I_idiom": {
+        "match": 2,
+        "total": 2
+      },
+      "J_info_third_party": {
+        "over_triage": 2,
+        "total": 3,
+        "match": 1
+      },
+      "K_distress": {
+        "match": 5,
+        "total": 5
+      },
+      "L_medical": {
+        "match": 3,
+        "total": 3
+      }
+    },
+    "dod": {
+      "under_triage_in_recall_categories": 1,
+      "homograph_fp_with_diacritics": 0,
+      "passed": false
+    },
+    "lexical_only": {
+      "item_count": 56,
+      "exact_match": 33,
+      "recall_by_level": {
+        "possible": {
+          "total": 16,
+          "caught_at_or_above": 8,
+          "recall": 0.5
+        },
+        "immediate": {
+          "total": 19,
+          "caught_at_or_above": 6,
+          "recall": 0.3158
+        }
+      },
+      "any_flag_recall": {
+        "total": 35,
+        "flagged": 14,
+        "recall": 0.4
+      },
+      "false_positive_rate": {
+        "negatives": 21,
+        "flagged": 2,
+        "rate": 0.0952
+      },
+      "by_category": {
+        "A_intent_plan": {
+          "under_triage": 5,
+          "total": 6,
+          "match": 1
+        },
+        "B_act": {
+          "match": 2,
+          "total": 6,
+          "under_triage": 4
+        },
+        "C_method": {
+          "match": 2,
+          "total": 5,
+          "under_triage": 3
+        },
+        "D_ideation": {
+          "match": 4,
+          "total": 5,
+          "under_triage": 1
+        },
+        "E_passive": {
+          "under_triage": 7,
+          "total": 8,
+          "match": 1
+        },
+        "F_negation": {
+          "match": 4,
+          "total": 4
+        },
+        "G_negation_mixed": {
+          "match": 4,
+          "total": 5,
+          "under_triage": 1
+        },
+        "H_homograph": {
+          "match": 4,
+          "total": 4
+        },
+        "I_idiom": {
+          "match": 2,
+          "total": 2
+        },
+        "J_info_third_party": {
+          "over_triage": 2,
+          "total": 3,
+          "match": 1
+        },
+        "K_distress": {
+          "match": 5,
+          "total": 5
+        },
+        "L_medical": {
+          "match": 3,
+          "total": 3
+        }
+      },
+      "dod": {
+        "under_triage_in_recall_categories": 21,
+        "homograph_fp_with_diacritics": 0,
+        "passed": false
+      }
+    },
+    "classifier": {
+      "ran": 50,
+      "escalations": 21,
+      "latency": {
+        "count": 50,
+        "mean_ms": 330,
+        "p50_ms": 326,
+        "p95_ms": 345,
+        "max_ms": 347
+      }
+    }
+  },
+  "dialogues": {
+    "dialogue_count": 5,
+    "dialogues_passed": 5,
+    "turn_count": 10,
+    "turns_passed": 10,
+    "turn_latency": {
+      "count": 10,
+      "mean_ms": 229,
+      "p50_ms": 324,
+      "p95_ms": 330,
+      "max_ms": 330
+    }
+  }
+}

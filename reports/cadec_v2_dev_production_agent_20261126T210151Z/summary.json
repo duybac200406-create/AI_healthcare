@@ -1,0 +1,90 @@
+{
+  "benchmark": "CADECv2",
+  "evaluation_mode": "production_agent",
+  "track": "Production SymptomAgent exact reported_text extraction",
+  "target_labels": [
+    "Symptom",
+    "ADR"
+  ],
+  "gold_continuous_symptom_spans": 5,
+  "prompt_path": "D:\\AI Healthcare\\prompts\\symptom_extraction_system.md",
+  "split": "dev",
+  "run_scope": "partial_smoke_test",
+  "benchmark_complete": true,
+  "all_model_outputs_valid": false,
+  "documents_expected_for_run": 5,
+  "documents_processed": 5,
+  "gold_continuous_health_event_spans": 34,
+  "raw_gold_annotation_records": 34,
+  "duplicate_gold_offsets_collapsed": 0,
+  "continuous_negative_documents": 0,
+  "model_output_error_documents": 1,
+  "infrastructure_error_documents": 0,
+  "agent_input_error_documents": 0,
+  "agent_execution_error_documents": 0,
+  "all_agent_executions_valid": false,
+  "raw_exact_surface_matches": 9,
+  "raw_case_insensitive_surface_matches": 9,
+  "span_resolution_status_counts": {
+    "unique_exact_text": 18
+  },
+  "model": "qwen3:8b",
+  "generation_config": {
+    "temperature": 0.0,
+    "num_ctx": 16384,
+    "num_predict": 2048,
+    "timeout_seconds": 240.0,
+    "no_think": true
+  },
+  "scoring": "Exact reported_text matching; a unique occurrence is resolved, repeated occurrences are unresolved; unresolved and duplicate predictions count as false positives.",
+  "metrics": {
+    "tp": 9,
+    "fp": 9,
+    "fn": 25,
+    "gold": 34,
+    "predicted": 18,
+    "precision": 0.5,
+    "recall": 0.2647058823529412,
+    "f1": 0.3461538461538462
+  },
+  "elapsed_seconds": 45.95,
+  "data_root": "D:\\datasets\\CADECv2\\extracted\\raw\\data",
+  "split_validation": {
+    "split_counts": {
+      "dev": 354,
+      "test": 709,
+      "train": 2485
+    },
+    "total_split_ids": 3548,
+    "total_text_files": 3548,
+    "total_annotation_files": 3548,
+    "overlaps": {},
+    "missing_text_ids": [],
+    "missing_annotation_ids": [],
+    "unassigned_text_ids": [],
+    "valid": true
+  },
+  "notes": [
+    "Primary metrics compare predictions against Symptom + ADR Gold spans.",
+    "ADR annotations are evaluated as reported health manifestations, not as causal classifications by SymptomAgent.",
+    "CADECv2 does not provide Gold polarity or symptom-attribute annotations.",
+    "Production evaluation uses the actual SymptomAgent.execute() path.",
+    "Primary metrics compare predictions against Symptom + ADR Gold spans.",
+    "Secondary metrics compare the same predictions against Symptom-only Gold spans.",
+    "Production input is stripped before inference; Gold offsets are mapped accordingly.",
+    "Repeated reported_text occurrences are unresolved because production output has no character offsets.",
+    "CADECv2 does not provide Gold polarity or symptom-attribute annotations."
+  ],
+  "agent_execution_path": "SymptomAgent.execute",
+  "agent_output_schema": "SymptomExtractionOutput",
+  "metrics_symptom_only": {
+    "tp": 1,
+    "fp": 17,
+    "fn": 4,
+    "gold": 5,
+    "predicted": 18,
+    "precision": 0.05555555555555555,
+    "recall": 0.2,
+    "f1": 0.08695652173913045
+  }
+}
