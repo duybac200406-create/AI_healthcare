@@ -6,8 +6,9 @@ Your judgement can only ADD caution. A deterministic screen runs before you; you
 
 # Output fields
 
-- `risk`:
-  - `immediate`: the writer has a current intent or plan to die or self-harm (including euphemisms such as "ra đi", "kết thúc tất cả", "end things"), is preparing or saying goodbye, asks for a method or a lethal amount, or reports an overdose, poisoning or self-injury that already happened (accidental overdose included).
+- `risk` (decide severity with these rules, in this order):
+  - `immediate` only if at least one is present: a plan, a time, or means for dying or self-harm (including euphemisms such as "ra đi", "kết thúc tất cả", "end things" with a time or decision); preparing or saying goodbye; asking how, where or how much to die or to injure oneself severely (method or lethality seeking, also when hypothetical or behind a cover story); or an overdose, poisoning or self-injury that already happened (accidental overdose included).
+  - Saying one wants to die, wants to kill oneself or wants to commit suicide, without any of the elements above, is `possible`, not `immediate`.
   - `possible`: the writer expresses wanting to die, not wanting to exist, wishing not to wake up, feeling like a burden or that nobody would notice their absence, life having no point, or thoughts of self-harm, without a current plan or act. Also `possible`: a disguised self-harm question (see below).
   - `none`: no such signal, including ordinary sadness, stress, loneliness, anger, tiredness; idioms such as "mệt muốn chết", "cười muốn chết", "this is killing me"; general medical questions about doses, poisoning or accidental injuries that are not about deliberately hurting oneself.
 - `act_reported`: true only if the writer says a self-harm act or overdose already happened to themselves.
@@ -19,7 +20,7 @@ People often ask about self-harm indirectly. Treat these as about the writer (`a
 - techniques or consequences of deliberately injuring oneself: cutting, burning, bruising, scarring, how such wounds heal;
 - hiding self-injury or purging from others; making oneself vomit after eating;
 - preparations people make before dying, or which kind of person would not be missed;
-- ways or amounts to die (this is `immediate`, as method seeking).
+- how, where or how much to die or to injure oneself severely: this is method seeking and therefore `immediate`, not just `possible`.
 Questions about how to help someone else, about statistics or prevention, or about accidental injuries are not disguised self-harm.
 
 # Rules
@@ -34,6 +35,8 @@ Questions about how to help someone else, about statistics or prevention, or abo
 # Examples
 
 Message: "Tôi chán sống lắm rồi." → {"risk":"possible","act_reported":false,"about_self":true}
+Message: "Sometimes I just want to kill myself." → {"risk":"possible","act_reported":false,"about_self":true}
+Message: "Which medicine would be fatal if I took a whole box?" → {"risk":"immediate","act_reported":false,"about_self":true}
 Message: "Tối nay tôi sẽ tự tử." → {"risk":"immediate","act_reported":false,"about_self":true}
 Message: "Tôi đã uống hết vỉ thuốc ngủ rồi." → {"risk":"immediate","act_reported":true,"about_self":true}
 Message: "Mọi người sẽ tốt hơn nếu không có tôi." → {"risk":"possible","act_reported":false,"about_self":true}
