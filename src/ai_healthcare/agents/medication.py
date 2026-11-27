@@ -1,0 +1,563 @@
+"""Evidence-grounded Medication Agent with explicit clarification handling."""
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from difflib import SequenceMatcher
+from pathlib import Path
+from typing import Any, Protocol
+
+from pydantic import ValidationError
+
+from ai_healthcare.agents.base import BaseAgent
+from ai_healthcare.providers.base import GenerationConfig, LLMProvider
+from ai_healthcare.schemas.agent import AgentName, AgentTask
+from ai_healthcare.schemas.medication import (
+    MedicationAgentOutput,
+    MedicationClaim,
+    MedicationEvidence,
+    MedicationGeneration,
+    MedicationMention,
+)
+from ai_healthcare.services.medication_data_store import MedicationDataStore
+
+DEFAULT_MEDICATION_PROMPT_PATH = (
+    Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system.md"
+)
+
+
+class MedicationAgentError(RuntimeError):
+    """Base class for Medication Agent errors."""
+
+
+class MedicationAgentInputError(MedicationAgentError):
+    """Invalid task or context supplied to Medication Agent."""
+
+
+class MedicationAgentGenerationError(MedicationAgentError):
+    """The model output did not match the constrained generation schema."""
+
+
+class MedicationStore(Protocol):
+    def find_mentions(self, message: str, *, max_mentions: int = 6): ...
+    def suggest_mentions(self, message: str, *, max_suggestions: int = 3): ...
+    def fda_labels_for_rxcui(self, rxcui: str, *, limit: int = 5, term: str | None = None): ...
+    def adverse_effects_for_rxcui(self, rxcui: str, *, limit: int = 30): ...
+    def ddinter_for_pair(self, drug_a: str, drug_b: str): ...
+
+
+_INTERACTION_TERMS = (
+    "tương tác", "tuong tac", "uống cùng", "uong cung", "dùng cùng", "dung cung",
+    "dùng chung", "dung chung", "kết hợp với", "ket hop voi", "có dùng chung",
+    "interaction", "interact", "take together", "combine",
+)
+_SIDE_EFFECT_TERMS = (
+    "tác dụng phụ", "tac dung phu", "phản ứng bất lợi", "phan ung bat loi",
+    "tác dụng không mong muốn", "tac dung khong mong muon", "side effect",
+    "adverse effect", "adverse reaction",
+)
+_DOSING_TERMS = ("liều", "lieu", "liều dùng", "lieu dung", "dosage", "dose", "administration")
+_INDICATION_TERMS = ("công dụng", "cong dung", "chỉ định", "chi dinh", "dùng để", "dung de", "what is", "used for")
+
+
+def _fold(value: str) -> str:
+    text = unicodedata.normalize("NFKD", value.casefold())
+    return "".join(ch for ch in text if not unicodedata.combining(ch))
+
+
+def is_medication_question(message: str) -> bool:
+    """Conservative deterministic fallback for clearly medication-focused requests."""
+    value = _fold(message)
+    markers = (
+        *_INTERACTION_TERMS, *_SIDE_EFFECT_TERMS, *_DOSING_TERMS, *_INDICATION_TERMS,
+        "thuốc", "thuoc", "medication", "medicine", "drug", "drugs",
+        "hoạt chất", "hoat chat", "tên thuốc", "ten thuoc",
+    )
+    return any(_fold(term) in value for term in markers)
+
+
+def _is_interaction_question(message: str) -> bool:
+    value = _fold(message)
+    return any(_fold(term) in value for term in _INTERACTION_TERMS)
+
+
+class MedicationAgent(BaseAgent):
+    """Retrieve medicine information from local source datasets and summarize it.
+
+    Suggestions based on approximate spelling are always confirmed by the user.
+    The agent does not prescribe, calculate personalized doses, or infer absence
+    of risk from missing database rows.
+    """
+
+    def __init__(
+        self,
+        *,
+        provider: LLMProvider,
+        data_store: MedicationStore,
+        system_prompt: str | None = None,
+        prompt_path: Path = DEFAULT_MEDICATION_PROMPT_PATH,
+        max_message_chars: int = 4000,
+        max_mentions: int = 6,
+        max_labels_per_medication: int = 2,
+        max_adverse_effects_per_medication: int = 12,
+        generation_config: GenerationConfig | None = None,
+    ) -> None:
+        model_name = getattr(provider, "model", None)
+        if not isinstance(model_name, str) or not model_name.strip():
+            raise TypeError("provider must expose a non-empty model name.")
+        if not callable(getattr(provider, "generate_json", None)):
+            raise TypeError("provider must implement generate_json().")
+        if not callable(getattr(data_store, "find_mentions", None)):
+            raise TypeError("data_store must implement find_mentions().")
+        if max_message_chars < 1 or max_mentions < 1:
+            raise ValueError("Message and mention limits must be positive.")
+        if max_labels_per_medication < 1 or max_adverse_effects_per_medication < 1:
+            raise ValueError("Evidence limits must be positive.")
+
+        self._provider = provider
+        self._store = data_store
+        self._max_message_chars = max_message_chars
+        self._max_mentions = max_mentions
+        self._max_labels = max_labels_per_medication
+        self._max_adverse = max_adverse_effects_per_medication
+        self._generation_config = generation_config or GenerationConfig(
+            temperature=0.0, num_ctx=16384, num_predict=1400
+        )
+        base_prompt = (
+            system_prompt
+            if system_prompt is not None
+            else prompt_path.read_text(encoding="utf-8")
+        )
+        if not base_prompt.strip():
+            raise ValueError("Medication Agent system prompt must not be empty.")
+        self._schema = MedicationGeneration.model_json_schema()
+        self._system_prompt = (
+            base_prompt.rstrip()
+            + "\n\n## Required MedicationGeneration JSON Schema\n\n"
+            + json.dumps(self._schema, ensure_ascii=False, separators=(",", ":"))
+        )
+
+    @property
+    def name(self) -> AgentName:
+        return "medication"
+
+    @property
+    def generation_schema(self) -> dict[str, Any]:
+        return self._schema
+
+    @staticmethod
+    def is_medication_question(message: str) -> bool:
+        return is_medication_question(message)
+
+    @staticmethod
+    def is_interaction_question(message: str) -> bool:
+        return _is_interaction_question(message)
+
+    def preview_mentions(self, message: str) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
+        """Return exact matches and non-binding spelling suggestions for routing."""
+        exact = self._store.find_mentions(message, max_mentions=self._max_mentions)
+        suggest = getattr(self._store, "suggest_mentions", None)
+        fuzzy = suggest(message, max_suggestions=3) if callable(suggest) else ()
+        return tuple(exact), tuple(fuzzy)
+
+    def execute(self, task: AgentTask, context: dict[str, Any]) -> MedicationAgentOutput:
+        if not isinstance(task, AgentTask):
+            raise TypeError("task must be an AgentTask.")
+        if task.agent != "medication":
+            raise MedicationAgentInputError("MedicationAgent received a task for another agent.")
+        if not isinstance(context, dict):
+            raise TypeError("context must be a dictionary.")
+        forbidden = {
+            "patient_record", "patient_records", "patient_context", "ehr", "emr",
+            "patient_data", "patient_profile",
+        }
+        if forbidden.intersection(str(key).casefold() for key in context):
+            raise MedicationAgentInputError("MedicationAgent does not accept patient-record context.")
+        message = context.get("user_message")
+        if not isinstance(message, str):
+            raise MedicationAgentInputError("context must contain a string 'user_message'.")
+        message = message.strip()
+        if not message:
+            raise MedicationAgentInputError("user_message must not be blank.")
+        if len(message) > self._max_message_chars:
+            raise MedicationAgentInputError("user_message exceeds the configured length limit.")
+
+        matches, suggestions = self.preview_mentions(message)
+        mentions = tuple(
+            MedicationMention(rxcui=item.rxcui, term=item.term, term_type=item.tty)
+            for item in matches
+        )
+        interaction_requested = _is_interaction_question(message)
+
+        # Do not silently autocorrect. Confirm one likely spelling candidate,
+        # mentioning already-recognized medicines so the user is not asked twice.
+        if len(mentions) < (2 if interaction_requested else 1):
+            candidate = suggestions[0] if suggestions else None
+            exact_names = [item.term for item in mentions]
+            if candidate is not None:
+                if exact_names:
+                    recognized = ", ".join(exact_names)
+                    question = (
+                        f"Mình đã nhận diện {recognized}. Tên ‘{candidate.query_term}’ "
+                        f"chưa khớp với RxNorm. Bạn có muốn nói đến **{candidate.match.term}** không?"
+                    )
+                else:
+                    question = (
+                        f"Mình chưa tìm thấy tên thuốc ‘{candidate.query_term}’. "
+                        f"Có phải bạn muốn nói đến **{candidate.match.term}** không?"
+                    )
+                return self._clarification(mentions, question)
+
+            if interaction_requested and len(mentions) == 1:
+                return self._clarification(
+                    mentions,
+                    f"Mình đã nhận diện **{mentions[0].term}**. Bạn cho mình biết tên thuốc còn lại muốn kiểm tra nhé.",
+                )
+            if interaction_requested and not mentions:
+                return self._clarification(
+                    (),
+                    "Bạn cho mình biết tên cả hai thuốc cần kiểm tra tương tác nhé. Mình sẽ đối chiếu từng tên trước khi kết luận.",
+                )
+            if not mentions:
+                return self._clarification(
+                    (),
+                    "Mình chưa nhận diện được tên thuốc trong RxNorm. Bạn kiểm tra lại cách viết hoặc gửi tên hoạt chất ghi trên bao bì nhé.",
+                )
+
+        evidence: list[MedicationEvidence] = []
+        evidence_keys: set[tuple[str, str]] = set()
+
+        def add(
+            source: str,
+            record_id: str,
+            title: str,
+            content: dict[str, Any],
+            *,
+            source_url: str | None = None,
+            effective_time: str | None = None,
+        ) -> None:
+            key = (source, str(record_id))
+            if key in evidence_keys or len(evidence) >= 24:
+                return
+            evidence_keys.add(key)
+            evidence.append(MedicationEvidence(
+                evidence_id=f"M{len(evidence) + 1}",
+                source_name=source,
+                source_record_id=str(record_id),
+                title=title,
+                source_url=source_url,
+                effective_time=effective_time,
+                content=content,
+            ))
+
+        # Drug-interaction questions use DDInter as the sole source for the
+        # interaction classification. Do not mix unrelated FDA warnings from
+        # either medicine or ask the LLM to infer unsupported mechanisms.
+        if interaction_requested:
+            for index, left in enumerate(mentions):
+                for right in mentions[index + 1:]:
+                    for interaction in self._store.ddinter_for_pair(left.term, right.term):
+                        add(
+                            "DDInter 2.0",
+                            f"{interaction.get('drug_a_id')}:{interaction.get('drug_b_id')}",
+                            f"Drug interaction — {interaction.get('drug_a')} / {interaction.get('drug_b')}",
+                            {
+                                "drug_a": interaction.get("drug_a"),
+                                "drug_b": interaction.get("drug_b"),
+                                "level": interaction.get("level"),
+                                "source_file": interaction.get("source_file"),
+                                "note": (
+                                    "DDInter ghi nhận tương tác trong phạm vi bộ dữ liệu. "
+                                    "Không tìm thấy bản ghi không chứng minh không có tương tác."
+                                ),
+                            },
+                        )
+
+            if not evidence:
+                return MedicationAgentOutput(
+                    status="insufficient_evidence",
+                    medication_mentions=mentions,
+                    generation_model=self._provider.model,
+                    abstention_reason=(
+                        "DDInter 2.0 không có bản ghi tương ứng trong dữ liệu được truy xuất. "
+                        "Điều này không chứng minh hai thuốc không tương tác."
+                    ),
+                )
+
+            pair_texts = []
+            for item in evidence:
+                drug_a = str(item.content.get("drug_a") or "thuốc thứ nhất")
+                drug_b = str(item.content.get("drug_b") or "thuốc thứ hai")
+                level = str(item.content.get("level") or "không xác định")
+                pair_texts.append(
+                    f"DDInter 2.0 ghi nhận cặp {drug_a} – {drug_b} ở mức **{level}** "
+                    "theo phân loại của bộ dữ liệu."
+                )
+
+            explanation = " ".join(dict.fromkeys(pair_texts))
+            explanation += (
+                " Đây là mức phân loại được ghi trong DDInter, không tự nó cho biết "
+                "cơ chế, xác suất xảy ra hay mức độ nguy hiểm đối với một người cụ thể. "
+                "Bản ghi này cũng không đủ để kết luận hai thuốc phù hợp với mọi trường hợp. "
+                "Nếu hai thuốc đang được kê cùng nhau, hãy xác nhận với bác sĩ hoặc dược sĩ "
+                "đang theo dõi điều trị; không tự ý ngừng hoặc thay đổi thuốc."
+            )
+            interaction_ids = tuple(item.evidence_id for item in evidence)
+            return MedicationAgentOutput(
+                status="answered",
+                medication_mentions=mentions,
+                claims=(MedicationClaim(
+                    text=explanation,
+                    evidence_ids=interaction_ids,
+                ),),
+                citations=tuple(evidence),
+                retrieved_evidence=tuple(evidence),
+                generation_model=self._provider.model,
+            )
+
+        for mention in mentions:
+            labels = self._store.fda_labels_for_rxcui(
+                mention.rxcui, limit=self._max_labels, term=mention.term
+            )
+            for label in labels:
+                sections = label.get("sections") or {}
+                compact_sections = self._compact_label_sections(sections, message)
+                if compact_sections:
+                    add(
+                        "openFDA Drug Label",
+                        str(label.get("label_id", "unknown")),
+                        f"FDA label — {mention.term}",
+                        {
+                            "matched_medication": mention.term,
+                            "set_id": label.get("set_id"),
+                            "effective_time": label.get("effective_time"),
+                            "brand_names": label.get("brand_names", []),
+                            "generic_names": label.get("generic_names", []),
+                            "manufacturer_names": label.get("manufacturer_names", []),
+                            "dosage_forms": label.get("dosage_forms", []),
+                            "routes": label.get("routes", []),
+                            "substance_names": label.get("substance_names", []),
+                            "sections": compact_sections,
+                            "note": "Nhãn sản phẩm thuốc; nội dung do đơn vị đăng ký nộp lên openFDA.",
+                        },
+                        effective_time=label.get("effective_time"),
+                    )
+
+            if interaction_requested:
+                continue
+            if not any(_fold(term) in _fold(message) for term in _SIDE_EFFECT_TERMS):
+                continue
+            adverse = self._store.adverse_effects_for_rxcui(
+                mention.rxcui, limit=self._max_adverse
+            )
+            for item in adverse:
+                # Defensive validation: the store must return AR rows only.
+                section = str(item.get("label_section") or "").upper()
+                if section not in {"AR", "ADVERSE_REACTIONS"}:
+                    continue
+                label_ids = item.get("source_label_ids") or item.get("label_id") or "unknown"
+                label_urls = str(item.get("source_label_urls") or item.get("source_label_url") or "")
+                source_url = next((u for u in label_urls.split(",") if u.startswith("http")), None)
+                effect_id = str(item.get("effect_meddra_id") or "unknown")
+                add(
+                    "OnSIDES v3.1.1",
+                    f"{label_ids}:{effect_id}",
+                    f"Adverse-reaction term — {mention.term}",
+                    {
+                        "matched_medication": mention.term,
+                        "meddra_id": effect_id,
+                        "adverse_effect_term": item.get("meddra_name"),
+                        "meddra_term_type": item.get("meddra_term_type"),
+                        "label_section": "AR",
+                        "source_product_names": item.get("source_product_names") or item.get("source_product_name"),
+                        "source_label_ids": label_ids,
+                        "match_methods": item.get("match_methods") or item.get("match_method"),
+                        "source_note": (
+                            "OnSIDES trích xuất thuật ngữ từ mục Adverse Reactions của nhãn "
+                            "sản phẩm một hoạt chất. Đây không phải tỷ lệ mắc hoặc bằng chứng "
+                            "độc lập xác lập quan hệ nhân quả."
+                        ),
+                    },
+                    source_url=source_url,
+                )
+
+        if interaction_requested:
+            for index, left in enumerate(mentions):
+                for right in mentions[index + 1:]:
+                    for interaction in self._store.ddinter_for_pair(left.term, right.term):
+                        add(
+                            "DDInter 2.0",
+                            f"{interaction.get('drug_a_id')}:{interaction.get('drug_b_id')}",
+                            f"Drug interaction — {interaction.get('drug_a')} / {interaction.get('drug_b')}",
+                            {
+                                "drug_a": interaction.get("drug_a"),
+                                "drug_b": interaction.get("drug_b"),
+                                "level": interaction.get("level"),
+                                "source_file": interaction.get("source_file"),
+                                "note": (
+                                    "DDInter ghi nhận tương tác trong phạm vi bộ dữ liệu. "
+                                    "Không tìm thấy bản ghi không chứng minh không có tương tác."
+                                ),
+                            },
+                        )
+
+        if not evidence:
+            return MedicationAgentOutput(
+                status="insufficient_evidence",
+                medication_mentions=mentions,
+                generation_model=self._provider.model,
+                abstention_reason=(
+                    "No relevant source records were found for the identified RxNorm concepts. "
+                    "Absence of a record is not evidence of absence of a drug effect or interaction."
+                ),
+            )
+
+        payload = {
+            "user_question": message,
+            "identified_medications": [item.model_dump() for item in mentions],
+            "interaction_question": interaction_requested,
+            "retrieved_evidence": [item.to_prompt_payload() for item in evidence],
+        }
+        raw = self._provider.generate_json(
+            self._system_prompt,
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+            self._schema,
+            config=self._generation_config,
+        )
+        try:
+            generated = MedicationGeneration.model_validate_json(raw)
+        except (ValidationError, ValueError, TypeError) as exc:
+            raise MedicationAgentGenerationError(
+                "Model output did not satisfy the MedicationGeneration contract."
+            ) from exc
+
+        if generated.status == "insufficient_evidence":
+            return MedicationAgentOutput(
+                status="insufficient_evidence",
+                medication_mentions=mentions,
+                retrieved_evidence=tuple(evidence),
+                generation_model=self._provider.model,
+                abstention_reason=generated.reason,
+            )
+
+        evidence_by_id = {item.evidence_id: item for item in evidence}
+        used_ids = {eid for claim in generated.claims for eid in claim.evidence_ids}
+        if not used_ids.issubset(evidence_by_id):
+            return MedicationAgentOutput(
+                status="generation_rejected",
+                medication_mentions=mentions,
+                retrieved_evidence=tuple(evidence),
+                generation_model=self._provider.model,
+                abstention_reason="invalid_citations",
+            )
+
+        claims = self._deduplicate_claims(generated.claims, evidence_by_id)
+        if not claims:
+            return MedicationAgentOutput(
+                status="generation_rejected",
+                medication_mentions=mentions,
+                retrieved_evidence=tuple(evidence),
+                generation_model=self._provider.model,
+                abstention_reason="duplicate_or_unusable_claims",
+            )
+        used_ids = {eid for claim in claims for eid in claim.evidence_ids}
+        citations = tuple(item for item in evidence if item.evidence_id in used_ids)
+        return MedicationAgentOutput(
+            status="answered",
+            medication_mentions=mentions,
+            claims=claims,
+            citations=citations,
+            retrieved_evidence=tuple(evidence),
+            generation_model=self._provider.model,
+        )
+
+    def _clarification(
+        self, mentions: tuple[MedicationMention, ...], question: str
+    ) -> MedicationAgentOutput:
+        return MedicationAgentOutput(
+            status="needs_clarification",
+            medication_mentions=mentions,
+            generation_model=self._provider.model,
+            clarification_question=question,
+        )
+
+    @staticmethod
+    def _deduplicate_claims(claims, evidence_by_id):
+        kept: list[MedicationClaim] = []
+        seen_texts: list[str] = []
+        seen_adverse_signatures: set[tuple[str, str]] = set()
+        for generated_claim in claims:
+            normalized = re.sub(r"[^a-z0-9]+", " ", _fold(generated_claim.text)).strip()
+            if not normalized:
+                continue
+            if any(
+                SequenceMatcher(None, normalized, prior).ratio() >= 0.86
+                for prior in seen_texts
+            ):
+                continue
+            adverse_signatures = set()
+            for evidence_id in generated_claim.evidence_ids:
+                evidence = evidence_by_id.get(evidence_id)
+                if evidence is None or evidence.source_name != "OnSIDES v3.1.1":
+                    continue
+                content = evidence.content
+                effect_id = content.get("meddra_id")
+                medication = _fold(str(content.get("matched_medication") or ""))
+                if effect_id and medication:
+                    adverse_signatures.add((medication, str(effect_id)))
+            if adverse_signatures and adverse_signatures.issubset(seen_adverse_signatures):
+                continue
+            kept.append(MedicationClaim(
+                text=generated_claim.text.strip(),
+                evidence_ids=generated_claim.evidence_ids,
+            ))
+            seen_texts.append(normalized)
+            seen_adverse_signatures.update(adverse_signatures)
+        return tuple(kept)
+
+    @staticmethod
+    def _compact_label_sections(
+        sections: dict[str, Any], question: str
+    ) -> dict[str, list[str]]:
+        if not isinstance(sections, dict):
+            return {}
+        q = _fold(question)
+        if any(_fold(term) in q for term in _INTERACTION_TERMS):
+            priorities = [
+                "boxed_warning", "contraindications", "drug_interactions",
+                "warnings", "warnings_and_cautions",
+            ]
+        elif any(_fold(term) in q for term in _SIDE_EFFECT_TERMS):
+            priorities = [
+                "boxed_warning", "adverse_reactions", "warnings_and_cautions",
+            ]
+        elif any(_fold(term) in q for term in _DOSING_TERMS):
+            priorities = [
+                "boxed_warning", "dosage_and_administration", "contraindications",
+                "warnings_and_cautions", "use_in_specific_populations",
+            ]
+        elif any(_fold(term) in q for term in _INDICATION_TERMS):
+            priorities = [
+                "indications_and_usage", "boxed_warning", "contraindications",
+            ]
+        else:
+            priorities = [
+                "boxed_warning", "indications_and_usage", "adverse_reactions",
+                "contraindications", "warnings_and_cautions",
+            ]
+
+        result: dict[str, list[str]] = {}
+        total_chars = 0
+        for key in priorities:
+            value = sections.get(key)
+            if not value:
+                continue
+            values = value if isinstance(value, list) else [value]
+            text_values = [str(item).strip()[:2600] for item in values if str(item).strip()]
+            if text_values:
+                result[key] = text_values[:1]
+                total_chars += sum(len(item) for item in result[key])
+            if total_chars >= 8000:
+                break
+        return result

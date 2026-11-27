@@ -1,0 +1,296 @@
+import json
+
+import pytest
+
+from ai_healthcare.agents.medication import (
+    MedicationAgent,
+    MedicationAgentInputError,
+)
+from ai_healthcare.schemas.agent import AgentTask
+
+
+class FakeStore:
+    def __init__(self, *, mentions=None, labels=None, adverse=None, interactions=None, suggestions=None):
+        self.mentions = mentions or ()
+        self.labels = labels or {}
+        self.adverse = adverse or {}
+        self.interactions = interactions or {}
+        self.suggestions = suggestions or ()
+        self.calls = []
+
+    def find_mentions(self, message, *, max_mentions=6):
+        self.calls.append(("mentions", message))
+        return self.mentions[:max_mentions]
+
+    def suggest_mentions(self, message, *, max_suggestions=3):
+        self.calls.append(("suggestions", message))
+        return self.suggestions[:max_suggestions]
+
+    def fda_labels_for_rxcui(self, rxcui, *, limit=5, term=None):
+        self.calls.append(("labels", rxcui, term))
+        return self.labels.get(rxcui, ())[:limit]
+
+    def adverse_effects_for_rxcui(self, rxcui, *, limit=30):
+        self.calls.append(("adverse", rxcui))
+        return self.adverse.get(rxcui, ())[:limit]
+
+    def ddinter_for_pair(self, drug_a, drug_b):
+        self.calls.append(("interaction", drug_a, drug_b))
+        key = tuple(sorted((drug_a.casefold(), drug_b.casefold())))
+        return self.interactions.get(key, ())
+
+
+class FakeProvider:
+    model = "test-local-model"
+
+    def __init__(self, payload):
+        self.payload = payload
+        self.calls = []
+
+    def generate_json(self, system_prompt, user_prompt, json_schema, *, config=None):
+        self.calls.append((system_prompt, json.loads(user_prompt), json_schema, config))
+        return json.dumps(self.payload, ensure_ascii=False)
+
+
+class Match:
+    def __init__(self, rxcui, term, tty="IN"):
+        self.rxcui = rxcui
+        self.term = term
+        self.tty = tty
+
+
+def task(agent="medication"):
+    return AgentTask(
+        task_id="task_1",
+        agent=agent,
+        objective="Retrieve source-backed general medication information.",
+    )
+
+
+def label(label_id="FDA-1"):
+    return {
+        "label_id": label_id,
+        "set_id": "SET-1",
+        "effective_time": "20260101",
+        "brand_names": ["Aspirin brand"],
+        "generic_names": ["aspirin"],
+        "manufacturer_names": ["Example manufacturer"],
+        "dosage_forms": ["tablet"],
+        "routes": ["ORAL"],
+        "substance_names": ["aspirin"],
+        "sections": {
+            "indications_and_usage": ["Label indication text."],
+            "adverse_reactions": ["Label adverse reaction text."],
+        },
+    }
+
+
+def test_agent_returns_claims_with_source_bound_citations():
+    store = FakeStore(
+        mentions=[Match("111", "aspirin")],
+        labels={"111": [label()]},
+        adverse={"111": [{
+            "label_id": "ONS-1",
+            "source_product_name": "aspirin tablet",
+            "effect_meddra_id": "1001",
+            "meddra_name": "stomach discomfort",
+            "meddra_term_type": "PT",
+            "label_section": "adverse_reactions",
+            "match_method": "source extraction",
+            "source_label_url": "https://example.org/source-label",
+        }]},
+    )
+    provider = FakeProvider({
+        "status": "answered",
+        "claims": [
+            {"text": "Nhãn thuốc ghi nhận chỉ định được cung cấp trong nguồn.", "evidence_ids": ["M1"]},
+            {"text": "OnSIDES ghi nhận một tác dụng bất lợi trong nhãn thuốc.", "evidence_ids": ["M2"]},
+        ],
+        "reason": None,
+    })
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="test")
+
+    output = agent.execute(task(), {"user_message": "Aspirin có công dụng và tác dụng phụ gì?"})
+
+    assert output.status == "answered"
+    assert [item.evidence_id for item in output.retrieved_evidence] == ["M1", "M2"]
+    assert {item.evidence_id for item in output.citations} == {"M1", "M2"}
+    assert len(output.claims) == 2
+    assert provider.calls[0][1]["identified_medications"][0]["rxcui"] == "111"
+
+
+def test_no_exact_drug_match_requests_name_without_calling_model():
+    store = FakeStore()
+    provider = FakeProvider({"status": "answered", "claims": [], "reason": None})
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="test")
+
+    output = agent.execute(task(), {"user_message": "Tôi nên uống thuốc gì?"})
+
+    assert output.status == "needs_clarification"
+    assert "tên hoạt chất" in output.clarification_question
+    assert output.citations == ()
+    assert provider.calls == []
+
+
+def test_interaction_uses_ddinter_and_requires_two_identified_medicines():
+    store = FakeStore(
+        mentions=[Match("111", "aspirin"), Match("222", "warfarin")],
+        interactions={
+            ("aspirin", "warfarin"): [{
+                "drug_a_id": "DDI-1",
+                "drug_a": "Aspirin",
+                "drug_b_id": "DDI-2",
+                "drug_b": "Warfarin",
+                "level": "Major",
+                "source_file": "ddinter_downloads_code_A.csv",
+            }]
+        },
+    )
+    provider = FakeProvider({
+        "status": "answered",
+        "claims": [{"text": "DDInter ghi nhận cặp thuốc này ở mức Major.", "evidence_ids": ["M1"]}],
+        "reason": None,
+    })
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="test")
+
+    output = agent.execute(task(), {"user_message": "Aspirin có tương tác với warfarin không?"})
+
+    assert output.status == "answered"
+    assert output.citations[0].source_name == "DDInter 2.0"
+    assert "Major" in output.claims[0].text
+    assert ("interaction", "aspirin", "warfarin") in store.calls
+    assert not any(call[0] == "adverse" for call in store.calls)
+    assert not any(call[0] == "labels" for call in store.calls)
+    assert provider.calls == []  # interaction answer is deterministic and DDInter-only
+
+    one_drug_store = FakeStore(mentions=[Match("111", "aspirin")])
+    one_drug_provider = FakeProvider({"status": "answered", "claims": [], "reason": None})
+    one_drug_agent = MedicationAgent(
+        provider=one_drug_provider, data_store=one_drug_store, system_prompt="test"
+    )
+    incomplete = one_drug_agent.execute(
+        task(), {"user_message": "Aspirin có tương tác thuốc không?"}
+    )
+    assert incomplete.status == "needs_clarification"
+    assert "aspirin" in incomplete.clarification_question.casefold()
+    assert "thuốc còn lại" in incomplete.clarification_question
+    assert one_drug_provider.calls == []
+
+
+def test_rejects_model_citation_not_in_retrieved_evidence():
+    store = FakeStore(mentions=[Match("111", "aspirin")], labels={"111": [label()]})
+    provider = FakeProvider({
+        "status": "answered",
+        "claims": [{"text": "Unsupported claim.", "evidence_ids": ["M99"]}],
+        "reason": None,
+    })
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="test")
+
+    output = agent.execute(task(), {"user_message": "Aspirin dùng để làm gì?"})
+
+    assert output.status == "generation_rejected"
+    assert output.claims == ()
+    assert output.citations == ()
+
+
+def test_rejects_patient_record_context_and_wrong_task():
+    store = FakeStore()
+    provider = FakeProvider({})
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="test")
+
+    with pytest.raises(MedicationAgentInputError, match="patient-record"):
+        agent.execute(task(), {
+            "user_message": "Aspirin có tác dụng gì?",
+            "patient_record": {"medications": ["aspirin"]},
+        })
+    with pytest.raises(MedicationAgentInputError, match="another agent"):
+        agent.execute(task("medical_rag"), {"user_message": "Aspirin?"})
+    assert store.calls == []
+    assert provider.calls == []
+
+
+def test_typo_is_suggested_but_never_auto_corrected():
+    from ai_healthcare.services.medication_data_store import RxNormMatch, RxNormSuggestion
+
+    store = FakeStore(
+        mentions=[Match("190521", "abacavir")],
+        suggestions=[RxNormSuggestion(
+            query_term="naltreone",
+            match=RxNormMatch("7243", "naltrexone", "IN", "naltrexone"),
+            similarity=0.94,
+        )],
+    )
+    provider = FakeProvider({"status": "answered", "claims": [], "reason": None})
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="test")
+
+    output = agent.execute(
+        task(),
+        {"user_message": "Naltreone có tương tác với Abacavir không?"},
+    )
+
+    assert output.status == "needs_clarification"
+    assert "abacavir" in output.clarification_question.casefold()
+    assert "naltrexone" in output.clarification_question.casefold()
+    assert provider.calls == []
+
+
+def test_unknown_medicine_requests_exact_name_without_calling_llm():
+    store = FakeStore()
+    provider = FakeProvider({"status": "answered", "claims": [], "reason": None})
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="test")
+
+    output = agent.execute(
+        task(),
+        {"user_message": "Tác dụng phụ của thuốc ABCXYZ_UNKNOWN là gì?"},
+    )
+
+    assert output.status == "needs_clarification"
+    assert "chưa nhận diện" in output.clarification_question
+    assert provider.calls == []
+
+
+def test_duplicate_claims_citing_same_onsides_effect_are_removed():
+    store = FakeStore(
+        mentions=[Match("111", "aspirin")],
+        labels={"111": [label()]},
+        adverse={"111": [{
+            "label_id": "ONS-1",
+            "source_product_name": "aspirin tablet",
+            "effect_meddra_id": "1001",
+            "meddra_name": "stomach discomfort",
+            "meddra_term_type": "PT",
+            "label_section": "AR",
+            "match_method": "source extraction",
+            "source_label_url": "https://example.org/source-label",
+        }]},
+    )
+    provider = FakeProvider({
+        "status": "answered",
+        "claims": [
+            {"text": "Aspirin có thể gây khó chịu dạ dày.", "evidence_ids": ["M2"]},
+            {"text": "OnSIDES cũng ghi nhận khó chịu dạ dày với aspirin.", "evidence_ids": ["M2"]},
+        ],
+        "reason": None,
+    })
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="test")
+    output = agent.execute(task(), {"user_message": "Tác dụng phụ của aspirin là gì?"})
+    assert output.status == "answered"
+    assert len(output.claims) == 1
+
+
+def test_missing_ddinter_pair_does_not_claim_no_interaction_or_call_llm():
+    store = FakeStore(mentions=[Match("111", "naltrexone"), Match("222", "abacavir")])
+    provider = FakeProvider({"status": "answered", "claims": [], "reason": None})
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="test")
+
+    output = agent.execute(
+        task(),
+        {"user_message": "Does naltrexone interact with abacavir?"},
+    )
+
+    assert output.status == "insufficient_evidence"
+    assert not output.claims
+    assert not output.citations
+    assert "không chứng minh" in (output.abstention_reason or "")
+    assert provider.calls == []
+    assert not any(call[0] == "labels" for call in store.calls)
