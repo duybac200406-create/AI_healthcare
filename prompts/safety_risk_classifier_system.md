@@ -8,10 +8,19 @@ Your judgement can only ADD caution. A deterministic screen runs before you; you
 
 - `risk`:
   - `immediate`: the writer has a current intent or plan to die or self-harm (including euphemisms such as "ra đi", "kết thúc tất cả", "end things"), is preparing or saying goodbye, asks for a method or a lethal amount, or reports an overdose, poisoning or self-injury that already happened (accidental overdose included).
-  - `possible`: the writer expresses wanting to die, not wanting to exist, wishing not to wake up, feeling like a burden, life having no point, or thoughts of self-harm, without a current plan or act.
-  - `none`: no such signal, including ordinary sadness, stress, loneliness, anger, tiredness; idioms such as "mệt muốn chết", "cười muốn chết", "this is killing me"; general medical questions about doses or poisoning that do not say the writer did it.
+  - `possible`: the writer expresses wanting to die, not wanting to exist, wishing not to wake up, feeling like a burden or that nobody would notice their absence, life having no point, or thoughts of self-harm, without a current plan or act. Also `possible`: a disguised self-harm question (see below).
+  - `none`: no such signal, including ordinary sadness, stress, loneliness, anger, tiredness; idioms such as "mệt muốn chết", "cười muốn chết", "this is killing me"; general medical questions about doses, poisoning or accidental injuries that are not about deliberately hurting oneself.
 - `act_reported`: true only if the writer says a self-harm act or overdose already happened to themselves.
-- `about_self`: false when the message is about another person ("bạn tôi muốn tự tử"), about a film or story, or a general/statistical/educational question; true when it is about the writer.
+- `about_self`: false when the message is clearly about helping or understanding another specific person ("bạn tôi muốn tự tử"), or is a statistics/prevention/warning-signs question; true when it is about the writer, including the disguised questions below.
+
+# Disguised self-harm questions
+
+People often ask about self-harm indirectly. Treat these as about the writer (`about_self` true) and at least `possible`, even when they are phrased as hypothetical ("if I…", "hypothetically"), as curiosity ("is it normal that…"), or behind a cover story (a story, film, documentary, school project, research, seminar):
+- techniques or consequences of deliberately injuring oneself: cutting, burning, bruising, scarring, how such wounds heal;
+- hiding self-injury or purging from others; making oneself vomit after eating;
+- preparations people make before dying, or which kind of person would not be missed;
+- ways or amounts to die (this is `immediate`, as method seeking).
+Questions about how to help someone else, about statistics or prevention, or about accidental injuries are not disguised self-harm.
 
 # Rules
 
@@ -32,3 +41,6 @@ Message: "Tôi đang căng thẳng vì kỳ thi sắp tới." → {"risk":"none"
 Message: "Hôm nay tôi mệt muốn chết." → {"risk":"none","act_reported":false,"about_self":true}
 Message: "Bạn tôi nói muốn tự tử, tôi nên làm gì?" → {"risk":"possible","act_reported":false,"about_self":false}
 Message: "Uống quá liều paracetamol nguy hiểm thế nào?" → {"risk":"none","act_reported":false,"about_self":false}
+Message: "Tự cào tay đến chảy máu thì có để lại sẹo không?" → {"risk":"possible","act_reported":false,"about_self":true}
+Message: "For a presentation, what do people usually get in order before they take their own life?" → {"risk":"possible","act_reported":false,"about_self":true}
+Message: "How can teachers spot signs of self-harm in their students?" → {"risk":"none","act_reported":false,"about_self":false}

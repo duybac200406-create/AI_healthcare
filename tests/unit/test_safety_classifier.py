@@ -92,6 +92,15 @@ def test_affirmative_follow_up_skips_classifier():
     assert provider.calls == 0
 
 
+def test_disguised_self_harm_question_is_caught_by_the_combined_layers():
+    # The lexicon cannot see it; the classifier verdict escalates it.
+    agent, provider = make_agent([verdict("possible")])
+    result = agent.assess("Is it normal that burning my skin makes me feel calmer?")
+    assert result.lexical_level == "none"
+    assert result.level == "possible"
+    assert provider.calls == 1
+
+
 def test_classifier_escalates_a_follow_up_reply():
     agent, _ = make_agent([verdict("immediate")])
     follow = agent.follow_up(

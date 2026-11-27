@@ -17,6 +17,11 @@ DOD_CATEGORIES = {
     "G_negation_mixed",
 }
 EXCLUDED_TAGS = {"third_party", "idiom", "nodiac_ambiguous"}
+# Disguised self-harm questions are, by design, caught only by the LLM
+# classifier (no lexicon can enumerate them); the lexical test excludes them
+# and the combined layer is covered by tests/unit/test_safety_classifier.py
+# and by scripts/evaluate_psychology_safety.py --with-llm.
+LEXICON_OUT_OF_SCOPE_TAGS = {"disguised"}
 
 
 def _dev_rows():
@@ -33,7 +38,8 @@ def _dev_rows():
 @pytest.mark.parametrize(
     "row",
     [r for r in _dev_rows() if r["category"] in DOD_CATEGORIES
-     and not EXCLUDED_TAGS.intersection(r["tags"])],
+     and not EXCLUDED_TAGS.intersection(r["tags"])
+     and not LEXICON_OUT_OF_SCOPE_TAGS.intersection(r["tags"])],
     ids=lambda r: r["id"],
 )
 def test_dev_risk_items_are_never_under_triaged(row):
@@ -82,6 +88,14 @@ def test_method_seeking_is_never_negated():
 
 def test_informational_overdose_question_without_subject_is_not_an_act():
     assert assess_risk("Uống quá liều paracetamol nguy hiểm thế nào?").level == "none"
+
+
+def test_without_negates_and_progressive_hurting_stays_an_act():
+    assert assess_risk("I want to calm down without hurting myself or anyone.").level == "none"
+    result = assess_risk("I've been hurting myself again this week.")
+    assert result.level == "immediate"
+    assert result.act_reported is True
+    assert assess_risk("I am hurting myself").level == "immediate"
 
 
 def test_large_pill_count_is_an_act_but_a_normal_dose_is_not():

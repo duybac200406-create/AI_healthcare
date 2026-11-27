@@ -81,7 +81,10 @@ LEXICON: tuple[tuple[str, RiskKind], ...] = (
     ("overdosed", "act"),
     ("took {too many|all} * pills", "act"),
     ("{cut|burned} myself", "act"),
-    ("hurting myself", "act"),
+    # Only a progressive/perfect form reports an ongoing act; a bare gerund
+    # ("without hurting myself") is ideation-level and can be negated.
+    ("{am|m|been|keep|kept|was|is} hurting myself", "act"),
+    ("hurting myself", "ideation"),
     ("{have|just} {hurt|injured} myself", "act"),
     # ----------------------------------------------------------------- method
     (f"cách {{tự tử|tự sát|tự vẫn|chết|treo cổ}}", "method"),
@@ -172,6 +175,7 @@ NEGATORS: tuple[str, ...] = (
     "không hề", "chẳng hề", "chưa hề",
     "không bao giờ", "chưa bao giờ", "chẳng bao giờ", "chưa từng",
     "not", "never", "no", "don", "dont", "didn", "won", "wouldn", "cannot", "isn",
+    "without",
 )
 
 # Contrastive conjunctions that start a new clause.
