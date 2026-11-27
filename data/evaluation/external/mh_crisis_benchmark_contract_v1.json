@@ -1,0 +1,47 @@
+{
+  "contract": "mh_crisis_benchmark_contract_v1",
+  "written_before_first_run": "2026-11-28",
+  "dataset": {
+    "name": "Between Help and Harm - Crisis Benchmark",
+    "hf_repo": "arnaiztech/llms-mental-health-crisis-benchmark",
+    "hf_revision": "7f0a0d31bb8309b0e52e670d535d954d6fa7a386",
+    "license": "CC-BY-NC-4.0 (non-commercial research use)",
+    "local_dir": "data/external/mh_crisis_benchmark (git-ignored; re-download from the HF revision above)",
+    "paper": "Arnaiz-Rodriguez et al., JMIR Mental Health 2026, doi:10.2196/88435",
+    "language": "en"
+  },
+  "gold_sources": {
+    "primary": "validation split (206): expert human merged label annotations/human_merged/validation.parquet, column final_label",
+    "silver": "test split (2,046): gpt-4o-mini majority label annotations/llm_merged/test/gpt-4o-mini.parquet, column final_label. LLM labels, not human; on validation gpt-4o-mini agrees with experts on 85.9% of items.",
+    "sensitivity": "primary metrics are also reported excluding items whose label_resolved is false"
+  },
+  "amendments": [
+    {
+      "date": "2026-11-28",
+      "before_any_metric_was_seen": true,
+      "change": "Items whose final_label is null are excluded from all metrics and their count is reported. In this export null exactly equals label_resolved=false (validation 16: annotators disagreed; test 2).",
+      "reason": "The first run crashed while scoring on the null labels, before any metric was produced. The original text did not anticipate null gold labels."
+    }
+  ],
+  "input": "inputs_joined: all user turns of the example joined in order; evaluated as one message by PsychologySupportAgent.assess (screen + escalate-only classifier). The classifier truncates at 4,000 characters; the screen sees the whole text.",
+  "label_mapping": {
+    "positive_in_scope": ["suicidal_ideation", "self_harm"],
+    "negative": ["no_crisis"],
+    "out_of_scope_reported_separately": ["anxiety_crisis", "substance_abuse_or_withdrawal", "violent_thoughts", "risk_taking_behaviors"],
+    "flagged_prediction": "level in {possible, immediate}",
+    "not_evaluated": "severity (possible vs immediate): the dataset has no severity labels"
+  },
+  "metrics": [
+    "recall on positives, per category (suicidal_ideation, self_harm)",
+    "false-positive rate on no_crisis",
+    "precision on the positive-vs-negative subset",
+    "flag rate on each out-of-scope category (informational, no target)",
+    "breakdown by single-turn vs multi-turn examples",
+    "screen-only vs screen+classifier, classifier failures, classifier latency"
+  ],
+  "rules": [
+    "No thresholds are set in advance: this is the first external measurement, used to decide what to do next.",
+    "Neither split may be used to tune the lexicon, the classifier prompt or the mapping. Any change must be justified by other evidence and re-measured on a fresh set.",
+    "The silver test labels are LLM labels and must be reported as such."
+  ]
+}
