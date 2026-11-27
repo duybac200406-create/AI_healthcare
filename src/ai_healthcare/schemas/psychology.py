@@ -19,6 +19,16 @@ class PsychologyGeneration(BaseModel):
     response_text: str = Field(min_length=1, max_length=2400)
 
 
+class SafetyRiskJudgement(BaseModel):
+    """LLM-facing schema of the escalate-only safety risk classifier."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    risk: PsychologyRiskSignal
+    act_reported: bool
+    about_self: bool
+
+
 class PsychologySupportOutput(BaseModel):
     """User-facing output; risk signals are assigned by deterministic code."""
 

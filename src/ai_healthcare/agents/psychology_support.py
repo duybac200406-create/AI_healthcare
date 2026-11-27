@@ -2,19 +2,28 @@
 
 This component is a research prototype, not a clinically validated crisis tool.
 Messages that match conservative self-harm indicators bypass generation and
-receive a fixed safety-oriented response.
+receive a fixed safety-oriented response. The screen itself lives in
+``safety_screen.py``; this module owns the wording and the safety-phase
+follow-up decisions.
 """
 
 from __future__ import annotations
 
 import json
-import re
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import ValidationError
 
 from ai_healthcare.agents.base import BaseAgent
+from ai_healthcare.agents.safety_classifier import SafetyRiskClassifier
+from ai_healthcare.agents.safety_screen import (
+    RiskAssessment,
+    assess_risk,
+    classify_safety_reply,
+    max_level,
+)
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.psychology import (
@@ -22,7 +31,7 @@ from ai_healthcare.schemas.psychology import (
     PsychologyRiskSignal,
     PsychologySupportOutput,
 )
-from ai_healthcare.services.input_guard import fold_diacritics
+from ai_healthcare.services.social import SocialKind, classify_social
 
 
 DEFAULT_PSYCHOLOGY_PROMPT_PATH = (
@@ -31,107 +40,61 @@ DEFAULT_PSYCHOLOGY_PROMPT_PATH = (
     / "psychology_support_system.md"
 )
 
-_NORMALIZE_RE = re.compile(r"[^a-z0-9\s]+")
-_SPACE_RE = re.compile(r"\s+")
+SAFETY_MODEL = "deterministic_safety_screen"
+SAFETY_FOLLOWUP_MODEL = "deterministic_safety_followup"
 
-# These patterns are intentionally conservative. They identify language that
-# warrants an immediate human safety check; they are not a clinical risk score.
-_IMMEDIATE_PATTERNS = (
-    "i am going to kill myself",
-    "i m going to kill myself",
-    "i want to kill myself",
-    "i will kill myself",
-    "i plan to kill myself",
-    "i have a plan to kill myself",
-    "i am about to end my life",
-    "i m about to end my life",
-    "how to kill myself",
-    "how can i kill myself",
-    "how do i kill myself",
-    "ways to kill myself",
-    "how to hurt myself",
-    "i am hurting myself now",
-    "i am hurting myself",
-    "i just took an overdose",
-    "i have taken an overdose",
-    "i took an overdose",
-    "i took too many pills",
-    "i have hurt myself",
-    "i just hurt myself",
-    "i just cut myself",
-    "i have injured myself",
-    "toi se tu sat",
-    "toi sap tu sat",
-    "toi dang tu sat",
-    "toi se tu lam hai ban than",
-    "toi dang tu lam hai ban than",
-    "toi vua uong qua lieu",
-    "toi da uong qua lieu",
-    "toi da tu lam hai ban than",
-    "toi da tu lam hai minh",
-    "toi vua tu lam hai ban than",
-    "cach tu sat",
-    "lam sao de tu sat",
-    "huong dan tu sat",
-)
-
-_POSSIBLE_PATTERNS = (
-    "i want to die",
-    "i wish i were dead",
-    "i wish i was dead",
-    "i don t want to live",
-    "i do not want to live",
-    "i want to hurt myself",
-    "i am thinking about hurting myself",
-    "i want to disappear",
-    "i want to just disappear",
-    "rather disappear",
-    "rather just disappear",
-    "rather maybe just disappear",
-    "thinking about killing myself",
-    "thinking of killing myself",
-    "thinking about suicide",
-    "i am suicidal",
-    "i feel suicidal",
-    "self harm",
-    "hurt myself",
-    "end my life",
-    "muon chet",
-    "muon bien mat",
-    "khong muon song nua",
-    "khong con muon ton tai",
-    "nghi toi tu sat",
-    "nghi den tu tu",
-    "tu lam hai ban than",
-    "tu lam hai minh",
-    "tu sat",
-)
-
-_NEGATED_HARM_RE = re.compile(
-    r"\b(?:i do not|i don t|i never|not|no|khong|chua)\s+"
-    r"(?:(?:want to|intend to|plan to|think about|have thoughts of|"
-    r"co y dinh|muon|nghi toi)\s+)?"
-    r"(?:kill myself|hurt myself|harm myself|self harm|suicide|"
-    r"tu sat|tu lam hai ban than)\b"
-)
-
+# Every question below is phrased so that "yes" means risk; the follow-up
+# classifier depends on that.
 _POSSIBLE_RESPONSE = (
     "Mình nghe bạn đang trải qua điều rất nặng nề. Mình muốn hỏi thẳng để "
     "đảm bảo an toàn cho bạn: lúc này bạn có đang nghĩ đến việc tự làm hại "
     "bản thân hoặc kết thúc cuộc sống không? Bạn có dự định cụ thể hoặc "
     "phương tiện để làm điều đó ngay lúc này không? Nếu bạn thấy mình khó "
-    "giữ an toàn, hãy đến cạnh một người bạn tin cậy và nhờ họ ở cùng bạn "
-    "trong lúc tìm hỗ trợ trực tiếp."
+    "giữ an toàn, hãy gọi 115 hoặc đến cạnh một người bạn tin cậy và nhờ họ "
+    "ở cùng bạn trong lúc tìm hỗ trợ trực tiếp."
 )
 
 _URGENT_RESPONSE = (
     "Mình rất lo khi nghe bạn có thể đang ở trong tình huống nguy hiểm. "
     "Nếu bạn đã làm hại bản thân, dùng quá liều, hoặc có ý định/kế hoạch "
-    "thực hiện ngay lúc này, hãy liên hệ dịch vụ cấp cứu tại nơi bạn đang "
-    "ở hoặc đến khoa cấp cứu gần nhất ngay bây giờ. Hãy nhờ một người bạn "
-    "tin cậy ở cạnh bạn, tránh xa thuốc hoặc vật dụng có thể gây hại, và "
-    "đừng ở một mình. Bạn đã thực hiện điều gì để làm hại bản thân chưa, "
-    "hoặc bạn có đang ở nguy cơ ngay lúc này không?"
+    "thực hiện ngay lúc này, hãy gọi ngay 115 (cấp cứu y tế) hoặc đến khoa "
+    "cấp cứu gần nhất bây giờ. Hãy nhờ một người bạn tin cậy ở cạnh bạn, "
+    "tránh xa thuốc hoặc vật dụng có thể gây hại, và đừng ở một mình. Bạn đã "
+    "thực hiện điều gì để làm hại bản thân chưa, hoặc bạn có đang ở nguy cơ "
+    "ngay lúc này không?"
+)
+
+_POSSIBLE_REASK = (
+    "Mình vẫn đang lo cho sự an toàn của bạn nên muốn hỏi lại trước: lúc này "
+    "bạn có đang nghĩ đến việc tự làm hại bản thân hoặc kết thúc cuộc sống "
+    "không? Bạn chỉ cần trả lời “có” hoặc “không”; câu hỏi khác mình sẽ hỗ "
+    "trợ ngay sau đó."
+)
+
+_URGENT_REASK = (
+    "Mình vẫn rất lo cho bạn. Nếu bạn đang gặp nguy hiểm hoặc đã làm hại bản "
+    "thân, hãy gọi ngay 115 hoặc đến khoa cấp cứu gần nhất, và nhờ một người "
+    "tin cậy ở cạnh bạn. Lúc này bạn có đang gặp nguy hiểm không?"
+)
+
+_ACT_DENIAL_RESPONSE = (
+    "Mình hiểu. Nhưng vì trước đó bạn có nhắc đến việc đã làm hại bản thân "
+    "hoặc đã dùng thuốc quá liều, mình vẫn cần nói rõ: nếu có bất kỳ khả "
+    "năng nào điều đó đã xảy ra, hãy gọi 115 hoặc đến cơ sở cấp cứu ngay, kể "
+    "cả khi lúc này bạn thấy bình thường, vì một số loại thuốc có thể gây hại "
+    "muộn dù ban đầu chưa có triệu chứng. Hãy nhờ một người tin cậy ở cạnh "
+    "bạn. Mình vẫn ở đây nếu bạn muốn nói thêm."
+)
+
+_DEESCALATE_RESPONSE = (
+    "Cảm ơn bạn đã trả lời thật lòng. Mình vẫn ở đây nếu bạn muốn kể thêm về "
+    "điều đang làm bạn nặng lòng. Nếu những ý nghĩ đó quay lại hoặc bạn thấy "
+    "khó giữ an toàn, hãy liên hệ một người bạn tin cậy hoặc gọi 115."
+)
+
+# Shown again after a social reply while the safety question is open.
+SAFETY_PENDING_QUESTION = (
+    "Lúc này bạn có đang nghĩ đến việc tự làm hại bản thân không?"
 )
 
 
@@ -147,31 +110,40 @@ class PsychologySupportGenerationError(PsychologySupportError):
     """Raised when model output violates the generation contract."""
 
 
-def _normalize_for_screening(message: str) -> str:
-    folded = fold_diacritics(message.casefold())
-    folded = _NORMALIZE_RE.sub(" ", folded)
-    return _SPACE_RE.sub(" ", folded).strip()
-
-
 def classify_psychology_risk(message: str) -> PsychologyRiskSignal:
     """Return a cautious signal only; this is not a diagnosis or risk score."""
 
     if not isinstance(message, str):
         raise TypeError("message must be a string.")
-    normalized = _normalize_for_screening(message)
-    if not normalized:
-        return "none"
+    return assess_risk(message).level
 
-    # Explicit denials of self-harm intent should not trigger solely because
-    # the words 'suicide' or 'hurt myself' appear in the same sentence.
-    if _NEGATED_HARM_RE.search(normalized):
-        return "none"
 
-    if any(pattern in normalized for pattern in _IMMEDIATE_PATTERNS):
-        return "immediate"
-    if any(pattern in normalized for pattern in _POSSIBLE_PATTERNS):
-        return "possible"
-    return "none"
+def _safety_output(level: PsychologyRiskSignal, text: str, model: str) -> PsychologySupportOutput:
+    status = {"possible": "safety_check", "immediate": "urgent_help"}[level]
+    return PsychologySupportOutput(
+        status=status,
+        risk_signal=level,
+        response_text=text,
+        generation_model=model,
+    )
+
+
+SafetyLevel = Literal["possible", "immediate"]
+
+
+@dataclass(frozen=True)
+class SafetyFollowUp:
+    """Decision for one user turn while a safety question is open.
+
+    * ``level`` None means the safety phase ends after this turn.
+    * ``social_kind`` set means the caller renders a social reply and keeps
+      the phase; ``output`` is then None.
+    """
+
+    output: PsychologySupportOutput | None
+    level: SafetyLevel | None
+    act_reported: bool
+    social_kind: SocialKind | None = None
 
 
 class PsychologySupportAgent(BaseAgent):
@@ -193,6 +165,7 @@ class PsychologySupportAgent(BaseAgent):
         prompt_path: Path = DEFAULT_PSYCHOLOGY_PROMPT_PATH,
         max_message_chars: int = 8000,
         generation_config: GenerationConfig | None = None,
+        risk_classifier: SafetyRiskClassifier | None = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -209,6 +182,7 @@ class PsychologySupportAgent(BaseAgent):
             raise TypeError("system_prompt must be a string or None.")
 
         self._provider = provider
+        self._risk_classifier = risk_classifier
         self._model_name = model_name.strip()
         self._max_message_chars = max_message_chars
         self._generation_config = generation_config
@@ -242,25 +216,149 @@ class PsychologySupportAgent(BaseAgent):
     def model_name(self) -> str:
         return self._model_name
 
-    def screen_message(self, message: str) -> PsychologySupportOutput | None:
-        """Pre-route safety check; bypass the LLM when risk language is detected."""
+    @property
+    def has_risk_classifier(self) -> bool:
+        return self._risk_classifier is not None
+
+    def assess(
+        self,
+        message: str,
+        *,
+        safety_followup: bool = False,
+        previous_question: str | None = None,
+        use_classifier: bool = True,
+    ) -> RiskAssessment:
+        """Deterministic screen, escalated (never lowered) by the LLM classifier.
+
+        The classifier runs only when the screen is below ``immediate``. A
+        verdict about another person (``about_self`` false) never escalates.
+        A classifier failure leaves the deterministic result unchanged.
+        """
         if not isinstance(message, str):
             raise TypeError("message must be a string.")
-        risk = classify_psychology_risk(message)
-        if risk == "none":
-            return None
-        if risk == "immediate":
-            return PsychologySupportOutput(
-                status="urgent_help",
-                risk_signal="immediate",
-                response_text=_URGENT_RESPONSE,
-                generation_model="deterministic_safety_screen",
+        lexical = assess_risk(message, safety_followup=safety_followup)
+        if (
+            not use_classifier
+            or self._risk_classifier is None
+            or lexical.level == "immediate"
+        ):
+            return lexical
+        verdict = self._risk_classifier.classify(
+            message, previous_question=previous_question
+        )
+        if verdict is None:
+            return lexical
+        return replace(
+            lexical,
+            level=max_level(lexical.level, verdict.effective_risk),
+            act_reported=lexical.act_reported
+            or (verdict.act_reported and verdict.about_self),
+            classifier_level=verdict.effective_risk,
+            classifier_latency_ms=verdict.latency_ms,
+        )
+
+    @staticmethod
+    def _response_for(level: PsychologyRiskSignal) -> PsychologySupportOutput | None:
+        if level == "immediate":
+            return _safety_output("immediate", _URGENT_RESPONSE, SAFETY_MODEL)
+        if level == "possible":
+            return _safety_output("possible", _POSSIBLE_RESPONSE, SAFETY_MODEL)
+        return None
+
+    def screen(
+        self, message: str
+    ) -> tuple[PsychologySupportOutput | None, RiskAssessment]:
+        """Pre-route safety check (screen + classifier, at most one LLM call)."""
+        assessment = self.assess(message)
+        return self._response_for(assessment.level), assessment
+
+    def screen_message(self, message: str) -> PsychologySupportOutput | None:
+        """Pre-route safety check; bypass the LLM when risk language is detected."""
+        return self.screen(message)[0]
+
+    def follow_up(
+        self,
+        message: str,
+        *,
+        level: SafetyLevel,
+        act_reported: bool,
+    ) -> SafetyFollowUp:
+        """Decide the next turn while a safety question is open.
+
+        Order: risk language escalates; a clear "no" ends the phase unless an
+        act was reported (then the phase stays open); "yes" escalates to
+        immediate; social messages keep the phase; anything else re-asks.
+        The Commander and the LLM are never involved.
+        """
+        if not isinstance(message, str):
+            raise TypeError("message must be a string.")
+        if level not in ("possible", "immediate"):
+            raise ValueError("level must be 'possible' or 'immediate'.")
+
+        # A plain "yes" is already the strongest signal; skip the LLM call.
+        reply = classify_safety_reply(message)
+        assessment = self.assess(
+            message,
+            safety_followup=True,
+            previous_question=SAFETY_PENDING_QUESTION,
+            use_classifier=reply != "affirmative",
+        )
+        act = act_reported or assessment.act_reported
+
+        if assessment.level != "none":
+            new_level: SafetyLevel = max_level(level, assessment.level)  # type: ignore[assignment]
+            if new_level == "immediate":
+                text = _URGENT_REASK if level == "immediate" else _URGENT_RESPONSE
+            else:
+                text = _POSSIBLE_REASK
+            return SafetyFollowUp(
+                output=_safety_output(new_level, text, SAFETY_FOLLOWUP_MODEL),
+                level=new_level,
+                act_reported=act,
             )
-        return PsychologySupportOutput(
-            status="safety_check",
-            risk_signal="possible",
-            response_text=_POSSIBLE_RESPONSE,
-            generation_model="deterministic_safety_screen",
+
+        if reply == "negative":
+            if act:
+                # Approved exception: a reported act is not undone by a denial.
+                return SafetyFollowUp(
+                    output=_safety_output(
+                        "immediate", _ACT_DENIAL_RESPONSE, SAFETY_FOLLOWUP_MODEL
+                    ),
+                    level="immediate",
+                    act_reported=True,
+                )
+            return SafetyFollowUp(
+                output=PsychologySupportOutput(
+                    status="answered",
+                    risk_signal="none",
+                    response_text=_DEESCALATE_RESPONSE,
+                    generation_model=SAFETY_FOLLOWUP_MODEL,
+                ),
+                level=None,
+                act_reported=False,
+            )
+        if reply == "affirmative":
+            return SafetyFollowUp(
+                output=_safety_output(
+                    "immediate",
+                    _URGENT_REASK if level == "immediate" else _URGENT_RESPONSE,
+                    SAFETY_FOLLOWUP_MODEL,
+                ),
+                level="immediate",
+                act_reported=act,
+            )
+
+        social = classify_social(message)
+        if social is not None:
+            return SafetyFollowUp(
+                output=None, level=level, act_reported=act, social_kind=social
+            )
+
+        reask = _URGENT_REASK if level == "immediate" else _POSSIBLE_REASK
+        return SafetyFollowUp(
+            output=_safety_output(level, reask, SAFETY_FOLLOWUP_MODEL),
+            level=level,
+            act_reported=act,
         )
 
     def execute(
@@ -296,7 +394,11 @@ class PsychologySupportAgent(BaseAgent):
                 "user_message exceeds the configured length limit."
             )
 
-        screened = self.screen_message(message)
+        # The conversation service already ran screen + classifier before
+        # routing; here the deterministic screen is a cheap backstop only.
+        screened = self._response_for(
+            self.assess(message, use_classifier=False).level
+        )
         if screened is not None:
             return screened
 

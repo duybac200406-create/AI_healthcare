@@ -21,7 +21,10 @@ import uuid
 from typing import Any
 
 from ai_healthcare.agents.base import BaseAgent
-from ai_healthcare.agents.psychology_support import PsychologySupportAgent
+from ai_healthcare.agents.psychology_support import (
+    SAFETY_PENDING_QUESTION,
+    PsychologySupportAgent,
+)
 from ai_healthcare.agents.commander import (
     Commander,
     CommanderError,
@@ -197,19 +200,34 @@ class ConversationService:
         if not text:
             return self._terminal(state, "error", MSG_EMPTY, user_text=None)
 
+        # An open safety question owns the next turn: no social shortcut, no
+        # Commander, no other specialist ("dạ" here is a yes, not a greeting).
+        if (
+            state.phase == "awaiting_safety_response"
+            and self._psychology_agent is not None
+        ):
+            return self._safety_follow_up(state, text)
+
+        # Screen self-harm language before anything else can claim the turn,
+        # including the patient-record guard. A detected signal gets a
+        # deterministic response and opens a safety episode.
+        if self._psychology_agent is not None:
+            safety_output, assessment = self._psychology_agent.screen(text)
+            if safety_output is not None:
+                return self._open_safety_episode(
+                    state,
+                    text,
+                    safety_output,
+                    level=safety_output.risk_signal,
+                    act_reported=assessment.act_reported,
+                )
+
         social = classify_social(text)
         if social is not None:
             return self._social(state, text, social)
 
         if is_patient_record_request(text):
             return self._terminal(state, "unsupported", MSG_RECORD, text)
-
-        # Screen explicit self-harm language before Commander or any other
-        # specialist runs. A detected signal gets a deterministic response.
-        if self._psychology_agent is not None:
-            safety_output = self._psychology_agent.screen_message(text)
-            if safety_output is not None:
-                return self._psychology_answer(state, text, safety_output)
 
         episode = state.episode_user_texts
         resumed_symptom = state.phase == "awaiting_symptom_details"
@@ -594,19 +612,60 @@ class ConversationService:
             **extra,
         )
 
-    def _psychology_answer(
+    def _open_safety_episode(
         self,
         state: ConversationState,
         user_text: str,
         output: PsychologySupportOutput,
-        **extra,
+        *,
+        level: str,
+        act_reported: bool,
     ) -> TurnResult:
-        return self._combined_answer(
-            state,
-            user_text,
+        """Show a safety response and keep the safety question open."""
+
+        shown = output.answer_text
+        turns = self._append_turns(state, user_text, shown)
+        # Keep the text that opened the episode; later replies are in turns.
+        trigger = (
+            state.episode_user_texts[:1]
+            if state.phase == "awaiting_safety_response"
+            else (user_text[:8000],)
+        )
+        new_state = ConversationState(
+            conversation_id=state.conversation_id,
+            phase="awaiting_safety_response",
+            turns=turns,
+            episode_user_texts=trigger,
+            pending_questions=(SAFETY_PENDING_QUESTION,),
+            safety_level=level,
+            safety_act_reported=act_reported,
+        )
+        return TurnResult(
+            kind="answer",
+            state=new_state,
+            message=shown,
             psychology_output=output,
-            reset=True,
-            **extra,
+        )
+
+    def _safety_follow_up(self, state: ConversationState, text: str) -> TurnResult:
+        follow_up = self._psychology_agent.follow_up(
+            text,
+            level=state.safety_level,
+            act_reported=state.safety_act_reported,
+        )
+        if follow_up.social_kind is not None:
+            # _social keeps the phase and repeats the pending safety question.
+            return self._social(state, text, follow_up.social_kind)
+        if follow_up.level is None:
+            return self._combined_answer(
+                state, text, psychology_output=follow_up.output, reset=True
+            )
+        return self._open_safety_episode(
+            state,
+            text,
+            follow_up.output,
+            level=follow_up.level,
+            act_reported=follow_up.act_reported,
         )
 
     def _combined_answer(

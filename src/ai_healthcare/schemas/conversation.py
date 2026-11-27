@@ -36,7 +36,12 @@ ConversationPhase = Literal[
     "awaiting_symptom_details",
     "awaiting_routing_clarification",
     "awaiting_medication_clarification",
+    # A deterministic self-harm safety question is open. Replies are handled
+    # by the psychology safety follow-up, never by the Commander.
+    "awaiting_safety_response",
 ]
+
+SafetyLevel = Literal["none", "possible", "immediate"]
 
 TurnKind = Literal["answer", "clarification", "social", "unsupported", "error"]
 
@@ -100,6 +105,11 @@ class ConversationState(BaseModel):
     # User messages and the clarification questions shown between them, in
     # order, so a short reply ("no", "upper abdomen") keeps its meaning.
     episode_dialogue: tuple[Turn, ...] = ()
+    # Highest safety level reached in the open safety episode.
+    safety_level: SafetyLevel = "none"
+    # True once the user reported a self-harm act or overdose in this
+    # safety episode; a later denial then does not close the episode.
+    safety_act_reported: bool = False
 
     @classmethod
     def new(cls, conversation_id: str) -> "ConversationState":
@@ -117,6 +127,11 @@ class ConversationState(BaseModel):
             raise ValueError("An idle state cannot hold an open episode.")
         if self.phase != "idle" and not self.episode_user_texts:
             raise ValueError("An open episode requires at least one text.")
+        if self.phase == "awaiting_safety_response":
+            if self.safety_level == "none":
+                raise ValueError("A safety episode requires a safety level.")
+        elif self.safety_level != "none" or self.safety_act_reported:
+            raise ValueError("Safety fields require an open safety episode.")
         return self
 
 
