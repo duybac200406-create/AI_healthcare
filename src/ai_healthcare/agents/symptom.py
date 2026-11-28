@@ -5,6 +5,7 @@ from ai_healthcare.agents.symptom_span_resolver import (
 import json
 import logging
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,18 @@ from ai_healthcare.schemas.symptom import AGENT_ONLY_FIELDS, SymptomExtractionOu
 # same value so those numbers describe the running system; 512 could cut a
 # long extraction mid-JSON.
 DEFAULT_SYMPTOM_NUM_PREDICT = 2048
+
+_NEGATION_PREFIX = re.compile(
+    r"^\s*(không phải là|không phải|không hề|không còn|không bị|không có|"
+    r"chưa bị|chưa|không|khong|ko|k)\s+",
+    re.IGNORECASE,
+)
+
+
+def _fold(text: str) -> str:
+    text = unicodedata.normalize("NFD", text.casefold().replace("đ", "d"))
+    return "".join(ch for ch in text if unicodedata.category(ch) != "Mn").strip()
+
 
 DEFAULT_SYMPTOM_PROMPT_PATH = (
     Path(__file__).resolve().parents[3]
@@ -311,7 +324,41 @@ class SymptomAgent(BaseAgent):
             message,
         )
 
-        return extraction
+        return self._apply_vietnamese_label_rules(extraction)
+
+    @staticmethod
+    def _apply_vietnamese_label_rules(
+        extraction: SymptomExtractionOutput,
+    ) -> SymptomExtractionOutput:
+        """Deterministic rules the model does not follow reliably (S6).
+
+        - A mention whose span starts with "tiền sử" (medical history) is
+          context, not a current manifestation: drop and count it.
+        - The Vietnamese label of an absent mention names the manifestation
+          without the negation word ("không ho" -> "ho").
+        """
+        kept = []
+        dropped = 0
+        for mention in extraction.symptoms:
+            if _fold(mention.reported_text).startswith("tien su"):
+                dropped += 1
+                continue
+            if mention.polarity == "absent" and mention.name_vi:
+                stripped = _NEGATION_PREFIX.sub("", mention.name_vi, count=1).strip()
+                if stripped and stripped != mention.name_vi:
+                    mention = mention.model_copy(update={"name_vi": stripped})
+            kept.append(mention)
+        if not dropped and kept == list(extraction.symptoms):
+            return extraction
+        update: dict[str, Any] = {
+            "symptoms": tuple(kept),
+            "rejected_mention_count": extraction.rejected_mention_count + dropped,
+            "rejected_reasons": extraction.rejected_reasons
+            + ("medical_history_context",) * dropped,
+        }
+        if extraction.status == "extracted" and not kept:
+            update.update(status="no_symptoms", follow_up_questions=())
+        return extraction.model_copy(update=update)
 
     @staticmethod
     def _validate_source_spans(

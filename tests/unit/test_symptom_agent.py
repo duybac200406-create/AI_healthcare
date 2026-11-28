@@ -955,3 +955,40 @@ def test_display_name_prefers_the_vietnamese_label():
         onset_text=None, duration_text=None, severity_text=None, body_site_text=None,
     )
     assert mention.display_name == "sốt"
+
+
+def _mention(name, name_vi, reported_text, polarity="present"):
+    return {"name": name, "name_vi": name_vi, "reported_text": reported_text, "polarity": polarity,
+            "onset_text": None, "duration_text": None, "severity_text": None, "body_site_text": None}
+
+
+def test_absent_vietnamese_label_drops_the_negation_word():
+    message = "Tôi không ho nhưng không ngủ được."
+    agent, _ = make_agent(make_output(symptoms=[
+        _mention("cough", "không ho", "không ho", "absent"),
+        _mention("insomnia", "không ngủ được", "không ngủ được", "present"),
+    ]))
+    out = agent.execute(make_task(), {"user_message": message})
+    labels = {m.reported_text: m.name_vi for m in out.symptoms}
+    assert labels == {"không ho": "ho", "không ngủ được": "không ngủ được"}
+
+
+def test_medical_history_is_context_not_a_mention():
+    message = "Em khó thở, em có tiền sử hen suyễn."
+    agent, _ = make_agent(make_output(symptoms=[
+        _mention("shortness of breath", "khó thở", "khó thở"),
+        _mention("asthma", "hen suyễn", "tiền sử hen suyễn", "absent"),
+    ]))
+    out = agent.execute(make_task(), {"user_message": message})
+    assert [m.reported_text for m in out.symptoms] == ["khó thở"]
+    assert out.rejected_reasons == ("medical_history_context",)
+
+
+def test_history_only_message_becomes_no_symptoms():
+    message = "Tien su tang huyet ap 5 nam."
+    agent, _ = make_agent(make_output(symptoms=[
+        _mention("hypertension history", "tăng huyết áp", "Tien su tang huyet ap"),
+    ]))
+    out = agent.execute(make_task(), {"user_message": message})
+    assert out.status == "no_symptoms" and out.symptoms == ()
+    assert out.rejected_reasons == ("medical_history_context",)

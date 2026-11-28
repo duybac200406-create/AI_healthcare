@@ -24,6 +24,7 @@ RejectionReason = Literal[
     "no_source_match",
     "partial_token_match",
     "ambiguous_source_casing",
+    "medical_history_context",
 ]
 
 # Fields the agent sets after validation; excluded from the LLM schema.
