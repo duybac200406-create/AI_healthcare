@@ -17,10 +17,11 @@ from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.symptom import AGENT_ONLY_FIELDS, SymptomExtractionOutput
 
 
-# Output budget used by the CADECv2 measurements (S2, S4). Production uses the
-# same value so those numbers describe the running system; 512 could cut a
-# long extraction mid-JSON.
-DEFAULT_SYMPTOM_NUM_PREDICT = 2048
+# Output budget shared by production and the evaluators. 512 cut long
+# extractions mid-JSON (S2/S4 were measured at 2048); name_vi (S6) pushed long
+# CADEC extractions to 2167-2751 tokens, so the budget is 4096. Short outputs
+# are unchanged (generation is deterministic and stops on its own).
+DEFAULT_SYMPTOM_NUM_PREDICT = 4096
 
 _NEGATION_PREFIX = re.compile(
     r"^\s*(không phải là|không phải|không hề|không còn|không bị|không có|"

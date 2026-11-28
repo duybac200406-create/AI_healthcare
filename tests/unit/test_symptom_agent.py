@@ -920,7 +920,8 @@ def test_model_cannot_set_agent_only_rejection_fields():
 
 
 def test_default_output_budget_matches_measured_configuration():
-    # CADECv2 S2/S4 were measured with num_predict=2048; production must match.
+    # name_vi made long extractions exceed 2048 tokens (S6 CADEC dev: 5 of 7
+    # new invalid-JSON documents needed 2167-2751); evaluators use this default.
     agent, provider = make_agent()
 
     agent.execute(
@@ -928,7 +929,7 @@ def test_default_output_budget_matches_measured_configuration():
         {"user_message": "Tôi bị nổi mẩn đỏ."},
     )
 
-    assert provider.configs == [GenerationConfig(num_predict=2048)]
+    assert provider.configs == [GenerationConfig(num_predict=4096)]
 
 
 def test_generation_schema_requires_a_vietnamese_label():

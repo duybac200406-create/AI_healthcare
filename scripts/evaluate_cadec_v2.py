@@ -43,6 +43,7 @@ from ai_healthcare.providers.ollama_provider import (  # noqa: E402
     OllamaProviderError,
 )
 from ai_healthcare.agents.symptom import (
+    DEFAULT_SYMPTOM_NUM_PREDICT,
     DEFAULT_SYMPTOM_PROMPT_PATH,
     SymptomAgent,
     SymptomGenerationError,
@@ -91,7 +92,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--ollama-url", default=DEFAULT_OLLAMA_URL)
     parser.add_argument("--timeout", type=float, default=240.0)
     parser.add_argument("--num-ctx", type=int, default=16384)
-    parser.add_argument("--num-predict", type=int, default=2048)
+    parser.add_argument("--num-predict", type=int, default=DEFAULT_SYMPTOM_NUM_PREDICT)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--output-root", type=Path, default=ROOT / "reports")
     parser.add_argument(
