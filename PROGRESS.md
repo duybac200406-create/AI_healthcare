@@ -301,3 +301,44 @@ Reports: `reports/psychology_safety_{dev,test}_task2*`, `reports/external_mh_cri
 - One round of lexicon expansion targeted known misses; it failed on the locked set, which motivated the classifier.
 - Reports produced before commit `f2794e7` record a stale commit and no model digest.
 - Two self-created smoke-check report folders were deleted without asking.
+
+## 8. Symptom Agent (Roadmap v2 Phase 3), status as of 2026-11-28
+
+Plan agreed with the user: S1 baseline, S2 root-cause fix, S3 Vietnamese evaluation, S4 held-out measurement (once each).
+
+**Configuration note.** Production builds `SymptomAgent(provider=llm)` with OllamaProvider defaults (`num_predict=512`). The CADEC evaluator uses `num_predict=2048`. CADEC numbers therefore measure the evaluator configuration, while ViMQ uses the production one.
+
+**S1 baseline** (current code, which includes PR2–PR4; commit `492636d`; report `reports/cadec_v2_dev_production_agent_20261128T071357Z`).
+- The full Dev split had never been run on this code before.
+- 54/354 documents failed: 51 on one invalid mention span, 1 invalid JSON, 1 schema error, 1 ambiguous casing.
+- **427 of 2,342 gold spans (18%) sat in failed documents.**
+- P 0.445, R 0.393, F1 0.417. The pre-PR2 run was P 0.460, R 0.340, F1 0.391, with 85 failed documents.
+
+**S2 fix** (`7cd752c`, contract change approved).
+- An invalid mention is dropped with a reason code (`rejected_mention_count`, `rejected_reasons`); valid mentions are kept.
+- The final strict span validator is unchanged, so no invalid span can pass.
+- When every mention is rejected, the result is still an explicit failure.
+- The new fields are excluded from the LLM schema.
+- Result: commit `6a5e6b5`, report `reports/cadec_v2_dev_production_agent_20261128T081702Z`.
+
+| | S1 | S2 | Criterion |
+|---|---|---|---|
+| Failed documents | 54/354 | **3/354** | clearly fewer ✅ |
+| TP / FP / FN | 920 / 1149 / 1422 | 1104 / 1441 / 1238 | — |
+| Recall | 0.393 | **0.471** | not lower ✅ |
+| Precision | 0.445 | 0.434 (−1.1 pt) | drop ≤ 2 pt ✅ |
+| F1 | 0.417 | 0.452 | — |
+| Rejected mentions | — | 82 in 51 documents (81 no_source_match, 1 ambiguous casing) | reported |
+
+Outputs are byte-identical to S1 on the 233 documents that were valid in both runs (deterministic model).
+
+**S3 Vietnamese evaluation on ViMQ dev** (1,000 patient questions; no licence stated, used locally, no text in reports). Report `reports/vimq_symptom_dev_20261128T162931Z`, production configuration.
+- **Output validity 99.8%** (criterion ≥95% ✅). Latency p50 0.5 s, p95 3.4 s.
+- Recall against SYMPTOM_AND_DISEASE spans: exact 13.9%, overlap 17.1%; 880/1,000 questions returned `no_symptoms`.
+- **This recall does not measure the agent's task** (ANTI-PATTERNS 3.3). Of the 754 questions with missed gold spans, 507 have no subject ("Đau khớp có nên dùng glucosamine?"), 245 concern another person (child, parent) and only 2 are first-person.
+- The prompt scope is deliberate: personal manifestations reported by the user, and `no_symptoms` for general questions. The gold labels also merge diseases with symptoms.
+- Two real-runtime probes:
+  - A caregiver report ("Con tôi 3 tuổi bị nôn ói và tiêu chảy…") **was extracted**, and the clarifier asked about "con bạn". The model is therefore inconsistent with its own prompt scope, in a way that helps the user.
+  - The subjectless question was routed by the Commander to Medical RAG, which answered "insufficient evidence" (a RAG coverage issue).
+
+**Open product decision (not a defect):** caregiver and family reports. The schema has no "whose symptom" field. This becomes necessary with the health profile and family context (Phase 4/5); until then, behaviour on caregiver reports is model-dependent.
