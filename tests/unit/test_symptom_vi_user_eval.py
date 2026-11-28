@@ -68,3 +68,10 @@ def test_negated_recall_needs_an_absent_mention():
     row = evaluator.score_item(item, [mention("cough", name_vi="ho", reported_text="không ho", polarity="absent")],
                                no_judge, flat)
     assert (row["negated_found"], row["negated_total"]) == (1, 2)
+
+
+def test_tier1_ignores_a_leading_negation_word():
+    item = {"id": "A", "text": "x", "entities": [{"type": "SYMPTOM", "text": "sổ mũi", "negation": True}]}
+    m = mention("absence of nasal discharge", name_vi="không sổ mũi", reported_text="không sổ mũi", polarity="absent")
+    row = evaluator.score_item(item, [m], no_judge, flat)
+    assert row["matched"] == 1 and row["negated_found"] == 1

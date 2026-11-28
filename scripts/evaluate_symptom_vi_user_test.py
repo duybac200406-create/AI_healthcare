@@ -51,6 +51,15 @@ def fold(text: str) -> str:
     return " ".join(re.sub(r"[^\w\s]", " ", text).split())
 
 
+_NEGATION = re.compile(r"^(khong phai la|khong phai|khong he|khong con|khong bi|khong co|chua bi|chua|khong|ko|k) ")
+
+
+def unnegate(text: str) -> str:
+    """Folded text without a leading negation (polarity is scored separately)."""
+    folded = fold(text)
+    return _NEGATION.sub("", folded, count=1) or folded
+
+
 def load_items(path: Path) -> list[dict[str, Any]]:
     items = []
     seen = set()
@@ -79,7 +88,7 @@ def match_item(gold: list[dict[str, Any]], mentions: list[dict[str, Any]],
     for gi, g in enumerate(gold):  # tier 1
         target = fold(g["text"])
         for mi, m in enumerate(mentions):
-            labels = (fold(m["name"]), fold(m.get("name_vi") or ""), fold(m["reported_text"]))
+            labels = (fold(m["name"]), unnegate(m.get("name_vi") or ""), unnegate(m["reported_text"]))
             if mi not in used and target in labels:
                 pairs[gi] = mi
                 used.add(mi)
