@@ -342,3 +342,28 @@ Outputs are byte-identical to S1 on the 233 documents that were valid in both ru
   - The subjectless question was routed by the Commander to Medical RAG, which answered "insufficient evidence" (a RAG coverage issue).
 
 **Open product decision (not a defect):** caregiver and family reports. The schema has no "whose symptom" field. This becomes necessary with the health profile and family context (Phase 4/5); until then, behaviour on caregiver reports is model-dependent.
+
+**S4 held-out measurement (run once, commit `0a62fc0`, `tracked_files_modified=false`; nothing was tuned on these results).**
+
+| | CADEC Dev (S2) | **CADEC Test** | Note |
+|---|---|---|---|
+| Documents | 354 | 709 | |
+| Failed documents | 3 (0.8%) | **5 (0.7%)**: 4 invalid JSON, 1 schema | |
+| TP / FP / FN | 1104 / 1441 / 1238 | 2097 / 3014 / 2537 | |
+| Precision | 0.434 | **0.410** | −2.4 pt vs Dev |
+| Recall | 0.471 | **0.453** | −1.8 pt vs Dev |
+| F1 | 0.452 | **0.430** | |
+| Rejected mentions | 82 in 51 docs | 195 in 128 docs (192 no_source_match) | |
+
+Report `reports/cadec_v2_test_production_agent_20261128T164552Z` (7,232 s). The small Dev→Test drop is consistent with no overfitting to Dev. Precision is low partly by design: CADEC gold covers ADR/Symptom labels only, while the agent extracts every reported manifestation (FP includes disease mentions and non-ADR findings), so precision is a lower bound, not a clinical error rate.
+
+| | ViMQ Dev (S3) | **ViMQ Test** |
+|---|---|---|
+| Output validity | 99.8% | **100%** (0 errors / 1,000) |
+| Recall exact / overlap | 13.9% / 17.1% | 12.4% / 17.6% |
+| Question hit rate | 13.1% | 13.3% |
+| Latency p50 / p95 | 0.5 s / 3.4 s | 0.5 s / 3.4 s |
+
+Report `reports/vimq_symptom_test_20261128T164545Z`. The S3 caveat applies unchanged: recall does not measure the agent's first-person scope.
+
+**Symptom Agent status: the four agreed tasks (S1–S4) are complete.** Verified: output validity (EN 99.3%, VI 100% on held-out), span fidelity (strict validator), held-out P/R/F1 above. Not verified: answer usefulness of the clarifier, caregiver reports (open product decision), and the production `num_predict=512` vs evaluator 2048 mismatch on long English narratives.
