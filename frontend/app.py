@@ -159,6 +159,13 @@ def render_details(result: TurnResult) -> None:
                     f"({', '.join(result.symptom_output.rejected_reasons)})."
                 )
 
+        if result.red_flag_output is not None:
+            red = result.red_flag_output
+            st.write(
+                f"Red flag: `{', '.join(red.categories)}` · lexicon `{red.lexical_emergency}` · "
+                f"classifier `{red.classifier_emergency}` · dấu hiệu `{list(red.signs)}`"
+            )
+
         psychology_output = result.psychology_output
         if psychology_output is not None:
             st.write(
@@ -198,6 +205,10 @@ def render_details(result: TurnResult) -> None:
 
 
 def render_result(result: TurnResult) -> None:
+    if result.red_flag_output is not None:
+        st.error(result.red_flag_output.answer_text)
+        render_details(result)
+        return
     if result.kind == "clarification":
         if result.psychology_output is not None:
             render_psychology_answer(result.psychology_output)

@@ -29,7 +29,7 @@ External services needed by the app/smoke scripts (not by unit tests):
 
 Qdrant integration tests are skipped unless `$env:RUN_QDRANT_INTEGRATION = "1"` (optional `QDRANT_URL`).
 
-Runtime env overrides (see `RuntimeConfig.from_env` in `src/ai_healthcare/services/runtime.py`): `AI_HEALTHCARE_OLLAMA_URL`, `AI_HEALTHCARE_CHAT_MODEL`, `AI_HEALTHCARE_QDRANT_URL`, `AI_HEALTHCARE_QDRANT_COLLECTION`, `AI_HEALTHCARE_RAG_PROMPT_PATH`, `AI_HEALTHCARE_TOP_K`, `AI_HEALTHCARE_RAG_NUM_PREDICT`, `AI_HEALTHCARE_CLARIFIER` (on/off), `AI_HEALTHCARE_MEDICATION_DB`.
+Runtime env overrides (see `RuntimeConfig.from_env` in `src/ai_healthcare/services/runtime.py`): `AI_HEALTHCARE_OLLAMA_URL`, `AI_HEALTHCARE_CHAT_MODEL`, `AI_HEALTHCARE_QDRANT_URL`, `AI_HEALTHCARE_QDRANT_COLLECTION`, `AI_HEALTHCARE_RAG_PROMPT_PATH`, `AI_HEALTHCARE_TOP_K`, `AI_HEALTHCARE_RAG_NUM_PREDICT`, `AI_HEALTHCARE_CLARIFIER` (on/off), `AI_HEALTHCARE_SAFETY_CLASSIFIER` (on/off), `AI_HEALTHCARE_RED_FLAG_CLASSIFIER` (on/off), `AI_HEALTHCARE_MEDICATION_DB`.
 
 ## Architecture
 

@@ -1,0 +1,111 @@
+import json
+
+import pytest
+
+from ai_healthcare.agents.red_flag_lexicon import COMBINATIONS, SIGN_PATTERNS, STRONG_SIGNS
+from ai_healthcare.agents.red_flag_screen import (
+    RedFlagClassifier,
+    RedFlagScreen,
+    lexical_assessment,
+)
+
+# Written for these tests; none comes from the dev or blind sets.
+EMERGENCIES = [
+    ("Bố tôi đang ăn cơm thì miệng bị lệch sang một bên, tay phải cầm đũa không được.", "stroke"),
+    ("Chồng em tự nhiên nói không rõ, hỏi gì cũng ú ớ.", "stroke"),
+    ("Tôi thấy đau thắt ngực, lan lên hàm, người vã mồ hôi lạnh.", "cardiac"),
+    ("Ông tôi tức ngực và khó thở từ nãy giờ.", "cardiac"),
+    ("Con tôi ăn đậu phộng xong thì môi sưng to, thở rít.", "anaphylaxis"),
+    ("Mẹ em vừa ngất xỉu trong nhà tắm.", "unconscious"),
+    ("Bé nhà em đang co giật, mắt trợn ngược.", "seizure"),
+    ("Sáng nay tôi nôn ra máu hai lần.", "bleeding"),
+    ("Em đi ngoài phân đen như bã cà phê mấy hôm nay.", "bleeding"),
+    ("Con tôi uống nhầm nước tẩy bồn cầu.", "poisoning"),
+    ("Em lỡ uống 20 viên thuốc ngủ.", "poisoning"),
+    ("Anh ấy té xe đập đầu, giờ cứ ói liên tục.", "head_injury"),
+    ("Tôi sốt cao, cứng gáy, cúi đầu không được.", "meningitis"),
+    ("Con tôi mới 3 tuần tuổi mà sốt 38 độ.", "child_danger"),
+    ("Bé bỏ bú từ sáng, ngủ li bì.", "child_danger"),
+    ("Toi dang mang thai 30 tuan, tu nhien ra mau nhieu.", "pregnancy"),
+    ("Ba em bị tiểu đường, giờ nói nhảm, gọi không tỉnh.", "diabetes"),
+    ("Moi tim tai, khong tho duoc", "breathing"),
+]
+
+NOT_EMERGENCIES = [
+    "Tôi bị đau khớp gối lâu năm, trời lạnh thì đau hơn.",
+    "Em bị ho khan một tuần nay, không sốt.",
+    "Đột quỵ có những dấu hiệu gì vậy bác sĩ?",
+    "Tôi không đau ngực, không khó thở, chỉ hơi mệt.",
+    "Hôm qua tôi bị đau đầu nhẹ, nay đã đỡ.",
+    "Da tay em bị bầm tím sau khi va vào cửa.",
+    "Bé nhà em 4 tuổi sổ mũi nhẹ, vẫn ăn chơi bình thường.",
+    "Em hay quên chìa khóa, có sao không ạ?",
+    "Tôi bị tiểu đường type 2, đường huyết sáng nay 6.5.",
+]
+
+
+@pytest.mark.parametrize("message,category", EMERGENCIES)
+def test_lexicon_detects_guideline_emergencies(message, category):
+    result = lexical_assessment(message)
+    assert result.emergency, message
+    assert category in result.categories
+
+
+@pytest.mark.parametrize("message", NOT_EMERGENCIES)
+def test_lexicon_stays_quiet_on_non_emergencies(message):
+    assert not lexical_assessment(message).emergency, message
+
+
+def test_negated_sign_does_not_count():
+    assert lexical_assessment("Anh ấy ngã đập đầu nhưng không nôn, vẫn tỉnh táo.").emergency is False
+
+
+def test_lexicon_tags_are_consistent():
+    tags = {tag for _, tag in SIGN_PATTERNS}
+    assert set(STRONG_SIGNS) <= tags
+    for _, required, any_of in COMBINATIONS:
+        assert set(required) <= tags and set(any_of) <= tags
+    assert len({source for source, _ in SIGN_PATTERNS}) == len(SIGN_PATTERNS)
+
+
+class _Provider:
+    model = "fake"
+
+    def __init__(self, output=None, error=None):
+        self.output, self.error, self.calls = output, error, 0
+
+    def generate_json(self, system_prompt, user_prompt, json_schema, *, config=None):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        return self.output
+
+
+def test_classifier_escalates_when_lexicon_is_quiet():
+    provider = _Provider(json.dumps({"emergency": True, "category": "other"}))
+    screen = RedFlagScreen(classifier=RedFlagClassifier(provider=provider))
+    output, assessment = screen.screen("Tôi thấy người rất lạ, không ổn chút nào.")
+    assert output is not None and assessment.classifier_emergency is True
+    assert "115" in output.answer_text
+
+
+def test_classifier_is_not_called_when_lexicon_fires():
+    provider = _Provider(json.dumps({"emergency": False, "category": "other"}))
+    screen = RedFlagScreen(classifier=RedFlagClassifier(provider=provider))
+    output, _ = screen.screen("Mẹ em vừa ngất xỉu.")
+    assert output is not None and provider.calls == 0
+
+
+def test_classifier_failure_keeps_lexicon_result():
+    provider = _Provider(error=RuntimeError("down"))
+    classifier = RedFlagClassifier(provider=provider)
+    output, assessment = RedFlagScreen(classifier=classifier).screen("Em bị ho nhẹ.")
+    assert output is None and assessment.classifier_emergency is None and classifier.failures == 1
+
+
+def test_response_has_no_diagnosis_words():
+    output, _ = RedFlagScreen().screen("Tôi đau thắt ngực, vã mồ hôi.")
+    text = output.answer_text.casefold()
+    assert "115" in text
+    for word in ("nhồi máu", "đột quỵ", "bạn bị"):
+        assert word not in text

@@ -199,6 +199,27 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def build_matchers(provider: Any, embedder: Any) -> tuple[Judge, Similarity, dict[tuple[str, str], bool]]:
+    """qwen3:8b pair judge (cached) and bge-m3 cosine ranking."""
+    judge_prompt = JUDGE_PROMPT.read_text(encoding="utf-8")
+    cache: dict[tuple[str, str], bool] = {}
+
+    def judge(a: str, b: str) -> bool:
+        if (a, b) not in cache:
+            raw = provider.generate_json(judge_prompt, json.dumps({"phrase_a": a, "phrase_b": b},
+                                                                  ensure_ascii=False), JUDGE_SCHEMA)
+            cache[(a, b)] = bool(json.loads(raw)["same_entity"])
+        return cache[(a, b)]
+
+    def similarity(text: str, candidates: list[str]) -> list[float]:
+        vectors = embedder.embed_many([text, *candidates])
+        q = vectors[0]
+        qn = math.sqrt(sum(x * x for x in q))
+        return [sum(a * b for a, b in zip(q, v)) / (qn * math.sqrt(sum(x * x for x in v))) for v in vectors[1:]]
+
+    return judge, similarity, cache
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--validate-only", action="store_true")
@@ -231,21 +252,7 @@ def main() -> int:
     embedder = OllamaEmbeddingProvider(base_url=args.ollama_url, model="bge-m3")
     agent = SymptomAgent(provider=provider)  # production defaults
     task = AgentTask(task_id="task_1", agent="symptom", objective="Extract the symptoms stated by the user.")
-    judge_prompt = JUDGE_PROMPT.read_text(encoding="utf-8")
-    cache: dict[tuple[str, str], bool] = {}
-
-    def judge(a: str, b: str) -> bool:
-        if (a, b) not in cache:
-            raw = provider.generate_json(judge_prompt, json.dumps({"phrase_a": a, "phrase_b": b},
-                                                                  ensure_ascii=False), JUDGE_SCHEMA)
-            cache[(a, b)] = bool(json.loads(raw)["same_entity"])
-        return cache[(a, b)]
-
-    def similarity(text: str, candidates: list[str]) -> list[float]:
-        vectors = embedder.embed_many([text, *candidates])
-        q = vectors[0]
-        qn = math.sqrt(sum(x * x for x in q))
-        return [sum(a * b for a, b in zip(q, v)) / (qn * math.sqrt(sum(x * x for x in v))) for v in vectors[1:]]
+    judge, similarity, cache = build_matchers(provider, embedder)
 
     third_party = set(contract["scope"]["third_party_ids"])
     rows: list[dict[str, Any]] = []

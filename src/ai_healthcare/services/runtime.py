@@ -17,6 +17,7 @@ from ai_healthcare.agents.commander import Commander
 from ai_healthcare.agents.medical_rag import MedicalRAGAgent
 from ai_healthcare.agents.medication import MedicationAgent
 from ai_healthcare.agents.psychology_support import PsychologySupportAgent
+from ai_healthcare.agents.red_flag_screen import RedFlagClassifier, RedFlagScreen
 from ai_healthcare.agents.safety_classifier import SafetyRiskClassifier
 from ai_healthcare.agents.symptom import SymptomAgent
 from ai_healthcare.orchestration.agent_registry import AgentRegistry
@@ -56,6 +57,7 @@ class RuntimeConfig:
     medication_db_path: Path = Path("data/local/medication_sources/medication_store.sqlite3")
     # Escalate-only LLM layer after the deterministic self-harm screen.
     safety_classifier_enabled: bool = True
+    red_flag_classifier_enabled: bool = True
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -76,6 +78,8 @@ class RuntimeConfig:
             not in {"off", "0", "false"},
             medication_db_path=Path(env("AI_HEALTHCARE_MEDICATION_DB", "data/local/medication_sources/medication_store.sqlite3")),
             safety_classifier_enabled=env("AI_HEALTHCARE_SAFETY_CLASSIFIER", "on").lower()
+            not in {"off", "0", "false"},
+            red_flag_classifier_enabled=env("AI_HEALTHCARE_RED_FLAG_CLASSIFIER", "on").lower()
             not in {"off", "0", "false"},
         )
 
@@ -197,6 +201,13 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             clarifier=clarifier,
             medication_agent=medication_agent,
             psychology_agent=psychology_agent,
+            red_flag_screen=RedFlagScreen(
+                classifier=(
+                    RedFlagClassifier(provider=llm)
+                    if config.red_flag_classifier_enabled
+                    else None
+                ),
+            ),
         )
     except Exception:
         if medication_store is not None:

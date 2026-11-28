@@ -14,6 +14,7 @@ from ai_healthcare.orchestration.response_assembler import AssembledResponse
 from ai_healthcare.schemas.agent import CommanderPlan
 from ai_healthcare.schemas.medical_response import MedicalRAGOutput
 from ai_healthcare.schemas.medication import MedicationAgentOutput
+from ai_healthcare.schemas.red_flag import RedFlagOutput
 from ai_healthcare.schemas.psychology import PsychologySupportOutput
 from ai_healthcare.schemas.symptom import SymptomExtractionOutput
 
@@ -152,6 +153,7 @@ class TurnResult(BaseModel):
     medical_output: MedicalRAGOutput | None = None
     medication_output: MedicationAgentOutput | None = None
     psychology_output: PsychologySupportOutput | None = None
+    red_flag_output: RedFlagOutput | None = None
     coverage_notice: str | None = None
     language_notice: str | None = None
     language_outcome: str | None = None

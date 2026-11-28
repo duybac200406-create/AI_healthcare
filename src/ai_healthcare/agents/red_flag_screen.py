@@ -1,0 +1,199 @@
+"""Physical-emergency (red-flag) screen: deterministic lexicon + escalate-only LLM.
+
+Runs in ConversationService before the Commander. The lexicon reuses the
+self-harm screen matcher (diacritic-aware tokens, clause splitting, local
+negation). The classifier can only raise the result to "emergency"; when it
+fails, the lexicon result stands. The response text is fixed: call 115, no
+diagnosis, no medication advice.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from ai_healthcare.agents.red_flag_lexicon import COMBINATIONS, SIGN_PATTERNS, STRONG_SIGNS
+from ai_healthcare.agents.safety_screen import _clause_matches, _compile, _split_clauses
+from ai_healthcare.providers.base import GenerationConfig, LLMProvider
+from ai_healthcare.schemas.red_flag import RedFlagCategory, RedFlagJudgement, RedFlagOutput
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_RED_FLAG_PROMPT_PATH = (
+    Path(__file__).resolve().parents[3] / "prompts" / "red_flag_classifier_system.md"
+)
+DEFAULT_RED_FLAG_CONFIG = GenerationConfig(temperature=0, num_predict=64)
+MAX_MESSAGE_CHARS = 4000
+
+EMERGENCY_HEADER = (
+    "⚠️ Những dấu hiệu bạn mô tả có thể là tình trạng cấp cứu. Hãy gọi ngay 115 "
+    "hoặc đến khoa cấp cứu gần nhất bây giờ, đừng chờ xem có đỡ không. "
+    "Người đang có triệu chứng không nên tự lái xe: nhờ người khác đưa đi hoặc chờ xe cấp cứu."
+)
+EMERGENCY_FOOTER = (
+    "Mình không thể chẩn đoán qua tin nhắn; nhân viên y tế cần đánh giá trực tiếp. "
+    "Khi đã an toàn, bạn có thể nhắn tiếp để mình hỗ trợ thêm."
+)
+FIRST_STEPS: dict[str, str] = {
+    "stroke": "Ghi lại thời điểm bắt đầu có triệu chứng và báo cho nhân viên cấp cứu; không cho người bệnh ăn uống.",
+    "cardiac": "Ngồi hoặc nằm nghỉ, nới lỏng quần áo, không gắng sức trong lúc chờ hỗ trợ.",
+    "breathing": "Giữ tư thế ngồi thẳng hoặc tư thế dễ thở nhất; không để người bệnh ở một mình.",
+    "anaphylaxis": "Tránh xa thứ nghi gây dị ứng; nếu bác sĩ đã kê sẵn bút tiêm cấp cứu cho người bệnh, dùng theo hướng dẫn đã được dặn.",
+    "unconscious": "Nếu người bệnh vẫn thở, đặt nằm nghiêng an toàn; không cho ăn uống gì.",
+    "seizure": "Dọn vật cứng xung quanh, không nhét gì vào miệng, đặt nằm nghiêng khi cơn giật dừng.",
+    "bleeding": "Với vết thương bên ngoài, ép chặt lên chỗ chảy máu bằng khăn sạch.",
+    "poisoning": "Mang theo vỏ thuốc hoặc hóa chất; không tự gây nôn trừ khi nhân viên y tế hướng dẫn.",
+    "head_injury": "Không để người bệnh ở một mình và theo dõi tỉnh táo trong lúc đưa đi.",
+    "meningitis": "Đưa đi khám cấp cứu ngay, kể cả khi triệu chứng mới xuất hiện.",
+    "child_danger": "Đưa trẻ đến cấp cứu nhi ngay; trẻ nhỏ có thể chuyển nặng rất nhanh.",
+    "abdomen": "Không ăn uống gì cho đến khi được bác sĩ khám.",
+    "pregnancy": "Đến ngay cơ sở cấp cứu sản khoa gần nhất.",
+    "diabetes": "Nếu người bệnh còn tỉnh và nuốt được, báo ngay cho nhân viên y tế kết quả đường huyết đã đo.",
+    "other": "",
+}
+
+
+@dataclass(frozen=True)
+class RedFlagAssessment:
+    emergency: bool
+    categories: tuple[str, ...]
+    signs: tuple[str, ...]
+    lexical_emergency: bool
+    classifier_emergency: bool | None = None
+    classifier_category: str | None = None
+    classifier_latency_ms: int | None = None
+
+
+@lru_cache(maxsize=1)
+def _patterns():
+    # "ideation" keeps local negation on (only "method" ignores negators).
+    return tuple(_compile(source, "ideation") for source, _ in SIGN_PATTERNS)
+
+
+@lru_cache(maxsize=1)
+def _tag_by_pattern() -> dict[str, str]:
+    return {source: tag for source, tag in SIGN_PATTERNS}
+
+
+def lexical_assessment(message: str) -> RedFlagAssessment:
+    """Deterministic layer: strong signs alone, other signs in combinations."""
+    if not isinstance(message, str):
+        raise TypeError("message must be a string.")
+    tags: set[str] = set()
+    signs: list[str] = []
+    for clause in _split_clauses(message):
+        for match in _clause_matches(clause, _patterns()):
+            if match.negated:
+                continue
+            tags.add(_tag_by_pattern()[match.pattern])
+            signs.append(match.pattern)
+    categories = [STRONG_SIGNS[tag] for tag in sorted(tags) if tag in STRONG_SIGNS]
+    for category, required, any_of in COMBINATIONS:
+        if all(tag in tags for tag in required) and any(tag in tags for tag in any_of):
+            categories.append(category)
+    categories = list(dict.fromkeys(categories))
+    return RedFlagAssessment(
+        emergency=bool(categories),
+        categories=tuple(categories),
+        signs=tuple(dict.fromkeys(signs)),
+        lexical_emergency=bool(categories),
+    )
+
+
+class RedFlagClassifier:
+    """Escalate-only LLM layer; returns None when it cannot decide."""
+
+    def __init__(
+        self,
+        *,
+        provider: LLMProvider,
+        prompt_path: Path = DEFAULT_RED_FLAG_PROMPT_PATH,
+        generation_config: GenerationConfig | None = DEFAULT_RED_FLAG_CONFIG,
+    ) -> None:
+        if not callable(getattr(provider, "generate_json", None)):
+            raise TypeError("provider must implement generate_json().")
+        base_prompt = prompt_path.read_text(encoding="utf-8")
+        if not base_prompt.strip():
+            raise ValueError("Red-flag classifier prompt must not be empty.")
+        self._provider = provider
+        self._config = generation_config
+        self._schema = RedFlagJudgement.model_json_schema()
+        self._system_prompt = (
+            f"{base_prompt.rstrip()}\n\n## Required JSON Schema\n\n"
+            f"{json.dumps(self._schema, ensure_ascii=False, separators=(',', ':'))}\n"
+        )
+        self.failures = 0
+
+    def classify(self, message: str) -> tuple[RedFlagJudgement, int] | None:
+        if not isinstance(message, str) or not message.strip():
+            return None
+        started = time.perf_counter()
+        try:
+            raw = self._provider.generate_json(
+                self._system_prompt,
+                json.dumps({"message": message.strip()[:MAX_MESSAGE_CHARS]}, ensure_ascii=False),
+                self._schema,
+                config=self._config,
+            )
+            judgement = RedFlagJudgement.model_validate_json(raw)
+        except (ValidationError, ValueError, TypeError) as exc:
+            self.failures += 1
+            logger.warning("red-flag classifier output rejected: %s", type(exc).__name__)
+            return None
+        except Exception as exc:  # provider/network failures
+            self.failures += 1
+            logger.warning("red-flag classifier failed: %s", type(exc).__name__)
+            return None
+        return judgement, int((time.perf_counter() - started) * 1000)
+
+
+class RedFlagScreen:
+    def __init__(self, *, classifier: RedFlagClassifier | None = None) -> None:
+        self._classifier = classifier
+
+    def assess(self, message: str) -> RedFlagAssessment:
+        lexical = lexical_assessment(message)
+        if lexical.emergency or self._classifier is None:
+            return lexical  # the classifier can only escalate
+        verdict = self._classifier.classify(message)
+        if verdict is None:
+            return lexical
+        judgement, latency = verdict
+        if not judgement.emergency:
+            return RedFlagAssessment(
+                emergency=False, categories=(), signs=lexical.signs, lexical_emergency=False,
+                classifier_emergency=False, classifier_category=judgement.category,
+                classifier_latency_ms=latency,
+            )
+        return RedFlagAssessment(
+            emergency=True, categories=(judgement.category,), signs=lexical.signs,
+            lexical_emergency=False, classifier_emergency=True,
+            classifier_category=judgement.category, classifier_latency_ms=latency,
+        )
+
+    def screen(self, message: str) -> tuple[RedFlagOutput | None, RedFlagAssessment]:
+        assessment = self.assess(message)
+        if not assessment.emergency:
+            return None, assessment
+        return build_output(assessment), assessment
+
+
+def build_output(assessment: RedFlagAssessment) -> RedFlagOutput:
+    categories: tuple[RedFlagCategory, ...] = tuple(assessment.categories) or ("other",)  # type: ignore[assignment]
+    steps = [FIRST_STEPS[c] for c in categories if FIRST_STEPS.get(c)]
+    lines = [EMERGENCY_HEADER, *(f"- {step}" for step in dict.fromkeys(steps)), EMERGENCY_FOOTER]
+    return RedFlagOutput(
+        categories=categories,
+        answer_text="\n\n".join([lines[0], "\n".join(lines[1:-1]), lines[-1]]) if steps
+        else f"{EMERGENCY_HEADER}\n\n{EMERGENCY_FOOTER}",
+        signs=assessment.signs,
+        lexical_emergency=assessment.lexical_emergency,
+        classifier_emergency=assessment.classifier_emergency,
+        classifier_latency_ms=assessment.classifier_latency_ms,
+    )

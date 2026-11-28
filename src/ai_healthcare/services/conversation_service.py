@@ -20,6 +20,7 @@ import time
 import uuid
 from typing import Any
 
+from ai_healthcare.agents.red_flag_screen import RedFlagScreen
 from ai_healthcare.agents.base import BaseAgent
 from ai_healthcare.agents.psychology_support import (
     SAFETY_PENDING_QUESTION,
@@ -152,6 +153,7 @@ class ConversationService:
         medical_rag_agent: BaseAgent,
         medication_agent: BaseAgent | None = None,
         psychology_agent: PsychologySupportAgent | None = None,
+        red_flag_screen: RedFlagScreen | None = None,
         policy: GatePolicy | None = None,
         assembler: ResponseAssembler | None = None,
         clarifier: Any = None,
@@ -161,6 +163,7 @@ class ConversationService:
         self._rag_agent = medical_rag_agent
         self._medication_agent = medication_agent
         self._psychology_agent = psychology_agent
+        self._red_flag_screen = red_flag_screen
         self._policy = policy or GatePolicy()
         self._assembler = assembler or ResponseAssembler()
         self._clarifier = clarifier
@@ -226,6 +229,18 @@ class ConversationService:
                     safety_output,
                     level=safety_output.risk_signal,
                     act_reported=assessment.act_reported,
+                )
+
+        # Physical emergencies: after self-harm, before anything that could
+        # answer with a question or general information. Signs given earlier
+        # in the open episode count too.
+        if self._red_flag_screen is not None:
+            screened = "\n".join((*state.episode_user_texts, text))
+            red_flag_output, _ = self._red_flag_screen.screen(screened)
+            if red_flag_output is not None:
+                return self._terminal(
+                    state, "answer", red_flag_output.answer_text, text,
+                    reset=True, red_flag_output=red_flag_output,
                 )
 
         social = classify_social(text)

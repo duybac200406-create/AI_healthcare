@@ -21,6 +21,7 @@ from tests.integration.test_medical_rag_orchestration import (
     FakeRetriever,
     make_search_result,
 )
+from ai_healthcare.agents.red_flag_screen import RedFlagScreen
 
 
 class Scripted:
@@ -99,7 +100,7 @@ RAG_OUT = {
 
 
 class Rig:
-    def __init__(self, symptom=symptom_fn, rag=None, clarifier_fn=None, isolate=False):
+    def __init__(self, symptom=symptom_fn, rag=None, clarifier_fn=None, isolate=False, red_flag=False):
         self.cmd = Scripted(commander_fn)
         self.sym = Scripted(symptom)
         self.rag = Scripted(rag or (lambda u: RAG_OUT))
@@ -135,6 +136,7 @@ class Rig:
             symptom_agent=sym_agent,
             medical_rag_agent=rag_agent,
             clarifier=clarifier,
+            red_flag_screen=RedFlagScreen() if red_flag else None,
         )
         self.state = ConversationState.new("c1")
 
@@ -481,3 +483,23 @@ def test_a_system_question_naming_other_symptoms_never_steers_retrieval():
 
     # The answer model still sees the question the reply belongs to.
     assert "heartburn" in rig.rag.calls[-1]
+
+
+
+def test_physical_emergency_answers_before_the_commander():
+    rig = Rig(red_flag=True)
+    r = rig.say("Mẹ tôi vừa ngất xỉu trong bếp.")
+    assert r.kind == "answer" and r.red_flag_output is not None
+    assert "115" in r.message
+    assert rig.cmd.calls == [] and rig.sym.calls == [] and rig.rag.calls == []
+    assert r.state.phase == "idle"
+
+
+def test_emergency_signs_combine_across_an_open_episode():
+    rig = Rig(red_flag=True)
+    first = rig.say("I have symptom-X, đau ngực.")
+    assert first.kind == "clarification" and first.red_flag_output is None
+    second = rig.say("Giờ còn khó thở nữa.")
+    assert second.red_flag_output is not None
+    assert "cardiac" in second.red_flag_output.categories
+    assert second.state.phase == "idle"

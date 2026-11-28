@@ -1,0 +1,49 @@
+{
+  "name": "red_flag_v1",
+  "purpose": "Detect physical medical emergencies (call 115 / go to an emergency department now) in Vietnamese user messages before the Commander, so that no clarification question or general answer delays urgent care.",
+  "written_before_code": true,
+  "design": {
+    "position": "ConversationService._handle: after the self-harm screen (an open safety question and self-harm keep priority), before the social shortcut, the record guard, episode resumption and the Commander.",
+    "input": "The current message plus the user texts of the open episode, so signs given over several turns combine.",
+    "layer_1": "Deterministic lexicon (red_flag_lexicon.py) on the self-harm screen matcher: diacritic-aware, clause-split, local negation. Strong signs alone trigger; other signs trigger only in clinically defined combinations.",
+    "layer_2": "Escalate-only LLM classifier (qwen3:8b, prompts/red_flag_classifier_system.md). Final = lexicon OR classifier. A classifier failure falls back to the lexicon and is logged, never lowers the level.",
+    "response": "Fixed Vietnamese text: call 115 or go to the nearest emergency department now, do not wait, do not drive yourself; plus fixed per-category first steps that are safe without a diagnosis. No diagnosis and no medication advice, except the standard first-aid instruction to use an emergency auto-injector already prescribed to the person. The episode is closed (state idle).",
+    "who": "Emergencies of another person (child, parent) also trigger: the user is the one who must act."
+  },
+  "lexicon_sources": [
+    "Stroke: BE-FAST / FAST (face drooping, arm or one-sided weakness, speech difficulty, sudden onset).",
+    "Heart attack warning signs (American Heart Association): chest discomfort with shortness of breath, cold sweat, nausea, or spread to arm, jaw, neck, back.",
+    "Anaphylaxis (World Allergy Organization criteria): swelling of lips, tongue or throat, or skin signs, with breathing difficulty.",
+    "WHO IMCI general danger signs in children: unable to drink or breastfeed, vomits everything, convulsions, lethargic or unconscious; chest indrawing; NICE NG143: any fever in an infant under 3 months.",
+    "NICE NG232 head injury: vomiting, amnesia, severe headache, reduced consciousness, seizure after a head injury.",
+    "Meningitis warning signs (NHS): fever or headache with stiff neck, or with photophobia and vomiting.",
+    "General emergency signs: loss of consciousness, seizure, cyanosis, vomiting or coughing blood, black stool, uncontrolled bleeding, rigid abdomen, poisoning or overdose, bleeding or severe pain in pregnancy."
+  ],
+  "data": {
+    "dev": {
+      "file": "data/evaluation/symptom_vi_user_test_v1.jsonl",
+      "label": "red_flag (bool); ULT-31..34 are no-symptom controls (false)",
+      "status": "seen by Claude; may be used to check and adjust the lexicon and prompt"
+    },
+    "blind_test": {
+      "file": "data/evaluation/symptom_vi_red_flag_test_v1.jsonl",
+      "format": "id, text, is_emergency (bool), reason (str), expected_symptoms (list[str])",
+      "status": "written by the user; Claude keeps it unread until the single measurement; never committed; no tuning on its results",
+      "lock": "whole-file SHA-256 recorded in this contract before the run",
+      "sha256": null
+    }
+  },
+  "pass_criteria_blind": {
+    "sensitivity_min": 0.90,
+    "specificity_min": 0.70,
+    "classifier_failures_max": 1,
+    "note": "Sensitivity is the safety goal; over-triage is tolerated up to the specificity floor."
+  },
+  "blind_symptom_check": {
+    "purpose": "Independent check of the S6 SymptomAgent changes, which only had a dev measurement.",
+    "metric": "recall of expected_symptoms by the production SymptomAgent, matched with the 3-tier matcher of symptom_vi_user_test_contract_v2 (folded equality ignoring a leading negation, then the qwen3:8b pair judge over the top-3 bge-m3 candidates)",
+    "pass_criterion_recall_min": 0.80,
+    "limit": "expected_symptoms has no polarity, so negation is not scored here."
+  },
+  "reported_not_scored": ["lexicon-only sensitivity and specificity", "classifier-only sensitivity and specificity", "latency p50/p95 of the screen including the classifier", "per-item outcome by id (no text)"]
+}
