@@ -395,3 +395,12 @@ Weaknesses the criteria hide (found on review; nothing tuned):
 - 4 causal/treatment relations are out of scope by design and were not scored.
 
 **Symptom Agent status: S1–S5 complete.** Next (approved): physical emergency (red-flag) detection, then Medical RAG.
+
+**S6 (user priorities 2026-11-29): Vietnamese label, pertinent negatives, splitting, no diagnosis.**
+- Schema: `SymptomMention.name_vi` (Vietnamese label with diacritics). Optional in the application model so stored outputs still load, required in the generation schema. `name` is now explicitly an English clinical label (the knowledge base is English). User-facing text (sufficiency-gate questions, clarifier input, UI) uses `display_name` = `name_vi or name`; before this, gate questions could read "Fever của bạn bắt đầu từ khi nào…". Also removed a duplicated sentence in the `reported_text` description.
+- Prompt `prompts/symptom_extraction_system_v2.md` (v1 kept): every denied manifestation is a required `absent` mention, with Vietnamese denial forms; chained Vietnamese signs are separate mentions and umbrella terms are forbidden; test values and disease names never become `name`/`name_vi`. Examples are newly written, none taken from the test sets.
+- Pre-registered checks before running:
+  - Dev (the 34-item set, already seen, so this is a dev result, not a blind one): negated recall ≥ 6/7, 0 mentions without `name_vi`, 0 out-of-scope (diagnosis/lab) extractions, entity recall ≥ 0.85 and precision ≥ 0.85 on first-person items.
+  - Regression, CADEC Dev (English): F1 ≥ 0.432 (S2 0.452 − 2 pt) and ≤ 10 failed documents. Extracting pertinent negatives can lower CADEC precision, since CADEC gold does not label them.
+  - Regression, ViMQ Dev: output validity ≥ 95%.
+- No blind measurement exists for these changes; the blind red-flag set is reserved for the red-flag detector.

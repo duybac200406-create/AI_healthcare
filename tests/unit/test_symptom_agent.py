@@ -12,7 +12,7 @@ from ai_healthcare.orchestration.agent_registry import AgentRegistry
 from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.providers.base import GenerationConfig
 from ai_healthcare.schemas.agent import AgentTask
-from ai_healthcare.schemas.symptom import SymptomExtractionOutput
+from ai_healthcare.schemas.symptom import SymptomExtractionOutput, SymptomMention
 
 
 class FakeProvider:
@@ -929,3 +929,29 @@ def test_default_output_budget_matches_measured_configuration():
     )
 
     assert provider.configs == [GenerationConfig(num_predict=2048)]
+
+
+def test_generation_schema_requires_a_vietnamese_label():
+    agent, _ = make_agent()
+    mention = agent.generation_schema["$defs"]["SymptomMention"]
+    assert "name_vi" in mention["required"]
+    assert mention["properties"]["name_vi"]["type"] == "string"
+    assert mention["properties"]["name_vi"]["minLength"] == 1
+
+
+def test_name_vi_stays_optional_for_stored_outputs():
+    # Older predictions and fixtures have no name_vi; they must still load.
+    mention = SymptomMention(
+        name="fever", reported_text="sốt", polarity="present",
+        onset_text=None, duration_text=None, severity_text=None, body_site_text=None,
+    )
+    assert mention.name_vi is None
+    assert mention.display_name == "fever"
+
+
+def test_display_name_prefers_the_vietnamese_label():
+    mention = SymptomMention(
+        name="fever", name_vi="sốt", reported_text="sốt", polarity="present",
+        onset_text=None, duration_text=None, severity_text=None, body_site_text=None,
+    )
+    assert mention.display_name == "sốt"

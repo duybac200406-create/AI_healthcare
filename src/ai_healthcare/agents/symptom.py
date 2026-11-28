@@ -24,7 +24,7 @@ DEFAULT_SYMPTOM_NUM_PREDICT = 2048
 DEFAULT_SYMPTOM_PROMPT_PATH = (
     Path(__file__).resolve().parents[3]
     / "prompts"
-    / "symptom_extraction_system.md"
+    / "symptom_extraction_system_v2.md"
 )
 
 logger = logging.getLogger(__name__)
@@ -123,6 +123,19 @@ class SymptomAgent(BaseAgent):
         } or None
         if schema["$defs"] is None:
             del schema["$defs"]
+        # name_vi is optional in the application model (stored outputs) but
+        # required from the model, so every new mention carries it.
+        mention_schema = schema.get("$defs", {}).get("SymptomMention")
+        if mention_schema is not None:
+            name_vi = mention_schema["properties"]["name_vi"]
+            mention_schema["properties"]["name_vi"] = {
+                "type": "string", "minLength": 1, "maxLength": 120,
+                "title": name_vi.get("title", "Name Vi"),
+                "description": name_vi["description"],
+            }
+            required = mention_schema.setdefault("required", [])
+            if "name_vi" not in required:
+                required.insert(1, "name_vi")
         self._generation_schema = schema
 
         base_prompt = (

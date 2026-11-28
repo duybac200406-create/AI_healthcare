@@ -149,7 +149,7 @@ def evaluate_sufficiency(
             limited_information=True,
         )
 
-    name = _clean_name(target.name)
+    name = _clean_name(target.display_name)
     questions = [
         _TEMPORAL_QUESTION.format(Name=f"{name[:1].upper()}{name[1:]}")
         if attribute == "temporal"
@@ -232,7 +232,7 @@ class GatedAgent(BaseAgent):
             or self._rounds >= self._policy.max_clarification_rounds
         ):
             return decision
-        names = [m.name for m in symptom_output.symptoms if m.polarity == "present"]
+        names = [m.display_name for m in symptom_output.symptoms if m.polarity == "present"]
         proposed = self._clarifier.decide(
             message=context["user_message"],
             symptom_names=names,

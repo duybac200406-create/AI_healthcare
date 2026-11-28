@@ -148,7 +148,7 @@ def render_details(result: TurnResult) -> None:
         if result.symptom_output is not None:
             for m in result.symptom_output.symptoms:
                 st.write(
-                    f"Triệu chứng: **{m.name}** (`{m.polarity}`) · "
+                    f"Triệu chứng: **{m.display_name}** ({m.name}, `{m.polarity}`) · "
                     f"khởi phát={m.onset_text!r} · kéo dài={m.duration_text!r} "
                     f"· mức độ={m.severity_text!r}"
                 )

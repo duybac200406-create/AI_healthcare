@@ -79,7 +79,8 @@ def match_item(gold: list[dict[str, Any]], mentions: list[dict[str, Any]],
     for gi, g in enumerate(gold):  # tier 1
         target = fold(g["text"])
         for mi, m in enumerate(mentions):
-            if mi not in used and target in (fold(m["name"]), fold(m["reported_text"])):
+            labels = (fold(m["name"]), fold(m.get("name_vi") or ""), fold(m["reported_text"]))
+            if mi not in used and target in labels:
                 pairs[gi] = mi
                 used.add(mi)
                 break
@@ -91,7 +92,7 @@ def match_item(gold: list[dict[str, Any]], mentions: list[dict[str, Any]],
         ranked = [mi for _, mi in sorted(zip(scores, free), key=lambda x: -x[0])][:TOP_K]
         for mi in ranked:
             m = mentions[mi]
-            phrases = [m["name"]] + ([m["reported_text"]] if fold(m["reported_text"]) != fold(m["name"]) else [])
+            phrases = list(dict.fromkeys(p for p in (m.get("name_vi"), m["name"], m["reported_text"]) if p))
             verdict = any(judge(g["text"], phrase) for phrase in phrases)
             judged.append({"gold": g["text"], "name": m["name"], "reported_text": m["reported_text"],
                            "same_entity": verdict})
@@ -123,14 +124,18 @@ def score_item(item: dict[str, Any], mentions: list[dict[str, Any]],
     gold = [e for e in item["entities"] if e["type"] == "SYMPTOM"]
     other = [e for e in item["entities"] if e["type"] != "SYMPTOM"]
     pairs, judged = match_item(gold, mentions, judge, similarity)
-    polarity_total = polarity_ok = 0
+    polarity_total = polarity_ok = negated_total = negated_found = 0
     attributes: list[dict[str, Any]] = []
     missed = []
     for gi, g in enumerate(gold):
+        if g.get("negation"):
+            negated_total += 1
         if gi not in pairs:
             missed.append(g["text"])
             continue
         m = mentions[pairs[gi]]
+        if g.get("negation") and m["polarity"] == "absent":
+            negated_found += 1
         if polarity_scored(g):
             polarity_total += 1
             polarity_ok += bool(g.get("negation")) == (m["polarity"] == "absent")
@@ -144,6 +149,8 @@ def score_item(item: dict[str, Any], mentions: list[dict[str, Any]],
     return {
         "gold": len(gold), "predicted": len(mentions), "matched": len(pairs),
         "polarity_total": polarity_total, "polarity_correct": polarity_ok,
+        "negated_total": negated_total, "negated_found": negated_found,
+        "name_vi_missing": sum(not m.get("name_vi") for m in mentions),
         "attributes": attributes, "missed_gold": missed,
         "unmatched_predictions": [m["name"] for mi, m in enumerate(mentions) if mi not in pairs.values()],
         "out_of_scope_extractions": out_of_scope,
@@ -167,6 +174,9 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "entity_precision": _ratio(total("matched"), total("predicted")),
         "polarity_accuracy": _ratio(total("polarity_correct"), total("polarity_total")),
         "polarity_scored_pairs": total("polarity_total"),
+        "negated_recall": _ratio(total("negated_found"), total("negated_total")),
+        "negated_found": f"{total('negated_found')}/{total('negated_total')}",
+        "mentions_without_name_vi": total("name_vi_missing"),
         "attribute_relations": len(attributes),
         "attribute_recall_strict": _ratio(sum(a["strict"] for a in attributes), len(attributes)),
         "attribute_recall_lenient": _ratio(sum(a["lenient"] for a in attributes), len(attributes)),
@@ -185,6 +195,7 @@ def main() -> int:
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--model", default="qwen3:8b")
+    parser.add_argument("--label", default="", help="Report name suffix, e.g. s6_dev.")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -284,7 +295,8 @@ def main() -> int:
         "checks": checks,
         "passed": all(checks.values()),
     }
-    out = ROOT / "reports" / f"symptom_vi_user_test_{summary['created_at_utc']}"
+    suffix = f"_{args.label}" if args.label else ""
+    out = ROOT / "reports" / f"symptom_vi_user_test{suffix}_{summary['created_at_utc']}"
     out.mkdir(parents=True, exist_ok=False)
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     with (out / "items.jsonl").open("w", encoding="utf-8") as handle:

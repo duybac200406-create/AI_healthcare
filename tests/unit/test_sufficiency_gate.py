@@ -222,3 +222,21 @@ def test_gated_agent_fails_closed_without_symptom_result():
     with pytest.raises(ValueError):
         GatedAgent(inner, rounds=0).execute(_task(), {})
     assert inner.calls == 0
+
+
+def test_questions_use_the_vietnamese_label_when_present():
+    output = SymptomExtractionOutput(
+        status="extracted",
+        symptoms=(
+            SymptomMention(
+                name="fever", name_vi="sốt", reported_text="sốt", polarity="present",
+                onset_text=None, duration_text=None,
+                severity_text=None, body_site_text=None,
+            ),
+        ),
+    )
+    decision = evaluate_sufficiency(output, rounds=0)
+    assert not decision.allow
+    assert decision.questions
+    assert all("fever" not in q for q in decision.questions)
+    assert any("sốt" in q.lower() for q in decision.questions)

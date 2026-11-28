@@ -48,7 +48,7 @@ class SymptomMention(BaseModel):
         min_length=1,
         max_length=120,
         description=(
-            "Concise normalized label identifying one explicitly "
+            "Concise English clinical label identifying one explicitly "
             "reported health manifestation. This may be a symptom, "
             "observable sign, or functional change. Normalize "
             "conservatively while preserving clinically meaningful "
@@ -59,6 +59,20 @@ class SymptomMention(BaseModel):
             "of user_message."
         )
     )
+    # Optional here so stored outputs without it still load; SymptomAgent's
+    # generation schema makes it required, so every new mention has it.
+    name_vi: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=120,
+        description=(
+            "Concise Vietnamese label for the same manifestation, written in "
+            "natural Vietnamese with full diacritics (also when the message "
+            "has no diacritics), staying close to the user's own wording. "
+            "Do not translate it from the English name; same "
+            "no-diagnosis rules as name."
+        ),
+    )
     reported_text: str = Field(
         min_length=1,
         max_length=500,
@@ -66,7 +80,6 @@ class SymptomMention(BaseModel):
             "Exact, uninterrupted substring copied from user_message. "
             "It must match a complete source phrase, not only part "
             "of a token. "
-            "Each mention must describe one distinct health manifestation. "
             "Each mention must describe one distinct health manifestation. "
             "Select the shortest span that preserves its meaning and "
             "polarity. For present manifestations, preserve defining "
@@ -128,6 +141,18 @@ class SymptomMention(BaseModel):
         if not value.strip():
             raise ValueError("Text fields must not be blank.")
         return value
+
+    @field_validator("name_vi")
+    @classmethod
+    def validate_name_vi(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("name_vi must not be blank.")
+        return value
+
+    @property
+    def display_name(self) -> str:
+        """Label shown to the (Vietnamese-speaking) user."""
+        return self.name_vi or self.name
 
     @model_validator(mode="after")
     def validate_optional_text(self) -> "SymptomMention":

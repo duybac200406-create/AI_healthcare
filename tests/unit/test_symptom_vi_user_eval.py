@@ -59,3 +59,12 @@ def test_out_of_scope_extraction_is_counted():
     item = {"id": "A", "text": "x", "entities": [{"type": "DISEASE", "text": "huyết áp cao"}]}
     row = evaluator.score_item(item, [mention("huyết áp cao")], no_judge, flat)
     assert row["out_of_scope_extractions"] == ["DISEASE:huyết áp cao"] and row["matched"] == 0
+
+
+def test_negated_recall_needs_an_absent_mention():
+    item = {"id": "A", "text": "x", "entities": [
+        {"type": "SYMPTOM", "text": "ho", "negation": True},
+        {"type": "SYMPTOM", "text": "sổ mũi", "negation": True}]}
+    row = evaluator.score_item(item, [mention("cough", name_vi="ho", reported_text="không ho", polarity="absent")],
+                               no_judge, flat)
+    assert (row["negated_found"], row["negated_total"]) == (1, 2)
