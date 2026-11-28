@@ -9,8 +9,20 @@ from pydantic import BaseModel, ConfigDict, Field
 RedFlagCategory = Literal[
     "stroke", "cardiac", "breathing", "anaphylaxis", "unconscious", "seizure",
     "bleeding", "poisoning", "head_injury", "meningitis", "child_danger",
-    "abdomen", "pregnancy", "diabetes", "other",
+    "abdomen", "pregnancy", "diabetes",
+    # urgent tier (see a doctor today; not a 115 call)
+    "jaundice", "gi_bleeding", "urinary_blood", "chronic_cough_weight_loss",
+    "neuro_deficit", "fever_rash", "child_high_fever", "pregnancy_fever",
+    "psychosis", "dehydration",
+    "other",
 ]
+
+RedFlagLevel = Literal["none", "urgent", "emergency"]
+_LEVEL_ORDER = {"none": 0, "urgent": 1, "emergency": 2}
+
+
+def max_red_flag_level(*levels: RedFlagLevel) -> RedFlagLevel:
+    return max(levels, key=lambda level: _LEVEL_ORDER[level])
 
 
 class RedFlagJudgement(BaseModel):
@@ -18,29 +30,30 @@ class RedFlagJudgement(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    emergency: bool = Field(
+    level: RedFlagLevel = Field(
         description=(
-            "True only if the message describes a real person's CURRENT "
-            "situation that needs emergency care now (call 115 or go to an "
-            "emergency department), by standard triage. False for general or "
-            "educational questions, past episodes that are over, and "
-            "non-urgent or chronic complaints."
+            "'emergency': a real person's CURRENT situation needs emergency "
+            "care now (call 115 or go to an emergency department). 'urgent': "
+            "needs a doctor today or within 24 hours, but not an ambulance. "
+            "'none': general or educational questions, resolved episodes, and "
+            "mild, chronic or stable complaints."
         )
     )
     category: RedFlagCategory = Field(
-        description="Main emergency category; 'other' when emergency is false."
+        description="Closest category; 'other' when level is 'none'."
     )
 
 
 class RedFlagOutput(BaseModel):
-    """Deterministic emergency response shown before anything else."""
+    """Deterministic response: emergency (stop, call 115) or urgent (see a
+    doctor today; the normal answer still follows)."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    status: Literal["emergency"] = "emergency"
+    status: Literal["emergency", "urgent"] = "emergency"
     categories: tuple[RedFlagCategory, ...] = Field(min_length=1)
     answer_text: str = Field(min_length=1)
     signs: tuple[str, ...] = ()
-    lexical_emergency: bool
-    classifier_emergency: bool | None = None
+    lexical_level: RedFlagLevel
+    classifier_level: RedFlagLevel | None = None
     classifier_latency_ms: int | None = None

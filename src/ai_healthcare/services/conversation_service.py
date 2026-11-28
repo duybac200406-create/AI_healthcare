@@ -237,12 +237,23 @@ class ConversationService:
         if self._red_flag_screen is not None:
             screened = "\n".join((*state.episode_user_texts, text))
             red_flag_output, _ = self._red_flag_screen.screen(screened)
-            if red_flag_output is not None:
+            if red_flag_output is not None and red_flag_output.status == "emergency":
                 return self._terminal(
                     state, "answer", red_flag_output.answer_text, text,
                     reset=True, red_flag_output=red_flag_output,
                 )
+            urgent_output = red_flag_output  # "urgent" or None
+        else:
+            urgent_output = None
 
+        result = self._route(state, text)
+        if urgent_output is not None:
+            # Urgent: advise a same-day visit, and still give the normal answer.
+            result = result.model_copy(update={"red_flag_output": urgent_output})
+        return result
+
+    def _route(self, state: ConversationState, text: str) -> TurnResult:
+        """Everything after the safety screens: social, guards, episodes, Commander."""
         social = classify_social(text)
         if social is not None:
             return self._social(state, text, social)

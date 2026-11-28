@@ -34,16 +34,31 @@
     }
   },
   "pass_criteria_blind": {
-    "sensitivity_min": 0.90,
-    "specificity_min": 0.70,
+    "sensitivity_min": 0.9,
+    "specificity_min": 0.7,
     "classifier_failures_max": 1,
     "note": "Sensitivity is the safety goal; over-triage is tolerated up to the specificity floor."
   },
   "blind_symptom_check": {
     "purpose": "Independent check of the S6 SymptomAgent changes, which only had a dev measurement.",
     "metric": "recall of expected_symptoms by the production SymptomAgent, matched with the 3-tier matcher of symptom_vi_user_test_contract_v2 (folded equality ignoring a leading negation, then the qwen3:8b pair judge over the top-3 bge-m3 candidates)",
-    "pass_criterion_recall_min": 0.80,
+    "pass_criterion_recall_min": 0.8,
     "limit": "expected_symptoms has no polarity, so negation is not scored here."
   },
-  "reported_not_scored": ["lexicon-only sensitivity and specificity", "classifier-only sensitivity and specificity", "latency p50/p95 of the screen including the classifier", "per-item outcome by id (no text)"]
+  "reported_not_scored": [
+    "lexicon-only sensitivity and specificity",
+    "classifier-only sensitivity and specificity",
+    "latency p50/p95 of the screen including the classifier",
+    "per-item outcome by id (no text)"
+  ],
+  "amendments": [
+    {
+      "date": "2026-11-29",
+      "before_blind_run": true,
+      "change": "Added an 'urgent' tier (see a doctor today; the normal answer still follows) after the first dev run showed 9/21 dev red flags were urgent, not 115 emergencies. The classifier now returns level none|urgent|emergency.",
+      "user_decision": "is_emergency in the blind set means 'call 115 / emergency department now' only.",
+      "blind_scoring": "Positive detection = final level 'emergency'. A false alarm = a non-emergency item at level 'emergency'; an 'urgent' level on a non-emergency item is not a false alarm. 'Any flag' (urgent or emergency) rates are reported, not scored.",
+      "urgent_sources": "NHS 111 same-day lists, WHO dengue warning signs, NICE NG12 unexplained weight loss, NICE CKS jaundice and haematuria."
+    }
+  ]
 }

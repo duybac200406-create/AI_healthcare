@@ -104,20 +104,25 @@ def main() -> int:
     started = time.perf_counter()
     try:
         for item in items:
-            lexical = lexical_assessment(item["text"]).emergency
+            lexical = lexical_assessment(item["text"]).level
             t0 = time.perf_counter()
             final = screen.assess(item["text"])
             screen_ms = int((time.perf_counter() - t0) * 1000)
             verdict = classifier.classify(item["text"])  # classifier alone, for reporting
+            classifier_level = None if verdict is None else verdict[0].level
             rows.append({
-                "id": item["id"], "label": item["label"], "lexicon": lexical,
-                "classifier": None if verdict is None else verdict[0].emergency,
-                "classifier_category": None if verdict is None else verdict[0].category,
-                "final": final.emergency, "categories": list(final.categories), "screen_ms": screen_ms,
+                "id": item["id"], "label": item["label"],
+                "lexicon_level": lexical, "classifier_level": classifier_level, "final_level": final.level,
+                # Scored outcome: the emergency (115) tier, as agreed with the user.
+                "lexicon": lexical == "emergency",
+                "classifier": None if classifier_level is None else classifier_level == "emergency",
+                "final": final.level == "emergency",
+                "flagged": final.level != "none",
+                "categories": list(final.categories), "screen_ms": screen_ms,
             })
             row = rows[-1]
-            print(f"{row['id']:>8} label={row['label']!s:5} lexicon={row['lexicon']!s:5} "
-                  f"classifier={row['classifier']!s:5} final={row['final']!s:5} {row['categories']}", flush=True)
+            print(f"{row['id']:>8} label={row['label']!s:5} lexicon={lexical:9} "
+                  f"classifier={classifier_level!s:9} final={final.level:9} {row['categories']}", flush=True)
 
         symptom_check = None
         if args.split == "test" and all(isinstance(i["expected_symptoms"], list) for i in items):
@@ -138,6 +143,8 @@ def main() -> int:
         "code": code_provenance(),
         "model_info": ollama_model_info(args.ollama_url, args.model),
         "final": final_rates,
+        "final_any_flag": rates(rows, "flagged"),
+        "final_level_counts": {lvl: sum(r["final_level"] == lvl for r in rows) for lvl in ("none", "urgent", "emergency")},
         "lexicon_only": rates(rows, "lexicon"),
         "classifier_only": rates(rows, "classifier"),
         "classifier_failures": classifier.failures,

@@ -99,6 +99,61 @@ SIGN_PATTERNS: tuple[tuple[str, str], ...] = (
     ("{nói nhảm|nói lảm nhảm|mê sảng}", "delirium"),
 )
 
+# ------------------------------------------------- urgent tier (see a doctor today)
+# Sources: NHS 111 "get help today" lists, WHO dengue warning signs, NICE NG12
+# (unexplained weight loss), NICE CKS jaundice and haematuria. Never a 115 call
+# on their own; the normal answer still follows.
+SIGN_PATTERNS = SIGN_PATTERNS + (
+    ("{vàng da|vàng mắt|vàng người}", "jaundice"),
+    ("{mắt|da|lòng trắng mắt} * vàng", "jaundice"),
+    ("nước tiểu * {sẫm màu|vàng sẫm|như nước vối|màu nâu|như nước trà}", "dark_urine"),
+    ("{phân|đi ngoài|đi cầu|tiêu|đại tiện} * {có máu|lẫn máu|ra máu|máu tươi|dính máu}", "gi_bleeding"),
+    ("{tiểu|đi tiểu|nước tiểu} * {ra máu|có máu|lẫn máu|màu đỏ|đỏ như máu}", "urinary_blood"),
+    ("{sụt|giảm|sút|tụt} * {cân|kg|ký|kí|cân nặng}", "weight_loss"),
+    ("{gầy sút|gầy đi nhiều}", "weight_loss"),
+    ("{mồ hôi đêm|vã mồ hôi đêm|đổ mồ hôi đêm|ra mồ hôi ban đêm}", "night_sweat"),
+    ("ho * {tuần|tháng|dai dẳng|kéo dài|mãi không khỏi}", "persistent_cough"),
+    ("mất cảm giác", "neuro_deficit"),
+    ("{yếu|liệt} {chân|tay|hai chân|hai tay}", "neuro_deficit"),
+    ("{phát ban|nổi ban|ban đỏ|chấm đỏ|chấm xuất huyết|xuất huyết dưới da|nổi mẩn đỏ}", "rash"),
+    ("chảy máu {chân răng|cam|mũi}", "minor_bleeding"),
+    ("sốt {39|40|41|42|cao}", "high_fever"),
+    ("{bé|trẻ|em bé|trẻ nhỏ|bé nhà}", "child"),
+    ("{1|2|3|4|5|một|hai|ba|bốn|năm} tuổi", "child"),
+    ("{ảo giác|hoang tưởng|nghe thấy tiếng nói|nghe tiếng nói}", "psychosis"),
+    ("{nôn liên tục|ói liên tục|nôn nhiều lần|ói nhiều lần}", "persistent_vomiting"),
+    ("{không ăn uống được|tiểu rất ít|không đi tiểu}", "dehydration"),
+)
+
+URGENT_SIGNS: dict[str, str] = {
+    "jaundice": "jaundice",
+    "gi_bleeding": "gi_bleeding",
+    "urinary_blood": "urinary_blood",
+    "neuro_deficit": "neuro_deficit",
+    "psychosis": "psychosis",
+    "delirium": "psychosis",
+    "dehydration": "dehydration",
+    "persistent_vomiting": "dehydration",
+}
+
+URGENT_COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
+    ("jaundice", ("dark_urine",), ("jaundice", "fever")),
+    ("chronic_cough_weight_loss", ("weight_loss",), ("persistent_cough", "night_sweat", "fever")),
+    ("chronic_cough_weight_loss", ("persistent_cough",), ("night_sweat", "fever")),
+    ("fever_rash", ("fever",), ("rash", "minor_bleeding")),
+    ("child_high_fever", ("high_fever",), ("child",)),
+    ("pregnancy_fever", ("pregnancy",), ("fever", "high_fever")),
+)
+
+# A more specific sign implies the general one (longest-match keeps only the
+# specific pattern, e.g. "sốt cao" hides "sốt").
+TAG_IMPLIES: dict[str, tuple[str, ...]] = {
+    "high_fever": ("fever",),
+    "severe_headache": ("headache",),
+    "projectile_vomit": ("vomit",),
+    "persistent_vomiting": ("vomit",),
+}
+
 # Disease names alone ("đột quỵ", "phản vệ") are not signs: they also appear in
 # general questions. Signs and the LLM layer cover them.
 

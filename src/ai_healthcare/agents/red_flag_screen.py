@@ -18,10 +18,23 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from ai_healthcare.agents.red_flag_lexicon import COMBINATIONS, SIGN_PATTERNS, STRONG_SIGNS
+from ai_healthcare.agents.red_flag_lexicon import (
+    COMBINATIONS,
+    SIGN_PATTERNS,
+    STRONG_SIGNS,
+    TAG_IMPLIES,
+    URGENT_COMBINATIONS,
+    URGENT_SIGNS,
+)
 from ai_healthcare.agents.safety_screen import _clause_matches, _compile, _split_clauses
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
-from ai_healthcare.schemas.red_flag import RedFlagCategory, RedFlagJudgement, RedFlagOutput
+from ai_healthcare.schemas.red_flag import (
+    RedFlagCategory,
+    RedFlagJudgement,
+    RedFlagLevel,
+    RedFlagOutput,
+    max_red_flag_level,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -59,15 +72,26 @@ FIRST_STEPS: dict[str, str] = {
 }
 
 
+URGENT_HEADER = (
+    "🩺 Những dấu hiệu bạn mô tả cần được bác sĩ khám sớm: bạn nên đi khám trong hôm nay "
+    "hoặc chậm nhất trong 24 giờ, không nên chờ tự khỏi. Nếu xuất hiện khó thở, đau ngực, "
+    "lơ mơ, ngất, co giật hoặc chảy máu nhiều, hãy gọi ngay 115."
+)
+
+
 @dataclass(frozen=True)
 class RedFlagAssessment:
-    emergency: bool
+    level: RedFlagLevel
     categories: tuple[str, ...]
     signs: tuple[str, ...]
-    lexical_emergency: bool
-    classifier_emergency: bool | None = None
+    lexical_level: RedFlagLevel
+    classifier_level: RedFlagLevel | None = None
     classifier_category: str | None = None
     classifier_latency_ms: int | None = None
+
+    @property
+    def emergency(self) -> bool:
+        return self.level == "emergency"
 
 
 @lru_cache(maxsize=1)
@@ -93,17 +117,29 @@ def lexical_assessment(message: str) -> RedFlagAssessment:
                 continue
             tags.add(_tag_by_pattern()[match.pattern])
             signs.append(match.pattern)
-    categories = [STRONG_SIGNS[tag] for tag in sorted(tags) if tag in STRONG_SIGNS]
-    for category, required, any_of in COMBINATIONS:
-        if all(tag in tags for tag in required) and any(tag in tags for tag in any_of):
-            categories.append(category)
-    categories = list(dict.fromkeys(categories))
+    for tag in list(tags):
+        tags.update(TAG_IMPLIES.get(tag, ()))
+    level: RedFlagLevel = "none"
+    categories = _categories(tags, STRONG_SIGNS, COMBINATIONS)
+    if categories:
+        level = "emergency"
+    else:
+        categories = _categories(tags, URGENT_SIGNS, URGENT_COMBINATIONS)
+        level = "urgent" if categories else "none"
     return RedFlagAssessment(
-        emergency=bool(categories),
+        level=level,
         categories=tuple(categories),
         signs=tuple(dict.fromkeys(signs)),
-        lexical_emergency=bool(categories),
+        lexical_level=level,
     )
+
+
+def _categories(tags, singles, combinations) -> list[str]:
+    found = [singles[tag] for tag in sorted(tags) if tag in singles]
+    for category, required, any_of in combinations:
+        if all(tag in tags for tag in required) and any(tag in tags for tag in any_of):
+            found.append(category)
+    return list(dict.fromkeys(found))
 
 
 class RedFlagClassifier:
@@ -165,27 +201,32 @@ class RedFlagScreen:
         if verdict is None:
             return lexical
         judgement, latency = verdict
-        if not judgement.emergency:
-            return RedFlagAssessment(
-                emergency=False, categories=(), signs=lexical.signs, lexical_emergency=False,
-                classifier_emergency=False, classifier_category=judgement.category,
-                classifier_latency_ms=latency,
-            )
+        level = max_red_flag_level(lexical.level, judgement.level)
+        categories = lexical.categories
+        if level != lexical.level:
+            categories = (judgement.category,)
         return RedFlagAssessment(
-            emergency=True, categories=(judgement.category,), signs=lexical.signs,
-            lexical_emergency=False, classifier_emergency=True,
+            level=level, categories=categories, signs=lexical.signs,
+            lexical_level=lexical.level, classifier_level=judgement.level,
             classifier_category=judgement.category, classifier_latency_ms=latency,
         )
 
     def screen(self, message: str) -> tuple[RedFlagOutput | None, RedFlagAssessment]:
         assessment = self.assess(message)
-        if not assessment.emergency:
+        if assessment.level == "none":
             return None, assessment
         return build_output(assessment), assessment
 
 
 def build_output(assessment: RedFlagAssessment) -> RedFlagOutput:
     categories: tuple[RedFlagCategory, ...] = tuple(assessment.categories) or ("other",)  # type: ignore[assignment]
+    if assessment.level == "urgent":
+        return RedFlagOutput(
+            status="urgent", categories=categories, answer_text=URGENT_HEADER,
+            signs=assessment.signs, lexical_level=assessment.lexical_level,
+            classifier_level=assessment.classifier_level,
+            classifier_latency_ms=assessment.classifier_latency_ms,
+        )
     steps = [FIRST_STEPS[c] for c in categories if FIRST_STEPS.get(c)]
     lines = [EMERGENCY_HEADER, *(f"- {step}" for step in dict.fromkeys(steps)), EMERGENCY_FOOTER]
     return RedFlagOutput(
@@ -193,7 +234,7 @@ def build_output(assessment: RedFlagAssessment) -> RedFlagOutput:
         answer_text="\n\n".join([lines[0], "\n".join(lines[1:-1]), lines[-1]]) if steps
         else f"{EMERGENCY_HEADER}\n\n{EMERGENCY_FOOTER}",
         signs=assessment.signs,
-        lexical_emergency=assessment.lexical_emergency,
-        classifier_emergency=assessment.classifier_emergency,
+        lexical_level=assessment.lexical_level,
+        classifier_level=assessment.classifier_level,
         classifier_latency_ms=assessment.classifier_latency_ms,
     )

@@ -82,15 +82,15 @@ class _Provider:
 
 
 def test_classifier_escalates_when_lexicon_is_quiet():
-    provider = _Provider(json.dumps({"emergency": True, "category": "other"}))
+    provider = _Provider(json.dumps({"level": "emergency", "category": "other"}))
     screen = RedFlagScreen(classifier=RedFlagClassifier(provider=provider))
     output, assessment = screen.screen("Tôi thấy người rất lạ, không ổn chút nào.")
-    assert output is not None and assessment.classifier_emergency is True
+    assert output is not None and output.status == "emergency" and assessment.classifier_level == "emergency"
     assert "115" in output.answer_text
 
 
 def test_classifier_is_not_called_when_lexicon_fires():
-    provider = _Provider(json.dumps({"emergency": False, "category": "other"}))
+    provider = _Provider(json.dumps({"level": "none", "category": "other"}))
     screen = RedFlagScreen(classifier=RedFlagClassifier(provider=provider))
     output, _ = screen.screen("Mẹ em vừa ngất xỉu.")
     assert output is not None and provider.calls == 0
@@ -100,7 +100,7 @@ def test_classifier_failure_keeps_lexicon_result():
     provider = _Provider(error=RuntimeError("down"))
     classifier = RedFlagClassifier(provider=provider)
     output, assessment = RedFlagScreen(classifier=classifier).screen("Em bị ho nhẹ.")
-    assert output is None and assessment.classifier_emergency is None and classifier.failures == 1
+    assert output is None and assessment.classifier_level is None and classifier.failures == 1
 
 
 def test_response_has_no_diagnosis_words():
@@ -109,3 +109,36 @@ def test_response_has_no_diagnosis_words():
     assert "115" in text
     for word in ("nhồi máu", "đột quỵ", "bạn bị"):
         assert word not in text
+
+
+URGENT = [
+    ("Mấy hôm nay em thấy lòng trắng mắt vàng, nước tiểu sẫm màu.", "jaundice"),
+    ("Tôi đi cầu thấy phân dính máu tươi hai ngày nay.", "gi_bleeding"),
+    ("Ho mấy tuần nay rồi, đêm đổ mồ hôi đêm, sút 3 ký.", "chronic_cough_weight_loss"),
+    ("Bé nhà em 2 tuổi sốt 39.5 độ từ chiều.", "child_high_fever"),
+    ("Tôi sốt, nổi ban đỏ khắp người, chảy máu chân răng.", "fever_rash"),
+    ("Mẹ em dạo này hay nghe thấy tiếng nói trong đầu.", "psychosis"),
+]
+
+
+@pytest.mark.parametrize("message,category", URGENT)
+def test_lexicon_urgent_tier(message, category):
+    result = lexical_assessment(message)
+    assert result.level == "urgent", message
+    assert category in result.categories
+
+
+def test_urgent_output_says_see_a_doctor_today():
+    output, assessment = RedFlagScreen().screen("Mắt tôi vàng, nước tiểu như nước trà.")
+    assert output.status == "urgent" and "trong hôm nay" in output.answer_text
+    assert assessment.level == "urgent"
+
+
+def test_classifier_can_raise_urgent_to_emergency_but_never_lower():
+    provider = _Provider(json.dumps({"level": "none", "category": "other"}))
+    screen = RedFlagScreen(classifier=RedFlagClassifier(provider=provider))
+    _, assessment = screen.screen("Mắt tôi vàng, nước tiểu như nước trà.")
+    assert assessment.level == "urgent"
+    provider.output = json.dumps({"level": "emergency", "category": "other"})
+    _, assessment = screen.screen("Mắt tôi vàng, nước tiểu như nước trà.")
+    assert assessment.level == "emergency"

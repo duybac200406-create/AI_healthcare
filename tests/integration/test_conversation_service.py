@@ -503,3 +503,11 @@ def test_emergency_signs_combine_across_an_open_episode():
     assert second.red_flag_output is not None
     assert "cardiac" in second.red_flag_output.categories
     assert second.state.phase == "idle"
+
+
+def test_urgent_signs_add_advice_and_keep_the_normal_answer():
+    rig = Rig(red_flag=True)
+    r = rig.say("I have symptom-X, mắt vàng và nước tiểu sẫm màu.")
+    assert r.red_flag_output is not None and r.red_flag_output.status == "urgent"
+    assert r.kind == "clarification"  # the normal pipeline still ran
+    assert rig.sym.calls
