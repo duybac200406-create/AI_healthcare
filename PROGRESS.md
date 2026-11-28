@@ -460,3 +460,13 @@ Of the 77 lost true positives, 46 come from the 7 documents that newly failed wi
 Fix: `DEFAULT_SYMPTOM_NUM_PREDICT = 4096`. The CADEC evaluator now uses this same default, so production and the evaluators cannot diverge again. Outputs that stop before 2048 tokens are unchanged.
 
 Pre-registered before the rerun: CADEC dev F1 ≥ 0.432 and ≤ 10 failed documents. The 31-TP loss from prompt v2 on English text would remain; it is a trade-off for the Vietnamese gains (blind VI recall 0.915).
+
+**Rerun with the 4096 budget: F1 still FAILS by 0.3 pt** (report `reports/cadec_v2_dev_production_agent_20261128T214337Z`, commit `d9655ee`, clean tree):
+
+| | S2 (v1, 2048) | S6 (v2, 2048) | S6 (v2, 4096) | Criterion |
+|---|---|---|---|---|
+| TP / FP / FN | ≈1103 / – / – | 1027 / 1517 / 1315 | 1076 / 1600 / 1266 | |
+| P / R / F1 | 0.434 / 0.471 / 0.452 | 0.404 / 0.439 / 0.420 | 0.402 / 0.459 / **0.429** | F1 ≥ 0.432 ❌ |
+| Failed documents | 3 | 9 | 2 | ≤ 10 ✅ |
+
+The budget fix recovered 49 TP and removed the invalid-JSON failures, as expected. The remaining gap is about 27 TP fewer than S2 and more FP. Precision is the main loss. That is consistent with prompt v2 extracting pertinent negatives, which CADEC gold does not label, but this is not verified per document. The criterion is not met. It is not relaxed after the fact; it stays recorded as a fail. Decision for the user: accept the English trade-off for the Vietnamese gains, or score absent mentions separately on CADEC as a diagnostic, without changing the criterion.

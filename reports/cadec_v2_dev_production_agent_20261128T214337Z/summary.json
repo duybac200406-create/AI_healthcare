@@ -1,0 +1,111 @@
+{
+  "benchmark": "CADECv2",
+  "evaluation_mode": "production_agent",
+  "track": "Production SymptomAgent exact reported_text extraction",
+  "target_labels": [
+    "Symptom",
+    "ADR"
+  ],
+  "gold_continuous_symptom_spans": 230,
+  "prompt_path": "D:\\AI Healthcare\\prompts\\symptom_extraction_system_v2.md",
+  "prompt_sha256": "2d2fae7d2f4575b51ed23fd66e8b3cbbbf277110519d8e7e8345bd64c62a0a56",
+  "code": {
+    "git_commit": "d9655ee8d0c5f2a3396fddfbbce6ef28b56c112f",
+    "tracked_files_modified": false
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "model_error_kinds": {
+    "source_span_mismatch": 1,
+    "schema_contract": 1
+  },
+  "rejected_mentions_total": 80,
+  "documents_with_rejected_mentions": 56,
+  "rejected_reason_counts": {
+    "no_source_match": 80
+  },
+  "split": "dev",
+  "run_scope": "full_official_dev",
+  "benchmark_complete": true,
+  "all_model_outputs_valid": false,
+  "documents_expected_for_run": 354,
+  "documents_processed": 354,
+  "gold_continuous_health_event_spans": 2342,
+  "raw_gold_annotation_records": 2348,
+  "duplicate_gold_offsets_collapsed": 6,
+  "continuous_negative_documents": 19,
+  "model_output_error_documents": 2,
+  "infrastructure_error_documents": 0,
+  "agent_input_error_documents": 0,
+  "agent_execution_error_documents": 0,
+  "all_agent_executions_valid": false,
+  "raw_exact_surface_matches": 1179,
+  "raw_case_insensitive_surface_matches": 1179,
+  "span_resolution_status_counts": {
+    "unique_exact_text": 2558,
+    "ambiguous_repeated_text": 118
+  },
+  "model": "qwen3:8b",
+  "generation_config": {
+    "temperature": 0.0,
+    "num_ctx": 16384,
+    "num_predict": 4096,
+    "timeout_seconds": 240.0,
+    "no_think": true
+  },
+  "scoring": "Exact reported_text matching; a unique occurrence is resolved, repeated occurrences are unresolved; unresolved and duplicate predictions count as false positives.",
+  "metrics": {
+    "tp": 1076,
+    "fp": 1600,
+    "fn": 1266,
+    "gold": 2342,
+    "predicted": 2676,
+    "precision": 0.4020926756352765,
+    "recall": 0.4594363791631085,
+    "f1": 0.428856117975289
+  },
+  "elapsed_seconds": 4441.97,
+  "data_root": "D:\\datasets\\CADECv2\\extracted\\raw\\data",
+  "split_validation": {
+    "split_counts": {
+      "dev": 354,
+      "test": 709,
+      "train": 2485
+    },
+    "total_split_ids": 3548,
+    "total_text_files": 3548,
+    "total_annotation_files": 3548,
+    "overlaps": {},
+    "missing_text_ids": [],
+    "missing_annotation_ids": [],
+    "unassigned_text_ids": [],
+    "valid": true
+  },
+  "notes": [
+    "Primary metrics compare predictions against Symptom + ADR Gold spans.",
+    "ADR annotations are evaluated as reported health manifestations, not as causal classifications by SymptomAgent.",
+    "CADECv2 does not provide Gold polarity or symptom-attribute annotations.",
+    "Production evaluation uses the actual SymptomAgent.execute() path.",
+    "Primary metrics compare predictions against Symptom + ADR Gold spans.",
+    "Secondary metrics compare the same predictions against Symptom-only Gold spans.",
+    "Production input is stripped before inference; Gold offsets are mapped accordingly.",
+    "Repeated reported_text occurrences are unresolved because production output has no character offsets.",
+    "CADECv2 does not provide Gold polarity or symptom-attribute annotations."
+  ],
+  "agent_execution_path": "SymptomAgent.execute",
+  "agent_output_schema": "SymptomExtractionOutput",
+  "metrics_symptom_only": {
+    "tp": 32,
+    "fp": 2644,
+    "fn": 198,
+    "gold": 230,
+    "predicted": 2676,
+    "precision": 0.01195814648729447,
+    "recall": 0.1391304347826087,
+    "f1": 0.022023399862353753
+  }
+}
