@@ -1,8 +1,5 @@
 import importlib.util
-import json
 from pathlib import Path
-
-import pytest
 
 _PATH = Path(__file__).resolve().parents[2] / "scripts" / "evaluate_symptom_vi_user_test.py"
 _spec = importlib.util.spec_from_file_location("evaluate_symptom_vi_user_test", _PATH)
@@ -10,37 +7,55 @@ evaluator = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(evaluator)
 
 
-def _write(tmp_path, rows):
-    path = tmp_path / "items.jsonl"
-    path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
-    return path
+def mention(name, reported_text=None, polarity="present", **fields):
+    base = {"name": name, "reported_text": reported_text or name, "polarity": polarity,
+            "onset_text": None, "duration_text": None, "severity_text": None, "body_site_text": None}
+    base.update(fields)
+    return base
 
 
-def test_overlap_matching_is_one_to_one_and_checks_polarity():
-    gold = [{"span": (0, 7), "polarity": "present"}, {"span": (10, 19), "polarity": "absent"}]
-    predicted = [{"span": (0, 7), "polarity": "present"}, {"span": (14, 19), "polarity": "present"},
-                 {"span": (2, 5), "polarity": "present"}]
-    assert evaluator.score_item(gold, predicted) == {
-        "gold": 2, "predicted": 3, "matched": 2, "polarity_correct": 1, "exact_span": 1}
+def no_judge(a, b):
+    raise AssertionError("tier 1 should have matched")
 
 
-def test_occurrence_selects_the_repeated_span(tmp_path):
-    rows = [{"id": "A", "category": "single", "text": "ho, rồi lại ho",
-             "symptoms": [{"reported_text": "ho", "polarity": "present", "occurrence": 2}]}]
-    item = evaluator.load_items(_write(tmp_path, rows))[0]
-    assert item["gold"][0]["span"] == (12, 14)
+def flat(text, candidates):
+    return [0.5] * len(candidates)
 
 
-def test_format_error_never_echoes_text(tmp_path):
-    rows = [{"id": "A", "category": "single", "text": "Tôi đau bụng",
-             "symptoms": [{"reported_text": "dau bung", "polarity": "present"}]}]
-    with pytest.raises(evaluator.DataError) as info:
-        evaluator.load_items(_write(tmp_path, rows))
-    assert "dau bung" not in str(info.value) and "Tôi" not in str(info.value)
+def test_fold_removes_diacritics_and_punctuation():
+    assert evaluator.fold("Đau  bụng, dưới!") == "dau bung duoi"
 
 
-def test_no_symptom_category_requires_empty_list(tmp_path):
-    rows = [{"id": "A", "category": "no_symptom", "text": "Tôi đau bụng",
-             "symptoms": [{"reported_text": "đau bụng", "polarity": "present"}]}]
-    with pytest.raises(evaluator.DataError):
-        evaluator.load_items(_write(tmp_path, rows))
+def test_tier1_matches_unaccented_span_without_judge():
+    item = {"id": "A", "text": "x", "entities": [{"type": "SYMPTOM", "text": "đau bụng dưới"}]}
+    row = evaluator.score_item(item, [mention("abdominal", reported_text="dau bung duoi")], no_judge, flat)
+    assert row["matched"] == 1 and row["judged_pairs"] == []
+
+
+def test_tier2_uses_judge_one_to_one_and_scores_negation():
+    item = {"id": "A", "text": "x", "entities": [
+        {"type": "SYMPTOM", "text": "đau khớp gối"}, {"type": "SYMPTOM", "text": "sốt", "negation": True}]}
+    mentions = [mention("đau đầu gối"), mention("sốt", "không sốt", polarity="absent")]
+    judge = lambda a, b: (a, b) == ("đau khớp gối", "đau đầu gối")  # noqa: E731
+    row = evaluator.score_item(item, mentions, judge, flat)
+    assert row["matched"] == 2 and row["polarity_correct"] == 2 and row["polarity_total"] == 2
+
+
+def test_resolved_symptom_polarity_is_not_scored():
+    item = {"id": "A", "text": "x", "entities": [
+        {"type": "SYMPTOM", "text": "tiêu chảy", "current_status": "đã khỏi"}]}
+    row = evaluator.score_item(item, [mention("tiêu chảy", polarity="absent")], no_judge, flat)
+    assert row["matched"] == 1 and row["polarity_total"] == 0
+
+
+def test_attribute_strict_and_lenient():
+    gold = {"type": "SYMPTOM", "text": "đau đầu", "severity": "dữ dội", "location": "bên trái", "time": "sáng nay"}
+    m = mention("đau đầu", reported_text="đau đầu bên trái", severity_text="đau dữ dội", onset_text="sáng nay")
+    hits = {h["attribute"]: (h["strict"], h["lenient"]) for h in evaluator.attribute_hits(gold, m)}
+    assert hits == {"severity": (True, True), "location": (False, True), "time": (True, True)}
+
+
+def test_out_of_scope_extraction_is_counted():
+    item = {"id": "A", "text": "x", "entities": [{"type": "DISEASE", "text": "huyết áp cao"}]}
+    row = evaluator.score_item(item, [mention("huyết áp cao")], no_judge, flat)
+    assert row["out_of_scope_extractions"] == ["DISEASE:huyết áp cao"] and row["matched"] == 0

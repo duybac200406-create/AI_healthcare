@@ -1,0 +1,48 @@
+{"a": "đau bao tử", "b": "đau dạ dày", "same_entity": true}
+{"a": "nhức đầu", "b": "đau đầu", "same_entity": true}
+{"a": "mắc ói", "b": "buồn nôn", "same_entity": true}
+{"a": "ỉa chảy", "b": "tiêu chảy", "same_entity": true}
+{"a": "khó ngủ", "b": "mất ngủ", "same_entity": true}
+{"a": "ho khan", "b": "ho không có đờm", "same_entity": true}
+{"a": "chảy nước mũi", "b": "sổ mũi", "same_entity": true}
+{"a": "rát cổ họng", "b": "đau họng", "same_entity": true}
+{"a": "người uể oải", "b": "mệt mỏi", "same_entity": true}
+{"a": "choáng váng", "b": "chóng mặt", "same_entity": true}
+{"a": "hụt hơi", "b": "khó thở", "same_entity": true}
+{"a": "đau tức vùng ngực", "b": "đau ngực", "same_entity": true}
+{"a": "nổi mẩn", "b": "phát ban", "same_entity": true}
+{"a": "sot cao", "b": "sốt cao", "same_entity": true}
+{"a": "dau bung", "b": "đau bụng", "same_entity": true}
+{"a": "kho tho", "b": "khó thở", "same_entity": true}
+{"a": "đau thắt lưng", "b": "đau lưng dưới", "same_entity": true}
+{"a": "tê bì bàn tay", "b": "tê tay", "same_entity": true}
+{"a": "ngứa ngáy ngoài da", "b": "ngứa da", "same_entity": true}
+{"a": "ăn không ngon miệng", "b": "chán ăn", "same_entity": true}
+{"a": "nhức răng", "b": "đau răng", "same_entity": true}
+{"a": "đánh trống ngực", "b": "tim đập nhanh", "same_entity": true}
+{"a": "đau khớp gối", "b": "đau đầu gối", "same_entity": true}
+{"a": "gầy sút", "b": "giảm cân", "same_entity": true}
+{"a": "không ho", "b": "ho", "same_entity": true}
+{"a": "không bị sốt", "b": "sốt", "same_entity": true}
+{"a": "đau đầu", "b": "đau đầu gối", "same_entity": false}
+{"a": "đau bụng", "b": "đau lưng", "same_entity": false}
+{"a": "buồn nôn", "b": "nôn ra máu", "same_entity": false}
+{"a": "ho", "b": "sốt", "same_entity": false}
+{"a": "đau ngực", "b": "đau bụng", "same_entity": false}
+{"a": "chóng mặt", "b": "buồn nôn", "same_entity": false}
+{"a": "khó thở", "b": "khó nuốt", "same_entity": false}
+{"a": "tiêu chảy", "b": "táo bón", "same_entity": false}
+{"a": "mất ngủ", "b": "ngủ nhiều", "same_entity": false}
+{"a": "ngứa mắt", "b": "ngứa da", "same_entity": false}
+{"a": "sưng chân", "b": "sưng mặt", "same_entity": false}
+{"a": "chảy máu cam", "b": "chảy nước mũi", "same_entity": false}
+{"a": "đau họng", "b": "đau tai", "same_entity": false}
+{"a": "tê bì chân", "b": "yếu chân", "same_entity": false}
+{"a": "vàng da", "b": "ngứa da", "same_entity": false}
+{"a": "mệt mỏi", "b": "khó thở", "same_entity": false}
+{"a": "đau răng", "b": "đau đầu", "same_entity": false}
+{"a": "tiểu buốt", "b": "tiểu nhiều", "same_entity": false}
+{"a": "khô miệng", "b": "khô mắt", "same_entity": false}
+{"a": "ho ra máu", "b": "ho khan", "same_entity": false}
+{"a": "phát ban", "b": "rụng tóc", "same_entity": false}
+{"a": "đau vai", "b": "đau gót chân", "same_entity": false}

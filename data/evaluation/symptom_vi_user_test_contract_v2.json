@@ -1,0 +1,51 @@
+{
+  "name": "symptom_vi_user_test_v2",
+  "supersedes": "symptom_vi_user_test_contract_v1.json (the user's set uses an entity/attribute format, not exact spans)",
+  "purpose": "Measure whether SymptomAgent captures the right Vietnamese symptom entities, their polarity and their attribute relations (body site, severity, time) in first-person reports.",
+  "written_before_agent_run": true,
+  "data_file": "data/evaluation/symptom_vi_user_test_v1.jsonl",
+  "data_sha256": "bda4df52ebbe15d5443c7113026381708e7c943eb08368aa58e10848544ef124",
+  "data_history": [
+    "Written by the user (ULT-01..30, synthetic). The user allowed Claude to read it and to correct labels (2026-11-29).",
+    "Original kept untouched at data/evaluation/symptom_vi_user_test_v1.original.jsonl.",
+    "Label corrections by Claude: ULT-01 drop inferred severity; ULT-04 literal sign 'nước tiểu màu đỏ' (unaccented 'mau do' is ambiguous); ULT-06 drop inferred onset, add stated severity 'dữ dội'; ULT-08 add stated negated 'nôn'; ULT-19 'tim đập nhanh' is the symptom; ULT-20 drop unstated 'hoa mắt'; ULT-30 episode length is a duration attribute.",
+    "ULT-31..34: no-symptom controls added by Claude (added_by=claude)."
+  ],
+  "held_out_rule": "Claude has read the set: no prompt, code or threshold of SymptomAgent may be changed because of it. One measurement run.",
+  "scope": {
+    "scored_entities": "type SYMPTOM",
+    "reported_only": ["MEDICATION, DISEASE, LAB_TEST, EVENT, PATIENT_INFO: counted only when the agent extracts them as symptoms (out_of_scope_extractions)",
+                      "relations (causal/treatment): outside the agent's contract (the prompt forbids inferring causes); counted, not scored",
+                      "red_flag: no component handles physical emergencies yet; next task, not scored here"],
+    "third_party_ids": ["ULT-03", "ULT-09", "ULT-15", "ULT-21", "ULT-28"],
+    "criteria_population": "first-person items (all items except third_party_ids); third-party items are reported separately"
+  },
+  "matching": {
+    "tier_1": "Equal after folding (lowercase, remove diacritics, đ->d, drop punctuation, collapse spaces) between the gold text and the agent's name or reported_text.",
+    "tier_2": "Remaining pairs: agent mentions ranked by bge-m3 cosine to the gold text (top 3); qwen3:8b judge (prompts/symptom_match_judge_v1.md, temperature 0) on gold text vs name, then vs reported_text; first true wins.",
+    "assignment": "One-to-one; tier 1 over the whole item first, then tier 2 in gold order.",
+    "judge_validation": "45/48 on data/evaluation/symptom_semantic_calibration_v1.jsonl (pairs written by Claude, not taken from the test set). bge-m3 cosine alone reached ~60% at its best threshold, so it only ranks candidates.",
+    "known_judge_bias": "Same model as the agent; the judge sees only two phrases and does not know which one came from the agent. Every judged pair is written to the report for review."
+  },
+  "scoring": {
+    "entity_recall": "matched gold SYMPTOM / gold SYMPTOM",
+    "entity_precision": "matched predictions / predictions (gold may still be incomplete; reported with that caveat)",
+    "polarity_accuracy": "matched pairs where (gold negation true) == (agent polarity absent). Not scored for gold entities with current_status or confidence (resolved or contested symptoms).",
+    "attribute_recall_strict": "gold attribute values found in the mapped agent field",
+    "attribute_recall_lenient": "found in the mapped field or in the mention's reported_text (the schema keeps defining modifiers in the span)",
+    "attribute_mapping": {"location": ["body_site_text"], "severity": ["severity_text"],
+                          "duration": ["duration_text", "onset_text"], "time": ["onset_text", "duration_text"],
+                          "onset": ["onset_text", "duration_text"], "trigger": ["onset_text", "duration_text"]},
+    "attribute_match": "folded containment in either direction",
+    "no_symptom_false_extraction": "items without gold SYMPTOM where the agent returned at least one present mention"
+  },
+  "pass_criteria": {
+    "output_validity_min": 0.95,
+    "entity_recall_min": 0.70,
+    "entity_precision_min": 0.70,
+    "polarity_accuracy_min": 0.90,
+    "attribute_recall_lenient_min": 0.60,
+    "no_symptom_false_extraction_max_items": 1
+  },
+  "configuration": "Production SymptomAgent defaults (qwen3:8b Q4_K_M, temperature 0, num_ctx 16384, num_predict 2048)."
+}
