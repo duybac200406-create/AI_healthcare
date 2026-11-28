@@ -1,0 +1,44 @@
+{
+  "name": "symptom_vi_user_test_v1",
+  "purpose": "Measure SymptomAgent extraction quality on Vietnamese first-person symptom reports, the agent's actual task, for which no public dataset exists (ViMQ is almost entirely questions).",
+  "written_before_data": true,
+  "data_file": "data/evaluation/symptom_vi_user_test_v1.jsonl",
+  "data_policy": [
+    "Written by the user, synthetic (no real patient data), never opened, printed or committed by Claude.",
+    "Held-out: run once for the measurement; no prompt or code tuning on its results.",
+    "Locked by whole-file SHA-256 supplied by the user (--validate-only prints it) before the measurement run."
+  ],
+  "item_format": {
+    "id": "string, unique, e.g. VS01",
+    "category": "one of: single, multiple, negation, uncertain, no_symptom",
+    "text": "the user message, Vietnamese, first person",
+    "symptoms": "list of {reported_text, polarity}; reported_text is an exact substring of text, polarity is present|absent|uncertain; empty list for no_symptom",
+    "occurrence": "optional per symptom: 1-based occurrence of reported_text in text when it appears more than once (default 1)"
+  },
+  "suggested_mix": {
+    "single": 8,
+    "multiple": 10,
+    "negation": 5,
+    "uncertain": 3,
+    "no_symptom": 4
+  },
+  "scoring": {
+    "matching": "A predicted mention matches a gold mention when their character spans in text overlap; one-to-one greedy matching in text order.",
+    "span_recall": "matched gold / all gold mentions",
+    "span_precision": "matched predictions / all predicted mentions",
+    "polarity_accuracy": "matched pairs with equal polarity / matched pairs",
+    "exact_span_rate": "matched pairs with identical spans / matched pairs (diagnostic only)",
+    "no_symptom_false_extraction": "no_symptom items where the agent returned at least one mention",
+    "failed_items": "agent raised an error; counted as zero predictions"
+  },
+  "pass_criteria": {
+    "output_validity_min": 0.95,
+    "span_recall_min": 0.70,
+    "span_precision_min": 0.70,
+    "polarity_accuracy_min": 0.90,
+    "no_symptom_false_extraction_max_items": 1
+  },
+  "criteria_rationale": "Short first-person reports are the easy, central case: the clarifier and Medical RAG depend on the main complaints being captured with the right polarity. CADEC (long English forum posts, strict ADR gold) is not the reference for these thresholds.",
+  "configuration": "Production SymptomAgent defaults (qwen3:8b, temperature 0, num_ctx 16384, num_predict 2048).",
+  "reporting": "--no-text: reports contain ids, categories and counts only, never message or span text."
+}
