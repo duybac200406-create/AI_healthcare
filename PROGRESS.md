@@ -373,3 +373,25 @@ Report `reports/vimq_symptom_test_20261128T164545Z`. The S3 caveat applies uncha
 **S5 (approved, option a): Vietnamese first-person measurement.** No public dataset covers the agent's task in Vietnamese, so the user writes a hidden synthetic set (`data/evaluation/symptom_vi_user_test_v1.jsonl`, never opened or committed by Claude). Contract with pre-registered pass criteria: `data/evaluation/symptom_vi_user_test_contract_v1.json` (validity ≥95%, span recall ≥0.70, span precision ≥0.70, polarity accuracy ≥0.90, ≤1 false extraction on no-symptom items). Evaluator `scripts/evaluate_symptom_vi_user_test.py` (`--validate-only`, hash lock, ids and counts only). Status: waiting for the user's data.
 
 **S5 update (user decisions 2026-11-29).** The user's set uses entities with attributes, causal relations and red_flag rather than exact spans, so contract v2 (`symptom_vi_user_test_contract_v2.json`) supersedes v1 before any agent run. Matching: folded equality, then a qwen3:8b pair judge on the top-3 bge-m3 candidates. bge-m3 cosine alone was ~60% accurate on 48 calibration pairs written by Claude ("đau đầu"/"đau đầu gối" 0.80), the judge 45/48. With the user's permission Claude read the set and corrected 7 labels (inferred or missing values; listed in the contract), and added 4 no-symptom controls; the original is kept beside it. Claude has seen the set, so nothing in SymptomAgent may be tuned on it. Finding outside this agent: 21/30 items are physical emergencies and no component detects them; approved as the next task, before Medical RAG.
+
+**S5 result (single run, commit `2e2fab4`; report `reports/symptom_vi_user_test_20261128T193540Z`, summary only committed because items contain the user's text).** All six pre-registered criteria pass on the 29 first-person items:
+
+| | First person (29) | Third party (5) | Criterion |
+|---|---|---|---|
+| Output validity | 100% | 100% | ≥95% ✅ |
+| Entity recall | 0.893 (75/84) | 0.905 | ≥0.70 ✅ |
+| Entity precision | 0.904 (75/83) | 0.950 | ≥0.70 ✅ |
+| Polarity accuracy (matched pairs) | 1.000 (73) | 1.000 | ≥0.90 ✅ |
+| Attribute recall lenient / strict | 0.813 / 0.479 (48) | 1.0 / 0.4 | ≥0.60 ✅ |
+| No-symptom false extraction | 0/4 | — | ≤1 ✅ |
+
+Weaknesses the criteria hide (found on review; nothing tuned):
+- **Negated symptoms are often not extracted: 3/7 recalled** (missed: ULT-03 "không ho, không sổ mũi", ULT-08 "không nôn", ULT-10 "Không phải đau bụng kinh"). Polarity is 100% only on what was extracted.
+- Attributes mostly stay inside `reported_text` (lenient 0.81) rather than the dedicated fields (strict 0.48); time 0.6, trigger 0.5.
+- Several adjacent manifestations are merged into one mention (ULT-18 "sưng nóng đỏ" → joint inflammation; ULT-25 radiating pain; ULT-26 throat tightness + dyspnoea).
+- `name` is produced in English for Vietnamese input (103/103 mentions); spans are Vietnamese and correct. Two names are clinically loose ("urinary urgency" for "tiểu buốt", "pruritus" for "ngứa ran").
+- One diagnosis-like extraction: "hypoglycemia" from a glucose reading (ULT-15), against the prompt's no-diagnosis rule.
+- Judge limits: one judge false negative seen ("tê bì" vs "numbness … in the foot", ULT-25), so recall may be slightly understated.
+- 4 causal/treatment relations are out of scope by design and were not scored.
+
+**Symptom Agent status: S1–S5 complete.** Next (approved): physical emergency (red-flag) detection, then Medical RAG.
