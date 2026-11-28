@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from ai_healthcare.agents.base import BaseAgent
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 from ai_healthcare.schemas.agent import AgentName, AgentTask
-from ai_healthcare.schemas.symptom import SymptomExtractionOutput
+from ai_healthcare.schemas.symptom import AGENT_ONLY_FIELDS, SymptomExtractionOutput
 
 
 DEFAULT_SYMPTOM_PROMPT_PATH = (
@@ -103,9 +103,18 @@ class SymptomAgent(BaseAgent):
         self._max_message_chars = max_message_chars
         self._generation_config = generation_config
 
-        self._generation_schema = (
-            SymptomExtractionOutput.model_json_schema()
-        )
+        # The model never sees the agent-only rejection fields, so the
+        # schema appended to the prompt is unchanged by them.
+        schema = SymptomExtractionOutput.model_json_schema()
+        for field_name in AGENT_ONLY_FIELDS:
+            schema.get("properties", {}).pop(field_name, None)
+        schema["$defs"] = {
+            key: value for key, value in schema.get("$defs", {}).items()
+            if key != "RejectionReason"
+        } or None
+        if schema["$defs"] is None:
+            del schema["$defs"]
+        self._generation_schema = schema
 
         base_prompt = (
             system_prompt
@@ -230,10 +239,35 @@ class SymptomAgent(BaseAgent):
                 "Model output could not be parsed "
                 f"({type(exc).__name__})."
             ) from exc
-        extraction = self._align_reported_text_spans(
+        # Agent-only fields are never taken from the model.
+        extraction = extraction.model_copy(
+            update={"rejected_mention_count": 0, "rejected_reasons": ()}
+        )
+
+        extraction, rejections = self._align_reported_text_spans(
             extraction,
             message,
         )
+        if rejections:
+            if extraction.status == "extracted" and not extraction.symptoms:
+                # Nothing valid is left: still an explicit failure, never a
+                # silent "no symptoms".
+                raise SymptomGenerationError(
+                    "All extracted mentions were rejected; first rejection: "
+                    + rejections[0][1]
+                )
+            extraction = extraction.model_copy(
+                update={
+                    "rejected_mention_count": len(rejections),
+                    "rejected_reasons": tuple(code for code, _ in rejections),
+                }
+            )
+            logger.info(
+                "Rejected mentions without a valid exact source span: "
+                "count=%d reasons=%s",
+                len(rejections),
+                sorted({code for code, _ in rejections}),
+            )
 
         extraction = self._sanitize_optional_source_spans(
             extraction,
@@ -335,14 +369,17 @@ class SymptomAgent(BaseAgent):
         cls,
         extraction: SymptomExtractionOutput,
         user_message: str,
-    ) -> SymptomExtractionOutput:
+    ) -> tuple[SymptomExtractionOutput, list[tuple[str, str]]]:
         """Align case-only variants to exact source text.
 
         Never reconstruct, paraphrase, or join non-contiguous
-        source fragments.
+        source fragments. A mention with no valid exact source span is
+        dropped and returned as a (reason_code, message) rejection instead
+        of failing the whole extraction.
         """
 
         aligned_mentions = []
+        rejections: list[tuple[str, str]] = []
         case_aligned_count = 0
 
         for index, symptom in enumerate(extraction.symptoms):
@@ -365,13 +402,14 @@ class SymptomAgent(BaseAgent):
             matches = list(pattern.finditer(user_message))
 
             if not matches:
-                raise SymptomGenerationError(
+                rejections.append((
+                    "no_source_match",
                     "Model output contains a source span in "
                     "reported_text that does not match user_message "
                     f"(symptom index {index}, "
-                    f"reported_text={span[:120]!r}, "
-                    f"reported_text_length={len(span)})."
-                )
+                    f"reported_text_length={len(span)}).",
+                ))
+                continue
 
             # Keep only complete source phrases, not partial tokens.
             valid_source_surfaces = set()
@@ -386,21 +424,23 @@ class SymptomAgent(BaseAgent):
                     valid_source_surfaces.add(source_surface)
 
             if not valid_source_surfaces:
-                raise SymptomGenerationError(
+                rejections.append((
+                    "partial_token_match",
                     "Model output contains a reported_text that only "
                     "matches part of a source token, not a complete "
-                    f"source phrase (symptom index {index}, "
-                    f"reported_text={span[:120]!r})."
-                )
+                    f"source phrase (symptom index {index}).",
+                ))
+                continue
 
-            # Different source casing creates ambiguity.
+            # Different source casing creates ambiguity: never pick one.
             if len(valid_source_surfaces) > 1:
-                raise SymptomGenerationError(
+                rejections.append((
+                    "ambiguous_source_casing",
                     "Model output contains a case-insensitive "
                     "reported_text that matches multiple source "
-                    f"surfaces (symptom index {index}, "
-                    f"reported_text={span[:120]!r})."
-                )
+                    f"surfaces (symptom index {index}).",
+                ))
+                continue
 
             exact_source_span = next(
                 iter(valid_source_surfaces)
@@ -423,13 +463,13 @@ class SymptomAgent(BaseAgent):
                 case_aligned_count,
             )
 
-            return extraction.model_copy(
-                update={
-                    "symptoms": tuple(aligned_mentions),
-                }
+        if case_aligned_count or rejections:
+            return (
+                extraction.model_copy(update={"symptoms": tuple(aligned_mentions)}),
+                rejections,
             )
 
-        return extraction
+        return extraction, rejections
 
     @staticmethod
     def _normalize_mention_name(name: str) -> str:

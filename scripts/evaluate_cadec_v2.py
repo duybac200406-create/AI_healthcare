@@ -875,6 +875,8 @@ def main() -> int:
 
             status = "ok"
             extraction_status = None
+            rejected_mention_count = 0
+            rejected_reasons: list[str] = []
             predictions: list[dict[str, Any]] = []
             error: dict[str, Any] | None = None
             raw_chars: int | None = None
@@ -902,6 +904,8 @@ def main() -> int:
                         )
 
                         extraction_status = extraction.status
+                        rejected_mention_count = extraction.rejected_mention_count
+                        rejected_reasons = list(extraction.rejected_reasons)
 
                         predictions = align_production_extraction(
                             extraction,
@@ -1017,6 +1021,8 @@ def main() -> int:
                 "metrics": metrics,
                 "raw_output_chars": raw_chars,
                 "error": error,
+                "rejected_mention_count": rejected_mention_count,
+                "rejected_reasons": rejected_reasons,
             }
 
             if args.production_agent:
@@ -1117,6 +1123,11 @@ def main() -> int:
         "model_info": ollama_model_info(args.ollama_url, args.model),
         "model_error_kinds": dict(Counter(
             _error_kind(row["error"]) for row in rows if row.get("error")
+        )),
+        "rejected_mentions_total": sum(row.get("rejected_mention_count", 0) for row in rows),
+        "documents_with_rejected_mentions": sum(1 for row in rows if row.get("rejected_mention_count")),
+        "rejected_reason_counts": dict(Counter(
+            reason for row in rows for reason in row.get("rejected_reasons", [])
         )),
         "split": args.split,
         "run_scope": "full_official_dev" if full_dev_run else "partial_smoke_test",

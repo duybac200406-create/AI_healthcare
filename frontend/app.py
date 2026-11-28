@@ -152,6 +152,12 @@ def render_details(result: TurnResult) -> None:
                     f"khởi phát={m.onset_text!r} · kéo dài={m.duration_text!r} "
                     f"· mức độ={m.severity_text!r}"
                 )
+            if result.symptom_output.rejected_mention_count:
+                st.write(
+                    f"Đã loại {result.symptom_output.rejected_mention_count} mention "
+                    "không khớp nguyên văn với tin nhắn "
+                    f"({', '.join(result.symptom_output.rejected_reasons)})."
+                )
 
         psychology_output = result.psychology_output
         if psychology_output is not None:

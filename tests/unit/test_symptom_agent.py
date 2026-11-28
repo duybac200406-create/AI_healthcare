@@ -846,3 +846,74 @@ def test_rejects_non_contiguous_span_with_omitted_quotes():
             make_task(),
             {"user_message": message},
         )
+
+
+# --------------------------------------------------------------------------
+# S2 contract (approved 2026-11-28): an invalid mention is dropped and
+# counted; valid mentions are kept; no invalid span is ever accepted.
+
+
+def test_invalid_mention_is_dropped_and_valid_mentions_are_kept():
+    agent, _ = make_agent(
+        make_output(
+            symptoms=[
+                make_symptom(name="headache", reported_text="đau đầu"),
+                make_symptom(name="fever", reported_text="sốt cao"),
+                make_symptom(name="nausea", reported_text="buồn nôn"),
+            ]
+        )
+    )
+    result = agent.execute(
+        make_task(), {"user_message": "Tôi bị đau đầu và buồn nôn từ sáng."}
+    )
+    assert [m.reported_text for m in result.symptoms] == ["đau đầu", "buồn nôn"]
+    assert result.rejected_mention_count == 1
+    assert result.rejected_reasons == ("no_source_match",)
+    message = "Tôi bị đau đầu và buồn nôn từ sáng."
+    assert all(m.reported_text in message for m in result.symptoms)
+
+
+def test_partial_token_and_ambiguous_casing_are_rejection_reasons():
+    agent, _ = make_agent(
+        make_output(
+            symptoms=[
+                make_symptom(name="pain", reported_text="pain"),
+                make_symptom(name="nausea", reported_text="ausea"),
+                make_symptom(name="gerd", reported_text="gerd"),
+            ]
+        )
+    )
+    result = agent.execute(
+        make_task(), {"user_message": "I have pain and nausea. GERD or Gerd?"}
+    )
+    assert [m.reported_text for m in result.symptoms] == ["pain"]
+    assert result.rejected_reasons == ("partial_token_match", "ambiguous_source_casing")
+
+
+def test_all_mentions_rejected_is_still_an_explicit_failure():
+    agent, _ = make_agent(
+        make_output(symptoms=[make_symptom(reported_text="sốt")])
+    )
+    with pytest.raises(SymptomGenerationError, match="All extracted mentions were rejected"):
+        agent.execute(make_task(), {"user_message": "Tôi bị đau đầu."})
+
+
+def test_rejection_fields_are_not_in_the_generation_schema():
+    agent, provider = make_agent(make_output(symptoms=[make_symptom(reported_text="đau đầu")]))
+    properties = agent.generation_schema["properties"]
+    assert "rejected_mention_count" not in properties
+    assert "rejected_reasons" not in properties
+    assert "RejectionReason" not in json.dumps(agent.generation_schema)
+    agent.execute(make_task(), {"user_message": "Tôi bị đau đầu."})
+    system_prompt = provider.calls[0][0]
+    assert "rejected_mention_count" not in system_prompt
+
+
+def test_model_cannot_set_agent_only_rejection_fields():
+    payload = json.loads(make_output(symptoms=[make_symptom(reported_text="đau đầu")]))
+    payload["rejected_mention_count"] = 5
+    payload["rejected_reasons"] = ["no_source_match"] * 5
+    agent, _ = make_agent(json.dumps(payload, ensure_ascii=False))
+    result = agent.execute(make_task(), {"user_message": "Tôi bị đau đầu."})
+    assert result.rejected_mention_count == 0
+    assert result.rejected_reasons == ()

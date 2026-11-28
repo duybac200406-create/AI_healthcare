@@ -19,6 +19,16 @@ SymptomExtractionStatus = Literal[
     "needs_clarification",
 ]
 
+# Why SymptomAgent dropped a mention (set by code, not by the model).
+RejectionReason = Literal[
+    "no_source_match",
+    "partial_token_match",
+    "ambiguous_source_casing",
+]
+
+# Fields the agent sets after validation; excluded from the LLM schema.
+AGENT_ONLY_FIELDS = ("rejected_mention_count", "rejected_reasons")
+
 
 class SymptomMention(BaseModel):
     """One patient-reported health manifestation.
@@ -154,6 +164,12 @@ class SymptomExtractionOutput(BaseModel):
         max_length=5,
     )
 
+    # Set by SymptomAgent, never by the model (removed from the generation
+    # schema). A mention whose reported_text has no valid exact source span is
+    # dropped and counted here instead of failing the whole extraction.
+    rejected_mention_count: int = Field(default=0, ge=0)
+    rejected_reasons: tuple[RejectionReason, ...] = ()
+
     @field_validator("follow_up_questions")
     @classmethod
     def validate_follow_up_questions(
@@ -195,4 +211,6 @@ class SymptomExtractionOutput(BaseModel):
             raise ValueError(
                 "A needs_clarification result requires follow-up questions."
             )
+        if len(self.rejected_reasons) != self.rejected_mention_count:
+            raise ValueError("rejected_reasons must match rejected_mention_count.")
         return self
