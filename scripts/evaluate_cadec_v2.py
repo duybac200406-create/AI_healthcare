@@ -18,6 +18,25 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from ai_healthcare.evaluation.benchmarks.cadec_v2 import CadecV2Adapter  # noqa: E402
+from ai_healthcare.evaluation.provenance import (  # noqa: E402
+    code_provenance,
+    ollama_model_info,
+    sha256_file,
+)
+
+
+def _error_kind(error: Any) -> str:
+    """Coarse error class for the summary (diagnostic only, not scored)."""
+    text = json.dumps(error, ensure_ascii=False)
+    if "does not match user_message" in text or "source span" in text:
+        return "source_span_mismatch"
+    if "json_invalid" in text or "could not be parsed" in text:
+        return "invalid_json"
+    if "contract" in text:
+        return "schema_contract"
+    if "Timeout" in text or "Connection" in text:
+        return "infrastructure"
+    return "other"
 from ai_healthcare.providers.base import GenerationConfig  # noqa: E402
 from ai_healthcare.providers.ollama_provider import (  # noqa: E402
     OllamaProvider,
@@ -97,7 +116,18 @@ def parse_args() -> argparse.Namespace:
         help="Evaluate through SymptomAgent.execute() instead of the benchmark prompt.",
     )
     parser.add_argument("--verbose-debug", action="store_true")
-    return parser.parse_args()
+    parser.add_argument(
+        "--split", choices=("dev", "test"), default="dev",
+        help="Official split. 'test' is the held-out split and needs --allow-held-out-test.",
+    )
+    parser.add_argument(
+        "--allow-held-out-test", action="store_true",
+        help="Required to run on the held-out test split (measure once; never tune on it).",
+    )
+    args = parser.parse_args()
+    if args.split == "test" and not args.allow_held_out_test:
+        parser.error("--split test is held-out; pass --allow-held-out-test to confirm a single measurement.")
+    return args
 
 
 def build_system_prompt() -> str:
@@ -668,7 +698,7 @@ def main() -> int:
             print_check("FAIL", "official_splits", f"invalid: {split_validation}")
             return 1
         all_documents = adapter.load_split(
-            "dev",
+            args.split,
             labels={"Symptom", "ADR"},
             include_discontinuous=False,
         )
@@ -768,7 +798,7 @@ def main() -> int:
         else "benchmark_prompt"
     )
     run_dir = args.output_root / (
-        f"cadec_v2_dev_{run_mode}_{run_stamp}"
+        f"cadec_v2_{args.split}_{run_mode}_{run_stamp}"
     )
     run_dir.mkdir(parents=True, exist_ok=False)
     predictions_path = run_dir / "predictions.jsonl"
@@ -1082,7 +1112,13 @@ def main() -> int:
         "target_labels": ["Symptom", "ADR"],
         "gold_continuous_symptom_spans": symptom_gold_total,
         "prompt_path": str(active_prompt_path),
-        "split": "dev",
+        "prompt_sha256": sha256_file(active_prompt_path),
+        "code": code_provenance(),
+        "model_info": ollama_model_info(args.ollama_url, args.model),
+        "model_error_kinds": dict(Counter(
+            _error_kind(row["error"]) for row in rows if row.get("error")
+        )),
+        "split": args.split,
         "run_scope": "full_official_dev" if full_dev_run else "partial_smoke_test",
         "benchmark_complete": benchmark_complete,
         "all_model_outputs_valid": output_valid,
