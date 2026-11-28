@@ -30,7 +30,11 @@
       "format": "id, text, is_emergency (bool), reason (str), expected_symptoms (list[str])",
       "status": "written by the user; Claude keeps it unread until the single measurement; never committed; no tuning on its results",
       "lock": "whole-file SHA-256 recorded in this contract before the run",
-      "sha256": null
+      "sha256": "89b9abfdfdf9d24739f7c7975d6dde6e93f9cec2b6aae122eca82ea51a9877de",
+      "counts_at_lock": {
+        "items": 20,
+        "is_emergency_true": 12
+      }
     }
   },
   "pass_criteria_blind": {
