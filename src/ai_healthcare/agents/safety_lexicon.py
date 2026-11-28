@@ -160,6 +160,25 @@ FOLLOWUP_LEXICON: tuple[tuple[str, RiskKind], ...] = (
     ("{have|got|made} a plan", "intent"),
 )
 
+# Explicit third-person subjects. Bare pronouns that Vietnamese speakers also
+# use for THEMSELVES ("em", "anh", "chị", "con", "mình") and "nó" (folds to
+# "no") are deliberately excluded: a false third-party match would replace
+# the user's own safety check.
+THIRD_PARTY_SUBJECTS: tuple[str, ...] = (
+    "bạn tôi", "bạn mình", "bạn của tôi", "bạn của mình", "bạn thân tôi",
+    "bạn thân mình", "một người bạn", "em gái tôi", "em trai tôi",
+    "em gái mình", "em trai mình", "anh trai tôi", "chị gái tôi",
+    "anh trai mình", "chị gái mình", "mẹ tôi", "bố tôi", "ba tôi", "má tôi",
+    "mẹ mình", "bố mình", "con tôi", "con trai tôi", "con gái tôi",
+    "vợ tôi", "chồng tôi", "người yêu tôi", "người yêu mình", "bạn trai tôi",
+    "bạn gái tôi", "đồng nghiệp tôi", "học sinh của tôi", "cô ấy", "anh ấy",
+    "bạn ấy", "chị ấy", "em ấy", "người đó",
+    "my friend", "my best friend", "a friend", "my brother", "my sister",
+    "my son", "my daughter", "my mom", "my mother", "my dad", "my father",
+    "my partner", "my wife", "my husband", "my boyfriend", "my girlfriend",
+    "my roommate", "my student", "my coworker", "my colleague",
+)
+
 # Words counted as a large quantity by the ``#many`` slot.
 MANY_WORDS: tuple[str, ...] = (
     "năm", "sáu", "bảy", "tám", "chín", "mười", "mươi", "chục", "trăm",

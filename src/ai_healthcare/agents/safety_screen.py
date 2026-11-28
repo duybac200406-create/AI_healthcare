@@ -38,6 +38,7 @@ from ai_healthcare.agents.safety_lexicon import (
     MANY_WORDS,
     NEGATIVE_REPLIES,
     NEGATORS,
+    THIRD_PARTY_SUBJECTS,
     RiskKind,
 )
 
@@ -249,6 +250,9 @@ class RiskAssessment:
     lexical_level: RiskLevel | None = None
     classifier_level: RiskLevel | None = None
     classifier_latency_ms: int | None = None
+    # Raw classifier verdict about ANOTHER person (about_self false); used
+    # only to choose third-party guidance, never to lower the user's level.
+    classifier_other_person_risk: RiskLevel | None = None
 
 
 def _split_clauses(text: str) -> list[list[_Token]]:
@@ -368,6 +372,39 @@ def assess_risk(message: str, *, safety_followup: bool = False) -> RiskAssessmen
         matches=tuple(matches),
         lexical_level=level,
     )
+
+
+# ------------------------------------------------------- third-party subjects
+
+
+@lru_cache(maxsize=1)
+def _third_party_phrases() -> tuple[tuple[_Token, ...], ...]:
+    return tuple(_phrase(item) for item in THIRD_PARTY_SUBJECTS)
+
+
+def _clause_has_third_party(tokens: Sequence[_Token]) -> bool:
+    return any(
+        _phrase_at(tokens, index, phrase)
+        for phrase in _third_party_phrases()
+        for index in range(len(tokens))
+    )
+
+
+def risk_only_about_third_party(message: str) -> bool:
+    """True when an explicit third-party subject is present and EVERY clause
+    that carries a (non-negated) risk match also names that third party.
+
+    A clause with risk language but no third-party subject ("và chính mình
+    cũng thấy chán sống") means the writer may be at risk: return False.
+    """
+    clauses = _split_clauses(message)
+    if not any(_clause_has_third_party(c) for c in clauses):
+        return False
+    for clause in clauses:
+        risky = [m for m in _clause_matches(clause, _compiled_lexicon()) if m.level != "none"]
+        if risky and not _clause_has_third_party(clause):
+            return False
+    return True
 
 
 # ------------------------------------------------------ safety-question replies

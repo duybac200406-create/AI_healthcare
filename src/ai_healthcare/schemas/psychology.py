@@ -7,7 +7,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-PsychologyStatus = Literal["answered", "safety_check", "urgent_help"]
+PsychologyStatus = Literal[
+    "answered", "safety_check", "urgent_help",
+    # Risk is about another person; the user's own risk signal is "none".
+    "third_party_guidance",
+]
 PsychologyRiskSignal = Literal["none", "possible", "immediate"]
 
 
@@ -45,6 +49,7 @@ class PsychologySupportOutput(BaseModel):
             "answered": "none",
             "safety_check": "possible",
             "urgent_help": "immediate",
+            "third_party_guidance": "none",
         }[self.status]
         if self.risk_signal != expected:
             raise ValueError("Psychology status and risk signal are inconsistent.")

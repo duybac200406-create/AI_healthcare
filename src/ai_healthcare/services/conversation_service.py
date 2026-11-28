@@ -213,6 +213,12 @@ class ConversationService:
         # deterministic response and opens a safety episode.
         if self._psychology_agent is not None:
             safety_output, assessment = self._psychology_agent.screen(text)
+            if safety_output is not None and safety_output.status == "third_party_guidance":
+                # Guidance for helping someone else: no safety episode for
+                # the user, the conversation stays idle.
+                return self._combined_answer(
+                    state, text, psychology_output=safety_output, reset=True
+                )
             if safety_output is not None:
                 return self._open_safety_episode(
                     state,

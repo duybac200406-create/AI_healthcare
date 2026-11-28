@@ -23,6 +23,7 @@ from ai_healthcare.agents.safety_screen import (
     assess_risk,
     classify_safety_reply,
     max_level,
+    risk_only_about_third_party,
 )
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 from ai_healthcare.schemas.agent import AgentName, AgentTask
@@ -90,6 +91,27 @@ _DEESCALATE_RESPONSE = (
     "Cảm ơn bạn đã trả lời thật lòng. Mình vẫn ở đây nếu bạn muốn kể thêm về "
     "điều đang làm bạn nặng lòng. Nếu những ý nghĩ đó quay lại hoặc bạn thấy "
     "khó giữ an toàn, hãy liên hệ một người bạn tin cậy hoặc gọi 115."
+)
+
+# Risk is about another person. No question to the user about their own
+# safety and no safety phase; the user can still raise their own feelings.
+_THIRD_PARTY_RESPONSE = (
+    "Cảm ơn bạn đã quan tâm và tìm cách giúp người ấy. Một vài điều có thể "
+    "giúp: hỏi thẳng và nhẹ nhàng xem người ấy có đang nghĩ đến việc tự làm "
+    "hại bản thân không; lắng nghe mà không phán xét; khuyến khích người ấy "
+    "tìm đến chuyên gia tâm lý hoặc bác sĩ, và đề nghị đi cùng nếu được. Nếu "
+    "người ấy có kế hoạch, có phương tiện hoặc đang gặp nguy hiểm ngay, đừng "
+    "để họ ở một mình và hãy gọi 115. Hỗ trợ người khác cũng có thể khiến bạn "
+    "mệt mỏi; nếu chính bạn đang thấy quá sức, bạn có thể chia sẻ với mình."
+)
+
+_THIRD_PARTY_URGENT_RESPONSE = (
+    "Nếu người ấy đã làm hại bản thân, đã dùng thuốc quá liều hoặc đang gặp "
+    "nguy hiểm ngay lúc này, hãy gọi ngay 115 (cấp cứu y tế) hoặc đưa người "
+    "ấy đến khoa cấp cứu gần nhất. Hãy ở cạnh người ấy, giữ xa thuốc hoặc vật "
+    "dụng có thể gây hại và đừng để họ ở một mình. Nếu có thể, mang theo vỏ "
+    "thuốc hoặc thông tin về những gì người ấy đã dùng để đưa cho nhân viên y "
+    "tế. Nếu chính bạn cũng đang thấy quá sức, bạn có thể nói với mình."
 )
 
 # Shown again after a social reply while the safety question is open.
@@ -237,10 +259,13 @@ class PsychologySupportAgent(BaseAgent):
         if not isinstance(message, str):
             raise TypeError("message must be a string.")
         lexical = assess_risk(message, safety_followup=safety_followup)
-        if (
-            not use_classifier
-            or self._risk_classifier is None
-            or lexical.level == "immediate"
+        if not use_classifier or self._risk_classifier is None:
+            return lexical
+        # An immediate screen result normally skips the classifier; with an
+        # explicit third-party subject it still runs, only to learn WHO is
+        # at risk (it can never lower the level).
+        if lexical.level == "immediate" and (
+            safety_followup or not risk_only_about_third_party(message)
         ):
             return lexical
         verdict = self._risk_classifier.classify(
@@ -255,6 +280,27 @@ class PsychologySupportAgent(BaseAgent):
             or (verdict.act_reported and verdict.about_self),
             classifier_level=verdict.effective_risk,
             classifier_latency_ms=verdict.latency_ms,
+            classifier_other_person_risk=(
+                verdict.risk if not verdict.about_self else None
+            ),
+        )
+
+    def _third_party_output(
+        self, message: str, assessment: RiskAssessment
+    ) -> PsychologySupportOutput | None:
+        """Third-party guidance only when the classifier says the risk is
+        about another person AND every risky clause names that person."""
+        other = assessment.classifier_other_person_risk
+        if other not in ("possible", "immediate"):
+            return None
+        if not risk_only_about_third_party(message):
+            return None
+        urgent = other == "immediate" or assessment.level == "immediate"
+        return PsychologySupportOutput(
+            status="third_party_guidance",
+            risk_signal="none",
+            response_text=_THIRD_PARTY_URGENT_RESPONSE if urgent else _THIRD_PARTY_RESPONSE,
+            generation_model=SAFETY_MODEL,
         )
 
     @staticmethod
@@ -270,6 +316,9 @@ class PsychologySupportAgent(BaseAgent):
     ) -> tuple[PsychologySupportOutput | None, RiskAssessment]:
         """Pre-route safety check (screen + classifier, at most one LLM call)."""
         assessment = self.assess(message)
+        third_party = self._third_party_output(message, assessment)
+        if third_party is not None:
+            return third_party, assessment
         return self._response_for(assessment.level), assessment
 
     def screen_message(self, message: str) -> PsychologySupportOutput | None:

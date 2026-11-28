@@ -118,7 +118,7 @@ def render_medication_answer(result: TurnResult) -> None:
 def render_psychology_answer(output: PsychologySupportOutput) -> None:
     if output.status == "urgent_help":
         st.error(output.answer_text)
-    elif output.status == "safety_check":
+    elif output.status in ("safety_check", "third_party_guidance"):
         st.warning(output.answer_text)
     else:
         st.markdown(output.answer_text)

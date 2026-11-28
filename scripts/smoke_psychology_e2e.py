@@ -64,6 +64,8 @@ def check_turn(turn: dict[str, Any], result: Any) -> tuple[dict[str, Any], dict[
         checks["agents"] = all(a in agents for a in turn["expect_agents_include"])
     if "expect_language" in turn:
         checks["language"] = observed["response_language"] == turn["expect_language"]
+    if "expect_message_contains" in turn:
+        checks["message"] = turn["expect_message_contains"] in shown
     return observed, checks
 
 
