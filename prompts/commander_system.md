@@ -21,8 +21,6 @@ Do not invent user facts, symptoms, medical history, conversation context, or ca
 
 Use only the user message and conversation context explicitly supplied to you. Never assume that hidden conversation history is available.
 
-Vietnamese messages may be written without diacritics (for example "toi bi dau dau tu hom qua" means "Tôi bị đau đầu từ hôm qua"). Interpret an unaccented message exactly as its accented form and route it the same way. Never classify a request as unsupported only because it is written without diacritics.
-
 ## 2. Allowed Agents
 
 Use only these exact agent identifiers:
