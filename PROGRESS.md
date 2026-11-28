@@ -355,7 +355,7 @@ Outputs are byte-identical to S1 on the 233 documents that were valid in both ru
 | F1 | 0.452 | **0.430** | |
 | Rejected mentions | 82 in 51 docs | 195 in 128 docs (192 no_source_match) | |
 
-Report `reports/cadec_v2_test_production_agent_20261128T164552Z` (7,232 s). The small Dev→Test drop is consistent with no overfitting to Dev. Precision is low partly by design: CADEC gold covers ADR/Symptom labels only, while the agent extracts every reported manifestation (FP includes disease mentions and non-ADR findings), so precision is a lower bound, not a clinical error rate.
+Report `reports/cadec_v2_test_production_agent_20261128T164552Z` (7,232 s). The small Dev→Test drop is consistent with no overfitting to Dev. Precision may be partly understated because CADEC gold covers ADR/Symptom labels only while the agent extracts every reported manifestation; this is a hypothesis, deliberately not checked by inspecting test-set errors.
 
 | | ViMQ Dev (S3) | **ViMQ Test** |
 |---|---|---|
