@@ -367,3 +367,5 @@ Report `reports/cadec_v2_test_production_agent_20261128T164552Z` (7,232 s). The 
 Report `reports/vimq_symptom_test_20261128T164545Z`. The S3 caveat applies unchanged: recall does not measure the agent's first-person scope.
 
 **Symptom Agent status: the four agreed tasks (S1–S4) are complete.** Verified: output validity (EN 99.3%, VI 100% on held-out), span fidelity (strict validator), held-out P/R/F1 above. Not verified: answer usefulness of the clarifier, caregiver reports (open product decision), and the production `num_predict=512` vs evaluator 2048 mismatch on long English narratives.
+
+**Post-S4 alignment.** `SymptomAgent` now defaults to `num_predict=2048` (`DEFAULT_SYMPTOM_NUM_PREDICT`), the budget CADEC S2/S4 were measured with, so those numbers describe production. ViMQ results stay valid without a rerun: no ViMQ test output hit the 512 limit (0 errors) and generation is deterministic, so outputs under 512 tokens are identical at 2048.

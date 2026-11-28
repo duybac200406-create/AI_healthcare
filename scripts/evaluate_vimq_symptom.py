@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from ai_healthcare.agents.symptom import DEFAULT_SYMPTOM_PROMPT_PATH, SymptomAgent  # noqa: E402
+from ai_healthcare.agents.symptom import DEFAULT_SYMPTOM_NUM_PREDICT, DEFAULT_SYMPTOM_PROMPT_PATH, SymptomAgent  # noqa: E402
 from ai_healthcare.evaluation.provenance import (  # noqa: E402
     code_provenance,
     ollama_model_info,
@@ -103,7 +103,7 @@ def main() -> int:
     if args.limit:
         rows = rows[: args.limit]
     # Production configuration: runtime.py builds SymptomAgent(provider=llm)
-    # with OllamaProvider defaults and no generation_config.
+    # with no generation_config, so the agent default num_predict applies.
     provider = OllamaProvider(base_url=args.ollama_url, model=args.model)
     agent = SymptomAgent(provider=provider)
     task = AgentTask(task_id="task_1", agent="symptom", objective="Extract the symptoms stated by the user.")
@@ -153,7 +153,7 @@ def main() -> int:
         "prompt_sha256": sha256_file(DEFAULT_SYMPTOM_PROMPT_PATH),
         "code": code_provenance(),
         "model_info": ollama_model_info(args.ollama_url, args.model),
-        "generation": "production defaults (OllamaProvider: temperature 0, num_ctx 16384, num_predict 512)",
+        "generation": f"production defaults (OllamaProvider: temperature 0, num_ctx 16384; SymptomAgent num_predict {DEFAULT_SYMPTOM_NUM_PREDICT})",
         "questions": len(items),
         "output_validity": round(ok / len(items), 4) if items else None,
         "output_errors": dict(errors),

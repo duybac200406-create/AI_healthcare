@@ -917,3 +917,15 @@ def test_model_cannot_set_agent_only_rejection_fields():
     result = agent.execute(make_task(), {"user_message": "Tôi bị đau đầu."})
     assert result.rejected_mention_count == 0
     assert result.rejected_reasons == ()
+
+
+def test_default_output_budget_matches_measured_configuration():
+    # CADECv2 S2/S4 were measured with num_predict=2048; production must match.
+    agent, provider = make_agent()
+
+    agent.execute(
+        make_task(),
+        {"user_message": "Tôi bị nổi mẩn đỏ."},
+    )
+
+    assert provider.configs == [GenerationConfig(num_predict=2048)]

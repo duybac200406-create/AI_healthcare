@@ -16,6 +16,11 @@ from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.symptom import AGENT_ONLY_FIELDS, SymptomExtractionOutput
 
 
+# Output budget used by the CADECv2 measurements (S2, S4). Production uses the
+# same value so those numbers describe the running system; 512 could cut a
+# long extraction mid-JSON.
+DEFAULT_SYMPTOM_NUM_PREDICT = 2048
+
 DEFAULT_SYMPTOM_PROMPT_PATH = (
     Path(__file__).resolve().parents[3]
     / "prompts"
@@ -101,7 +106,11 @@ class SymptomAgent(BaseAgent):
         self._provider = provider
         self._model_name = model_name.strip()
         self._max_message_chars = max_message_chars
-        self._generation_config = generation_config
+        self._generation_config = (
+            generation_config
+            if generation_config is not None
+            else GenerationConfig(num_predict=DEFAULT_SYMPTOM_NUM_PREDICT)
+        )
 
         # The model never sees the agent-only rejection fields, so the
         # schema appended to the prompt is unchanged by them.
