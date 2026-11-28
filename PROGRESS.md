@@ -447,3 +447,16 @@ Contract `data/evaluation/red_flag_contract_v1.json` (written before code, amend
 4. **RF-09:** deep dog bite without rabies vaccination. The label is debatable: WHO category III needs PEP the same day, so it is emergency vs. urgent.
 
 The LLM classifier systematically downgrades emergencies to "urgent", so the lexicon carries the tier. Any fix based on these findings can only be verified on dev or on a new blind set; this set is now used.
+
+**S6 CADEC dev regression: FAIL, root cause found** (report `reports/cadec_v2_dev_production_agent_20261128T201931Z`, commit `e866c74`, clean tree, num_predict 2048):
+
+| | S2 (prompt v1) | S6 (prompt v2) | Criterion |
+|---|---|---|---|
+| P / R / F1 | 0.434 / 0.471 / 0.452 | 0.404 / 0.439 / **0.420** | F1 ≥ 0.432 ❌ |
+| Failed documents | 3 | 9 (7 invalid JSON) | ≤ 10 ✅ |
+
+Of the 77 lost true positives, 46 come from the 7 documents that newly failed with invalid JSON. These are long, symptom-dense posts with 11–39 gold spans. Re-generating those 7 documents with a 4096 budget gave valid JSON for all 7; 5 of them needed 2,167–2,751 output tokens, so the `name_vi` field pushed them past the 2048 budget. The other 31 lost TP come from changed outputs on documents that were valid in both runs (52 documents went down, 40 up).
+
+Fix: `DEFAULT_SYMPTOM_NUM_PREDICT = 4096`. The CADEC evaluator now uses this same default, so production and the evaluators cannot diverge again. Outputs that stop before 2048 tokens are unchanged.
+
+Pre-registered before the rerun: CADEC dev F1 ≥ 0.432 and ≤ 10 failed documents. The 31-TP loss from prompt v2 on English text would remain; it is a trade-off for the Vietnamese gains (blind VI recall 0.915).
