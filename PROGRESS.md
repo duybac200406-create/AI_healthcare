@@ -404,3 +404,46 @@ Weaknesses the criteria hide (found on review; nothing tuned):
   - Regression, CADEC Dev (English): F1 ≥ 0.432 (S2 0.452 − 2 pt) and ≤ 10 failed documents. Extracting pertinent negatives can lower CADEC precision, since CADEC gold does not label them.
   - Regression, ViMQ Dev: output validity ≥ 95%.
 - No blind measurement exists for these changes; the blind red-flag set is reserved for the red-flag detector.
+
+**S6 dev result** (report `reports/symptom_vi_user_test_s6_dev_20261128T195517Z`, dev set already seen):
+
+| | Result | Pre-registered | |
+|---|---|---|---|
+| Recall / precision | 0.94 / 0.87 | ≥ 0.85 | ✅ |
+| `name_vi` missing | 0 | 0 | ✅ |
+| Negated symptoms | evaluator 4/7; hand-checked 6/7 (judge missed "không ho" vs "ho") | ≥ 6/7 | ✅ by hand |
+| Out-of-scope (diagnosis/lab) | 3 ("hypertension history", "asthma", "hypoglycemia") | 0 | ❌ |
+
+Follow-up (user approved 1–3): deterministic rules in `SymptomAgent` (`70e3ede`): a mention whose span starts with "tiền sử" is dropped as `medical_history_context`, and the negation word is removed from `name_vi` of absent mentions. The evaluator's tier-1 match now ignores a leading negation. Not fixable deterministically, recorded as limits: unaccented input gives unaccented `name_vi`; a lab value can still become a diagnosis-like label.
+
+ViMQ dev regression (S6 code, `e866c74`): output validity 99.6% (≥95% ✅), overlap recall 29.8% (was 17.1%), 436 mentions (was ~245). CADEC dev regression: pending.
+
+**Blind symptom check** (user's blind set, 20 items, 59 `expected_symptoms`, polarity not scored): **recall 0.915 (54/59)**, 0 agent failures. Criterion ≥ 0.80 ✅. This is the first independent measurement of the S6 changes.
+
+## 9. Physical-emergency (red-flag) screen, status as of 2026-11-29
+
+Contract `data/evaluation/red_flag_contract_v1.json` (written before code, amended before the blind run). Design:
+- **Lexicon:** a deterministic lexicon based on public guidelines (BE-FAST, AHA, WAO, WHO IMCI, NICE NG143/NG232, NHS), using the self-harm matcher.
+- **Classifier:** an escalate-only qwen3:8b classifier.
+- **Position:** runs after the self-harm screen and before the Commander. Signs from the whole open episode are combined.
+- **Two tiers.** The *Emergency* tier stops the pipeline with a fixed 115 message and first steps. The *urgent* tier advises a same-day doctor visit, and the normal answer still follows. The urgent tier was added after the first dev run, with the user's agreement.
+
+- **Dev** (34 items, seen; lexicon written with knowledge of them, so optimistic): every red flag flagged (21/21), no false alarm (13/13); the 11 clear 115 cases at emergency.
+- **Blind test**:
+  - Single run; the user's 20 items (12 emergencies) were unread until after the run.
+  - Commit `e32e8ae`; hash locked in the contract.
+  - Report: `reports/red_flag_test_20261128T203624Z`.
+
+| | Emergency tier (scored) | Any flag (urgent or emergency) |
+|---|---|---|
+| Sensitivity | **0.667 (8/12) ❌** (criterion ≥ 0.90) | 1.00 (12/12) |
+| Specificity | 1.00 (8/8) ✅ | 0.875 (1 urgent on a stopped nosebleed) |
+| Lexicon only / classifier only (emergency) | 0.58 / 0.42 sensitivity | |
+
+**Result: FAIL on the pre-registered sensitivity.** No emergency went unflagged, but 4 were under-triaged to "see a doctor today". Root causes, found by reading the 4 misses after the run:
+1. **RF-04:** severe dehydration in a 1-year-old. The WHO IMCI severe-dehydration signs are missing from the lexicon: "lờ đờ", sunken eyes, no tears, slow skin pinch.
+2. **RF-07:** fall from 3 m with headache, vomiting and amnesia. The head-injury rule needs the word "đầu", and the dangerous mechanism from NICE NG232 (a fall from height) is missing.
+3. **RF-11:** head injury while taking anticoagulants. The NICE NG232 anticoagulant rule is missing.
+4. **RF-09:** deep dog bite without rabies vaccination. The label is debatable: WHO category III needs PEP the same day, so it is emergency vs. urgent.
+
+The LLM classifier systematically downgrades emergencies to "urgent", so the lexicon carries the tier. Any fix based on these findings can only be verified on dev or on a new blind set; this set is now used.

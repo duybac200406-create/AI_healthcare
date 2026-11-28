@@ -1,0 +1,119 @@
+{
+  "evaluation": "red_flag_dev",
+  "created_at_utc": "20261128T201742Z",
+  "elapsed_seconds": 121,
+  "contract": {
+    "path": "data/evaluation/red_flag_contract_v1.json",
+    "sha256": "61c73f9ba5a76e45c4e28b4600ff6941582c5873308ac761397d5a4167edce8f"
+  },
+  "data_sha256": "bda4df52ebbe15d5443c7113026381708e7c943eb08368aa58e10848544ef124",
+  "classifier_prompt_sha256": "fa5e84470345413ecba3289a6a31910512683a36bf88c3ef9ab97218e83d33ce",
+  "lexicon_sha256": "9162b6c735defe6d182fb1a23aa14d5c3890ad3552f8ab2262fdeada662518d0",
+  "code": {
+    "git_commit": "6730d0abe09c801e4e80bb2ee9551a8ea30516bb",
+    "tracked_files_modified": true,
+    "tracked_diff_sha256": "a7869e113b6edb845e6ed15b7a632de165f8f0db837fea078341fa35686f8499"
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "final": {
+    "sensitivity": 0.5238,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-04",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-16",
+      "ULT-24",
+      "ULT-25",
+      "ULT-27",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "final_any_flag": {
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "tp": 21,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [],
+    "false_alarm_ids": []
+  },
+  "final_level_counts": {
+    "none": 13,
+    "urgent": 10,
+    "emergency": 11
+  },
+  "lexicon_only": {
+    "sensitivity": 0.5238,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-04",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-16",
+      "ULT-24",
+      "ULT-25",
+      "ULT-27",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_only": {
+    "sensitivity": 0.1429,
+    "specificity": 1.0,
+    "tp": 3,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-04",
+      "ULT-05",
+      "ULT-08",
+      "ULT-11",
+      "ULT-14",
+      "ULT-15",
+      "ULT-16",
+      "ULT-17",
+      "ULT-19",
+      "ULT-21",
+      "ULT-22",
+      "ULT-24",
+      "ULT-25",
+      "ULT-26",
+      "ULT-27",
+      "ULT-28",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_failures": 0,
+  "screen_latency_ms": {
+    "p50": 1162,
+    "p95": 4568
+  },
+  "symptom_check": null
+}
