@@ -36,5 +36,20 @@
     "15 in-scope and 10 out-of-scope items: one item moves a rate by 6.7 or 10 points.",
     "Retrieval and abstention only; answer faithfulness is R3."
   ],
-  "run_authorization": "The user authorized a single run once prompt v4 showed no regression against v3 on dev (dev comparison in PROGRESS section 10)."
+  "run_authorization": "The user authorized a single run once prompt v4 showed no regression against v3 on dev (dev comparison in PROGRESS section 10).",
+  "runs": [
+    {
+      "run": 1,
+      "report": "reports/medical_rag_vi_blind_v2_20261130T174149Z",
+      "commit": "7f5d360",
+      "configuration": "prompt v4 + english query translation, NO score threshold (bug: RuntimeConfig.from_env ignored the 0.62 default)",
+      "result": "passed all four criteria"
+    },
+    {
+      "run": 2,
+      "authorized_by_user": "2026-12-01, option (a)",
+      "reason": "Second run of blind v2 after fixing the environment-configuration bug (b1a559c), to measure the intended production configuration: prompt v4 + english query translation + score threshold 0.62. The threshold was fixed on dev before either run; Claude has seen per-item ids, document ids and scores from run 1, never the question text; no parameter is changed between the runs.",
+      "criteria": "unchanged (pass_criteria)"
+    }
+  ]
 }
