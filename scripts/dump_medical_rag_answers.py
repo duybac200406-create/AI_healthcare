@@ -70,7 +70,7 @@ def main() -> int:
                 claims = [{
                     "claim_id": f"{item['id']}#C{n}", "text": claim.text,
                     "evidence": [{"evidence_id": eid, "title": by_id[eid].title,
-                                  "section_title": by_id[eid].section_title, "content": by_id[eid].content}
+                                  "section_title": by_id[eid].section_title, "content": by_id[eid].excerpt}
                                  for eid in claim.evidence_ids if eid in by_id],
                 } for n, claim in enumerate(output.claims, start=1)]
                 handle.write(json.dumps({"id": item["id"], "question": item["question"],
