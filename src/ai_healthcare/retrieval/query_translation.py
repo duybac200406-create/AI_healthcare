@@ -36,14 +36,34 @@ class QueryTranslation(BaseModel):
     english_query: str = Field(min_length=1, max_length=400)
 
 
+class RestoredQueryTranslation(BaseModel):
+    """Restore-diacritics-first variant (contract medical_rag_unaccented_v1, V1)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    vietnamese_restored: str = Field(min_length=1, max_length=2000)
+    english_query: str = Field(min_length=1, max_length=400)
+
+
+RESTORE_TRANSLATION_PROMPT_PATH = DEFAULT_TRANSLATION_PROMPT_PATH.with_name("rag_query_translation_system_v2.md")
+RESTORE_TRANSLATION_CONFIG = GenerationConfig(temperature=0, num_predict=320)
+
+
 class QueryTranslator:
     def __init__(
         self,
         *,
         provider: LLMProvider,
-        prompt_path: Path = DEFAULT_TRANSLATION_PROMPT_PATH,
-        generation_config: GenerationConfig | None = DEFAULT_TRANSLATION_CONFIG,
+        prompt_path: Path | None = None,
+        generation_config: GenerationConfig | None = None,
+        restore_first: bool = False,
     ) -> None:
+        self.restore_first = restore_first
+        self._model = RestoredQueryTranslation if restore_first else QueryTranslation
+        if prompt_path is None:
+            prompt_path = RESTORE_TRANSLATION_PROMPT_PATH if restore_first else DEFAULT_TRANSLATION_PROMPT_PATH
+        if generation_config is None:
+            generation_config = RESTORE_TRANSLATION_CONFIG if restore_first else DEFAULT_TRANSLATION_CONFIG
         if not callable(getattr(provider, "generate_json", None)):
             raise TypeError("provider must implement generate_json().")
         prompt = prompt_path.read_text(encoding="utf-8")
@@ -51,7 +71,7 @@ class QueryTranslator:
             raise ValueError("Translation prompt must not be empty.")
         self._provider = provider
         self._config = generation_config
-        self._schema = QueryTranslation.model_json_schema()
+        self._schema = self._model.model_json_schema()
         self._system_prompt = (
             f"{prompt.rstrip()}\n\n## Required JSON Schema\n\n"
             f"{json.dumps(self._schema, ensure_ascii=False, separators=(',', ':'))}\n"
@@ -71,7 +91,7 @@ class QueryTranslator:
                 self._schema,
                 config=self._config,
             )
-            result = QueryTranslation.model_validate_json(raw).english_query.strip()
+            result = self._model.model_validate_json(raw).english_query.strip()
         except (ValidationError, ValueError, TypeError) as exc:
             self.failures += 1
             logger.warning("query translation rejected: %s", type(exc).__name__)

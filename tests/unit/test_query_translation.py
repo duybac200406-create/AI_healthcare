@@ -115,3 +115,15 @@ def test_runtime_threshold_parsing(monkeypatch):
     monkeypatch.setenv("AI_HEALTHCARE_RAG_SCORE_THRESHOLD", "0.6")
     config = RuntimeConfig.from_env()
     assert config.rag_query_mode == "english" and config.rag_score_threshold == 0.6
+
+
+def test_restore_first_variant_reads_english_query_from_two_field_output():
+    provider = _Provider(json.dumps({"vietnamese_restored": "trào ngược dạ dày", "english_query": "GERD"}))
+    t = QueryTranslator(provider=provider, restore_first=True)
+    assert t.translate("trao nguoc da day") == "GERD"
+    assert "vietnamese_restored" in t._schema["properties"]
+
+
+def test_restore_first_variant_rejects_missing_field():
+    t = QueryTranslator(provider=_Provider(json.dumps({"english_query": "GERD"})), restore_first=True)
+    assert t.translate("x") is None and t.failures == 1

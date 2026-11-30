@@ -75,9 +75,19 @@ def choose_threshold(table: list[dict[str, Any]], keep_min: float = 0.90) -> flo
     return max(ok) if ok else None
 
 
+def translator_prompt_path(restore_first: bool) -> Path:
+    from ai_healthcare.retrieval.query_translation import (
+        DEFAULT_TRANSLATION_PROMPT_PATH,
+        RESTORE_TRANSLATION_PROMPT_PATH,
+    )
+    return RESTORE_TRANSLATION_PROMPT_PATH if restore_first else DEFAULT_TRANSLATION_PROMPT_PATH
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, action="append", required=True)
+    parser.add_argument("--restore-first", action="store_true",
+                        help="translation variant V1: restore diacritics, then translate")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -87,7 +97,7 @@ def main() -> int:
     from ai_healthcare.providers.ollama_embedding_provider import OllamaEmbeddingProvider
     from ai_healthcare.providers.ollama_provider import OllamaProvider
     from ai_healthcare.retrieval.dense_retriever import DenseRetriever
-    from ai_healthcare.retrieval.query_translation import DEFAULT_TRANSLATION_PROMPT_PATH, QueryTranslator, merge_results
+    from ai_healthcare.retrieval.query_translation import QueryTranslator, merge_results
     from ai_healthcare.schemas.vector import VectorStoreConfig
     from ai_healthcare.services.runtime import RuntimeConfig
     from ai_healthcare.vectorstores.qdrant_store import QdrantVectorStore
@@ -109,7 +119,7 @@ def main() -> int:
         collection_name=config.collection, vector_size=1024, distance="cosine",
         embedding_model=config.embedding_model))
     dense = DenseRetriever(embedding_provider=embedder, vector_store=store)
-    translator = QueryTranslator(provider=llm)
+    translator = QueryTranslator(provider=llm, restore_first=args.restore_first)
     rows, latencies = [], []
     started = time.perf_counter()
     try:
@@ -144,7 +154,8 @@ def main() -> int:
         "elapsed_seconds": int(time.perf_counter() - started),
         "contract": {"path": CONTRACT.relative_to(ROOT).as_posix(), "sha256": sha256_file(CONTRACT)},
         "data": sources, "collection": config.collection, "top_k": TOP_K,
-        "translation_prompt_sha256": sha256_file(DEFAULT_TRANSLATION_PROMPT_PATH),
+        "translation_restore_first": args.restore_first,
+        "translation_prompt_sha256": sha256_file(translator_prompt_path(args.restore_first)),
         "code": code_provenance(), "model_info": ollama_model_info(config.ollama_url, config.chat_model),
         "translation_failures": translator.failures,
         "translation_latency_ms": r2._summary(latencies),
