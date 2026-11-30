@@ -37,7 +37,7 @@ from ai_healthcare.vectorstores.qdrant_store import QdrantVectorStore
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_COLLECTION = "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1"
-DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v3.md"
+DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v4.md"  # v4: topic check (2026-12-01)
 DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system.md"
 
 

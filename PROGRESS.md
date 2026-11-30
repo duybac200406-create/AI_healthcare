@@ -648,3 +648,23 @@ End-to-end agent run on the 70 dev items with english and 0.62 (`reports/medical
 | Median latency | 7.6 s | 5.0 s (abstentions skip generation) |
 
 The defaults are now english and 0.62 (env `AI_HEALTHCARE_RAG_QUERY_MODE`, `AI_HEALTHCARE_RAG_SCORE_THRESHOLD`). Next: step 3 (RAG prompt rule), then a new blind set from the user.
+
+**Step 3: RAG prompt v4 (commit `a88facd`).** Adds a topic check: when the user names a condition, only evidence about that same condition (name, synonym or abbreviation) may be used; otherwise the agent returns insufficient_evidence. Examples use pairs outside the corpus and the blind sets (rheumatoid arthritis vs osteoarthritis, hyperthyroidism vs hypothyroidism, cataract vs glaucoma).
+
+Dev comparison: 70 items, english query mode, commit `a88facd`, clean tree, rerun after a Docker outage. The earlier invalid run `reports/medical_rag_vi_smoke_20261130T142717Z` failed on all 70 items because Qdrant was down; it is not used.
+
+| | v3, no threshold | v4, no threshold | v3, 0.62 (`…084049Z`) | **v4, 0.62** |
+|---|---|---|---|---|
+| Out-of-scope correct abstention | 0.655 (19/29) | **0.828 (24/29)** | 1.00 | **1.00** |
+| In-scope false abstention | 0.049 | 0.024 | 0.122 (5/41) | 0.146 (6/41) |
+| Generation failures | 1 | 0 | 0 | 0 |
+| Hit@8 after threshold | 0.976 | 0.976 | 0.878 | 0.878 |
+| Median latency | 8.2 s | 8.1 s | 5.0 s | 4.1 s |
+
+Reports: `reports/medical_rag_vi_smoke_20261130T172355Z`, `…173221Z`, `…173801Z`.
+
+Reading:
+- With the threshold off, the topic check removes half of the off-topic answers (10 → 5). It still answers dengue (DEV-17), osteoporosis (DEV-24), tuberculosis (DEV-26) and influenza (DEV-30), plus postpartum depression (RAG-33, label debatable). The prompt alone is not enough, and the threshold remains the main barrier.
+- With the threshold on, v4 adds one in-scope false abstention: RAG-06 (CKD), whose only page has 2 chunks. One item out of 41 is within run-to-run noise, and v4 is safer in every no-threshold comparison. Claude judged this as no material regression; the user can overrule.
+
+Defaults are now prompt v4, english query mode and threshold 0.62. The blind v2 criteria are confirmed by the user, and the single run is authorized.

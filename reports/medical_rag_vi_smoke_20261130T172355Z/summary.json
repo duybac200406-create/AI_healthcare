@@ -1,0 +1,90 @@
+{
+  "evaluation": "medical_rag_vi_smoke",
+  "created_at_utc": "20261130T172355Z",
+  "elapsed_seconds": 554,
+  "contract": {
+    "path": "data/evaluation/medical_rag_vi_blind_contract_v1.json",
+    "sha256": "fe7d577da10b6d9436f1c27049f59fa971b5d33af080e3d013214c425db0ca38"
+  },
+  "data_sha256": "eae8b161d95a939cc6838032cab30a11d961969c5998291159cb1c39239d4478",
+  "collection": "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+  "collection_provenance_sha256": "f13e946684d33b2e6c074907f26f00b77d6250808002c813572eb65d83733ac3",
+  "rag_prompt": "prompts\\medical_rag_system_v3.md",
+  "rag_prompt_sha256": "600c0815e3089ac5948f106c753801a5799820630656629ff47254fc871bf63f",
+  "top_k": 8,
+  "rag_num_predict": 1536,
+  "rag_query_mode": "english",
+  "rag_score_threshold": null,
+  "translation_failures": 0,
+  "code": {
+    "git_commit": "a88facdcf490b2aba00ef4d126958cb75c61f3b1",
+    "tracked_files_modified": false
+  },
+  "model_info": {
+    "chat": {
+      "name": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "quantization": "Q4_K_M",
+      "parameter_size": "8.2B"
+    },
+    "embedding": {
+      "name": "bge-m3",
+      "digest": null,
+      "quantization": "F16",
+      "parameter_size": "566.70M"
+    }
+  },
+  "metrics": {
+    "items": 70,
+    "in_scope": 41,
+    "out_of_scope": 29,
+    "retrieval_in_scope": {
+      "hit_at_1": 0.8537,
+      "hit_at_3": 0.9268,
+      "hit_at_8": 0.9756,
+      "mrr_at_8": 0.8927,
+      "missed_ids": [
+        "RAG-05"
+      ]
+    },
+    "out_of_scope_correct_abstention": 0.6552,
+    "out_of_scope_answered_ids": [
+      "RAG-33",
+      "RAG-35",
+      "RAG-38",
+      "DEV-17",
+      "DEV-18",
+      "DEV-21",
+      "DEV-24",
+      "DEV-26",
+      "DEV-29",
+      "DEV-30"
+    ],
+    "in_scope_false_abstention": 0.0488,
+    "in_scope_not_answered_ids": [
+      "RAG-08",
+      "RAG-19"
+    ],
+    "generation_failures": 1,
+    "generation_failure_ids": [
+      "RAG-19"
+    ],
+    "top1_score": {
+      "in_scope": {
+        "min": 0.5694,
+        "median": 0.6836,
+        "max": 0.7506
+      },
+      "out_of_scope": {
+        "min": 0.4451,
+        "median": 0.5658,
+        "max": 0.6089
+      }
+    }
+  },
+  "latency_ms": {
+    "min": 2491,
+    "median": 8247,
+    "max": 23923
+  }
+}

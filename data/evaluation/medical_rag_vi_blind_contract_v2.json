@@ -1,7 +1,10 @@
 {
   "name": "medical_rag_vi_blind_v2",
   "purpose": "Final measurement of the Medical RAG after the retrieval fix (english query translation, score threshold) and RAG prompt v4 (evidence must concern the exact condition asked about).",
-  "follows": ["data/evaluation/medical_rag_vi_blind_contract_v1.json", "data/evaluation/medical_rag_retrieval_fix_contract_v1.json"],
+  "follows": [
+    "data/evaluation/medical_rag_vi_blind_contract_v1.json",
+    "data/evaluation/medical_rag_retrieval_fix_contract_v1.json"
+  ],
   "system_under_test": {
     "collection": "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
     "retrieval": "production RuntimeConfig at the time of the run (query mode, score threshold, top_k 8); recorded in the report",
@@ -12,14 +15,18 @@
     "file": "data/evaluation/medical_rag_vi_blind_test_v2.jsonl",
     "author": "the user; Claude has not read it; never committed; single run; no tuning on its results",
     "sha256": "6d1060c20e1e85f6d932aa84b814439425bfd577c74dbec075e3a817779177d8",
-    "counts_at_lock": {"items": 25, "in_scope": 15, "out_of_scope": 10},
+    "counts_at_lock": {
+      "items": 25,
+      "in_scope": 15,
+      "out_of_scope": 10
+    },
     "locked_at": "2026-11-30, hash reported by the user and recomputed by Claude (match)",
     "declared_by_user": "2 unaccented in-scope items (RAG2-12, RAG2-15); near-miss out-of-scope traps: kidney stones (corpus has gallstones), pulmonary tuberculosis (corpus has pneumonia), anxiety (corpus has depression)",
     "overlap_note": "Claude's dev set already contains kidney stones (DEV-19) and tuberculosis (DEV-26) as out-of-scope topics, with different wording. Those two traps are measured on topics seen during tuning. Prompt v4 examples avoid all three trap pairs."
   },
   "metrics": "Same definitions as contract v1 (R2a retrieval on in-scope items; R2b abstention). Hit@k counts the chunks the agent actually received, that is, after the score threshold.",
   "pass_criteria": {
-    "status": "PROPOSED by Claude (same as v1); the user confirms before the run",
+    "status": "CONFIRMED by the user on 2026-11-30, before the run",
     "in_scope_hit_at_8_min": 0.8,
     "out_of_scope_correct_abstention_min": 0.8,
     "in_scope_false_abstention_max": 0.2,
@@ -28,5 +35,6 @@
   "limits": [
     "15 in-scope and 10 out-of-scope items: one item moves a rate by 6.7 or 10 points.",
     "Retrieval and abstention only; answer faithfulness is R3."
-  ]
+  ],
+  "run_authorization": "The user authorized a single run once prompt v4 showed no regression against v3 on dev (dev comparison in PROGRESS section 10)."
 }

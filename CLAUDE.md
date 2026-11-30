@@ -48,7 +48,7 @@ Package: `src/ai_healthcare/`.
 
 **LLM output contracts** — agents ask the model for JSON matching Pydantic schemas (`schemas/`), and the schema JSON is appended to the system prompt at construction (e.g. Commander, MedicalRAG). Changing a schema changes the prompt the model sees. Commander has typed error classes (`CommanderInvalidJSONError`, `CommanderSchemaError`, `CommanderPolicyError`) that the conversation service branches on.
 
-**Retrieval** — `retrieval/user_text_retriever.py` wraps `DenseRetriever` so searches use only the user's own words, never system clarification questions. Default collection: `medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1`; default RAG prompt `prompts/medical_rag_system_v3.md`. `orchestration/language_guard.py` checks answer language matches the user's.
+**Retrieval** — `retrieval/user_text_retriever.py` wraps `DenseRetriever` so searches use only the user's own words, never system clarification questions. Default collection: `medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1`; default RAG prompt `prompts/medical_rag_system_v4.md` (topic check); the RAG query is translated to English and chunks below cosine 0.62 are dropped. `orchestration/language_guard.py` checks answer language matches the user's.
 
 **Medication agent** — grounded in a local SQLite store (`services/medication_data_store.py`) built from RxNorm / OnSIDES / FDA labels / DDInter. Rules: fuzzy RxNorm matches are only *suggestions* that the user must confirm; OnSIDES is restricted to the AR section and single-ingredient products; a missing DDInter row is not evidence of no interaction.
 
