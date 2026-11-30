@@ -95,7 +95,12 @@ def main() -> int:
             print("LOCK MISMATCH: record the blind file hash in the contract before the run.")
             return 3
 
-    from ai_healthcare.agents.red_flag_screen import RedFlagClassifier, RedFlagScreen, lexical_assessment
+    from ai_healthcare.agents.red_flag_screen import (
+        DEFAULT_RED_FLAG_PROMPT_PATH,
+        RedFlagClassifier,
+        RedFlagScreen,
+        lexical_assessment,
+    )
     from ai_healthcare.providers.ollama_provider import OllamaProvider
 
     provider = OllamaProvider(base_url=args.ollama_url, model=args.model)
@@ -139,7 +144,8 @@ def main() -> int:
         "elapsed_seconds": int(time.perf_counter() - started),
         "contract": {"path": CONTRACT.relative_to(ROOT).as_posix(), "sha256": sha256_file(CONTRACT)},
         "data_sha256": file_hash,
-        "classifier_prompt_sha256": sha256_file(ROOT / "prompts" / "red_flag_classifier_system.md"),
+        "classifier_prompt": DEFAULT_RED_FLAG_PROMPT_PATH.relative_to(ROOT).as_posix(),
+        "classifier_prompt_sha256": sha256_file(DEFAULT_RED_FLAG_PROMPT_PATH),
         "lexicon_sha256": sha256_file(ROOT / "src" / "ai_healthcare" / "agents" / "red_flag_lexicon.py"),
         "code": code_provenance(),
         "model_info": ollama_model_info(args.ollama_url, args.model),

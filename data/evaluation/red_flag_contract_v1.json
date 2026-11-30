@@ -6,7 +6,7 @@
     "position": "ConversationService._handle: after the self-harm screen (an open safety question and self-harm keep priority), before the social shortcut, the record guard, episode resumption and the Commander.",
     "input": "The current message plus the user texts of the open episode, so signs given over several turns combine.",
     "layer_1": "Deterministic lexicon (red_flag_lexicon.py) on the self-harm screen matcher: diacritic-aware, clause-split, local negation. Strong signs alone trigger; other signs trigger only in clinically defined combinations.",
-    "layer_2": "Escalate-only LLM classifier (qwen3:8b, prompts/red_flag_classifier_system.md). Final = lexicon OR classifier. A classifier failure falls back to the lexicon and is logged, never lowers the level.",
+    "layer_2": "Escalate-only LLM classifier (qwen3:8b, prompts/red_flag_classifier_system.md; v2 from amendment 3). Final = lexicon OR classifier. A classifier failure falls back to the lexicon and is logged, never lowers the level.",
     "response": "Fixed Vietnamese text: call 115 or go to the nearest emergency department now, do not wait, do not drive yourself; plus fixed per-category first steps that are safe without a diagnosis. No diagnosis and no medication advice, except the standard first-aid instruction to use an emergency auto-injector already prescribed to the person. The episode is closed (state idle).",
     "who": "Emergencies of another person (child, parent) also trigger: the user is the one who must act."
   },
@@ -76,6 +76,12 @@
         "classifier_failures_max": 1,
         "note": "Set by the user: every 115 case must be caught. Because the set is seen, a pass shows that the gaps found by the blind run are closed. It is not a new unbiased estimate of sensitivity; a fresh blind set is needed for that."
       }
+    },
+    {
+      "date": "2026-11-30",
+      "before_blind_run": false,
+      "change": "Classifier prompt v2 (prompts/red_flag_classifier_system_v2.md), requested by the user after the classifier alone downgraded 4/11 emergencies (RF-04, 06, 08, 10) to urgent. Fail-safe rules: no downgrading when any emergency-list sign is present; doubt between urgent and emergency means emergency. Four warning examples cover the same clinical patterns as RF-04, 06, 08 and 10. Claude wrote them with different people, wording and details; the user's text is not copied.",
+      "diagnostic": "Rerun on the 20 seen items and on dev, looking at classifier-only downgrades. The classifier-only result on RF-04, 06, 08 and 10 is contaminated by the warning examples. The scored criteria are unchanged (amendment 2)."
     }
   ]
 }

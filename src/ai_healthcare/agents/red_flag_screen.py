@@ -39,8 +39,8 @@ from ai_healthcare.schemas.red_flag import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_RED_FLAG_PROMPT_PATH = (
-    Path(__file__).resolve().parents[3] / "prompts" / "red_flag_classifier_system.md"
-)
+    Path(__file__).resolve().parents[3] / "prompts" / "red_flag_classifier_system_v2.md"
+)  # v2 (2026-11-30): fail-safe rules and warning examples; v1 kept for comparison
 DEFAULT_RED_FLAG_CONFIG = GenerationConfig(temperature=0, num_predict=64)
 MAX_MESSAGE_CHARS = 4000
 
