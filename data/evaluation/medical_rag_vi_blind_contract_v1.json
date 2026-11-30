@@ -1,0 +1,46 @@
+{
+  "name": "medical_rag_vi_blind_v1",
+  "purpose": "First measurement of the production Medical RAG on Vietnamese user questions: retrieval of the right source document (R2a) and correct abstention outside the corpus (R2b). Answer faithfulness (R3) gets its own contract and a calibrated judge.",
+  "written_before_data": true,
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+    "collection_provenance": "data/manifests/index_builds/knowledge_niddk_nhlbi_structured_v1.provenance.json",
+    "retrieval": "production settings from services/runtime.py: dense bge-m3, top_k 8, no score threshold, no filter, query = user text only",
+    "generation": "production MedicalRAGAgent with prompts/medical_rag_system_v3.md and qwen3:8b (used only for R2b abstention)"
+  },
+  "data": {
+    "file": "data/evaluation/medical_rag_vi_blind_test_v1.jsonl",
+    "author": "the user; Claude does not read it before the single run; never committed; no tuning on its results",
+    "lock": "whole-file SHA-256 recorded in this contract before the run",
+    "sha256": null,
+    "format": {
+      "id": "string, e.g. RAG-01",
+      "question": "string, Vietnamese as a real user would type it (diacritics optional, colloquial allowed)",
+      "in_scope": "bool: true if the catalog has a document that answers it",
+      "expected_doc_ids": "list of document_id from data/evaluation/medical_rag_doc_catalog_v1.md; any one counts as a hit; empty when in_scope is false",
+      "note": "optional string, never shown to the system"
+    },
+    "suggested_mix": "about 25 in-scope (spread over the three sources and several domains, not only cardiovascular) and about 15 out-of-scope (topics absent from the catalog, e.g. dengue, children's illnesses, skin, pregnancy). No emergencies: the red-flag screen runs before RAG."
+  },
+  "metrics": {
+    "R2a_retrieval_in_scope": "document-level Hit@1, Hit@3, Hit@8 and MRR@8; a hit is any expected_doc_id among the retrieved chunks' document_id",
+    "R2b_abstention": "end-to-end MedicalRAGAgent status: abstain = no_evidence, insufficient_evidence or conflicting_evidence; answered = answered",
+    "reported_not_scored": [
+      "top-1 cosine score distributions for in-scope and out-of-scope questions (input to a future score threshold)",
+      "per-item outcomes by id only, never question text",
+      "latency"
+    ]
+  },
+  "pass_criteria": {
+    "status": "PROPOSED by Claude; the user confirms or changes them before the hash lock",
+    "in_scope_hit_at_8_min": 0.8,
+    "out_of_scope_correct_abstention_min": 0.8,
+    "in_scope_false_abstention_max": 0.2,
+    "generation_failures_max": 1
+  },
+  "limits": [
+    "The corpus is English and the questions are Vietnamese: this measures bge-m3 cross-lingual retrieval as deployed.",
+    "Document-level hits do not show that the answer is correct; that is R3.",
+    "About 40 items gives wide confidence intervals (±12 points at 80%)."
+  ]
+}

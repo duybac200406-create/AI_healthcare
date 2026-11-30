@@ -493,6 +493,19 @@ The dev no-flag controls stay clean (13/13).
 
 **Conclusion:** downgrading is fixed. The cost is over-triage: 115 calls for same-day conditions, which stop the normal answer. One of them contradicts the user's RF-09 decision. A decision for the user is pending.
 
+**Classifier prompt v3 (commit `ce93a83`, amendment 4, user option B).** v3 keeps the v2 fail-safe rules and adds a "never emergency on their own" list: mammal bites, blood in urine or stool, jaundice, and fully resolved episodes, which become urgent. The NHS exceptions stay emergency: resolved stroke signs and a first seizure. Reports: `reports/red_flag_test_20261130T081059Z`, `reports/red_flag_dev_20261130T080827Z`.
+
+| | v2 | v3 |
+|---|---|---|
+| Seen set, emergency sensitivity, final / classifier alone | 11/11 / 11/11 | **11/11 / 11/11** |
+| Seen set, false 115 | RF-09, RF-14 | **none**; RF-09 and RF-14 are urgent as decided (contaminated: they motivated the list) |
+| Seen set, any-flag false alarms (urgent on non-emergency items) | 4 | 6: RF-09 and RF-14 (intended); RF-17 (stopped nosebleed, per the resolved rule); RF-15 (fresh blood with constipation, per the blood-in-stool rule); RF-13 (migraine with aura); RF-18 (fever with green sputum, eating normally) |
+| Dev, classifier downgrades of lexicon emergencies | 0 | 0 |
+| Dev, urgent items raised to 115 | ULT-04, 16, 27 | **still ULT-04, 16, 27**: the list names these conditions, but qwen3 ignores rule 4 on them |
+| Dev no-flag controls | 13/13 none | 12/13: ULT-30 (recurrent migraine) urgent |
+
+**Conclusion:** v3 fixes the two cases the user rejected, but only on the seen set. On dev it does not stop the 115 over-triage of haematuria, bloody diarrhoea and jaundice. The urgent tier now over-flags benign items. Prompt rules alone do not control qwen3:8b reliably at this boundary. A deterministic guard is the robust option: the classifier may raise to 115 only with a lexicon sign or a category outside the never-emergency list. That guard is a design change, so it needs the user's decision.
+
 ### CADEC (closed 2026-11-30)
 Closed by the user. CADEC dev F1 0.429 stays recorded as FAIL against the pre-registered 0.432. It is an **intentional trade-off** for the Vietnamese split-mention structure and mandatory pertinent negatives. The negation hypothesis was rejected (see section 8).
 
