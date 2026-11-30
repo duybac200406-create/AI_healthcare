@@ -712,3 +712,20 @@ Reading:
 - **Residual risk:** RAG2-12 (unaccented) still retrieves the wrong pages above the threshold (top-1 0.637) and is **answered**; the v4 topic check did not stop it. Together with RAG-05 on dev, unaccented input mistranslated by qwen3:8b is the main remaining RAG weakness. The likely fix is diacritic restoration before translation. Answer faithfulness (R3) is still unmeasured.
 
 **Medical RAG status:** retrieval and abstention verified on blind v2 (run 2) for the production configuration. Not verified: answer faithfulness (R3) and unaccented-input robustness.
+
+### R4: unaccented input (2026-12-01, contract `data/evaluation/medical_rag_unaccented_contract_v1.json`, written before the runs)
+Dev: the 70 dev items with diacritics stripped mechanically (`scripts/make_unaccented_variant.py`; the output stays local because it contains the user's text). Retrieval only, with the 0.62 threshold applied:
+
+| Variant | Unaccented: hit with top-1 ≥ 0.62 | In-scope wrong pages above threshold (answer risk) | Out-of-scope above threshold |
+|---|---|---|---|
+| V0, current translation (`…180735Z`) | 28/41 (0.68) | 4 | 4, including kidney stones (DEV-19) |
+| V1, restore diacritics, then translate (`…180931Z`) | 31/41 (0.76) | 5 | 2: kidney stones, tuberculosis |
+| Accented reference, V1 (`…181030Z`) | 36/41 | 1 (RAG-05, unaccented in the source) | 0 |
+
+By the pre-registered rule (an LLM variant needs ≥ 0.85 and no out-of-scope item above the threshold), neither passes, so **V2 is selected**: a deterministic detector (`orchestration/diacritics.py`) makes the RAG agent return the new status `needs_diacritics`, which asks the user to retype with diacritics. There is no search and no generation.
+
+The detector checks for no diacritic letter, at least 2 words, and at least 80% of words with a Vietnamese syllable shape or a chat abbreviation. Before any dev run, two contract amendments changed it: the minimum word count went from 4 to 2, and the fixed syllable list was replaced by the syllable-shape rule. On dev:
+- the 70 accented items: it flags exactly the 5 that were written unaccented in the source (RAG-05, RAG-35, DEV-02, DEV-10, DEV-24), with no false positive;
+- the 70 stripped items: it flags 70/70.
+
+Trade-off: unaccented in-scope questions get no answer until retyped, whereas V0/V1 answered about 70% of them correctly and some wrongly. Not covered: unaccented messages with typos or English words mixed in, and the Commander's own handling of unaccented input (E2E-10).

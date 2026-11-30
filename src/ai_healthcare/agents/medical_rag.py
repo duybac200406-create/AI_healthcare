@@ -8,6 +8,8 @@ from ai_healthcare.schemas.symptom import SymptomExtractionOutput
 from pydantic import ValidationError
 
 from ai_healthcare.agents.base import BaseAgent
+from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
+from ai_healthcare.services.dialogue import user_text_only
 from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.evidence import EvidenceReference
 from ai_healthcare.schemas.medical_response import (
@@ -159,7 +161,16 @@ class MedicalRAGAgent(BaseAgent):
         if len(query) > self._max_query_chars:
             raise MedicalRAGInputError("user_message exceeds the configured length limit.")
 
-                # Use the successful Symptom Agent output to enrich retrieval.
+                # Unaccented Vietnamese is mistranslated for retrieval (contract
+        # medical_rag_unaccented_v1): ask for a rewrite instead of searching.
+        if is_unaccented_vietnamese(user_text_only(query)):
+            return MedicalRAGOutput(
+                status="needs_diacritics",
+                abstention_reason="unaccented_input",
+                generation_model=self._provider.model,
+            )
+
+        # Use the successful Symptom Agent output to enrich retrieval.
         present_symptoms: list[str] = []
 
         dependency_results = context.get("dependency_results", {})

@@ -8,6 +8,15 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ai_healthcare.schemas.evidence import EvidenceReference
 
+# Shown when the Medical RAG agent refuses unaccented input (contract
+# medical_rag_unaccented_v1, V2).
+
+REWRITE_WITH_DIACRITICS_VI = (
+    "Câu hỏi của bạn đang viết không dấu, nên hệ thống có thể hiểu nhầm tên bệnh "
+    "(ví dụ nhầm sang một bệnh khác) và tra cứu sai tài liệu. Bạn vui lòng gõ lại "
+    "câu hỏi bằng tiếng Việt có dấu để mình tra cứu chính xác."
+)
+
 
 GenerationStatus = Literal[
     "answered",
@@ -21,6 +30,7 @@ MedicalRAGStatus = Literal[
     "insufficient_evidence",
     "conflicting_evidence",
     "generation_rejected",
+    "needs_diacritics",
 ]
 
 AbstentionReason = Literal[
@@ -28,6 +38,7 @@ AbstentionReason = Literal[
     "insufficient_evidence",
     "conflicting_evidence",
     "invalid_citations",
+    "unaccented_input",
 ]
 
 
@@ -125,12 +136,15 @@ class MedicalRAGOutput(BaseModel):
                 "insufficient_evidence": "insufficient_evidence",
                 "conflicting_evidence": "conflicting_evidence",
                 "generation_rejected": "invalid_citations",
+                "needs_diacritics": "unaccented_input",
             }[self.status]
             if self.abstention_reason != expected_reason:
                 raise ValueError("Abstention reason does not match output status.")
             if self.status == "no_evidence" and self.retrieved_evidence:
                 raise ValueError("no_evidence output cannot contain retrieved evidence.")
-            if self.status != "no_evidence" and not self.retrieved_evidence:
+            if self.status == "needs_diacritics" and self.retrieved_evidence:
+                raise ValueError("needs_diacritics output cannot contain retrieved evidence.")
+            if self.status not in {"no_evidence", "needs_diacritics"} and not self.retrieved_evidence:
                 raise ValueError("This abstention status requires retrieved evidence.")
 
         return self
@@ -145,5 +159,6 @@ class MedicalRAGOutput(BaseModel):
             "insufficient_evidence": "Các tài liệu tìm được chưa cung cấp đủ bằng chứng để trả lời đáng tin cậy.",
             "conflicting_evidence": "Các tài liệu tìm được có thông tin chưa thống nhất; tôi không thể đưa ra kết luận chắc chắn.",
             "generation_rejected": "Câu trả lời được tạo ra không vượt qua kiểm tra nguồn dẫn, nên hệ thống không sử dụng câu trả lời đó.",
+            "needs_diacritics": REWRITE_WITH_DIACRITICS_VI,
         }
         return messages[self.status]

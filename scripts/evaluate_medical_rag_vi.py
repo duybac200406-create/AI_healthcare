@@ -34,7 +34,7 @@ CONTRACT = ROOT / "data" / "evaluation" / "medical_rag_vi_blind_contract_v1.json
 DATA = ROOT / "data" / "evaluation" / "medical_rag_vi_blind_test_v1.jsonl"
 CATALOG = ROOT / "data" / "manifests" / "index_builds" / "knowledge_niddk_nhlbi_structured_v1.provenance.json"
 
-ABSTAIN = frozenset({"no_evidence", "insufficient_evidence", "conflicting_evidence"})
+ABSTAIN = frozenset({"no_evidence", "insufficient_evidence", "conflicting_evidence", "needs_diacritics"})
 FAILURE = "failure"  # exception or generation_rejected
 KS = (1, 3, 8)
 

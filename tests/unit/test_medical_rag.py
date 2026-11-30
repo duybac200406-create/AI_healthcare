@@ -403,3 +403,24 @@ def test_medical_rag_passes_generation_config_to_provider():
     )
 
     assert provider.configs == [config]
+
+def test_unaccented_question_asks_for_rewrite_without_retrieval_or_generation():
+    from ai_healthcare.agents.medical_rag import MedicalRAGAgent
+    from ai_healthcare.schemas.agent import AgentTask
+    from ai_healthcare.schemas.medical_response import REWRITE_WITH_DIACRITICS_VI
+
+    class Provider:
+        model = "fake"
+
+        def generate_json(self, *args, **kwargs):
+            raise AssertionError("generator must not be called")
+
+    class Retriever:
+        def retrieve(self, *args, **kwargs):
+            raise AssertionError("retriever must not be called")
+
+    agent = MedicalRAGAgent(provider=Provider(), retriever=Retriever(), system_prompt="x")
+    task = AgentTask(task_id="task_1", agent="medical_rag", objective="Answer.")
+    output = agent.execute(task, {"user_message": "trao nguoc da day co trieu chung gi"})
+    assert output.status == "needs_diacritics" and output.abstention_reason == "unaccented_input"
+    assert output.answer_text == REWRITE_WITH_DIACRITICS_VI and not output.retrieved_evidence
