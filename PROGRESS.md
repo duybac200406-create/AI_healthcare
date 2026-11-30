@@ -694,3 +694,21 @@ Effect of the 0.62 threshold on the same items, **estimated from the recorded to
 - Hit@8 after the threshold cannot be computed from top-1 alone; it lies between 0.73 and 0.87.
 
 A measured result for the production configuration needs either a second run on this set (decision for the user) or a new blind set.
+
+**Blind v2, run 2 of 2: second run after fixing the environment-configuration bug. PASS** (authorized by the user, option a). Report `reports/medical_rag_vi_blind_v2_20261130T174923Z`, commit `4857946`, clean tree, hash matches the lock, configuration recorded as english, threshold 0.62, prompt v4. Between the runs Claude saw ids, document ids and scores from run 1, never question text, and no parameter changed.
+
+| | Run 1: v4 + translation, no threshold | **Run 2: v4 + translation + 0.62 (production)** | Criterion |
+|---|---|---|---|
+| In-scope Hit@8 (after threshold) | 0.933 (14/15) | **0.80 (12/15)**, exactly at the threshold | ≥ 0.80 ✅ |
+| In-scope Hit@1 / Hit@3 | 0.667 / 0.933 | 0.60 / 0.80 | reported |
+| Out-of-scope correct abstention | 0.90 (RAG2-22 answered) | **1.00 (10/10)**, all rejected by the threshold before generation | ≥ 0.80 ✅ |
+| In-scope false abstention | 0.067 (RAG2-15) | **0.133 (RAG2-09, RAG2-15)** | ≤ 0.20 ✅ |
+| Generation failures | 0 | 0 | ≤ 1 ✅ |
+| Median latency | 6.2 s | 4.5 s | reported |
+
+Reading:
+- The threshold trades two in-scope answers (RAG2-09, top-1 0.614; RAG2-15, unaccented, 0.552) for zero off-topic answers out of scope, as the run-1 estimate predicted.
+- Hit@8 sits exactly at 0.80, so the pass is not robust: one more lost item would fail it.
+- **Residual risk:** RAG2-12 (unaccented) still retrieves the wrong pages above the threshold (top-1 0.637) and is **answered**; the v4 topic check did not stop it. Together with RAG-05 on dev, unaccented input mistranslated by qwen3:8b is the main remaining RAG weakness. The likely fix is diacritic restoration before translation. Answer faithfulness (R3) is still unmeasured.
+
+**Medical RAG status:** retrieval and abstention verified on blind v2 (run 2) for the production configuration. Not verified: answer faithfulness (R3) and unaccented-input robustness.
