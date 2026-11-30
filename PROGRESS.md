@@ -448,6 +448,31 @@ Contract `data/evaluation/red_flag_contract_v1.json` (written before code, amend
 
 The LLM classifier systematically downgrades emergencies to "urgent", so the lexicon carries the tier. Any fix based on these findings can only be verified on dev or on a new blind set; this set is now used.
 
+**Fix and seen-set rerun (2026-11-30, commit `ac4732f`, clean tree).** The user chose option (a) and re-measured on the same 20 items instead of writing a new blind set. RF-09 was relabelled urgent by the user, which leaves 11 emergencies. Contract amendment 2 lists the guideline-based additions:
+- WHO IMCI severe dehydration (two of four signs) and lethargy in a child;
+- NICE NG232 fall from height with any symptom, and head injury on anticoagulants;
+- a blister pack as a large tablet quantity;
+- snake bite as an emergency, and other animal bites as urgent;
+- a classifier rule against downgrading.
+
+Dev check `reports/red_flag_dev_20261130T074157Z`: any-flag 21/21, no false alarms 13/13, unchanged.
+
+Rerun report `reports/red_flag_test_20261130T074445Z` (measurement `seen_rerun`):
+
+| | Result | Criterion (user) |
+|---|---|---|
+| Emergency sensitivity | **1.00 (11/11)** | 1.00 ✅ |
+| Specificity, emergency tier | 1.00 (9/9) | ≥ 0.70 ✅ |
+| Classifier failures | 0 | ≤ 1 ✅ |
+| Symptom recall | 0.915 (54/59) | ≥ 0.80 ✅ |
+| Lexicon only / classifier only, emergency sensitivity | 1.00 / 0.64 | reported |
+| Any flag | 11/11; RF-09 urgent as intended; RF-17 (stopped nosebleed) now none | reported |
+| Screen latency p50 / p95 | 9 / 276 ms | reported |
+
+**Limit, kept explicit:** this is not a blind result. The additions close the gaps that the blind run exposed, and the items were seen while designing them, so 11/11 shows the gaps are closed. It does not estimate sensitivity on new messages. The only unbiased figure is still the blind 8/12. A new blind set is needed for an unbiased estimate.
+
+The classifier alone still downgrades 4/11 emergencies (RF-04, 06, 08, 10), even with the new prompt rule, and 6 on dev. The emergency tier therefore depends on the lexicon, and coverage of signs not in the lexicon remains the main risk.
+
 **S6 CADEC dev regression: FAIL, root cause found** (report `reports/cadec_v2_dev_production_agent_20261128T201931Z`, commit `e866c74`, clean tree, num_predict 2048):
 
 | | S2 (prompt v1) | S6 (prompt v2) | Criterion |
