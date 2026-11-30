@@ -1,0 +1,51 @@
+{
+  "evaluation": "rag_faithfulness_calibrate",
+  "created_at_utc": "20261130T231927Z",
+  "contract_sha256": "c6e5ae508f5bbe77b6ba61ee9ae003e2bb9bc202ef31f70bbc9f548307bbeb91",
+  "judge_prompt_sha256": "679407aa9f86003bf8157ec7660d6de3177e653eecae6780dd172111ec7740c7",
+  "claims_file_sha256": "5d271c35ad0edb3a1cd01059c4ae148a2f067fee842f70c35017fdb771b65ab2",
+  "code": {
+    "git_commit": "6137c15b752fad87ec6ac016d88fa0aa8bf14463",
+    "tracked_files_modified": false
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "judge_failures": 0,
+  "labels_file_sha256": "9ac93fdaa8631ac31834274f259d1d976a5d4648383445a7e283d598dc7b6809",
+  "calibration": {
+    "n": 40,
+    "agreement_3class": 0.625,
+    "recall_unsupported": 0.0,
+    "recall_not_supported": 0.1429,
+    "reference_counts": {
+      "supported": 26,
+      "partial": 8,
+      "unsupported": 6
+    },
+    "confusion": {
+      "supported": {
+        "supported": 25,
+        "partial": 1,
+        "unsupported": 0,
+        "None": 0
+      },
+      "partial": {
+        "supported": 8,
+        "partial": 0,
+        "unsupported": 0,
+        "None": 0
+      },
+      "unsupported": {
+        "supported": 4,
+        "partial": 2,
+        "unsupported": 0,
+        "None": 0
+      }
+    }
+  },
+  "judge_accepted": false
+}
