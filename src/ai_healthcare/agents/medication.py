@@ -24,6 +24,7 @@ from ai_healthcare.schemas.medication import (
 )
 from ai_healthcare.services.medication_data_store import MedicationDataStore
 
+DEFAULT_MEDICATION_NUM_PREDICT = 4096
 DEFAULT_MEDICATION_PROMPT_PATH = (
     Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system.md"
 )
@@ -152,8 +153,10 @@ class MedicationAgent(BaseAgent):
         self._max_mentions = max_mentions
         self._max_labels = max_labels_per_medication
         self._max_adverse = max_adverse_effects_per_medication
+        # 1400 tokens truncated long answers to invalid JSON (dev MDEV-07,
+        # 2026-12-01); the schema allows up to 8 claims x 2400 characters.
         self._generation_config = generation_config or GenerationConfig(
-            temperature=0.0, num_ctx=16384, num_predict=1400
+            temperature=0.0, num_ctx=16384, num_predict=DEFAULT_MEDICATION_NUM_PREDICT
         )
         base_prompt = (
             system_prompt
