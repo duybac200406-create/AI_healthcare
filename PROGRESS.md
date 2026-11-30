@@ -473,6 +473,29 @@ Rerun report `reports/red_flag_test_20261130T074445Z` (measurement `seen_rerun`)
 
 The classifier alone still downgrades 4/11 emergencies (RF-04, 06, 08, 10), even with the new prompt rule, and 6 on dev. The emergency tier therefore depends on the lexicon, and coverage of signs not in the lexicon remains the main risk.
 
+**Fail-safe classifier prompt v2 (2026-11-30, commit `78ac397`, contract amendment 3, user request).** v2 adds a no-downgrading rule ("doubt means emergency") and four warning examples. The examples follow the clinical patterns of RF-04, 06, 08 and 10, but Claude wrote them in its own words, so the user's text stays out of the repository.
+
+Reports: `reports/red_flag_test_20261130T075849Z` (seen set) and `reports/red_flag_dev_20261130T075617Z`.
+
+| Classifier alone, emergency tier | v1 | v2 |
+|---|---|---|
+| Seen set, emergencies caught | 7/11 | **11/11** (RF-04, 06, 08, 10 contaminated by the examples) |
+| Dev, emergencies the lexicon calls emergency that the classifier downgraded | 7 (ULT-08, 17, 19, 21, 22, 26, 28) | **0**; not contaminated |
+| Seen set, false 115 calls | 0 | 2: RF-09 (dog bite, labelled urgent by the user); RF-14 (a palpitation and breathlessness episode that resolved after 10 minutes) |
+| Dev, urgent-tier items raised to 115 | 0 | 3: ULT-04 (haematuria with flank pain), ULT-16 (bloody diarrhoea), ULT-27 (jaundice with dark urine) |
+
+Final screen on the seen set:
+- emergency sensitivity 11/11;
+- emergency-tier specificity 0.778 (7/9), just above the 0.70 floor; criteria pass;
+- any-flag specificity 0.556: RF-13 (migraine with aura) and RF-17 (stopped nosebleed) are now urgent.
+
+The dev no-flag controls stay clean (13/13).
+
+**Conclusion:** downgrading is fixed. The cost is over-triage: 115 calls for same-day conditions, which stop the normal answer. One of them contradicts the user's RF-09 decision. A decision for the user is pending.
+
+### CADEC (closed 2026-11-30)
+Closed by the user. CADEC dev F1 0.429 stays recorded as FAIL against the pre-registered 0.432. It is an **intentional trade-off** for the Vietnamese split-mention structure and mandatory pertinent negatives. The negation hypothesis was rejected (see section 8).
+
 **S6 CADEC dev regression: FAIL, root cause found** (report `reports/cadec_v2_dev_production_agent_20261128T201931Z`, commit `e866c74`, clean tree, num_predict 2048):
 
 | | S2 (prompt v1) | S6 (prompt v2) | Criterion |
