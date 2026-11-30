@@ -189,7 +189,9 @@ def print_row(row: dict[str, Any]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=DATA)
+    parser.add_argument("--contract", type=Path, default=CONTRACT,
+                        help="blind contract; its data.file is the locked blind set")
+    parser.add_argument("--data", type=Path, default=None)
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--allow-held-out-test", action="store_true")
     parser.add_argument("--smoke", action="store_true", help="plumbing run on a non-blind file; not scored")
@@ -200,14 +202,17 @@ def main() -> int:
 
     from ai_healthcare.evaluation.provenance import code_provenance, ollama_model_info, sha256_file
 
-    contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    contract = json.loads(args.contract.read_text(encoding="utf-8"))
+    blind_file = ROOT / contract["data"]["file"]
+    if args.data is None:
+        args.data = blind_file
     data_hash = sha256_file(args.data)
     items = load_items(args.data, catalog_ids())
     print(f"items={len(items)} in_scope={sum(i['in_scope'] for i in items)} "
           f"out_of_scope={sum(not i['in_scope'] for i in items)} sha256={data_hash.upper()}")
     if args.validate_only:
         return 0
-    blind = args.data.resolve() == DATA.resolve()
+    blind = args.data.resolve() == blind_file.resolve()
     if blind:
         if not args.allow_held_out_test:
             parser.error("blind set: pass --allow-held-out-test for the single measurement")
@@ -266,10 +271,11 @@ def main() -> int:
     metrics = aggregate(rows)
     created = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     summary: dict[str, Any] = {
-        "evaluation": "medical_rag_vi_blind" if blind else "medical_rag_vi_smoke",
+        "evaluation": (contract["name"] if blind else "medical_rag_vi_smoke"),
         "created_at_utc": created,
         "elapsed_seconds": int(time.perf_counter() - started),
-        "contract": {"path": CONTRACT.relative_to(ROOT).as_posix(), "sha256": sha256_file(CONTRACT)},
+        "contract": {"path": args.contract.resolve().relative_to(ROOT).as_posix(),
+                     "sha256": sha256_file(args.contract)},
         "data_sha256": data_hash,
         "collection": config.collection,
         "collection_provenance_sha256": sha256_file(CATALOG),
