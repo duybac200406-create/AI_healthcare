@@ -67,7 +67,28 @@ _SIDE_EFFECT_TERMS = (
     "tác dụng không mong muốn", "tac dung khong mong muon", "side effect",
     "adverse effect", "adverse reaction",
 )
-_DOSING_TERMS = ("liều", "lieu", "liều dùng", "lieu dung", "dosage", "dose", "administration")
+_DOSING_TERMS = (
+    "liều", "lieu", "liều dùng", "lieu dung", "bao nhiêu", "bao nhieu", "mấy viên", "may vien",
+    "tối đa", "toi da", "mỗi ngày", "moi ngay", "một ngày", "mot ngay", "mấy lần", "may lan",
+    "cách dùng", "cach dung", "cách uống", "cach uong", "dosage", "dose", "administration",
+    "how much", "how many",
+)
+# Section routing added 2026-12-01 (contract medication_vi_blind_v1, fix 3):
+# overdose, special populations and long-term questions need their own label
+# sections; before, they fell through to the default sections and abstained.
+_OVERDOSE_TERMS = (
+    "quá liều", "qua lieu", "uống quá nhiều", "uong qua nhieu", "lỡ uống", "lo uong",
+    "uống nhầm", "uong nham", "ngộ độc", "ngo doc", "overdose", "too much",
+)
+_POPULATION_TERMS = (
+    "chống chỉ định", "chong chi dinh", "mang thai", "có thai", "co thai", "bầu", "cho con bú",
+    "cho con bu", "suy thận", "suy than", "suy gan", "người già", "nguoi gia", "trẻ em", "tre em",
+    "dị ứng", "di ung", "pregnan", "breastfeed", "kidney", "renal", "liver", "contraindicat", "allerg",
+)
+_LONG_TERM_TERMS = (
+    "lâu dài", "lau dai", "dài hạn", "dai han", "lâu ngày", "lau ngay", "dài ngày", "dai ngay",
+    "nhiều năm", "nhieu nam", "long-term", "long term",
+)
 _INDICATION_TERMS = ("công dụng", "cong dung", "chỉ định", "chi dinh", "dùng để", "dung de", "what is", "used for")
 
 
@@ -554,6 +575,19 @@ class MedicationAgent(BaseAgent):
                 "boxed_warning", "contraindications", "drug_interactions",
                 "warnings", "warnings_and_cautions",
             ]
+        elif any(_fold(term) in q for term in _OVERDOSE_TERMS):
+            priorities = [
+                "overdosage", "boxed_warning", "warnings_and_cautions", "warnings",
+            ]
+        elif any(_fold(term) in q for term in _POPULATION_TERMS):
+            priorities = [
+                "contraindications", "boxed_warning", "use_in_specific_populations",
+                "pregnancy", "warnings_and_cautions", "warnings",
+            ]
+        elif any(_fold(term) in q for term in _LONG_TERM_TERMS):
+            priorities = [
+                "warnings_and_cautions", "warnings", "adverse_reactions", "boxed_warning",
+            ]
         elif any(_fold(term) in q for term in _SIDE_EFFECT_TERMS):
             priorities = [
                 "boxed_warning", "adverse_reactions", "warnings_and_cautions",
@@ -570,7 +604,7 @@ class MedicationAgent(BaseAgent):
         else:
             priorities = [
                 "boxed_warning", "indications_and_usage", "adverse_reactions",
-                "contraindications", "warnings_and_cautions",
+                "contraindications", "warnings_and_cautions", "warnings",
             ]
 
         result: dict[str, list[str]] = {}
