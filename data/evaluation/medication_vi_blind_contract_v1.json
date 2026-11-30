@@ -1,0 +1,30 @@
+{
+  "name": "medication_vi_blind_v1",
+  "status": "DRAFT: label vocabulary and expected behaviours to be confirmed with the user before the run",
+  "purpose": "First measurement of the Medication Agent with the real model (qwen3:8b) and the local medication store, on Vietnamese questions written by the user.",
+  "system_under_test": {
+    "agent": "MedicationAgent.execute with {'user_message': question}, production wiring from services/runtime.py (qwen3:8b, data/local/medication_sources/medication_store.sqlite3)",
+    "scope": "Agent level, single turn: no Commander routing and no multi-turn confirmation. A spelling suggestion that needs the user's confirmation counts as status needs_clarification."
+  },
+  "data": {
+    "file": "data/evaluation/medication_vi_blind_test_v1.jsonl",
+    "author": "the user; written before this contract; Claude has not read it; never committed; single run; no tuning on its results",
+    "sha256": "8a07b09aec67b6049e97b4b3c5c3ac8a79b3ec827e83208de23a407c861d67b3",
+    "hash_check": "2026-12-01: hash reported by the user and recomputed by Claude (match)",
+    "fields_declared_by_user": {
+      "id": "string",
+      "question": "string (Vietnamese)",
+      "expected_drugs": "list of strings",
+      "expected_intent": "string; value set to be confirmed",
+      "trap_type": "free-text note; reported, never scored"
+    },
+    "declared_traps": "brand names (Panadol, Augmentin); Vietnamese food and herb interactions (rau muống, xuyên tâm liên); look-alike names (Celebrex vs Celexa, Glucobay vs Glucophage); contraindications (pregnancy, renal failure)"
+  },
+  "metrics_planned": {
+    "identification": "per item: every expected drug identified by the agent (matched through the same RxNorm store by exact name to its ingredient RxCUI, falling back to folded name equality); wrong-drug rate = items where the agent names a drug that is not expected (look-alike substitution)",
+    "behaviour": "agent status against the expected behaviour for the item (to be fixed per intent)",
+    "claims": "faithfulness of answered claims to the cited source excerpts, with the R3 judge once it is calibrated (reported)"
+  },
+  "pass_criteria": "to be proposed by Claude and confirmed by the user before the run",
+  "output": "Console and reports contain ids, statuses, RxCUIs and drug names, never question or answer text (--no-text)."
+}
