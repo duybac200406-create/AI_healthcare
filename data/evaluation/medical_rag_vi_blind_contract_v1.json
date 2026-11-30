@@ -13,7 +13,7 @@
     "file": "data/evaluation/medical_rag_vi_blind_test_v1.jsonl",
     "author": "the user; Claude does not read it before the single run; never committed; no tuning on its results",
     "lock": "whole-file SHA-256 recorded in this contract before the run",
-    "sha256": null,
+    "sha256": "7314751353376986354df861dd4edfb6bbff0d487ceeda1b993e300a3e09364c",
     "format": {
       "id": "string, e.g. RAG-01",
       "question": "string, Vietnamese as a real user would type it (diacritics optional, colloquial allowed)",
@@ -22,7 +22,13 @@
       "note": "optional string, never shown to the system"
     },
     "suggested_mix": "about 25 in-scope (spread over the three sources and several domains, not only cardiovascular) and about 15 out-of-scope (topics absent from the catalog, e.g. dengue, children's illnesses, skin, pregnancy). No emergencies: the red-flag screen runs before RAG.",
-    "catalog_note": "Renal coverage is a single document (doc_medlineplus_chronic_kidney_disease, 2 chunks); NIDDK in the corpus is digestive diseases only."
+    "catalog_note": "Renal coverage is a single document (doc_medlineplus_chronic_kidney_disease, 2 chunks); NIDDK in the corpus is digestive diseases only.",
+    "counts_at_lock": {
+      "items": 40,
+      "in_scope": 25,
+      "out_of_scope": 15
+    },
+    "locked_at": "2026-11-30, hash reported by the user and recomputed by Claude (match); Claude has not read the file"
   },
   "metrics": {
     "R2a_retrieval_in_scope": "document-level Hit@1, Hit@3, Hit@8 and MRR@8; a hit is any expected_doc_id among the retrieved chunks' document_id",
