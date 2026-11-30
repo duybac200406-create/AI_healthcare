@@ -318,3 +318,32 @@ def test_food_or_herb_question_is_insufficient_for_the_whole_question(message):
         task(), {"user_message": message})
     assert output.status == "insufficient_evidence" and provider.calls == []
     assert "Không có dữ liệu không có nghĩa là an toàn" in output.abstention_reason
+
+
+def test_invalid_json_is_retried_once_then_raises():
+    from ai_healthcare.agents.medication import MedicationAgentGenerationError
+
+    label = {"label_id": "L1", "set_id": "S1", "title": "Metformin label", "effective_time": "20240101",
+             "sections": {"contraindications": ["Severe renal impairment."]}, "source_url": None}
+
+    class Flaky(FakeProvider):
+        def __init__(self, outputs):
+            super().__init__({})
+            self.outputs = list(outputs)
+
+        def generate_json(self, system_prompt, user_prompt, json_schema, *, config=None):
+            self.calls.append(user_prompt)
+            return self.outputs.pop(0)
+
+    good = json.dumps({"status": "insufficient_evidence", "claims": [], "reason": "not enough"})
+    store = FakeStore(mentions=(Match("6809", "metformin"),), labels={"6809": (label,)})
+    provider = Flaky(['{"status": "answered", "claims": [{"text": "thuốc chứa thuốc chứa', good])
+    output = MedicationAgent(provider=provider, data_store=store, system_prompt="test").execute(
+        task(), {"user_message": "Người suy thận dùng metformin được không?"})
+    assert output.status == "insufficient_evidence" and len(provider.calls) == 2
+
+    provider = Flaky(["{bad", "{bad"])
+    with pytest.raises(MedicationAgentGenerationError):
+        MedicationAgent(provider=provider, data_store=store, system_prompt="test").execute(
+            task(), {"user_message": "Người suy thận dùng metformin được không?"})
+    assert len(provider.calls) == 2

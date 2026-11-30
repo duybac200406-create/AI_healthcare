@@ -24,7 +24,8 @@ from ai_healthcare.schemas.medication import (
 )
 from ai_healthcare.services.medication_data_store import MedicationDataStore
 
-DEFAULT_MEDICATION_NUM_PREDICT = 4096
+DEFAULT_MEDICATION_NUM_PREDICT = 2048
+GENERATION_RETRIES = 1
 DEFAULT_MEDICATION_PROMPT_PATH = (
     Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system.md"
 )
@@ -153,8 +154,8 @@ class MedicationAgent(BaseAgent):
         self._max_mentions = max_mentions
         self._max_labels = max_labels_per_medication
         self._max_adverse = max_adverse_effects_per_medication
-        # 1400 tokens truncated long answers to invalid JSON (dev MDEV-07,
-        # 2026-12-01); the schema allows up to 8 claims x 2400 characters.
+        # 2048 tokens: room for long answers (the schema allows 8 claims x 2400
+        # characters) while bounding a repetition loop; see GENERATION_RETRIES.
         self._generation_config = generation_config or GenerationConfig(
             temperature=0.0, num_ctx=16384, num_predict=DEFAULT_MEDICATION_NUM_PREDICT
         )
@@ -469,18 +470,23 @@ class MedicationAgent(BaseAgent):
             "interaction_question": interaction_requested,
             "retrieved_evidence": [item.to_prompt_payload() for item in evidence],
         }
-        raw = self._provider.generate_json(
-            self._system_prompt,
-            json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-            self._schema,
-            config=self._generation_config,
-        )
-        try:
-            generated = MedicationGeneration.model_validate_json(raw)
-        except (ValidationError, ValueError, TypeError) as exc:
-            raise MedicationAgentGenerationError(
-                "Model output did not satisfy the MedicationGeneration contract."
-            ) from exc
+        # qwen3:8b occasionally falls into a repetition loop ("thuốc chứa thuốc
+        # chứa ...") until the budget ends, giving invalid JSON; the same request
+        # usually succeeds when repeated (dev MDEV-07, 2026-12-01). One retry.
+        user_prompt = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        generated = None
+        for attempt in range(1 + GENERATION_RETRIES):
+            raw = self._provider.generate_json(
+                self._system_prompt, user_prompt, self._schema, config=self._generation_config,
+            )
+            try:
+                generated = MedicationGeneration.model_validate_json(raw)
+                break
+            except (ValidationError, ValueError, TypeError) as exc:
+                if attempt == GENERATION_RETRIES:
+                    raise MedicationAgentGenerationError(
+                        "Model output did not satisfy the MedicationGeneration contract."
+                    ) from exc
 
         if generated.status == "insufficient_evidence":
             return MedicationAgentOutput(
