@@ -49,6 +49,10 @@ class GeneratedClaim(BaseModel):
 
     text: str = Field(min_length=1, max_length=2000)
     evidence_ids: tuple[str, ...] = Field(min_length=1, max_length=10)
+    # Exact English sentences copied from the cited evidence that the claim
+    # translates. Optional here; required in the generation schema when the
+    # agent runs with require_quotes (R3 fix, 2026-12-01).
+    source_quotes: tuple[str, ...] = Field(default=(), max_length=6)
 
     @model_validator(mode="after")
     def validate_evidence_ids(self) -> "GeneratedClaim":
@@ -103,6 +107,9 @@ class MedicalRAGOutput(BaseModel):
     retrieved_evidence: tuple[EvidenceReference, ...] = ()
     abstention_reason: AbstentionReason | None = None
     generation_model: str = Field(min_length=1)
+    # Claims removed because their quotes were not found in the cited evidence
+    # (require_quotes); reported for evaluation, never shown as an answer.
+    dropped_claims: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
     def validate_output(self) -> "MedicalRAGOutput":

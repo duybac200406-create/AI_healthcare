@@ -81,6 +81,7 @@ class MedicalRAGAgent(BaseAgent):
         prompt_path: Path = DEFAULT_MEDICAL_RAG_PROMPT_PATH,
         max_query_chars: int = 4000,
         generation_config: GenerationConfig | None = None,
+        require_quotes: bool = False,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -109,7 +110,10 @@ class MedicalRAGAgent(BaseAgent):
         self._top_k = top_k
         self._score_threshold = score_threshold
         self._max_query_chars = max_query_chars
+        self._require_quotes = require_quotes
         self._generation_schema = MedicalGeneration.model_json_schema()
+        if require_quotes:
+            self._generation_schema = _require_quotes_in_schema(self._generation_schema)
         self._generation_config = generation_config
         base_prompt = (
             system_prompt
@@ -313,12 +317,29 @@ class MedicalRAGAgent(BaseAgent):
                 generation_model=self._provider.model,
             )
 
+        kept = generation.claims
+        if self._require_quotes:
+            # Keep only claims whose quotes really occur in the evidence they
+            # cite; a fabricated or misattributed quote drops the claim.
+            kept = tuple(
+                claim for claim in generation.claims
+                if claim_quotes_verified(claim, evidence_by_id)
+            )
+            if not kept:
+                return MedicalRAGOutput(
+                    status="insufficient_evidence",
+                    retrieved_evidence=evidence,
+                    abstention_reason="insufficient_evidence",
+                    generation_model=self._provider.model,
+                    dropped_claims=len(generation.claims),
+                )
+            used_ids = {eid for claim in kept for eid in claim.evidence_ids}
         citations = tuple(
             item for item in generation_evidence if item.evidence_id in used_ids
         )
         claims = tuple(
             GroundedClaim(text=claim.text, evidence_ids=claim.evidence_ids)
-            for claim in generation.claims
+            for claim in kept
         )
         return MedicalRAGOutput(
             status="answered",
@@ -326,4 +347,38 @@ class MedicalRAGAgent(BaseAgent):
             citations=citations,
             retrieved_evidence=evidence,
             generation_model=self._provider.model,
+            dropped_claims=len(generation.claims) - len(kept),
         )
+
+
+def _quote_key(text: str) -> str:
+    """Letters and digits only, lower case: robust to spacing and punctuation."""
+    return "".join(ch for ch in text.casefold() if ch.isalnum())
+
+
+def claim_quotes_verified(claim: Any, evidence_by_id: dict[str, Any], *, min_chars: int = 20) -> bool:
+    """True when the claim has quotes and every quote occurs in an excerpt it cites."""
+    quotes = [q for q in getattr(claim, "source_quotes", ()) if q and q.strip()]
+    if not quotes:
+        return False
+    excerpts = [_quote_key(evidence_by_id[eid].excerpt) for eid in claim.evidence_ids if eid in evidence_by_id]
+    for quote in quotes:
+        key = _quote_key(quote)
+        if len(key) < min_chars or not any(key in excerpt for excerpt in excerpts):
+            return False
+    return True
+
+
+def _require_quotes_in_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    import copy
+
+    schema = copy.deepcopy(schema)
+    claim = schema.get("$defs", {}).get("GeneratedClaim")
+    if claim is not None:
+        claim["properties"]["source_quotes"] = {
+            "type": "array", "minItems": 1, "maxItems": 6,
+            "items": {"type": "string", "minLength": 20},
+            "description": "Exact English sentences copied from the cited evidence that this claim translates.",
+        }
+        claim["required"] = list(dict.fromkeys([*claim.get("required", []), "source_quotes"]))
+    return schema

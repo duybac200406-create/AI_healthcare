@@ -29,7 +29,7 @@ External services needed by the app/smoke scripts (not by unit tests):
 
 Qdrant integration tests are skipped unless `$env:RUN_QDRANT_INTEGRATION = "1"` (optional `QDRANT_URL`).
 
-Runtime env overrides (see `RuntimeConfig.from_env` in `src/ai_healthcare/services/runtime.py`): `AI_HEALTHCARE_OLLAMA_URL`, `AI_HEALTHCARE_CHAT_MODEL`, `AI_HEALTHCARE_QDRANT_URL`, `AI_HEALTHCARE_QDRANT_COLLECTION`, `AI_HEALTHCARE_RAG_PROMPT_PATH`, `AI_HEALTHCARE_TOP_K`, `AI_HEALTHCARE_RAG_NUM_PREDICT`, `AI_HEALTHCARE_CLARIFIER` (on/off), `AI_HEALTHCARE_SAFETY_CLASSIFIER` (on/off), `AI_HEALTHCARE_RED_FLAG_CLASSIFIER` (on/off), `AI_HEALTHCARE_MEDICATION_DB`, `AI_HEALTHCARE_RAG_QUERY_MODE` (original/english/both, default english), `AI_HEALTHCARE_RAG_SCORE_THRESHOLD` (default 0.62, `off` disables).
+Runtime env overrides (see `RuntimeConfig.from_env` in `src/ai_healthcare/services/runtime.py`): `AI_HEALTHCARE_OLLAMA_URL`, `AI_HEALTHCARE_CHAT_MODEL`, `AI_HEALTHCARE_QDRANT_URL`, `AI_HEALTHCARE_QDRANT_COLLECTION`, `AI_HEALTHCARE_RAG_PROMPT_PATH`, `AI_HEALTHCARE_TOP_K`, `AI_HEALTHCARE_RAG_NUM_PREDICT`, `AI_HEALTHCARE_CLARIFIER` (on/off), `AI_HEALTHCARE_SAFETY_CLASSIFIER` (on/off), `AI_HEALTHCARE_RED_FLAG_CLASSIFIER` (on/off), `AI_HEALTHCARE_MEDICATION_DB`, `AI_HEALTHCARE_RAG_QUERY_MODE` (original/english/both, default english), `AI_HEALTHCARE_RAG_SCORE_THRESHOLD` (default 0.62, `off` disables), `AI_HEALTHCARE_RAG_REQUIRE_QUOTES` (on/off, default on).
 
 ## Architecture
 
@@ -48,7 +48,7 @@ Package: `src/ai_healthcare/`.
 
 **LLM output contracts** — agents ask the model for JSON matching Pydantic schemas (`schemas/`), and the schema JSON is appended to the system prompt at construction (e.g. Commander, MedicalRAG). Changing a schema changes the prompt the model sees. Commander has typed error classes (`CommanderInvalidJSONError`, `CommanderSchemaError`, `CommanderPolicyError`) that the conversation service branches on.
 
-**Retrieval** — `retrieval/user_text_retriever.py` wraps `DenseRetriever` so searches use only the user's own words, never system clarification questions. Default collection: `medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1`; default RAG prompt `prompts/medical_rag_system_v4.md` (topic check); the RAG query is translated to English and chunks below cosine 0.62 are dropped. `orchestration/language_guard.py` checks answer language matches the user's.
+**Retrieval** — `retrieval/user_text_retriever.py` wraps `DenseRetriever` so searches use only the user's own words, never system clarification questions. Default collection: `medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1`; default RAG prompt `prompts/medical_rag_system_v5.md` (topic check, quote-then-translate; claims whose `source_quotes` are not found verbatim in the cited evidence are dropped); the RAG query is translated to English and chunks below cosine 0.62 are dropped. `orchestration/language_guard.py` checks answer language matches the user's.
 
 **Medication agent** — grounded in a local SQLite store (`services/medication_data_store.py`) built from RxNorm / OnSIDES / FDA labels / DDInter. Rules: fuzzy RxNorm matches are only *suggestions* that the user must confirm; OnSIDES is restricted to the AR section and single-ingredient products; a missing DDInter row is not evidence of no interaction.
 

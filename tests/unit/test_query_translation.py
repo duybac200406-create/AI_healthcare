@@ -100,7 +100,8 @@ def test_runtime_defaults_apply_when_env_is_unset(monkeypatch):
     config = RuntimeConfig.from_env()
     assert config.rag_query_mode == RuntimeConfig.rag_query_mode == "english"
     assert config.rag_score_threshold == RuntimeConfig.rag_score_threshold == 0.62
-    assert config.rag_prompt_path.name == "medical_rag_system_v4.md"
+    assert config.rag_prompt_path.name == "medical_rag_system_v5.md"
+    assert config.rag_require_quotes is True
 
 
 def test_runtime_threshold_can_be_disabled(monkeypatch):

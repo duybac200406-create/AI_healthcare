@@ -54,6 +54,7 @@ def main() -> int:
         embedding_model=config.embedding_model))
     agent = MedicalRAGAgent(provider=llm, retriever=build_rag_retriever(config, llm, embedder, store),
                             top_k=config.top_k, score_threshold=config.rag_score_threshold,
+                            require_quotes=config.rag_require_quotes,
                             system_prompt=config.rag_prompt_path.read_text(encoding="utf-8"))
     task = AgentTask(task_id="task_1", agent="medical_rag",
                      objective="Answer the user's medical information question from retrieved evidence.")
@@ -74,7 +75,7 @@ def main() -> int:
                                  for eid in claim.evidence_ids if eid in by_id],
                 } for n, claim in enumerate(output.claims, start=1)]
                 handle.write(json.dumps({"id": item["id"], "question": item["question"],
-                                         "status": output.status, "claims": claims}, ensure_ascii=False) + "\n")
+                                         "status": output.status, "dropped_claims": output.dropped_claims, "claims": claims}, ensure_ascii=False) + "\n")
                 written += 1
                 answered += output.status == "answered"
                 print(f"{item['id']} status={output.status} claims={len(claims)}", flush=True)

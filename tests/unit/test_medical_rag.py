@@ -424,3 +424,33 @@ def test_unaccented_question_asks_for_rewrite_without_retrieval_or_generation():
     output = agent.execute(task, {"user_message": "trao nguoc da day co trieu chung gi"})
     assert output.status == "needs_diacritics" and output.abstention_reason == "unaccented_input"
     assert output.answer_text == REWRITE_WITH_DIACRITICS_VI and not output.retrieved_evidence
+
+
+# R3 fix: quote-then-translate (contract medical_rag_faithfulness_v1).
+def test_claim_quotes_verified_requires_verbatim_quotes_in_cited_evidence():
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medical_rag import claim_quotes_verified
+
+    evidence = {"E1": SimpleNamespace(excerpt="Gallstones can cause sudden pain in the upper right abdomen."),
+                "E2": SimpleNamespace(excerpt="Asthma is a long-term disease that has no cure.")}
+
+    def claim(quotes, ids=("E1",)):
+        return SimpleNamespace(source_quotes=tuple(quotes), evidence_ids=ids)
+
+    assert claim_quotes_verified(claim(["gallstones can cause  sudden pain in the upper-right abdomen"]), evidence)
+    assert not claim_quotes_verified(claim([]), evidence)  # no quote
+    assert not claim_quotes_verified(claim(["Gallstones cause severe pain in the back"]), evidence)  # invented
+    assert not claim_quotes_verified(claim(["Asthma is a long-term disease that has no cure."]), evidence)  # not in cited E1
+    assert claim_quotes_verified(claim(["Asthma is a long-term disease that has no cure."], ("E1", "E2")), evidence)
+    assert not claim_quotes_verified(claim(["pain"]), evidence)  # too short to be a quote
+
+
+def test_require_quotes_makes_source_quotes_required_in_generation_schema():
+    from ai_healthcare.agents.medical_rag import _require_quotes_in_schema
+    from ai_healthcare.schemas.medical_response import MedicalGeneration
+
+    base = MedicalGeneration.model_json_schema()
+    strict = _require_quotes_in_schema(base)
+    assert "source_quotes" in strict["$defs"]["GeneratedClaim"]["required"]
+    assert "source_quotes" not in base["$defs"]["GeneratedClaim"].get("required", [])

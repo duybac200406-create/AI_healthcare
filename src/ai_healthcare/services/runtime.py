@@ -37,7 +37,7 @@ from ai_healthcare.vectorstores.qdrant_store import QdrantVectorStore
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_COLLECTION = "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1"
-DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v4.md"  # v4: topic check (2026-12-01)
+DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v5.md"  # v5: quote-then-translate (R3)
 DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system.md"
 
 
@@ -52,8 +52,9 @@ class RuntimeConfig:
     clarifier_prompt_path: Path = DEFAULT_CLARIFIER_PROMPT
     top_k: int = 8
     # Output budget of the answer-generation call. The provider default (512
-    # tokens) is too small for a detailed Vietnamese answer in JSON.
-    rag_num_predict: int = 1536
+    # tokens) is too small for a detailed Vietnamese answer in JSON; 3072 since
+    # each claim also carries its English source quotes (require_quotes).
+    rag_num_predict: int = 3072
     clarifier_enabled: bool = True
     medication_db_path: Path = Path("data/local/medication_sources/medication_store.sqlite3")
     # Escalate-only LLM layer after the deterministic self-harm screen.
@@ -66,6 +67,9 @@ class RuntimeConfig:
     # this collection and bge-m3: re-tune after any re-index.
     rag_query_mode: str = "english"
     rag_score_threshold: float | None = 0.62
+    # Each claim must carry verbatim evidence quotes, checked in code
+    # (contract medical_rag_faithfulness_v1, R3 fix).
+    rag_require_quotes: bool = True
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -90,6 +94,8 @@ class RuntimeConfig:
             red_flag_classifier_enabled=env("AI_HEALTHCARE_RED_FLAG_CLASSIFIER", "on").lower()
             not in {"off", "0", "false"},
             rag_query_mode=env("AI_HEALTHCARE_RAG_QUERY_MODE", cls.rag_query_mode),
+            rag_require_quotes=env("AI_HEALTHCARE_RAG_REQUIRE_QUOTES", "on").lower()
+            not in {"off", "0", "false"},
             # Unset -> the class default (0.62); "off" disables the threshold.
             rag_score_threshold=_optional_float(
                 env("AI_HEALTHCARE_RAG_SCORE_THRESHOLD", str(cls.rag_score_threshold))
@@ -203,6 +209,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             top_k=config.top_k,
             score_threshold=config.rag_score_threshold,
             system_prompt=rag_prompt,
+            require_quotes=config.rag_require_quotes,
         )
 
         registry = AgentRegistry()

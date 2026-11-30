@@ -248,6 +248,7 @@ def main() -> int:
     recorder = RecordingRetriever(rag_retriever)
     agent = MedicalRAGAgent(provider=llm, retriever=recorder, top_k=config.top_k,
                             score_threshold=config.rag_score_threshold,
+                            require_quotes=config.rag_require_quotes,
                             system_prompt=config.rag_prompt_path.read_text(encoding="utf-8"))
     translating = rag_retriever._inner  # UserTextRetriever -> TranslatingRetriever
     translator = getattr(translating, "_translator", None)
@@ -284,6 +285,7 @@ def main() -> int:
         "rag_prompt_sha256": sha256_file(config.rag_prompt_path),
         "top_k": config.top_k, "rag_num_predict": config.rag_num_predict,
         "rag_query_mode": config.rag_query_mode, "rag_score_threshold": config.rag_score_threshold,
+        "rag_require_quotes": config.rag_require_quotes,
         "translation_failures": None if translator is None else translator.failures,
         "code": code_provenance(),
         "model_info": {"chat": ollama_model_info(config.ollama_url, config.chat_model),
