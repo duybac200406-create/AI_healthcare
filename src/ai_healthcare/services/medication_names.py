@@ -49,7 +49,47 @@ SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
     ("estradiol", "oestradiol"),
     ("sulfamethoxazole", "sulphamethoxazole"),
     ("levothyroxine", "thyroxine"),
+    ("calcium", "canxi"),
 )
+
+# Brands sold in Vietnam or Europe but not in the US, so neither RxNorm nor the
+# FDA labels know them. Brand -> ingredient names (RxNorm forms). US brands are
+# bridged through the FDA labels instead (MedicationDataStore.ingredients_for_brand).
+NON_US_BRANDS: dict[str, tuple[str, ...]] = {
+    "glucobay": ("acarbose",),
+    "marvelon": ("desogestrel", "ethinyl estradiol"),
+    "efferalgan": ("acetaminophen",),
+    "hapacol": ("acetaminophen",),
+    "diamicron": ("gliclazide",),
+    "coversyl": ("perindopril",),
+    "klacid": ("clarithromycin",),
+    "smecta": ("diosmectite",),
+    "phosphalugel": ("aluminum phosphate",),
+    "no spa": ("drotaverine",),
+    "berlthyrox": ("levothyroxine",),
+    "medrol": ("methylprednisolone",),
+}
+
+# Look-alike/sound-alike groups (subset of the ISMP list of confused drug names,
+# plus pairs common in Vietnam). Two names of one group in a question, or a
+# "took the wrong drug" question, need clarification, never an answer.
+LOOK_ALIKE_GROUPS: tuple[tuple[str, ...], ...] = (
+    ("celebrex", "celexa", "cerebyx"),
+    ("zyrtec", "zyprexa", "xanax", "zantac"),
+    ("lamictal", "lamisil"),
+    ("losec", "lasix"),
+    ("glucophage", "glucobay", "glucotrol"),
+    ("hydroxyzine", "hydralazine"),
+    ("clonidine", "klonopin", "clonazepam"),
+    ("tramadol", "trazodone"),
+    ("metformin", "metronidazole"),
+    ("prednisone", "prednisolone"),
+    ("risperidone", "ropinirole"),
+    ("plavix", "paxil"),
+    ("zocor", "zoloft"),
+    ("carbamazepine", "oxcarbazepine"),
+)
+WRONG_DRUG_TERMS: tuple[str, ...] = ("nhầm thuốc", "uống nhầm", "dùng nhầm", "đọc nhầm", "lấy nhầm", "nhầm lẫn", "nhầm sang", "nhầm thành")
 
 
 @lru_cache(maxsize=1)
@@ -72,31 +112,52 @@ def name_variants(name: str) -> tuple[str, ...]:
 
 
 def to_rxnorm_text(message: str) -> str:
-    """Normalized message with INN names replaced by the RxNorm (US) names."""
+    """Normalized message with INN names replaced by the RxNorm (US) names and
+    non-US brands followed by their ingredient names (the brand stays, so a
+    look-alike check still sees it)."""
     text = f" {normalize_drug_name(message)} "
     for group in SYNONYM_GROUPS:
         us = normalize_drug_name(group[0])
         for other in group[1:]:
             text = text.replace(f" {normalize_drug_name(other)} ", f" {us} ")
+    for brand, ingredients in NON_US_BRANDS.items():
+        text = text.replace(f" {brand} ", f" {brand} {' '.join(ingredients)} ")
     return text.strip()
 
 
+def look_alike_names(message: str) -> tuple[str, ...]:
+    """Names of one look-alike group that occur together in the message."""
+    words = f" {normalize_drug_name(message)} "
+    for group in LOOK_ALIKE_GROUPS:
+        present = tuple(name for name in group if f" {name} " in words)
+        if len(present) >= 2:
+            return present
+    return ()
+
+
+def mentions_wrong_drug(message: str) -> bool:
+    text = _nfc(message) if isinstance(message, str) else ""
+    return any(term in text for term in WRONG_DRUG_TERMS)
+
+
 # Foods, drinks, herbs and traditional medicine that RxNorm/FDA/DDInter do not
-# cover in this project. Matched with diacritics (folding would turn "tỏi" into
+# cover in this project. Grapefruit, milk/dairy, calcium, alcohol and "with
+# food" ARE covered by FDA labels and are answered from them (user decision
+# 2026-12-01, after the blind run: MED-17, MED-21). Matched with diacritics (folding would turn "tỏi" into
 # "toi" = "I"). English names cover mixed-language questions.
 FOOD_HERB_TERMS: tuple[str, ...] = (
     # Vietnamese foods and drinks
-    "rau muống", "rau cải", "cải xanh", "cải bó xôi", "bông cải", "súp lơ", "bưởi", "nước bưởi",
-    "nước ép", "trà xanh", "chè xanh", "trà", "cà phê", "sữa", "mướp đắng", "khổ qua", "đu đủ",
-    "chuối", "cam", "đậu nành", "giá đỗ", "tỏi", "gừng", "nghệ", "mật ong", "thực phẩm", "thức ăn",
+    "rau muống", "rau cải", "cải xanh", "cải bó xôi", "bông cải", "súp lơ",
+    "trà xanh", "chè xanh", "trà", "cà phê", "mướp đắng", "khổ qua", "đu đủ",
+    "chuối", "cam", "đậu nành", "giá đỗ", "tỏi", "gừng", "nghệ", "mật ong",
     # herbs and traditional medicine
     "diếp cá", "xuyên tâm liên", "nhân sâm", "hồng sâm", "sâm", "cam thảo", "đương quy", "hà thủ ô",
     "atiso", "actiso", "linh chi", "đinh lăng", "cà gai leo", "kim tiền thảo", "tía tô", "lô hội",
     "nha đam", "ngải cứu", "lá vối", "thuốc nam", "thuốc bắc", "đông y", "thảo dược", "dược liệu",
     "thuốc lá cây", "lá thuốc", "thực phẩm chức năng",
     # English
-    "grapefruit", "ginseng", "ginkgo", "garlic", "ginger", "turmeric", "green tea", "st john's wort",
-    "herbal", "herb", "food",
+    "ginseng", "ginkgo", "garlic", "ginger", "turmeric", "green tea", "st john's wort",
+    "herbal", "herb",
 )
 
 

@@ -1,4 +1,11 @@
-from ai_healthcare.services.medication_names import food_herb_terms, name_variants, to_rxnorm_text
+from ai_healthcare.services.medication_data_store import MedicationDataStore
+from ai_healthcare.services.medication_names import (
+    food_herb_terms,
+    look_alike_names,
+    mentions_wrong_drug,
+    name_variants,
+    to_rxnorm_text,
+)
 
 
 def test_name_variants_cover_inn_and_us_names():
@@ -13,7 +20,26 @@ def test_to_rxnorm_text_replaces_whole_words_only():
 
 
 def test_food_terms_use_diacritics_to_avoid_false_matches():
-    assert food_herb_terms("Uống thuốc với nước bưởi được không?") == ("nước bưởi",)
+    assert food_herb_terms("Uống warfarin có ăn rau muống được không?") == ("rau muống",)
+    # Covered by FDA labels, so answered from them (user decision 2026-12-01).
+    assert food_herb_terms("Uống thuốc với nước ép bưởi hoặc sữa được không?") == ()
     assert food_herb_terms("Tôi bị cảm, uống aspirin được không?") == ()
     assert food_herb_terms("Toi uong thuoc gi") == ()
     assert food_herb_terms("Có ăn tỏi khi uống warfarin không") == ("tỏi",)
+
+
+def test_look_alike_pairs_and_wrong_drug_phrases():
+    assert look_alike_names("Tôi nhầm Zyrtec với Xanax") == ("zyrtec", "xanax")
+    assert look_alike_names("Zyrtec có gây buồn ngủ không?") == ()
+    assert mentions_wrong_drug("Tôi lỡ uống nhầm thuốc của mẹ")
+    assert not mentions_wrong_drug("Tôi uống thuốc đúng giờ")
+
+
+def test_non_us_brand_gets_ingredient_for_lookup_and_canxi_is_calcium():
+    assert to_rxnorm_text("Efferalgan với warfarin") == "efferalgan acetaminophen voi warfarin"
+    assert "calcium" in to_rxnorm_text("uống canxi cùng levothyroxine")
+
+
+def test_non_us_brand_ingredients_without_database():
+    store = object.__new__(MedicationDataStore)  # the fixed map needs no connection
+    assert store.ingredients_for_brand("Hapacol") == ("acetaminophen",)

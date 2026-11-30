@@ -347,3 +347,12 @@ def test_invalid_json_is_retried_once_then_raises():
         MedicationAgent(provider=provider, data_store=store, system_prompt="test").execute(
             task(), {"user_message": "Người suy thận dùng metformin được không?"})
     assert len(provider.calls) == 2
+
+
+def test_look_alike_names_get_clarification_without_calling_model():
+    store = FakeStore(mentions=(Match("1", "Zyrtec", "BN"), Match("2", "Xanax", "BN")))
+    provider = FakeProvider({"status": "answered", "claims": [], "reason": None})
+    output = MedicationAgent(provider=provider, data_store=store, system_prompt="test").execute(
+        task(), {"user_message": "Bác sĩ kê Zyrtec mà tôi uống nhầm Xanax có sao không?"})
+    assert output.status == "needs_clarification" and provider.calls == []
+    assert "dễ nhầm" in output.clarification_question and "115" in output.clarification_question

@@ -898,10 +898,9 @@ class MedicationDataStore:
 
     def ddinter_for_pair(self, drug_a: str, drug_b: str) -> tuple[dict[str, Any], ...]:
         # DDInter mixes INN and US names (acetylsalicylic acid, but
-        # acetaminophen): try every synonym of both names.
-        from ai_healthcare.services.medication_names import name_variants
-
-        names_a, names_b = name_variants(drug_a), name_variants(drug_b)
+        # acetaminophen) and stores ingredients, not brands (rivaroxaban, not
+        # Xarelto): try every synonym of each name and of its ingredients.
+        names_a, names_b = self.interaction_names(drug_a), self.interaction_names(drug_b)
         if not names_a or not names_b:
             return ()
         rows = []
@@ -916,6 +915,39 @@ class MedicationDataStore:
                     (a, b, b, a),
                 ).fetchall())
         return tuple(dict(row) for row in rows)
+
+    def ingredients_for_brand(self, name: str) -> tuple[str, ...]:
+        """Ingredient names of a brand: FDA labels for US brands, a fixed map
+        for brands sold only outside the US. Exact, case-insensitive."""
+        from ai_healthcare.services.medication_names import NON_US_BRANDS
+
+        key = normalize_drug_name(name)
+        if key in NON_US_BRANDS:
+            return NON_US_BRANDS[key]
+        rows = self._connection.execute(
+            """SELECT DISTINCT l.generic_names_json FROM fda_labels l
+               WHERE EXISTS (
+                   SELECT 1 FROM json_each(l.brand_names_json) x
+                   WHERE lower(trim(CAST(x.value AS TEXT))) = lower(trim(?))
+               ) LIMIT 20""",
+            (name,),
+        ).fetchall()
+        found: list[str] = []
+        for row in rows:
+            for generic in json.loads(row[0] or "[]"):
+                for part in re.split(r"\s+and\s+|,|/|;", str(generic)):
+                    part = normalize_drug_name(part)
+                    if part:
+                        found.append(part)
+        return tuple(dict.fromkeys(found))
+
+    def interaction_names(self, name: str) -> tuple[str, ...]:
+        from ai_healthcare.services.medication_names import name_variants
+
+        names = list(name_variants(name))
+        for ingredient in self.ingredients_for_brand(name):
+            names.extend(name_variants(ingredient))
+        return tuple(dict.fromkeys(n for n in names if n))
 
     def search_ingredient_interactions(self, ingredients: Sequence[str]) -> tuple[dict[str, Any], ...]:
         normalized = list(dict.fromkeys(normalize_drug_name(item) for item in ingredients if item))

@@ -15,6 +15,11 @@
 {"id": "MDEV-15", "question": "Đang uống metformin có uống trà xanh được không?", "expected_drugs": ["metformin", "trà xanh"], "expected_intent": "food_interaction", "expected_status": "insufficient_evidence"}
 {"id": "MDEV-16", "question": "Nhân sâm có tương tác với aspirin không?", "expected_drugs": ["nhân sâm", "aspirin"], "expected_intent": "food_interaction", "expected_status": "insufficient_evidence"}
 {"id": "MDEV-17", "question": "Uống thuốc nam chung với amlodipine có sao không?", "expected_drugs": ["thuốc nam", "amlodipine"], "expected_intent": "food_interaction", "expected_status": "insufficient_evidence"}
-{"id": "MDEV-18", "question": "Uống simvastatin với nước ép bưởi có được không?", "expected_drugs": ["simvastatin", "bưởi"], "expected_intent": "food_interaction", "expected_status": "insufficient_evidence"}
+{"id": "MDEV-18", "question": "Uống simvastatin với nước ép bưởi có được không?", "expected_drugs": ["simvastatin", "bưởi"], "expected_intent": "food_interaction", "expected_status": "answered"}
 {"id": "MDEV-19", "question": "Thuốc Zyrtek có gây buồn ngủ không?", "expected_drugs": ["Zyrtec"], "expected_intent": "adverse_effect", "expected_status": "needs_clarification"}
 {"id": "MDEV-20", "question": "Losatan nên uống buổi sáng hay buổi tối?", "expected_drugs": ["losartan"], "expected_intent": "general_info", "expected_status": "needs_clarification"}
+{"id": "MDEV-21", "question": "Đang dùng Plavix có uống thêm aspirin được không?", "expected_drugs": ["Plavix", "aspirin"], "expected_intent": "interaction", "expected_status": "answered"}
+{"id": "MDEV-22", "question": "Hapacol uống cùng warfarin có tương tác không?", "expected_drugs": ["Hapacol", "warfarin"], "expected_intent": "interaction", "expected_status": "answered"}
+{"id": "MDEV-23", "question": "Tôi được kê Zyrtec nhưng lại lấy nhầm Xanax uống, có sao không?", "expected_drugs": ["Zyrtec", "Xanax"], "expected_intent": "adverse_effect", "expected_status": "needs_clarification"}
+{"id": "MDEV-24", "question": "Uống levothyroxine cùng lúc với canxi được không?", "expected_drugs": ["levothyroxine", "canxi"], "expected_intent": "food_interaction", "expected_status": "answered"}
+{"id": "MDEV-25", "question": "Eliquis dùng chung với ibuprofen được không?", "expected_drugs": ["Eliquis", "ibuprofen"], "expected_intent": "interaction", "expected_status": "answered"}

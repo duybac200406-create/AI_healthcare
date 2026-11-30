@@ -11,7 +11,12 @@ from typing import Any, Protocol
 from pydantic import ValidationError
 
 from ai_healthcare.services.medication_data_store import normalize_drug_name
-from ai_healthcare.services.medication_names import food_herb_terms, to_rxnorm_text
+from ai_healthcare.services.medication_names import (
+    food_herb_terms,
+    look_alike_names,
+    mentions_wrong_drug,
+    to_rxnorm_text,
+)
 from ai_healthcare.agents.base import BaseAgent
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 from ai_healthcare.schemas.agent import AgentName, AgentTask
@@ -31,6 +36,11 @@ DEFAULT_MEDICATION_PROMPT_PATH = (
 )
 
 
+LOOK_ALIKE_QUESTION = (
+    "Các tên thuốc {names} rất dễ nhầm với nhau, nên mình chưa trả lời để tránh nói về nhầm thuốc. "
+    "Bạn đọc giúp mình chính xác tên thuốc và hoạt chất in trên vỏ hộp (thuốc được kê và thuốc đã dùng). "
+    "Nếu đã uống nhầm thuốc và thấy bất thường, hãy liên hệ ngay bác sĩ, dược sĩ hoặc gọi 115."
+)
 FOOD_HERB_ABSTENTION = (
     "Câu hỏi có nhắc đến {terms}. Dữ liệu thuốc của hệ thống (RxNorm, nhãn thuốc FDA, DDInter) "
     "không có thông tin về thực phẩm, thảo dược hay thuốc nam, nên mình không thể đánh giá "
@@ -227,6 +237,14 @@ class MedicationAgent(BaseAgent):
             for item in matches
         )
         interaction_requested = _is_interaction_question(message)
+
+        # Look-alike names together, or a "took the wrong drug" question: ask
+        # which medicine it really is; never answer about a guessed one
+        # (blind MED-10, MED-03; ISMP confused drug names).
+        look_alike = look_alike_names(message)
+        if look_alike or (mentions_wrong_drug(message) and mentions):
+            names = ", ".join(look_alike) if look_alike else ", ".join(m.term for m in mentions)
+            return self._clarification(mentions, LOOK_ALIKE_QUESTION.format(names=names))
 
         # The local sources have no data on foods, herbs or traditional
         # medicine: answer insufficient_evidence for the whole question rather
