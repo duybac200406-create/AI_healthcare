@@ -28,6 +28,7 @@ from ai_healthcare.providers.ollama_embedding_provider import (
 )
 from ai_healthcare.providers.ollama_provider import OllamaProvider
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
+from ai_healthcare.retrieval.query_translation import QueryTranslator, TranslatingRetriever
 from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
 from ai_healthcare.schemas.vector import VectorStoreConfig
 from ai_healthcare.services.medication_data_store import MedicationDataStore
@@ -58,6 +59,10 @@ class RuntimeConfig:
     # Escalate-only LLM layer after the deterministic self-harm screen.
     safety_classifier_enabled: bool = True
     red_flag_classifier_enabled: bool = True
+    # Medical RAG retrieval (contract medical_rag_retrieval_fix_v1): query mode
+    # original | english | both, and a minimum cosine score (None = off).
+    rag_query_mode: str = "original"
+    rag_score_threshold: float | None = None
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -81,7 +86,15 @@ class RuntimeConfig:
             not in {"off", "0", "false"},
             red_flag_classifier_enabled=env("AI_HEALTHCARE_RED_FLAG_CLASSIFIER", "on").lower()
             not in {"off", "0", "false"},
+            rag_query_mode=env("AI_HEALTHCARE_RAG_QUERY_MODE", cls.rag_query_mode),
+            rag_score_threshold=_optional_float(env("AI_HEALTHCARE_RAG_SCORE_THRESHOLD")),
         )
+
+
+def _optional_float(value: str | None) -> float | None:
+    if value is None or value.strip().lower() in {"", "off", "none"}:
+        return None
+    return float(value)
 
 
 @dataclass
@@ -97,6 +110,18 @@ class Runtime:
                 closer()
             except Exception:
                 pass
+
+
+def build_rag_retriever(config: RuntimeConfig, llm, embedder, store) -> UserTextRetriever:
+    """Medical RAG retriever: user text only, then the configured query mode."""
+    translator = None if config.rag_query_mode == "original" else QueryTranslator(provider=llm)
+    return UserTextRetriever(
+        TranslatingRetriever(
+            DenseRetriever(embedding_provider=embedder, vector_store=store),
+            translator,
+            mode=config.rag_query_mode,  # type: ignore[arg-type]
+        )
+    )
 
 
 def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
@@ -168,8 +193,9 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         )
         rag_agent = MedicalRAGAgent(
             provider=rag_llm,
-            retriever=retriever,
+            retriever=build_rag_retriever(config, llm, embedder, store),
             top_k=config.top_k,
+            score_threshold=config.rag_score_threshold,
             system_prompt=rag_prompt,
         )
 

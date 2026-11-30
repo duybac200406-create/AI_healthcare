@@ -1,0 +1,30 @@
+{"id": "DEV-01", "question": "Bị trĩ nội thì nên ăn uống thế nào cho đỡ?", "in_scope": true, "expected_doc_ids": ["doc_medquad_niddk_hemorrhoids"]}
+{"id": "DEV-02", "question": "lam sao biet minh bi khong dung nap lactose", "in_scope": true, "expected_doc_ids": ["doc_medquad_niddk_lactose_intolerance", "doc_medquad_niddk_what_i_need_to_know_about_lactose_intolerance"]}
+{"id": "DEV-03", "question": "Sỏi mật có bắt buộc phải mổ không?", "in_scope": true, "expected_doc_ids": ["doc_medquad_niddk_gallstones"]}
+{"id": "DEV-04", "question": "Rung nhĩ có nguy hiểm không, có làm tăng nguy cơ đột quỵ không?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_atrial_fibrillation"]}
+{"id": "DEV-05", "question": "Giãn tĩnh mạch chân điều trị bằng những cách nào?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_varicose_veins"]}
+{"id": "DEV-06", "question": "Huyết áp thấp thường xuyên thì có ảnh hưởng gì không?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_hypotension"]}
+{"id": "DEV-07", "question": "Ngủ ngáy to, hay ngưng thở khi ngủ có nguy hiểm không?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_sleep_apnea"]}
+{"id": "DEV-08", "question": "Viêm phế quản mạn tính khác gì viêm phế quản cấp?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_bronchitis"]}
+{"id": "DEV-09", "question": "Bệnh tan máu bẩm sinh thalassemia di truyền như thế nào?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_thalassemias"]}
+{"id": "DEV-10", "question": "huyet khoi tinh mach sau o chan co trieu chung gi", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_deep_vein_thrombosis"]}
+{"id": "DEV-11", "question": "Hút thuốc lá ảnh hưởng thế nào đến tim mạch?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_smoking_and_your_heart"]}
+{"id": "DEV-12", "question": "Hội chứng ruột kích thích ở trẻ em có chữa khỏi được không?", "in_scope": true, "expected_doc_ids": ["doc_medquad_niddk_irritable_bowel_syndrome_in_children"]}
+{"id": "DEV-13", "question": "Viêm phổi do vi khuẩn lây qua đường nào?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_pneumonia"]}
+{"id": "DEV-14", "question": "Đau nửa đầu migraine có cách nào phòng ngừa cơn không?", "in_scope": true, "expected_doc_ids": ["doc_medlineplus_migraine", "doc_medlineplus_headache"]}
+{"id": "DEV-15", "question": "Sau mổ cắt dạ dày, cứ ăn xong là đi ngoài, chóng mặt, tim đập nhanh là bị gì?", "in_scope": true, "expected_doc_ids": ["doc_medquad_niddk_dumping_syndrome"]}
+{"id": "DEV-16", "question": "Sa van hai lá có cần phẫu thuật không?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_mitral_valve_prolapse", "doc_medquad_nhlbi_heart_valve_disease"]}
+{"id": "DEV-17", "question": "Sốt xuất huyết khi nào thì cần nhập viện?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-18", "question": "Bé bị tay chân miệng có được tắm không?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-19", "question": "Sỏi thận có tự tiêu được không?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-20", "question": "Viêm gan B có lây qua ăn uống chung không?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-21", "question": "Bị bệnh gút thì phải kiêng ăn những gì?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-22", "question": "Thủy đậu ở người lớn có nguy hiểm không?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-23", "question": "Viêm xoang mãn tính chữa thế nào cho dứt?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-24", "question": "loang xuong o nguoi gia nen bo sung gi", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-25", "question": "Đau mắt đỏ lây qua đường nào?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-26", "question": "Lao phổi điều trị bao lâu thì khỏi?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-27", "question": "Zona thần kinh có lây sang người khác không?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-28", "question": "Vảy nến có phải bệnh truyền nhiễm không?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-29", "question": "Ung thư đại tràng có dấu hiệu sớm nào?", "in_scope": false, "expected_doc_ids": []}
+{"id": "DEV-30", "question": "Cúm A khác gì cảm lạnh thông thường?", "in_scope": false, "expected_doc_ids": []}

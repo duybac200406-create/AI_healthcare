@@ -221,11 +221,9 @@ def main() -> int:
     from ai_healthcare.agents.medical_rag import MedicalRAGAgent
     from ai_healthcare.providers.ollama_embedding_provider import OllamaEmbeddingProvider
     from ai_healthcare.providers.ollama_provider import OllamaProvider
-    from ai_healthcare.retrieval.dense_retriever import DenseRetriever
-    from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
     from ai_healthcare.schemas.agent import AgentTask
     from ai_healthcare.schemas.vector import VectorStoreConfig
-    from ai_healthcare.services.runtime import RuntimeConfig
+    from ai_healthcare.services.runtime import RuntimeConfig, build_rag_retriever
     from ai_healthcare.vectorstores.qdrant_store import QdrantVectorStore
 
     config = RuntimeConfig.from_env()  # the production settings
@@ -241,9 +239,13 @@ def main() -> int:
     if store.count() <= 0:
         print("EMPTY COLLECTION")
         return 3
-    recorder = RecordingRetriever(UserTextRetriever(DenseRetriever(embedding_provider=embedder, vector_store=store)))
+    rag_retriever = build_rag_retriever(config, llm, embedder, store)  # production wiring
+    recorder = RecordingRetriever(rag_retriever)
     agent = MedicalRAGAgent(provider=llm, retriever=recorder, top_k=config.top_k,
+                            score_threshold=config.rag_score_threshold,
                             system_prompt=config.rag_prompt_path.read_text(encoding="utf-8"))
+    translating = rag_retriever._inner  # UserTextRetriever -> TranslatingRetriever
+    translator = getattr(translating, "_translator", None)
 
     def task_factory(item_id: str) -> AgentTask:
         return AgentTask(task_id="task_1", agent="medical_rag",
@@ -275,6 +277,8 @@ def main() -> int:
         else str(config.rag_prompt_path),
         "rag_prompt_sha256": sha256_file(config.rag_prompt_path),
         "top_k": config.top_k, "rag_num_predict": config.rag_num_predict,
+        "rag_query_mode": config.rag_query_mode, "rag_score_threshold": config.rag_score_threshold,
+        "translation_failures": None if translator is None else translator.failures,
         "code": code_provenance(),
         "model_info": {"chat": ollama_model_info(config.ollama_url, config.chat_model),
                        "embedding": ollama_model_info(config.ollama_url, config.embedding_model)},
