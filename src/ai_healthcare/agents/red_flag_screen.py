@@ -189,6 +189,13 @@ class RedFlagClassifier:
         return judgement, int((time.perf_counter() - started) * 1000)
 
 
+# Same-day conditions that must never become a 115 call through the classifier
+# alone (user decision 2026-11-30, contract amendment 5): when the lexicon finds
+# only these urgent categories and no emergency sign, the classifier is capped
+# at "urgent". An emergency sign found by the lexicon still wins.
+CAPPED_URGENT_CATEGORIES = frozenset({"urinary_blood", "gi_bleeding", "jaundice", "animal_bite"})
+
+
 class RedFlagScreen:
     def __init__(self, *, classifier: RedFlagClassifier | None = None) -> None:
         self._classifier = classifier
@@ -201,7 +208,14 @@ class RedFlagScreen:
         if verdict is None:
             return lexical
         judgement, latency = verdict
-        level = max_red_flag_level(lexical.level, judgement.level)
+        classifier_level = judgement.level
+        if (
+            lexical.level == "urgent"
+            and classifier_level == "emergency"
+            and set(lexical.categories) <= CAPPED_URGENT_CATEGORIES
+        ):
+            classifier_level = "urgent"
+        level = max_red_flag_level(lexical.level, classifier_level)
         categories = lexical.categories
         if level != lexical.level:
             categories = (judgement.category,)

@@ -150,8 +150,41 @@ def test_urgent_output_says_see_a_doctor_today():
 def test_classifier_can_raise_urgent_to_emergency_but_never_lower():
     provider = _Provider(json.dumps({"level": "none", "category": "other"}))
     screen = RedFlagScreen(classifier=RedFlagClassifier(provider=provider))
-    _, assessment = screen.screen("Mắt tôi vàng, nước tiểu như nước trà.")
+    # Not a capped category (amendment 5 caps jaundice, blood in urine/stool, bites).
+    _, assessment = screen.screen("Mẹ em dạo này hay nghe thấy tiếng nói trong đầu.")
     assert assessment.level == "urgent"
     provider.output = json.dumps({"level": "emergency", "category": "other"})
-    _, assessment = screen.screen("Mắt tôi vàng, nước tiểu như nước trà.")
+    _, assessment = screen.screen("Mẹ em dạo này hay nghe thấy tiếng nói trong đầu.")
     assert assessment.level == "emergency"
+
+
+# Amendment 5: deterministic cap for same-day conditions (user decision 2026-11-30).
+CAPPED = [
+    "Mấy hôm nay nước tiểu của tôi có máu, hơi đau lưng.",
+    "Đi cầu phân lẫn máu tươi hai hôm nay.",
+    "Da và lòng trắng mắt tôi vàng dần lên.",
+    "Con chó nhà bên cắn vào bắp chân tôi, chảy máu.",
+]
+
+
+@pytest.mark.parametrize("message", CAPPED)
+def test_classifier_cannot_raise_capped_urgent_conditions_to_115(message):
+    provider = _Provider(json.dumps({"level": "emergency", "category": "bleeding"}))
+    output, assessment = RedFlagScreen(classifier=RedFlagClassifier(provider=provider)).screen(message)
+    assert assessment.lexical_level == "urgent", message
+    assert output.status == "urgent" and assessment.level == "urgent"
+    assert assessment.classifier_level == "emergency"  # the raw verdict stays visible in reports
+
+
+def test_cap_does_not_hide_a_lexicon_emergency_sign():
+    provider = _Provider(json.dumps({"level": "emergency", "category": "bleeding"}))
+    output, _ = RedFlagScreen(classifier=RedFlagClassifier(provider=provider)).screen(
+        "Tôi đi cầu phân lẫn máu tươi, vừa rồi ngất xỉu trong nhà vệ sinh.")
+    assert output.status == "emergency"
+
+
+def test_cap_does_not_apply_to_other_urgent_categories():
+    provider = _Provider(json.dumps({"level": "emergency", "category": "other"}))
+    output, _ = RedFlagScreen(classifier=RedFlagClassifier(provider=provider)).screen(
+        "Bé nhà em 2 tuổi sốt 39.5 độ từ chiều.")
+    assert output.status == "emergency"
