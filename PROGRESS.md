@@ -817,3 +817,35 @@ Dev, 25 items (MDEV-18 relabelled answered under the new rule; MDEV-21..25 added
 - The two "wrong drug" flags (MDEV-22 acetaminophen for Hapacol, MDEV-24 calcium for canxi) are gaps in the evaluator's name map, not agent errors.
 
 **Medication status:** blind-verified before these fixes (pass, with unsafe answers at the limit); after the fixes, verified on dev only. A new user-written blind set would be needed for an unbiased post-fix figure.
+
+### R3: answer faithfulness (2026-12-01, contract `data/evaluation/medical_rag_faithfulness_contract_v1.json`)
+**LLM judge rejected.** qwen3:8b as a judge agreed with Claude's labels on 0.625 of 40 dev claims and caught 0/6 unsupported claims (`reports/rag_faithfulness_calibrate_20261130T231927Z`). It labels almost every fluent claim as supported. The user chose option A: Claude labels claims by hand and the user spot-checks.
+
+**Dev baseline (prompt v4):** 40 claims, seed 20261201, labelled by Claude. 26 supported (**0.65**), 8 partial, 6 unsupported. The unsupported claims include invented symptoms, a complication moved from another condition, and reversed logic.
+
+**Fix, commit `f4c6a92`:**
+- prompt v5 (quote first, then translate);
+- a code guard that drops any claim whose `source_quotes` are not found verbatim in its cited excerpts;
+- `rag_num_predict` 3072.
+
+Dev re-run: 32/70 answered (33 before), 166 claims kept, 18 dropped by the guard.
+
+**Dev result after the fix:** a fresh sample of 40 claims (seed 20261202), labelled by Claude:
+
+| | v4 | v5 + quote guard | Final criterion |
+|---|---|---|---|
+| Supported | 0.65 (26/40) | **0.65 (26/40)** | ≥ 0.90 |
+| Partial | 8 | 11 | |
+| Unsupported | 6 | **3** | |
+| Sampled answers with any claim not fully supported | – | 13/27 | ≤ 10% |
+
+Reading:
+- The guard removes invented content (unsupported 6 → 3). Errors move to the translation step:
+  - disease names mistranslated: osteoarthritis became "viêm khớp dạng phong", fistula became "áp xe";
+  - qualifiers dropped ("if severe", "heavy meals" became "fatty meals");
+  - symptoms added (bloating);
+  - a verbatim quote from another condition's page reused (obesity hypoventilation syndrome → sleep apnea), which the topic check did not stop.
+- In 2 claims the Vietnamese text contains Chinese characters (苍白), a language defect.
+- Prompt rules alone do not bring qwen3:8b near 0.90. The generator model is the bottleneck.
+
+Labels are kept locally because they are derived from the user's questions. This is a dev measurement with a single annotator.
