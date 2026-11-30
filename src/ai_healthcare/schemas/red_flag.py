@@ -13,7 +13,7 @@ RedFlagCategory = Literal[
     # urgent tier (see a doctor today; not a 115 call)
     "jaundice", "gi_bleeding", "urinary_blood", "chronic_cough_weight_loss",
     "neuro_deficit", "fever_rash", "child_high_fever", "pregnancy_fever",
-    "psychosis", "dehydration",
+    "psychosis", "dehydration", "animal_bite",
     "other",
 ]
 

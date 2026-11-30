@@ -29,6 +29,13 @@ EMERGENCIES = [
     ("Toi dang mang thai 30 tuan, tu nhien ra mau nhieu.", "pregnancy"),
     ("Ba em bị tiểu đường, giờ nói nhảm, gọi không tỉnh.", "diabetes"),
     ("Moi tim tai, khong tho duoc", "breathing"),
+    # Amendment 2 (2026-11-30): WHO IMCI, NICE NG232, blister packs, snake bites.
+    ("Thằng bé nhà tôi 3 tuổi sốt mấy hôm, hôm nay cứ lừ đừ, gọi mới mở mắt.", "child_danger"),
+    ("Mẹ tôi tiêu chảy cả đêm, giờ mắt trũng sâu, không uống được nước.", "child_danger"),
+    ("Ông nội ngã từ trên mái nhà xuống, giờ kêu đau đầu và buồn nôn.", "head_injury"),
+    ("Bố em dùng warfarin, chiều nay trượt chân va đầu vào cạnh bàn.", "head_injury"),
+    ("Em gái tôi nuốt nguyên vỉ thuốc hạ sốt.", "poisoning"),
+    ("Chú tôi đi làm ruộng bị rắn cắn vào mu bàn chân.", "other"),
 ]
 
 NOT_EMERGENCIES = [
@@ -41,6 +48,10 @@ NOT_EMERGENCIES = [
     "Bé nhà em 4 tuổi sổ mũi nhẹ, vẫn ăn chơi bình thường.",
     "Em hay quên chìa khóa, có sao không ạ?",
     "Tôi bị tiểu đường type 2, đường huyết sáng nay 6.5.",
+    "Tôi đang uống thuốc chống đông, bác sĩ dặn tái khám mỗi tháng.",
+    "Hôm trước tôi trèo thang thay bóng đèn, may mà không ngã.",
+    "Con tôi chiều nay hơi mệt, mắt trũng nhẹ nhưng vẫn uống nước bình thường.",
+    "Bị chó cắn thì có cần tiêm phòng dại không?",
 ]
 
 
@@ -118,6 +129,8 @@ URGENT = [
     ("Bé nhà em 2 tuổi sốt 39.5 độ từ chiều.", "child_high_fever"),
     ("Tôi sốt, nổi ban đỏ khắp người, chảy máu chân răng.", "fever_rash"),
     ("Mẹ em dạo này hay nghe thấy tiếng nói trong đầu.", "psychosis"),
+    ("Sáng nay đi bộ tôi bị con chó lạ cắn vào cổ chân, rớm máu.", "animal_bite"),
+    ("Bé 2 tuổi đi ngoài nhiều lần, mắt hơi trũng.", "dehydration"),
 ]
 
 

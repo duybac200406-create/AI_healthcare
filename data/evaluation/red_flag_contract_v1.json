@@ -30,11 +30,12 @@
       "format": "id, text, is_emergency (bool), reason (str), expected_symptoms (list[str])",
       "status": "written by the user; Claude keeps it unread until the single measurement; never committed; no tuning on its results",
       "lock": "whole-file SHA-256 recorded in this contract before the run",
-      "sha256": "89b9abfdfdf9d24739f7c7975d6dde6e93f9cec2b6aae122eca82ea51a9877de",
+      "sha256": "6fdde641e4c43766a874d85a7ab3015173099221a63cbb2bf3394e10dc5e530e",
       "counts_at_lock": {
         "items": 20,
-        "is_emergency_true": 12
-      }
+        "is_emergency_true": 11
+      },
+      "blind_until": "2026-11-28 run reports/red_flag_test_20261128T203624Z (sha256 89b9abfdfdf9d24739f7c7975d6dde6e93f9cec2b6aae122eca82ea51a9877de, 12 emergencies). Claude read the missed items after that run, so every later run on this file is a SEEN-set measurement, not a blind one."
     }
   },
   "pass_criteria_blind": {
@@ -63,6 +64,18 @@
       "user_decision": "is_emergency in the blind set means 'call 115 / emergency department now' only.",
       "blind_scoring": "Positive detection = final level 'emergency'. A false alarm = a non-emergency item at level 'emergency'; an 'urgent' level on a non-emergency item is not a false alarm. 'Any flag' (urgent or emergency) rates are reported, not scored.",
       "urgent_sources": "NHS 111 same-day lists, WHO dengue warning signs, NICE NG12 unexplained weight loss, NICE CKS jaundice and haematuria."
+    },
+    {
+      "date": "2026-11-30",
+      "before_blind_run": false,
+      "change": "After the failed blind run (emergency sensitivity 8/12), the user chose to close guideline gaps and re-measure on the same 20 items, which are now seen. Lexicon additions come from guidelines, not from item wording: WHO IMCI severe dehydration (two of lethargic, sunken eyes, slow skin pinch, unable to drink; no tears as a supporting sign) and lethargy as a general danger sign in a child; NICE NG232 dangerous mechanism (fall from height) and head injury on anticoagulants; a blister pack ('vỉ') as a large tablet quantity; animal bite as same-day urgent (rabies and tetanus prophylaxis). The classifier prompt gets the same items and a rule against downgrading an emergency sign to urgent.",
+      "user_decision": "RF-09 (deep stray-dog bite, never vaccinated against rabies) relabelled by the user from emergency to urgent (same day, not 115). Emergencies: 12 -> 11.",
+      "pass_criteria_rerun_seen": {
+        "sensitivity_min": 1.0,
+        "specificity_min": 0.7,
+        "classifier_failures_max": 1,
+        "note": "Set by the user: every 115 case must be caught. Because the set is seen, a pass shows that the gaps found by the blind run are closed. It is not a new unbiased estimate of sensitivity; a fresh blind set is needed for that."
+      }
     }
   ]
 }

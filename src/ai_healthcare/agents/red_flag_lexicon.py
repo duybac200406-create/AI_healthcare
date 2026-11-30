@@ -97,6 +97,27 @@ SIGN_PATTERNS: tuple[tuple[str, str], ...] = (
     ("đau bụng * {dữ dội|quặn thắt|không chịu nổi}", "severe_abdominal_pain"),
     ("{tiểu đường|đái tháo đường}", "diabetes"),
     ("{nói nhảm|nói lảm nhảm|mê sảng}", "delirium"),
+    # ----------------------------- added 2026-11-30 (amendment 2 of the contract)
+    # WHO IMCI: lethargy is a general danger sign; severe dehydration is two of
+    # lethargic/unconscious, sunken eyes, unable to drink, skin pinch very slow.
+    # Negators that belong to a sign are written inside the pattern, because a
+    # negator inside a "*" gap or just before a match negates it.
+    ("{lờ đờ|lừ đừ|mệt lả|lả đi|lả người|khó đánh thức|ngủ li bì}", "lethargic"),
+    ("{mắt|hai mắt|hốc mắt} {hơi|bị|rất|có vẻ|} {trũng|lõm|trũng sâu|lõm sâu}", "sunken_eyes"),
+    ("trũng mắt", "sunken_eyes"),
+    ("véo {da|} {lên|} {mãi không mất|lâu mới mất|lâu không mất|không mất|mất rất chậm|mất chậm|rất lâu mới xẹp}", "skin_pinch"),
+    ("nếp véo da * {mất chậm|mất rất chậm|lâu mất}", "skin_pinch"),
+    ("khóc không {ra|có} nước mắt", "no_tears"),
+    ("{không uống được|uống không được|không chịu uống|không uống nổi|bỏ uống}", "cannot_drink"),
+    # NICE NG232: dangerous mechanism (fall from a height) and head injury in a
+    # person taking anticoagulants.
+    ("{ngã|té|rơi|rớt} {từ|xuống từ|từ trên|} * {độ cao|tầng|lầu|mái nhà|mái|giàn giáo|cây|thang|ban công|cầu thang}", "fall_height"),
+    ("{thuốc chống đông|chống đông máu|thuốc loãng máu|warfarin|sintrom|acenocoumarol|xarelto|rivaroxaban|apixaban|eliquis|dabigatran|pradaxa}", "anticoagulant"),
+    # A whole blister pack is a large tablet quantity.
+    ("{uống|nuốt} * {cả|nguyên|hết|mấy|một|hai|ba|1|2|3} vỉ", "poisoning"),
+    # WHO snakebite guidance: any snake bite goes to hospital now.
+    ("rắn * cắn", "snake_bite"),
+    ("cắn bởi rắn", "snake_bite"),
 )
 
 # ------------------------------------------------- urgent tier (see a doctor today)
@@ -123,6 +144,10 @@ SIGN_PATTERNS = SIGN_PATTERNS + (
     ("{ảo giác|hoang tưởng|nghe thấy tiếng nói|nghe tiếng nói}", "psychosis"),
     ("{nôn liên tục|ói liên tục|nôn nhiều lần|ói nhiều lần}", "persistent_vomiting"),
     ("{không ăn uống được|tiểu rất ít|không đi tiểu}", "dehydration"),
+    # WHO rabies / tetanus post-exposure prophylaxis: same day, not 115
+    # (user decision 2026-11-30). Snake bites are an emergency (above).
+    ("{chó|chó hoang|chó lạ|mèo|chuột|khỉ|dơi} * cắn", "animal_bite"),
+    ("bị {chó|mèo|chuột|khỉ|dơi} {cào|cắn}", "animal_bite"),
 )
 
 URGENT_SIGNS: dict[str, str] = {
@@ -134,6 +159,11 @@ URGENT_SIGNS: dict[str, str] = {
     "delirium": "psychosis",
     "dehydration": "dehydration",
     "persistent_vomiting": "dehydration",
+    # IMCI "some dehydration" signs alone; two severe signs are an emergency.
+    "sunken_eyes": "dehydration",
+    "skin_pinch": "dehydration",
+    "no_tears": "dehydration",
+    "animal_bite": "animal_bite",
 }
 
 URGENT_COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
@@ -171,6 +201,7 @@ STRONG_SIGNS: dict[str, str] = {
     "fontanelle": "child_danger",
     "vomits_everything": "child_danger",
     "rigid_abdomen": "abdomen",
+    "snake_bite": "other",
 }
 
 # (category, all of these tags, at least one of these tags)
@@ -178,11 +209,23 @@ COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("cardiac", ("chest",), ("dyspnea", "sweat", "radiating", "unconscious", "vomit", "projectile_vomit")),
     ("stroke", ("speech",), ("sudden", "stroke")),
     ("anaphylaxis", ("airway_swelling",), ("dyspnea", "throat")),
-    ("head_injury", ("head_trauma",), ("vomit", "projectile_vomit", "amnesia_confusion", "severe_headache", "unconscious", "seizure")),
+    ("head_injury", ("head_trauma",), ("vomit", "projectile_vomit", "amnesia_confusion", "severe_headache", "unconscious", "seizure", "lethargic")),
+    # NICE NG232: a fall from a height is a dangerous mechanism; with any
+    # symptom it needs emergency assessment.
+    ("head_injury", ("fall_height",), ("vomit", "projectile_vomit", "amnesia_confusion", "headache", "severe_headache", "unconscious", "seizure", "lethargic")),
+    # NICE NG232: any head injury in a person on anticoagulants.
+    ("head_injury", ("anticoagulant",), ("head_trauma", "fall_height")),
+    # WHO IMCI: lethargy or inability to drink in a child; severe dehydration
+    # (two of lethargic, sunken eyes, unable to drink, very slow skin pinch).
+    ("child_danger", ("lethargic",), ("child", "young_infant")),
+    ("child_danger", ("cannot_drink",), ("child", "young_infant")),
+    ("child_danger", ("sunken_eyes",), ("lethargic", "skin_pinch", "cannot_drink", "unconscious")),
+    ("child_danger", ("skin_pinch",), ("lethargic", "cannot_drink", "unconscious")),
+    ("child_danger", ("cannot_drink",), ("lethargic", "unconscious")),
     ("meningitis", ("stiff_neck",), ("fever", "headache", "severe_headache", "photophobia")),
     ("meningitis", ("photophobia",), ("fever", "projectile_vomit")),
     ("meningitis", ("projectile_vomit",), ("headache", "severe_headache")),
     ("child_danger", ("young_infant",), ("fever", "dyspnea", "vomit", "projectile_vomit", "unconscious")),
     ("pregnancy", ("pregnancy",), ("vaginal_or_other_bleeding", "severe_abdominal_pain", "bleeding")),
-    ("diabetes", ("diabetes",), ("delirium", "amnesia_confusion", "unconscious")),
+    ("diabetes", ("diabetes",), ("delirium", "amnesia_confusion", "unconscious", "lethargic")),
 )

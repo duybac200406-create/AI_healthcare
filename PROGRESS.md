@@ -470,3 +470,15 @@ Pre-registered before the rerun: CADEC dev F1 ≥ 0.432 and ≤ 10 failed docume
 | Failed documents | 3 | 9 | 2 | ≤ 10 ✅ |
 
 The budget fix recovered 49 TP and removed the invalid-JSON failures, as expected. The remaining gap is about 27 TP fewer than S2 and more FP. Precision is the main loss. That is consistent with prompt v2 extracting pertinent negatives, which CADEC gold does not label, but this is not verified per document. The criterion is not met. It is not relaxed after the fact; it stays recorded as a fail. Decision for the user: accept the English trade-off for the Vietnamese gains, or score absent mentions separately on CADEC as a diagnostic, without changing the criterion.
+
+**User decision (2026-11-30): intentional trade-off.** The CADEC dev F1 criterion stays FAILED as recorded. It is not relaxed, and no code is changed for it. The S6 prompt stays because the Vietnamese gains (blind recall 0.915) and mandatory pertinent negatives matter more for this product.
+
+Diagnostic run after the decision; it was not scored. Predictions were split by polarity, with the same exact-span matching as the evaluator:
+
+| Run | absent predictions (TP / FP) | present predictions (TP / FP) | F1 all | F1 without absent |
+|---|---|---|---|---|
+| S2 (v1, 2048) | 22 / 89 | 1081 / 1329 | 0.452 | 0.453 |
+| S6 (v2, 2048) | 21 / 87 | 1000 / 1392 | 0.420 | 0.421 |
+| S6 (v2, 4096) | 19 / 98 | 1050 / 1468 | 0.429 | 0.431 |
+
+The pertinent-negative hypothesis is **rejected**. Prompt v1 already extracted about as many absent mentions (111 against 117), and CADEC gold does label some negated spans. The loss is in present mentions: 31 fewer TP and 139 more FP. The total prediction count rose from 2545 to 2676, which suggests that splitting merged mentions and the new span rules produce spans that do not match CADEC's span conventions. This is a hypothesis; it has not been checked per document.

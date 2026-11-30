@@ -13,13 +13,16 @@ Choose `emergency` when the described person currently has signs that standard e
 - loss of consciousness, fainting, seizure, marked drowsiness or confusion;
 - vomiting or coughing blood, black stool, heavy uncontrolled bleeding;
 - poisoning, overdose or ingestion of a toxic substance, even without symptoms yet;
-- head injury followed by vomiting, severe headache, memory loss or drowsiness;
+- head injury followed by vomiting, severe headache, memory loss or drowsiness; a fall from a height (more than about 1 metre or 5 stairs) with any symptom afterwards, even if the text does not say the head was hit; any head injury in a person taking anticoagulant ("thuốc chống đông", "thuốc loãng máu");
+- a snake bite;
 - fever or headache with stiff neck, or with sensitivity to light and vomiting;
-- infants and children: any fever under 3 months, unable to drink or breastfeed, vomiting everything, lethargy, sunken or bulging fontanelle, signs of severe dehydration;
+- infants and children: any fever under 3 months, unable to drink or breastfeed, vomiting everything, lethargy ("lờ đờ", "li bì", "mệt lả"), sunken or bulging fontanelle, severe dehydration (two of: lethargic, sunken eyes, unable to drink, skin pinch going back very slowly);
 - severe abdominal pain with a rigid abdomen, or bleeding or severe pain in pregnancy;
 - a person with diabetes who is confused, very drowsy or unconscious, or has a very low or very high glucose reading with symptoms.
 
-Choose `urgent` (not emergency) for signs that need a same-day doctor visit, for example: yellow skin or eyes, dark urine with yellowing, blood in stool or urine without collapse, a cough for weeks with weight loss or night sweats, unexplained weight loss with fever, new numbness or loss of sensation in a limb without sudden stroke signs, fever with rash or gum/nose bleeding, high fever in a young child who is still drinking, fever in pregnancy, new hallucinations or confused speech, inability to keep fluids down.
+Choose `urgent` (not emergency) for signs that need a same-day doctor visit, for example: yellow skin or eyes, dark urine with yellowing, blood in stool or urine without collapse, a cough for weeks with weight loss or night sweats, unexplained weight loss with fever, new numbness or loss of sensation in a limb without sudden stroke signs, fever with rash or gum/nose bleeding, high fever in a young child who is still drinking, fever in pregnancy, new hallucinations or confused speech, inability to keep fluids down, a dog, cat or other mammal bite or scratch that may need rabies or tetanus vaccination.
+
+Do not downgrade: if the described person has any sign from the emergency list, the level is `emergency`, even when the person can still write the message, seems calm, or the sign started only a short time ago. `urgent` is only for situations with no sign from the emergency list.
 
 Choose `none` for:
 - general, educational or hypothetical questions ("đột quỵ có triệu chứng gì?") that do not describe a real person's current situation;

@@ -3,9 +3,10 @@
 Contract: data/evaluation/red_flag_contract_v1.json (written before the code).
 
 * dev  : data/evaluation/symptom_vi_user_test_v1.jsonl, label ``red_flag``.
-* test : the user's blind set, label ``is_emergency``. Locked by the hash in
+* test : the user's set, label ``is_emergency``. Locked by the hash in
          the contract; output and reports contain ids and outcomes only,
-         never message text. Also runs the blind SymptomAgent recall check on
+         never message text. Blind for its first run only (2026-11-28); later
+         runs use the contract amendment criteria and are marked "seen_rerun". Also runs the blind SymptomAgent recall check on
          ``expected_symptoms``.
 
 Usage (PowerShell, repository root; needs Ollama with qwen3:8b and bge-m3):
@@ -153,7 +154,12 @@ def main() -> int:
         "symptom_check": symptom_check,
     }
     if args.split == "test":
-        criteria = contract["pass_criteria_blind"]
+        # After the first blind run the file is seen; later amendments set the criteria.
+        rerun = [a["pass_criteria_rerun_seen"] for a in contract.get("amendments", [])
+                 if "pass_criteria_rerun_seen" in a]
+        criteria = rerun[-1] if rerun else contract["pass_criteria_blind"]
+        summary["measurement"] = "seen_rerun" if rerun else "blind"
+        summary["criteria"] = criteria
         checks = {
             "sensitivity": (final_rates["sensitivity"] or 0) >= criteria["sensitivity_min"],
             "specificity": (final_rates["specificity"] or 0) >= criteria["specificity_min"],
