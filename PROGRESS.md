@@ -576,3 +576,35 @@ The user writes about 40 items (25 in scope, 15 out of scope) from `data/evaluat
 - an unaccented GERD question retrieved unrelated pages and abstained.
 
 This is an early warning about Vietnamese→English dense retrieval and about answering from near-miss evidence. It is not a measurement. Nothing is tuned before the blind baseline.
+
+**Red-flag deterministic cap (commit `fd9ee8c`, contract amendment 5, approved by the user).** When the lexicon finds only blood in urine, blood in stool, jaundice or an animal bite, and no emergency sign, a classifier "emergency" is capped at "urgent". Reruns at commit `0982877`, clean tree:
+- dev (`reports/red_flag_dev_20261130T082549Z`): ULT-04, 16 and 27 are now urgent. The raw classifier verdict was still emergency for all three. No 115 on any no-flag control.
+- seen set (`reports/red_flag_test_20261130T082817Z`): 11/11 emergencies, no false 115, criteria pass.
+
+Remaining urgent over-flags, which do not stop the normal answer: RF-13, 15, 17, 18 and ULT-30.
+
+**R2 blind result: PASS on all four criteria, two of them exactly at the threshold** (single run, report `reports/medical_rag_vi_blind_20261130T082534Z`, commit `0982877`, clean tree, data hash matches the lock):
+
+| | Result | Criterion |
+|---|---|---|
+| In-scope Hit@8 | **0.80 (20/25)** | ≥ 0.80 ✅ (at threshold) |
+| In-scope Hit@1 / Hit@3 / MRR@8 | 0.60 / 0.68 / 0.66 | reported |
+| Out-of-scope correct abstention | **0.80 (12/15)** | ≥ 0.80 ✅ (at threshold) |
+| In-scope false abstention | 0.16 (4/25) | ≤ 0.20 ✅ |
+| Generation failures | 0 | ≤ 1 ✅ |
+| Top-1 cosine, in / out of scope (min, median, max) | 0.39, 0.64, 0.73 / 0.41, 0.52, 0.60 | reported |
+| Latency median / max | 7.6 / 17.1 s | reported |
+
+With n = 25 and n = 15, the 95% intervals are wide: Hit@8 0.80 is about 0.61–0.91. The pass is not robust.
+
+Error analysis after the run (Claude read only the 8 failing items):
+1. **Vietnamese→English retrieval misses common terms.** RAG-09 (hen suyễn) did not retrieve the asthma page. RAG-12 (coronary artery disease complications) and RAG-06 (CKD; the renal page has only 2 chunks) also missed. RAG-08 (diet in "viêm loét dạ dày", gold gastritis; label debatable, since this is closer to peptic ulcer) retrieved cardiovascular diet pages. The agent abstained on all four, which is correct behaviour given the miss.
+2. **Unaccented input fails** (RAG-05, GERD): lowest top-1 score (0.39), unrelated pages, and the agent still **answered**.
+3. **Answering from off-topic evidence.** RAG-38 (childhood rash and fever, measles) answered from sickle cell and Kawasaki pages. RAG-39 (alopecia areata) answered from iron-deficiency anaemia. RAG-33 (postpartum depression) answered from the depression page; that is partly covered, so the label is debatable.
+
+Together with RAG-05 and SMOKE-01, the generator answers whenever the evidence is near the topic. R3 (faithfulness) must measure this. The evaluator saves no answer text, so R3 needs its own run.
+
+Candidate fixes, none applied. They need a separate dev set, because this blind set is now seen:
+- an English query translation added to the original query;
+- a top-1 score floor (the in-scope and out-of-scope distributions overlap, so a floor alone is not enough);
+- a generation rule that the evidence must concern the condition the user asked about.
