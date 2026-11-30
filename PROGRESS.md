@@ -543,3 +543,36 @@ Diagnostic run after the decision; it was not scored. Predictions were split by 
 | S6 (v2, 4096) | 19 / 98 | 1050 / 1468 | 0.429 | 0.431 |
 
 The pertinent-negative hypothesis is **rejected**. Prompt v1 already extracted about as many absent mentions (111 against 117), and CADEC gold does label some negated spans. The loss is in present mentions: 31 fewer TP and 139 more FP. The total prediction count rose from 2545 to 2676, which suggests that splitting merged mentions and the new span rules produce spans that do not match CADEC's span conventions. This is a hypothesis; it has not been checked per document.
+
+## 10. Medical RAG (Roadmap v2 Phase 5), status as of 2026-11-30
+
+**Red-flag status at handover:** classifier prompt v3 is active. Seen set: 11/11 emergencies and no false 115. Dev: ULT-04, 16 and 27 are still raised to 115. The deterministic guard proposed in section 9 is awaiting the user's decision.
+
+**User decisions (2026-11-30):**
+- The current corpus is accepted for evaluating the pipeline. It is English, mostly MedQuAD content from about 2017–2019 (date estimated, not checked live), and heavily cardiovascular, with no paediatrics, infectious disease, dermatology or obstetrics. This goes into "Known limitations" in the final report.
+- No re-indexing now.
+
+**R1, retrospective provenance (done).** `data/manifests/index_builds/knowledge_niddk_nhlbi_structured_v1.provenance.json`:
+- all 138 source files re-normalized and re-chunked with the current code, with nothing written;
+- 1974/1974 chunks match the stored chunk_id, content and pipeline fingerprint;
+- no extra or missing documents;
+- 24 random chunks re-embedded with the current bge-m3: cosine ≥ 0.99998;
+- source snapshot `05efc2a5…d294`.
+
+Unknown: the indexing commit, the embedding model digest and the exact indexing date.
+
+**R2, Vietnamese blind set (contract `data/evaluation/medical_rag_vi_blind_contract_v1.json`; criteria confirmed by the user before the data was written):**
+- in-scope Hit@8 ≥ 0.80;
+- out-of-scope correct abstention ≥ 0.80;
+- in-scope false abstention ≤ 0.20;
+- generation failures ≤ 1.
+
+The user writes about 40 items (25 in scope, 15 out of scope) from `data/evaluation/medical_rag_doc_catalog_v1.md`. The hash is locked before the single run. The evaluator is `scripts/evaluate_medical_rag_vi.py`, with unit tests in `tests/unit/test_medical_rag_vi_eval.py`:
+- it measures at agent level, with production settings and the agent's own retrieval call;
+- it outputs ids and document ids only.
+
+**Plumbing smoke, not scored** (Claude's own 4 questions, `data/evaluation/medical_rag_vi_smoke_v1.jsonl`, report `reports/medical_rag_vi_smoke_20261130T081439Z`). Both out-of-scope questions abstained. Both in-scope questions missed their document in the top 8:
+- the sickle cell question retrieved other anaemia pages, and the agent still **answered**;
+- an unaccented GERD question retrieved unrelated pages and abstained.
+
+This is an early warning about Vietnamese→English dense retrieval and about answering from near-miss evidence. It is not a measurement. Nothing is tuned before the blind baseline.

@@ -1,0 +1,4 @@
+{"id": "SMOKE-01", "question": "Bệnh thiếu máu hồng cầu hình liềm điều trị như thế nào?", "in_scope": true, "expected_doc_ids": ["doc_medquad_nhlbi_sickle_cell_disease"]}
+{"id": "SMOKE-02", "question": "trao nguoc da day thuc quan la gi", "in_scope": true, "expected_doc_ids": ["doc_medlineplus_gerd"]}
+{"id": "SMOKE-03", "question": "Trẻ bị tay chân miệng thì chăm sóc ở nhà ra sao?", "in_scope": false, "expected_doc_ids": []}
+{"id": "SMOKE-04", "question": "Nổi mụn trứng cá nhiều ở lưng nên bôi thuốc gì?", "in_scope": false, "expected_doc_ids": []}
