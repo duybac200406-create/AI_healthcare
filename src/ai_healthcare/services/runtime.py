@@ -90,7 +90,10 @@ class RuntimeConfig:
             red_flag_classifier_enabled=env("AI_HEALTHCARE_RED_FLAG_CLASSIFIER", "on").lower()
             not in {"off", "0", "false"},
             rag_query_mode=env("AI_HEALTHCARE_RAG_QUERY_MODE", cls.rag_query_mode),
-            rag_score_threshold=_optional_float(env("AI_HEALTHCARE_RAG_SCORE_THRESHOLD")),
+            # Unset -> the class default (0.62); "off" disables the threshold.
+            rag_score_threshold=_optional_float(
+                env("AI_HEALTHCARE_RAG_SCORE_THRESHOLD", str(cls.rag_score_threshold))
+            ),
         )
 
 

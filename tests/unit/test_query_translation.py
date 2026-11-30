@@ -92,6 +92,22 @@ def test_merge_results_sorts_and_truncates():
     assert [x.document_id for x in out] == ["b", "c"]
 
 
+def test_runtime_defaults_apply_when_env_is_unset(monkeypatch):
+    # Regression: from_env used to return None for an unset threshold, so
+    # production ran without the 0.62 threshold (found in the blind v2 run).
+    monkeypatch.delenv("AI_HEALTHCARE_RAG_QUERY_MODE", raising=False)
+    monkeypatch.delenv("AI_HEALTHCARE_RAG_SCORE_THRESHOLD", raising=False)
+    config = RuntimeConfig.from_env()
+    assert config.rag_query_mode == RuntimeConfig.rag_query_mode == "english"
+    assert config.rag_score_threshold == RuntimeConfig.rag_score_threshold == 0.62
+    assert config.rag_prompt_path.name == "medical_rag_system_v4.md"
+
+
+def test_runtime_threshold_can_be_disabled(monkeypatch):
+    monkeypatch.setenv("AI_HEALTHCARE_RAG_SCORE_THRESHOLD", "off")
+    assert RuntimeConfig.from_env().rag_score_threshold is None
+
+
 def test_runtime_threshold_parsing(monkeypatch):
     assert _optional_float(None) is None and _optional_float("off") is None
     assert _optional_float("0.55") == 0.55

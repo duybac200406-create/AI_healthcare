@@ -668,3 +668,29 @@ Reading:
 - With the threshold on, v4 adds one in-scope false abstention: RAG-06 (CKD), whose only page has 2 chunks. One item out of 41 is within run-to-run noise, and v4 is safer in every no-threshold comparison. Claude judged this as no material regression; the user can overrule.
 
 Defaults are now prompt v4, english query mode and threshold 0.62. The blind v2 criteria are confirmed by the user, and the single run is authorized.
+
+**Blind v2 result: PASS, but measured WITHOUT the score threshold because of a bug** (single run, report `reports/medical_rag_vi_blind_v2_20261130T174149Z`, commit `7f5d360`, clean tree, hash matches the lock):
+
+| | Result | Criterion |
+|---|---|---|
+| In-scope Hit@8 | **0.933 (14/15)** | ≥ 0.80 ✅ |
+| In-scope Hit@1 / Hit@3 / MRR@8 | 0.667 / 0.933 / 0.778 | reported |
+| Out-of-scope correct abstention | **0.90 (9/10)**; RAG2-22 answered | ≥ 0.80 ✅ |
+| In-scope false abstention | 0.067 (1/15, RAG2-15) | ≤ 0.20 ✅ |
+| Generation failures | 0 | ≤ 1 ✅ |
+| Top-1 cosine, in / out of scope (min, median, max) | 0.55, 0.71, 0.75 / 0.48, 0.56, 0.58 | reported |
+
+**Bug found by this run:** `RuntimeConfig.from_env` read `AI_HEALTHCARE_RAG_SCORE_THRESHOLD` without a fallback, so an unset variable gave `None`. Production therefore ran without the 0.62 threshold from `529b9b3` until now. The dev runs set the variable explicitly and are not affected. The blind report records `rag_score_threshold: null`.
+- Fixed in this commit: unset now means 0.62, and `off` disables it.
+- New regression tests check the defaults with no variables set.
+
+What the blind run does measure: prompt v4 with english query translation, with no threshold. That configuration passes all four criteria.
+- The unaccented items: RAG2-12 missed retrieval but was **answered**; RAG2-15 retrieved its page at rank 2 and abstained.
+- RAG2-22 (out of scope) was answered with top-1 0.547.
+
+Effect of the 0.62 threshold on the same items, **estimated from the recorded top-1 scores, not measured**:
+- all 10 out-of-scope items have top-1 < 0.62 (max 0.584), so they would be rejected without generation (10/10);
+- in scope, RAG2-09 (0.614) and RAG2-15 (0.552) would abstain, giving false abstention about 2/15;
+- Hit@8 after the threshold cannot be computed from top-1 alone; it lies between 0.73 and 0.87.
+
+A measured result for the production configuration needs either a second run on this set (decision for the user) or a new blind set.
