@@ -897,17 +897,24 @@ class MedicationDataStore:
         return tuple(dict(row) for row in rows)
 
     def ddinter_for_pair(self, drug_a: str, drug_b: str) -> tuple[dict[str, Any], ...]:
-        a, b = normalize_drug_name(drug_a), normalize_drug_name(drug_b)
-        if not a or not b:
+        # DDInter mixes INN and US names (acetylsalicylic acid, but
+        # acetaminophen): try every synonym of both names.
+        from ai_healthcare.services.medication_names import name_variants
+
+        names_a, names_b = name_variants(drug_a), name_variants(drug_b)
+        if not names_a or not names_b:
             return ()
-        rows = self._connection.execute(
-            """SELECT drug_a_id, drug_a, drug_b_id, drug_b, level, source_file
-               FROM ddinter_interactions
-               WHERE (normalized_drug_a = ? AND normalized_drug_b = ?)
-                  OR (normalized_drug_a = ? AND normalized_drug_b = ?)
-               ORDER BY level""",
-            (a, b, b, a),
-        ).fetchall()
+        rows = []
+        for a in names_a:
+            for b in names_b:
+                rows.extend(self._connection.execute(
+                    """SELECT drug_a_id, drug_a, drug_b_id, drug_b, level, source_file
+                       FROM ddinter_interactions
+                       WHERE (normalized_drug_a = ? AND normalized_drug_b = ?)
+                          OR (normalized_drug_a = ? AND normalized_drug_b = ?)
+                       ORDER BY level""",
+                    (a, b, b, a),
+                ).fetchall())
         return tuple(dict(row) for row in rows)
 
     def search_ingredient_interactions(self, ingredients: Sequence[str]) -> tuple[dict[str, Any], ...]:

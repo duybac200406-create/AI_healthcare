@@ -55,7 +55,7 @@ INN_TO_USAN = {
     "noradrenaline": "norepinephrine", "glibenclamide": "glyburide", "pethidine": "meperidine",
     "frusemide": "furosemide", "lignocaine": "lidocaine", "ciclosporin": "cyclosporine",
     "rifampicin": "rifampin", "aciclovir": "acyclovir", "amoxycillin": "amoxicillin",
-    "cephalexin": "cefalexin", "colecalciferol": "cholecalciferol", "dipyrone": "metamizole",
+    "cefalexin": "cephalexin", "colecalciferol": "cholecalciferol", "dipyrone": "metamizole",
 }
 
 

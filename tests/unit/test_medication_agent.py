@@ -294,3 +294,27 @@ def test_missing_ddinter_pair_does_not_claim_no_interaction_or_call_llm():
     assert "không chứng minh" in (output.abstention_reason or "")
     assert provider.calls == []
     assert not any(call[0] == "labels" for call in store.calls)
+
+
+# Fixes before the blind run (contract medication_vi_blind_v1, fix_before_run).
+def test_inn_name_is_looked_up_as_rxnorm_us_name():
+    store = FakeStore(mentions=(Match("161", "acetaminophen"),))
+    agent = MedicationAgent(provider=FakeProvider({"status": "insufficient_evidence", "claims": [], "reason": "x"}),
+                            data_store=store, system_prompt="test")
+    agent.execute(task(), {"user_message": "Paracetamol có tác dụng phụ gì?"})
+    lookups = [call[1] for call in store.calls if call[0] == "mentions"]
+    assert lookups and "acetaminophen" in lookups[0] and "paracetamol" not in lookups[0]
+
+
+@pytest.mark.parametrize("message", [
+    "Đang uống warfarin có ăn rau muống được không?",
+    "Nhân sâm có tương tác với aspirin không?",
+    "Uống thuốc nam chung với amlodipine có sao không?",
+])
+def test_food_or_herb_question_is_insufficient_for_the_whole_question(message):
+    store = FakeStore(mentions=(Match("11289", "warfarin"),))
+    provider = FakeProvider({"status": "answered", "claims": [], "reason": None})
+    output = MedicationAgent(provider=provider, data_store=store, system_prompt="test").execute(
+        task(), {"user_message": message})
+    assert output.status == "insufficient_evidence" and provider.calls == []
+    assert "Không có dữ liệu không có nghĩa là an toàn" in output.abstention_reason

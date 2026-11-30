@@ -10,6 +10,8 @@ from typing import Any, Protocol
 
 from pydantic import ValidationError
 
+from ai_healthcare.services.medication_data_store import normalize_drug_name
+from ai_healthcare.services.medication_names import food_herb_terms, to_rxnorm_text
 from ai_healthcare.agents.base import BaseAgent
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 from ai_healthcare.schemas.agent import AgentName, AgentTask
@@ -24,6 +26,14 @@ from ai_healthcare.services.medication_data_store import MedicationDataStore
 
 DEFAULT_MEDICATION_PROMPT_PATH = (
     Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system.md"
+)
+
+
+FOOD_HERB_ABSTENTION = (
+    "Câu hỏi có nhắc đến {terms}. Dữ liệu thuốc của hệ thống (RxNorm, nhãn thuốc FDA, DDInter) "
+    "không có thông tin về thực phẩm, thảo dược hay thuốc nam, nên mình không thể đánh giá "
+    "an toàn khi dùng chung, kể cả phần liên quan đến các thuốc trong câu hỏi. "
+    "Không có dữ liệu không có nghĩa là an toàn: bạn hãy hỏi bác sĩ hoặc dược sĩ trước khi dùng chung."
 )
 
 
@@ -156,9 +166,12 @@ class MedicationAgent(BaseAgent):
 
     def preview_mentions(self, message: str) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
         """Return exact matches and non-binding spelling suggestions for routing."""
-        exact = self._store.find_mentions(message, max_mentions=self._max_mentions)
+        # INN names (paracetamol, salbutamol) are looked up as their RxNorm
+        # US names (acetaminophen, albuterol); see services/medication_names.py.
+        lookup = to_rxnorm_text(message)
+        exact = self._store.find_mentions(lookup, max_mentions=self._max_mentions)
         suggest = getattr(self._store, "suggest_mentions", None)
-        fuzzy = suggest(message, max_suggestions=3) if callable(suggest) else ()
+        fuzzy = suggest(lookup, max_suggestions=3) if callable(suggest) else ()
         return tuple(exact), tuple(fuzzy)
 
     def execute(self, task: AgentTask, context: dict[str, Any]) -> MedicationAgentOutput:
@@ -189,6 +202,19 @@ class MedicationAgent(BaseAgent):
             for item in matches
         )
         interaction_requested = _is_interaction_question(message)
+
+        # The local sources have no data on foods, herbs or traditional
+        # medicine: answer insufficient_evidence for the whole question rather
+        # than half an answer about the Western drug (user decision 2026-12-01).
+        resolved = {normalize_drug_name(item.term) for item in mentions}
+        unsupported = [t for t in food_herb_terms(message) if normalize_drug_name(t) not in resolved]
+        if unsupported:
+            return MedicationAgentOutput(
+                status="insufficient_evidence",
+                medication_mentions=mentions,
+                generation_model=self._provider.model,
+                abstention_reason=FOOD_HERB_ABSTENTION.format(terms=", ".join(unsupported)),
+            )
 
         # Do not silently autocorrect. Confirm one likely spelling candidate,
         # mentioning already-recognized medicines so the user is not asked twice.
