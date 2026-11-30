@@ -1,0 +1,19 @@
+{
+  "name": "medical_rag_unaccented_v1",
+  "written_before_code_and_runs": true,
+  "date": "2026-12-01",
+  "problem": "Unaccented Vietnamese questions are mistranslated by qwen3:8b into an unrelated condition (dev RAG-05: GERD -> 'acute severe proteinuria'; blind v2 RAG2-12 retrieved wrong pages above the 0.62 threshold and was answered). The accented form of the same question translates correctly.",
+  "dev_data": {
+    "accented": "the 70 dev items (data/evaluation/medical_rag_vi_blind_test_v1.jsonl, seen; data/evaluation/medical_rag_vi_dev_v2.jsonl)",
+    "unaccented": "the same 70 items with diacritics removed deterministically by scripts/make_unaccented_variant.py (NFD, drop combining marks, đ->d). Written to a local scratch file; never committed because half of it is the user's text.",
+    "limit": "Mechanical stripping keeps the original wording; real unaccented typing also has typos and abbreviations (ko, dc, j)."
+  },
+  "variants": {
+    "V0": "current production: translation prompt as is",
+    "V1": "translation with an explicit restore-diacritics-first instruction and a 'vietnamese_restored' output field before 'english_query' (one LLM call)",
+    "V2": "deterministic guard: if the message is detected as unaccented Vietnamese, the RAG agent does not search and asks the user to rewrite with diacritics (no LLM call)"
+  },
+  "selection_rule": "Measure retrieval Hit@8 (production threshold 0.62 applied) on the unaccented dev set for V0 and V1. Keep V1 only if it does not lose more than 1 in-scope hit on the accented dev set. If the best LLM variant reaches unaccented Hit@8 >= 0.85 with no out-of-scope item above the threshold, use it; otherwise use V2 (ask to rewrite), because an unreliable translation must not reach the answer step.",
+  "detector_for_V2": "A message is 'unaccented Vietnamese' when it has at least 4 letters-only words, contains no Vietnamese diacritic letter, and at least 30% of its words are common Vietnamese syllables from a fixed list. Unit-tested on own examples; also reported on the 70 accented and 70 unaccented dev items.",
+  "final_measurement": "A new blind set from the user (blind v3) that includes unaccented items, measured once together with R3 faithfulness."
+}
