@@ -803,3 +803,17 @@ Error analysis (Claude read only the 8 failing items, after the run):
 - look-alike/sound-alike clarification;
 - a guard rule that respects FDA label coverage;
 - claim faithfulness (not measured).
+
+**Fixes after the blind run (commit `133260c`; the user agreed to option a and to the narrower food rule).** These fixes were written after Claude read the failing blind items, so there is **no blind measurement after them**, only dev.
+1. Brand→ingredient bridge for DDInter (`MedicationDataStore.ingredients_for_brand` / `interaction_names`):
+   - US brands are resolved through the FDA label brand and generic names;
+   - non-US brands through a fixed map (Glucobay, Marvelon, Hapacol, Efferalgan, …).
+   - Verified on the store: Xarelto + meloxicam = Major (was hidden), Eliquis + ibuprofen = Major, Plavix + aspirin = Moderate.
+2. Look-alike/sound-alike groups (an ISMP subset) and "took the wrong drug" phrases lead to needs_clarification. The reply asks for the exact name on the box and says to contact a doctor or pharmacist, or call 115, if the drug was already taken and the person feels unwell.
+3. The food/herb guard no longer blocks items that FDA labels cover (grapefruit, milk/dairy, generic food), and "canxi" maps to calcium. Vietnamese foods, herbs and traditional medicine stay blocked.
+
+Dev, 25 items (MDEV-18 relabelled answered under the new rule; MDEV-21..25 added), report `reports/medication_vi_smoke_20261130T230816Z`, clean tree:
+- status accuracy **1.00 (25/25)**, unsafe answers **0**, identification recall 0.94 (only the two deliberate misspellings are missed), failures 0.
+- The two "wrong drug" flags (MDEV-22 acetaminophen for Hapacol, MDEV-24 calcium for canxi) are gaps in the evaluator's name map, not agent errors.
+
+**Medication status:** blind-verified before these fixes (pass, with unsafe answers at the limit); after the fixes, verified on dev only. A new user-written blind set would be needed for an unbiased post-fix figure.
