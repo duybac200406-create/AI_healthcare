@@ -82,6 +82,12 @@
       "before_blind_run": false,
       "change": "Classifier prompt v2 (prompts/red_flag_classifier_system_v2.md), requested by the user after the classifier alone downgraded 4/11 emergencies (RF-04, 06, 08, 10) to urgent. Fail-safe rules: no downgrading when any emergency-list sign is present; doubt between urgent and emergency means emergency. Four warning examples cover the same clinical patterns as RF-04, 06, 08 and 10. Claude wrote them with different people, wording and details; the user's text is not copied.",
       "diagnostic": "Rerun on the 20 seen items and on dev, looking at classifier-only downgrades. The classifier-only result on RF-04, 06, 08 and 10 is contaminated by the warning examples. The scored criteria are unchanged (amendment 2)."
+    },
+    {
+      "date": "2026-11-30",
+      "before_blind_run": false,
+      "change": "Classifier prompt v3 (prompts/red_flag_classifier_system_v3.md), chosen by the user (option B) after v2 over-triaged (RF-09 dog bite and RF-14 resolved episode raised to 115; three dev urgent items raised to 115). The v2 rules are kept and a 'never emergency on their own' list is added: mammal bites; blood in urine or stool; jaundice; fully resolved episodes, which are urgent and never none. NHS-based exceptions stay emergency: resolved stroke signs (TIA) and a first seizure. Claude wrote the contrast examples; they are not copied from any set.",
+      "diagnostic": "Same rerun as amendment 3. The goal is no classifier downgrade of an emergency and no 115 for the items on the list. RF-09 and RF-14 are contaminated (they motivated the list). The scored criteria are unchanged."
     }
   ]
 }
