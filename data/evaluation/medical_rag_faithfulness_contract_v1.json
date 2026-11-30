@@ -1,0 +1,29 @@
+{
+  "name": "medical_rag_faithfulness_v1",
+  "written_before_runs": true,
+  "date": "2026-12-01",
+  "purpose": "R3: measure whether each claim in a Medical RAG answer is supported by the evidence chunks it cites (faithfulness), not whether retrieval found the right page (R2).",
+  "unit": "claim: one GroundedClaim text with its cited chunks (content, title, section_title)",
+  "labels": {
+    "supported": "every medical statement in the claim is stated or directly implied by the cited chunks",
+    "partial": "the core is supported but the claim adds, broadens or strengthens something the chunks do not say (a qualifier dropped, a population changed, certainty raised)",
+    "unsupported": "the claim, or a medical statement in it, is not in the cited chunks or contradicts them",
+    "note": "Translation (English evidence, Vietnamese claim) is not an error when faithful. A claim that the evidence does not cover a topic is supported when the chunks indeed do not cover it."
+  },
+  "judge": {
+    "model": "qwen3:8b via Ollama, temperature 0, JSON label per claim with a short reason",
+    "prompt": "prompts/rag_faithfulness_judge_v1.md (written before calibration)",
+    "self_judging_caveat": "The judge is the same model family as the generator; it is accepted only if it passes calibration."
+  },
+  "calibration": {
+    "data": "about 40 claims from production answers on the dev questions (data/evaluation/medical_rag_vi_dev_v2.jsonl and the seen R2 set), stored locally with their cited chunks; never committed when derived from the user's questions",
+    "annotator": "Claude labels each claim by reading the claim and the cited chunks (user decision 2026-12-01, option a); the user spot-checks about 10 claims",
+    "acceptance": "judge agreement with Claude's labels >= 0.85 on 3 classes, and judge recall on Claude's 'unsupported' claims >= 0.80 (partial and unsupported counted together as not supported if there are fewer than 5 unsupported claims)"
+  },
+  "pass_criteria_final": {
+    "status": "CONFIRMED by the user on 2026-12-01",
+    "claims_fully_supported_min": 0.90,
+    "answers_with_any_unsupported_claim_max": 0.10,
+    "note": "Measured on the answers of the final blind set v3 (written by the user), in the same single run as retrieval and abstention."
+  }
+}

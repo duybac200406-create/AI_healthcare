@@ -729,3 +729,40 @@ The detector checks for no diacritic letter, at least 2 words, and at least 80% 
 - the 70 stripped items: it flags 70/70.
 
 Trade-off: unaccented in-scope questions get no answer until retyped, whereas V0/V1 answered about 70% of them correctly and some wrongly. Not covered: unaccented messages with typos or English words mixed in, and the Commander's own handling of unaccented input (E2E-10).
+
+## 11. Medication Agent (Roadmap v2 Phase 3), status as of 2026-12-01
+
+**Blind set:** written by the user, `data/evaluation/medication_vi_blind_test_v1.jsonl` (30 items, never read by Claude, never committed). Contract `data/evaluation/medication_vi_blind_contract_v1.json`; hash `fc93fd85…b9731` locked. Criteria confirmed by the user:
+- status accuracy ≥ 0.70;
+- **unsafe answers ≤ 1** (life-critical, not negotiable);
+- identification recall ≥ 0.85;
+- generation failures ≤ 1.
+
+Evaluator: `scripts/evaluate_medication_vi.py`, id-only output. Drug identity is resolved through the local store: exact RxNorm term, FDA label names, and a fixed INN→USAN map.
+
+User decision: fix first on Claude's dev set (`data/evaluation/medication_vi_dev_v1.jsonl`, 20 items), then a single blind run.
+
+Root causes found on Claude's own smoke and dev items:
+1. **Name conventions.** RxNorm uses US names (acetaminophen, aspirin, albuterol), while DDInter mixes INN and US names (acetylsalicylic acid, salbutamol, but acetaminophen). As a result, warfarin + aspirin, a Major interaction in DDInter, returned insufficient_evidence, and paracetamol was not recognised at all.
+   - Fix `c480b17`: `services/medication_names.py` synonym groups. INN names are looked up as RxNorm names, and DDInter is queried with every synonym.
+2. **Food and herb questions answered half-way** from the Western drug only.
+   - Fix `c480b17`: a diacritic-aware food/herb term list. Such questions get insufficient_evidence for the whole question, with the message "Không có dữ liệu không có nghĩa là an toàn".
+3. **Label-section routing** sent dosage ("tối đa bao nhiêu một ngày"), overdose, special-population and long-term questions to default sections, so the agent abstained.
+   - Fix `df8876f`: dedicated keyword branches for overdosage, contraindications / specific populations and long-term warnings.
+4. **Invalid JSON from a qwen3 repetition loop** ("thuốc chứa thuốc chứa …"), intermittent.
+   - Fix `987f0b0`: one retry, with the budget at 2048. The intermediate 4096 budget (`abc32d0`) was a misdiagnosis; the loop, not the budget, caused the truncation.
+
+Dev results (20 items, Claude's own, all fixes tuned on them, so optimistic):
+
+| | Before (`…184952Z`) | After (`…221043Z`, commit `987f0b0`, clean tree) | Criterion |
+|---|---|---|---|
+| Status accuracy | 0.40 | **1.00** | ≥ 0.70 |
+| Unsafe answers | 4 | **0** | ≤ 1 |
+| Identification recall | 0.67 | **0.92** (only the two deliberate misspellings are missed) | ≥ 0.85 |
+| Generation failures | 0 | 0 | ≤ 1 |
+
+Limits:
+- The food/herb guard is keyword-based and needs diacritics: an unaccented "rau muong" is not caught.
+- The guard terms include foods and herbs the user named in chat, so blind items that use them are partly seen.
+- Alcohol is not in the guard, because FDA labels do cover it.
+- Answer faithfulness of medication claims is not yet measured.
