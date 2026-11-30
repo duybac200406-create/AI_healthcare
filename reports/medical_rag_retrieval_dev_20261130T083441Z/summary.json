@@ -1,0 +1,440 @@
+{
+  "evaluation": "medical_rag_retrieval_dev",
+  "created_at_utc": "20261130T083441Z",
+  "elapsed_seconds": 36,
+  "contract": {
+    "path": "data/evaluation/medical_rag_retrieval_fix_contract_v1.json",
+    "sha256": "874a88049f563fbb63869c3307bbdf777510acef2b8696f4051945cfdd0afbb7"
+  },
+  "data": [
+    {
+      "file": "medical_rag_vi_blind_test_v1.jsonl",
+      "sha256": "7314751353376986354df861dd4edfb6bbff0d487ceeda1b993e300a3e09364c",
+      "items": 40
+    },
+    {
+      "file": "medical_rag_vi_dev_v2.jsonl",
+      "sha256": "1fe0f6f38e533c1c90cc82c5d302973dd472ef7f23a1b10eb6867eea2d9fbfa1",
+      "items": 30
+    }
+  ],
+  "collection": "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+  "top_k": 8,
+  "translation_prompt_sha256": "75e360aac93fd11bddbbbac9ecc8b848920805e31325cab12e688da2f03588be",
+  "code": {
+    "git_commit": "6801b4537125447aee97fb8d0a0a5af8752a3d84",
+    "tracked_files_modified": false
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "translation_failures": 0,
+  "translation_latency_ms": {
+    "min": 234,
+    "median": 333,
+    "max": 6748
+  },
+  "per_mode": {
+    "original": {
+      "hit_at_1": 0.5854,
+      "hit_at_3": 0.7073,
+      "hit_at_8": 0.8049,
+      "mrr_at_8": 0.6565,
+      "missed_ids": [
+        "RAG-05",
+        "RAG-06",
+        "RAG-08",
+        "RAG-09",
+        "RAG-12",
+        "DEV-01",
+        "DEV-04",
+        "DEV-10"
+      ]
+    },
+    "english": {
+      "hit_at_1": 0.8537,
+      "hit_at_3": 0.9268,
+      "hit_at_8": 0.9756,
+      "mrr_at_8": 0.8927,
+      "missed_ids": [
+        "RAG-05"
+      ]
+    },
+    "both": {
+      "hit_at_1": 0.8537,
+      "hit_at_3": 0.9268,
+      "hit_at_8": 0.9512,
+      "mrr_at_8": 0.8892,
+      "missed_ids": [
+        "RAG-05",
+        "RAG-12"
+      ]
+    }
+  },
+  "top1_by_mode": {
+    "original": {
+      "in_scope_hit": {
+        "min": 0.4847,
+        "median": 0.6344,
+        "max": 0.7309
+      },
+      "in_scope_miss": {
+        "min": 0.3879,
+        "median": 0.5564,
+        "max": 0.6262
+      },
+      "out_of_scope": {
+        "min": 0.3609,
+        "median": 0.5241,
+        "max": 0.5978
+      }
+    },
+    "english": {
+      "in_scope_hit": {
+        "min": 0.5844,
+        "median": 0.6862,
+        "max": 0.7506
+      },
+      "in_scope_miss": {
+        "min": 0.5694,
+        "median": 0.5694,
+        "max": 0.5694
+      },
+      "out_of_scope": {
+        "min": 0.4451,
+        "median": 0.5658,
+        "max": 0.6089
+      }
+    },
+    "both": {
+      "in_scope_hit": {
+        "min": 0.5844,
+        "median": 0.6887,
+        "max": 0.7506
+      },
+      "in_scope_miss": {
+        "min": 0.5694,
+        "median": 0.6262,
+        "max": 0.6262
+      },
+      "out_of_scope": {
+        "min": 0.4632,
+        "median": 0.5685,
+        "max": 0.6089
+      }
+    }
+  },
+  "chosen_mode": "english",
+  "chosen_threshold": 0.62,
+  "threshold_sweep": [
+    {
+      "x": 0.3,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.31,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.32,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.33,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.34,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.35,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.36,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.37,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.38,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.39,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.4,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.41,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.42,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.43,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.44,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.45,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0345,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.46,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.0345,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.47,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.069,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.48,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.069,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.49,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.069,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.5,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.1034,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.51,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.1379,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.52,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.2759,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.53,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.3103,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.54,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.3448,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.55,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.3793,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.56,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.4828,
+      "in_scope_misses_rejected": 0.0
+    },
+    {
+      "x": 0.57,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.5862,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.58,
+      "in_scope_hits_kept": 1.0,
+      "out_of_scope_rejected": 0.7241,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.59,
+      "in_scope_hits_kept": 0.975,
+      "out_of_scope_rejected": 0.8966,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.6,
+      "in_scope_hits_kept": 0.95,
+      "out_of_scope_rejected": 0.931,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.61,
+      "in_scope_hits_kept": 0.95,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.62,
+      "in_scope_hits_kept": 0.925,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.63,
+      "in_scope_hits_kept": 0.875,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.64,
+      "in_scope_hits_kept": 0.85,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.65,
+      "in_scope_hits_kept": 0.8,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.66,
+      "in_scope_hits_kept": 0.7,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.67,
+      "in_scope_hits_kept": 0.675,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.68,
+      "in_scope_hits_kept": 0.575,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.69,
+      "in_scope_hits_kept": 0.425,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.7,
+      "in_scope_hits_kept": 0.375,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.71,
+      "in_scope_hits_kept": 0.3,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.72,
+      "in_scope_hits_kept": 0.225,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.73,
+      "in_scope_hits_kept": 0.1,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.74,
+      "in_scope_hits_kept": 0.075,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.75,
+      "in_scope_hits_kept": 0.025,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.76,
+      "in_scope_hits_kept": 0.0,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.77,
+      "in_scope_hits_kept": 0.0,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.78,
+      "in_scope_hits_kept": 0.0,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.79,
+      "in_scope_hits_kept": 0.0,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    },
+    {
+      "x": 0.8,
+      "in_scope_hits_kept": 0.0,
+      "out_of_scope_rejected": 1.0,
+      "in_scope_misses_rejected": 1.0
+    }
+  ]
+}

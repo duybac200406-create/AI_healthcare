@@ -608,3 +608,43 @@ Candidate fixes, none applied. They need a separate dev set, because this blind 
 - an English query translation added to the original query;
 - a top-1 score floor (the in-scope and out-of-scope distributions overlap, so a floor alone is not enough);
 - a generation rule that the evidence must concern the condition the user asked about.
+
+**Retrieval fix, steps 1–2 (user plan, contract `data/evaluation/medical_rag_retrieval_fix_contract_v1.json`, written before code and runs).**
+
+Code (commit `6801b45`):
+- `retrieval/query_translation.py`, a `TranslatingRetriever` with modes original, english and both. The translation is used for search only; the answer is still generated from the original question. A translation failure falls back to the original query.
+- Prompt `prompts/rag_query_translation_system.md`. Its examples are outside the corpus and the dev sets.
+- Runtime settings `rag_query_mode` and `rag_score_threshold`, passed to Qdrant as the chunk score threshold. When no chunk passes, the agent returns no_evidence without calling the generator.
+
+Dev data: the old R2 set (40 items, now seen) plus Claude's `data/evaluation/medical_rag_vi_dev_v2.jsonl` (30 items), 70 in total.
+
+Retrieval-only tuning (`reports/medical_rag_retrieval_dev_20261130T083441Z`, clean tree):
+
+| Mode | Hit@1 | Hit@3 | Hit@8 | MRR@8 | In-scope misses |
+|---|---|---|---|---|---|
+| original (old production) | 0.585 | 0.707 | 0.805 | 0.657 | 8 |
+| **english** (chosen by the rule) | **0.854** | **0.927** | **0.976** | **0.893** | 1 (RAG-05) |
+| both | 0.854 | 0.927 | 0.951 | 0.889 | 2 |
+
+Translation: 0 failures in 70, median latency 333 ms.
+
+The threshold rule (largest X keeping at least 90% of in-scope hits) gives **X = 0.62**. On dev, by the threshold alone:
+- 92.5% of hits kept;
+- 100% of out-of-scope items rejected (their top-1 maximum is 0.609, only about 0.01 below X);
+- the remaining miss rejected.
+
+The margin is small, so X will move with new data.
+
+RAG-05 root cause: qwen3:8b translates the **unaccented** GERD question into an unrelated condition ("acute severe proteinuria"); the accented version translates correctly. The threshold rejected it here, but a wrong translation with a high score could pass, so step 3 (evidence must concern the condition asked about) is still needed.
+
+End-to-end agent run on the 70 dev items with english and 0.62 (`reports/medical_rag_vi_smoke_20261130T084049Z`, not scored, optimistic because the settings were chosen on the same data):
+
+| | Before (R2 blind, 40) | After (dev, 70) |
+|---|---|---|
+| Out-of-scope correct abstention | 0.80 | **1.00 (29/29)** |
+| In-scope false abstention | 0.16 | 0.12 (5/41) |
+| In-scope Hit@8 after the threshold | 0.80 | 0.88 |
+| Generation failures | 0 | 0 |
+| Median latency | 7.6 s | 5.0 s (abstentions skip generation) |
+
+The defaults are now english and 0.62 (env `AI_HEALTHCARE_RAG_QUERY_MODE`, `AI_HEALTHCARE_RAG_SCORE_THRESHOLD`). Next: step 3 (RAG prompt rule), then a new blind set from the user.

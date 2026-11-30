@@ -61,8 +61,11 @@ class RuntimeConfig:
     red_flag_classifier_enabled: bool = True
     # Medical RAG retrieval (contract medical_rag_retrieval_fix_v1): query mode
     # original | english | both, and a minimum cosine score (None = off).
-    rag_query_mode: str = "original"
-    rag_score_threshold: float | None = None
+    # Chosen on dev by the pre-registered rules (reports/
+    # medical_rag_retrieval_dev_20261130T083441Z). The threshold is specific to
+    # this collection and bge-m3: re-tune after any re-index.
+    rag_query_mode: str = "english"
+    rag_score_threshold: float | None = 0.62
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
