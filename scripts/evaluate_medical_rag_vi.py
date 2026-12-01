@@ -167,7 +167,7 @@ def run_item(item: dict[str, Any], agent: Any, recorder: RecordingRetriever,
     try:
         output = agent.execute(task_factory(item["id"]), {"user_message": item["question"]})
         status = output.status
-        by_id = {e.evidence_id: e for e in output.retrieved_evidence}
+        by_id = {e.evidence_id: e for e in getattr(output, "retrieved_evidence", ())}
         answer = {"id": item["id"], "question": item["question"], "status": status,
                   "dropped_claims": getattr(output, "dropped_claims", 0),
                   "claims": [{"claim_id": f"{item['id']}#C{n}", "text": c.text,
@@ -175,7 +175,7 @@ def run_item(item: dict[str, Any], agent: Any, recorder: RecordingRetriever,
                                             "section_title": by_id[eid].section_title,
                                             "content": by_id[eid].excerpt}
                                            for eid in c.evidence_ids if eid in by_id]}
-                             for n, c in enumerate(output.claims, start=1)]}
+                             for n, c in enumerate(getattr(output, "claims", ()), start=1)]}
     except Exception as exc:  # scored as a generation failure
         status, error = None, type(exc).__name__
         answer = {"id": item["id"], "question": item["question"], "status": None, "claims": []}
