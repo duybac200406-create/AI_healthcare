@@ -570,3 +570,17 @@ def test_medication_clarification_keeps_the_rag_answer_of_a_mixed_plan():
     assert r.kind == "clarification" and r.questions == ("Bạn nhập lại tên thuốc nhé?",)
     assert r.medical_output is rag_output
     assert r.message == rag_output.answer_text
+
+
+def test_invalid_commander_json_is_retried_once():
+    rig = Rig()
+    outputs = iter(["not json", None])
+    original = rig.cmd.fn
+
+    def flaky(user):
+        value = next(outputs, None)
+        return value if value is not None else original(user)
+
+    rig.cmd.fn = flaky
+    r = rig.say("[info] general question")
+    assert r.kind == "answer" and len(rig.cmd.calls) == 2

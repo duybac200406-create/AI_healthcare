@@ -270,6 +270,17 @@ class ConversationService:
             result = result.model_copy(update={"red_flag_output": urgent_output})
         return result
 
+    def _plan_with_retry(self, text: str) -> CommanderPlan:
+        """One retry when qwen3:8b returns invalid JSON or a schema-invalid plan
+        (sampling noise). A policy rejection is a decision and is not retried."""
+        try:
+            return self._commander.plan(text)
+        except CommanderPolicyError:
+            raise
+        except CommanderError as exc:
+            logger.warning("commander retry after %s", type(exc).__name__)
+            return self._commander.plan(text)
+
     def _route(self, state: ConversationState, text: str) -> TurnResult:
         """Everything after the safety screens: social, guards, episodes, Commander."""
         social = classify_social(text)
@@ -361,7 +372,7 @@ class ConversationService:
         else:
             medication_fallback = False
             try:
-                proposed = self._commander.plan(effective)
+                proposed = self._plan_with_retry(effective)
             except CommanderPolicyError:
                 if self._can_dispatch_medication(effective):
                     medication_fallback = True
@@ -369,7 +380,8 @@ class ConversationService:
                     return self._terminal(
                         state, "unsupported", MSG_UNSUPPORTED, text, reset=True
                     )
-            except CommanderError:
+            except CommanderError as exc:
+                logger.warning("commander output rejected: %s", type(exc).__name__)
                 if self._can_dispatch_medication(effective):
                     medication_fallback = True
                 else:
@@ -588,6 +600,7 @@ class ConversationService:
             )
 
         # An agent failed, was skipped, or is not implemented.
+        logger.warning("no specialist output for plan %s", [t.agent for t in plan.tasks])
         return self._terminal(state, "error", MSG_ERROR, text, **common)
 
     # ------------------------------------------------------ state builders

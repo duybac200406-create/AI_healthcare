@@ -185,6 +185,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    logging.getLogger("ai_healthcare").setLevel(logging.INFO)  # reason codes only, never user text
     runtimes: list[Any] = []
 
     def build() -> Any:
