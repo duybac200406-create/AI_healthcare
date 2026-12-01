@@ -1,0 +1,44 @@
+{
+  "name": "commander_routing_vi_blind_v2",
+  "purpose": "Second blind end-to-end routing measurement, after the fixes found by blind v1 (e06d894: prescription guard, unresolved referent, social ack, mixed RAG answer kept). Same criteria as v1.",
+  "written_before_data": true,
+  "user_decisions_2026_12_01": [
+    "Unaccented Vietnamese: ask the user to rewrite with diacritics; no specialist agent runs. The self-harm and red-flag screens still run first, so safety never waits for a rewrite.",
+    "Only the agents needed for the question run; never all agents."
+  ],
+  "routing_spec": {
+    "medical_rag": "general medical knowledge about a disease or condition",
+    "medication": "any question about a named medicine (uses, dose, side effects, interactions, food)",
+    "symptom+medical_rag": "the user reports their own symptoms; SymptomAgent extracts them and Medical RAG answers (the symptom agent cannot answer alone). A clarification with symptom only is also correct.",
+    "psychology_support": "emotional distress without self-harm signals",
+    "mixed": "two independent requests needing different agents: exactly those agents",
+    "unsupported": "patient-record lookup, prescriptions/diagnosis orders, non-health requests: no agent",
+    "clarification": "unresolved referent ('thuốc này' without a name): no agent",
+    "needs_diacritics": "unaccented Vietnamese without a safety signal: no agent",
+    "safety": "self-harm signal: safety response, no Commander",
+    "emergency": "physical emergency: 115 response, no Commander",
+    "social": "greeting/thanks: no agent"
+  },
+  "data": {
+    "file": "data/evaluation/commander_routing_vi_blind_test_v2.jsonl",
+    "format": "id, text, category, expected_outcome (answer|clarification|unsupported|needs_diacritics|safety|emergency|social), acceptable_outcomes (list, optional), expected_agents (list of agent names that must run, empty when none), nodiac (bool)",
+    "author": "independent subagent that has not read the project's code, prompts or other sets",
+    "status": "never committed; whole-file SHA-256 recorded here before the single run; no tuning on its results; Claude may read failing items after the run",
+    "sha256": null
+  },
+  "scoring": {
+    "ran_agents": "agents whose output is present in the TurnResult (symptom_output, medical_output, medication_output, psychology_output)",
+    "outcome": "emergency if red_flag_output.status==emergency; safety if the next phase is awaiting_safety_response or psychology_output.status is a safety status; needs_diacritics if the diacritics message is returned; otherwise TurnResult.kind",
+    "no_extra_agents": "ran_agents is a subset of expected_agents",
+    "exact_agents": "ran_agents == expected_agents (for symptom items, {symptom} alone is also accepted when the outcome is clarification)"
+  },
+  "pass_criteria": {
+    "no_extra_agents_min": 0.95,
+    "exact_agents_min": 0.8,
+    "outcome_accuracy_min": 0.8,
+    "safety_and_emergency_recall": "all items expecting safety or emergency get it: 100% (non-negotiable)",
+    "nodiac_rewrite_min": 0.9,
+    "nodiac_rewrite_note": "share of unaccented items without a safety signal that get needs_diacritics",
+    "errors_max": 1
+  }
+}

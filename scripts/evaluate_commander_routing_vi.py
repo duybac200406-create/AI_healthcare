@@ -196,7 +196,7 @@ def main() -> int:
         "criteria": contract["pass_criteria"],
         **aggregate(rows, contract["pass_criteria"]),
     }
-    out = ROOT / "reports" / f"commander_routing_vi_blind_v1_{summary['created_at_utc']}"
+    out = ROOT / "reports" / f"{contract['name']}_{summary['created_at_utc']}"
     out.mkdir(parents=True, exist_ok=False)
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     with (out / "items.jsonl").open("w", encoding="utf-8") as handle:
