@@ -245,7 +245,12 @@ class MedicationAgent(BaseAgent):
             MedicationMention(rxcui=item.rxcui, term=item.term, term_type=item.tty)
             for item in matches
         )
-        interaction_requested = _is_interaction_question(message)
+        # Two or more identified medicines joined by "cùng / với / chung" is an
+        # interaction question even when the verb is split ("uống A cùng B").
+        interaction_requested = _is_interaction_question(message) or (
+            len({m.rxcui for m in mentions}) >= 2
+            and re.search(r"(?<!\w)(cùng|với|chung|cung|voi)(?!\w)", message.casefold()) is not None
+        )
 
         # Look-alike names together, or a "took the wrong drug" question: ask
         # which medicine it really is; never answer about a guessed one

@@ -387,3 +387,14 @@ def test_claim_naming_an_item_absent_from_its_source_is_not_grounded():
     assert _named_items_grounded(ok, evidence, items)
     assert not _named_items_grounded(bad_drug, evidence, items)
     assert not _named_items_grounded(bad_food, evidence, items)
+
+
+def test_two_medicines_joined_by_cung_is_an_interaction_question():
+    pair = {("acetaminophen", "warfarin"): ({"drug_a_id": "1", "drug_a": "Acetaminophen", "drug_b_id": "2",
+                                             "drug_b": "Warfarin", "level": "Moderate", "source_file": "x"},)}
+    store = FakeStore(mentions=(Match("161", "acetaminophen"), Match("11289", "warfarin")), interactions=pair)
+    provider = FakeProvider({"status": "answered", "claims": [], "reason": None})
+    output = MedicationAgent(provider=provider, data_store=store, system_prompt="test").execute(
+        task(), {"user_message": "Uống paracetamol cùng warfarin có sao không?"})
+    assert any(call[0] == "interaction" for call in store.calls)
+    assert output.status == "answered" and "Moderate" in output.claims[0].text
