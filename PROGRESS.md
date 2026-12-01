@@ -907,3 +907,25 @@ The model fills gaps with its own pharmacology knowledge, presented as label fac
 - Plavix and aspirin are called "anticoagulants" (they are antiplatelets).
 
 This is a safety issue, since users would believe the content comes from FDA labels. Next fix: the RAG quote-then-translate guard applied to medication claims.
+
+**RAG blind v4: set written by an independent agent (user decision 2026-12-01). PASS on retrieval and abstention; R3 0.77.**
+- Run 1 (`reports/medical_rag_vi_blind_v4_20261201T080727Z`) was invalid. Nine in-scope items failed with Ollama HTTP errors after 4–7 s, because a CUDA out-of-memory occurred while qwen3:8b was reloading, with GPU memory shared with other applications. These items never reached retrieval or generation.
+- Fix `eb58636`: the provider retries HTTP 5xx up to 3 times with backoff. This also protects real users.
+- Run 2 (`reports/medical_rag_vi_blind_v4_20261201T081240Z`, commit `eb58636`, clean tree) follows the blind v2 precedent and is recorded in the contract.
+
+| | Result (run 2) | Criterion |
+|---|---|---|
+| In-scope Hit@8 | **0.94 (15/16)**; the only miss is the unaccented item, refused by design | ≥ 0.80 ✅ |
+| Hit@1 / MRR@8 | 0.875 / 0.906 | reported |
+| Out-of-scope correct abstention | **1.00 (9/9)**, including near-miss traps | ≥ 0.80 ✅ |
+| In-scope false abstention | 0.125 (RAG4-15, RAG4-24 unaccented) | ≤ 0.20 ✅ |
+| Generation failures | 0 | ≤ 1 ✅ |
+| R3 claims fully supported (all 60 claims of the 14 answers, labelled by Claude) | **0.77 (46/60)**; partial 10, unsupported 4 | ≥ 0.90 ❌ |
+| R3 answers with any claim not fully supported | 9/14 | ≤ 0.10 ❌ |
+
+R3 error pattern:
+- 3 of the 4 unsupported claims are **added advice** ("see a doctor if symptoms persist or worsen") that the cited text does not contain.
+- The fourth is the **user's question echoed** as a claim.
+- Partial claims: a drug substituted (paracetamol for aspirin), "UACS" rendered as sore throat, "immediately" or "intensive" added, sleepiness turned into tiredness.
+
+Both unsupported patterns can be blocked deterministically. That is the next RAG change.
