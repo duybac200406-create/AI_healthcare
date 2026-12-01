@@ -235,3 +235,33 @@ def food_herb_terms(message: str) -> tuple[str, ...]:
     if not isinstance(message, str):
         return ()
     return tuple(dict.fromkeys(m.group(1) for m in _food_pattern().finditer(_nfc(message))))
+
+
+def alias_spelling_candidates(message: str, *, cutoff: float = 0.82) -> list[tuple[str, str, str, float]]:
+    """Misspelled international or non-US brand names ("paracetamon").
+
+    RxNorm fuzzy matching only knows US names, so "paracetamon" finds nothing.
+    Returns (token, alias, RxNorm name, similarity) for one-word aliases; the
+    caller must still ask the user to confirm (never auto-correct).
+    """
+    from difflib import SequenceMatcher
+
+    aliases: dict[str, str] = {}
+    for group in SYNONYM_GROUPS:
+        us = normalize_drug_name(group[0])
+        for other in group[1:]:
+            name = normalize_drug_name(other)
+            if " " not in name:
+                aliases[name] = us
+    for brand, ingredients in NON_US_BRANDS.items():
+        if " " not in brand:
+            aliases[brand] = ingredients[0]
+    known = set(aliases) | set(aliases.values())
+    found: list[tuple[str, str, str, float]] = []
+    for token in dict.fromkeys(normalize_drug_name(message).split()):
+        if len(token) < 6 or not token.isalpha() or token in known:
+            continue
+        best = max(((SequenceMatcher(None, token, a).ratio(), a) for a in aliases), default=(0.0, ""))
+        if best[0] >= cutoff:
+            found.append((token, best[1], aliases[best[1]], round(best[0], 3)))
+    return found

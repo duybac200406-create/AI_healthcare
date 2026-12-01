@@ -408,3 +408,20 @@ def test_spelling_variants_are_used_for_exact_lookup_but_never_for_suggestions()
     lookups = {kind: text for kind, text in store.calls}
     assert "furosemide" in lookups["mentions"]
     assert "vitamine" not in lookups["suggestions"] and "furosemide" not in lookups["suggestions"]
+
+
+def test_misspelled_inn_name_is_suggested_with_its_rxnorm_name():
+    from ai_healthcare.services.medication_data_store import RxNormMatch
+
+    match = RxNormMatch(rxcui="161", term="acetaminophen", tty="IN", normalized_term="acetaminophen")
+
+    class Store(FakeStore):
+        def find_mentions(self, message, *, max_mentions=6):
+            self.calls.append(("mentions", message))
+            return (match,) if message.strip() == "acetaminophen" else ()
+
+    agent = MedicationAgent(provider=FakeProvider({}), data_store=Store(), system_prompt="test")
+    exact, suggestions = agent.preview_mentions("paracetamon uống lúc đói được không")
+    assert exact == ()
+    assert suggestions[0].query_term == "paracetamon"
+    assert suggestions[0].match.term == "paracetamol (acetaminophen)"

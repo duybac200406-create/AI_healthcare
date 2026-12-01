@@ -77,3 +77,15 @@ def test_common_vitamin_names_map_to_rxnorm_ingredients():
     assert to_rxnorm_text("cyanocobalamin", spelling_variants=False) == "vitamin b12"
     assert "folic acid" in to_rxnorm_text("axit folic cho bà bầu")
     assert "diazepam" in to_rxnorm_text("Seduxen có gây nghiện không")
+
+
+def test_misspelled_international_names_get_alias_candidates():
+    from ai_healthcare.services.medication_names import alias_spelling_candidates
+
+    found = alias_spelling_candidates("paracetamon uống lúc đói được không")
+    assert [(c[0], c[1], c[2]) for c in found] == [("paracetamon", "paracetamol", "acetaminophen")]
+    assert alias_spelling_candidates("salbutamon xịt mấy lần")[0][2] == "albuterol"
+    assert alias_spelling_candidates("efferagan sủi")[0][2] == "acetaminophen"
+    # Exact names and ordinary words are not candidates.
+    assert alias_spelling_candidates("paracetamol uống lúc đói") == []
+    assert alias_spelling_candidates("thuốc này uống trước hay sau khi ăn") == []

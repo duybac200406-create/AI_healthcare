@@ -18,6 +18,7 @@ from ai_healthcare.services.medication_names import (
     look_alike_names,
     mentions_wrong_drug,
     to_rxnorm_text,
+    alias_spelling_candidates,
 )
 from ai_healthcare.agents.base import BaseAgent
 from ai_healthcare.agents.medical_rag import _quote_key, _unsupported_advice
@@ -218,7 +219,28 @@ class MedicationAgent(BaseAgent):
         # Spelling variants are for exact lookup only, never for suggestions.
         fuzzy = (suggest(to_rxnorm_text(message, spelling_variants=False), max_suggestions=3)
                  if callable(suggest) else ())
+        if not exact and not fuzzy:
+            fuzzy = self._alias_suggestions(message)
         return tuple(exact), tuple(fuzzy)
+
+    def _alias_suggestions(self, message: str) -> tuple[Any, ...]:
+        """Misspelled INN or non-US brand names, shown with the RxNorm name so a
+        confirmed "đúng" resolves through the dialogue text."""
+        from ai_healthcare.services.medication_data_store import RxNormMatch, RxNormSuggestion
+
+        suggestions = []
+        for token, alias, us_name, score in alias_spelling_candidates(message):
+            matches = self._store.find_mentions(us_name, max_mentions=1)
+            if not matches:
+                continue
+            m = matches[0]
+            label = alias if normalize_drug_name(alias) == normalize_drug_name(m.term) else f"{alias} ({m.term})"
+            suggestions.append(RxNormSuggestion(
+                query_term=token,
+                match=RxNormMatch(rxcui=m.rxcui, term=label, tty=m.tty, normalized_term=m.normalized_term),
+                similarity=score,
+            ))
+        return tuple(suggestions)
 
     def execute(self, task: AgentTask, context: dict[str, Any]) -> MedicationAgentOutput:
         if not isinstance(task, AgentTask):
