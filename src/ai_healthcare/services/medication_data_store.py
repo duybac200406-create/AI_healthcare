@@ -188,6 +188,21 @@ CREATE TABLE IF NOT EXISTS fda_other_records (
 """
 
 
+_SALT_WORDS = frozenset({
+    "hydrochloride", "hcl", "sodium", "potassium", "maleate", "sulfate", "besylate", "mesylate",
+    "citrate", "tartrate", "succinate", "fumarate", "acetate", "phosphate", "bromide", "hydrobromide",
+    "dihydrate", "monohydrate", "magnesium", "calcium", "disodium", "bitartrate", "hyclate",
+})
+
+
+def _strip_salt(name: str) -> str:
+    """'sertraline hydrochloride' -> 'sertraline' (DDInter stores ingredient bases)."""
+    words = name.split()
+    while len(words) > 1 and words[-1] in _SALT_WORDS:
+        words.pop()
+    return " ".join(words)
+
+
 def normalize_drug_name(value: str) -> str:
     """Normalize a drug name for conservative exact matching."""
     if not isinstance(value, str):
@@ -939,6 +954,9 @@ class MedicationDataStore:
                     part = normalize_drug_name(part)
                     if part:
                         found.append(part)
+                        base = _strip_salt(part)
+                        if base and base != part:
+                            found.append(base)
         return tuple(dict.fromkeys(found))
 
     def interaction_names(self, name: str) -> tuple[str, ...]:

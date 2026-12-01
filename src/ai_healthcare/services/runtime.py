@@ -70,6 +70,8 @@ class RuntimeConfig:
     # Each claim must carry verbatim evidence quotes, checked in code
     # (contract medical_rag_faithfulness_v1, R3 fix).
     rag_require_quotes: bool = True
+    # Same verbatim-quote guard for medication claims (2026-12-01).
+    medication_require_quotes: bool = True
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -95,6 +97,8 @@ class RuntimeConfig:
             not in {"off", "0", "false"},
             rag_query_mode=env("AI_HEALTHCARE_RAG_QUERY_MODE", cls.rag_query_mode),
             rag_require_quotes=env("AI_HEALTHCARE_RAG_REQUIRE_QUOTES", "on").lower()
+            not in {"off", "0", "false"},
+            medication_require_quotes=env("AI_HEALTHCARE_MEDICATION_REQUIRE_QUOTES", "on").lower()
             not in {"off", "0", "false"},
             # Unset -> the class default (0.62); "off" disables the threshold.
             rag_score_threshold=_optional_float(
@@ -194,6 +198,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         medication_agent = MedicationAgent(
             provider=rag_llm,
             data_store=medication_store,
+            require_quotes=config.medication_require_quotes,
         )
         psychology_agent = PsychologySupportAgent(
             provider=llm,

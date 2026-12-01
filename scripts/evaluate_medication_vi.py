@@ -276,7 +276,8 @@ def main() -> int:
     llm = OllamaProvider(base_url=config.ollama_url, model=config.chat_model,
                          num_predict=config.rag_num_predict, timeout=300.0)
     store = MedicationDataStore(database)
-    agent = MedicationAgent(provider=llm, data_store=store)  # same wiring as build_runtime
+    agent = MedicationAgent(provider=llm, data_store=store,  # same wiring as build_runtime
+                            require_quotes=config.medication_require_quotes)
     names = DrugNames(database, lambda text: store.find_mentions(text))
     task = AgentTask(task_id="task_1", agent="medication", objective="Answer the user's medication question.")
 

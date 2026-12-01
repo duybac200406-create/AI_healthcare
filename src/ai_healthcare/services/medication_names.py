@@ -89,7 +89,10 @@ LOOK_ALIKE_GROUPS: tuple[tuple[str, ...], ...] = (
     ("zocor", "zoloft"),
     ("carbamazepine", "oxcarbazepine"),
 )
-WRONG_DRUG_TERMS: tuple[str, ...] = ("nhầm thuốc", "uống nhầm", "dùng nhầm", "đọc nhầm", "lấy nhầm", "nhầm lẫn", "nhầm sang", "nhầm thành")
+# Also "unsure which drug" phrases (blind v2 MED-10: "đọc đơn không rõ chữ").
+WRONG_DRUG_TERMS: tuple[str, ...] = (
+    "không rõ chữ", "đọc không rõ", "không nhớ rõ tên", "không chắc tên", "không chắc là thuốc",
+    "không biết là thuốc", "không rõ tên thuốc","nhầm thuốc", "uống nhầm", "dùng nhầm", "đọc nhầm", "lấy nhầm", "nhầm lẫn", "nhầm sang", "nhầm thành")
 
 
 @lru_cache(maxsize=1)
@@ -129,7 +132,11 @@ def look_alike_names(message: str) -> tuple[str, ...]:
     """Names of one look-alike group that occur together in the message."""
     words = f" {normalize_drug_name(message)} "
     for group in LOOK_ALIKE_GROUPS:
-        present = tuple(name for name in group if f" {name} " in words)
+        # Vietnamese spellings often drop a final -e ("clonidin" = clonidine).
+        present = tuple(
+            name for name in group
+            if f" {name} " in words or (name.endswith("e") and f" {name[:-1]} " in words)
+        )
         if len(present) >= 2:
             return present
     return ()

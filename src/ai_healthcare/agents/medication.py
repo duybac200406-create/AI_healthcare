@@ -18,6 +18,7 @@ from ai_healthcare.services.medication_names import (
     to_rxnorm_text,
 )
 from ai_healthcare.agents.base import BaseAgent
+from ai_healthcare.agents.medical_rag import _quote_key, _unsupported_advice
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.medication import (
@@ -29,10 +30,10 @@ from ai_healthcare.schemas.medication import (
 )
 from ai_healthcare.services.medication_data_store import MedicationDataStore
 
-DEFAULT_MEDICATION_NUM_PREDICT = 2048
+DEFAULT_MEDICATION_NUM_PREDICT = 3072  # quotes add tokens (require_quotes)
 GENERATION_RETRIES = 1
 DEFAULT_MEDICATION_PROMPT_PATH = (
-    Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system.md"
+    Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system_v2.md"  # v2: quote first
 )
 
 
@@ -145,6 +146,7 @@ class MedicationAgent(BaseAgent):
         max_labels_per_medication: int = 2,
         max_adverse_effects_per_medication: int = 12,
         generation_config: GenerationConfig | None = None,
+        require_quotes: bool = False,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -176,7 +178,10 @@ class MedicationAgent(BaseAgent):
         )
         if not base_prompt.strip():
             raise ValueError("Medication Agent system prompt must not be empty.")
+        self._require_quotes = require_quotes
         self._schema = MedicationGeneration.model_json_schema()
+        if require_quotes:
+            self._schema = _require_medication_quotes(self._schema)
         self._system_prompt = (
             base_prompt.rstrip()
             + "\n\n## Required MedicationGeneration JSON Schema\n\n"
@@ -526,7 +531,27 @@ class MedicationAgent(BaseAgent):
                 abstention_reason="invalid_citations",
             )
 
-        claims = self._deduplicate_claims(generated.claims, evidence_by_id)
+        verified = generated.claims
+        if self._require_quotes:
+            # Keep only claims whose quotes occur verbatim in the evidence they
+            # cite, and drop "see a doctor" advice that no quote supports.
+            verified = tuple(
+                claim for claim in generated.claims
+                if _medication_quotes_verified(claim, evidence_by_id)
+                and not _unsupported_advice(claim)
+            )
+            if not verified:
+                return MedicationAgentOutput(
+                    status="insufficient_evidence",
+                    medication_mentions=mentions,
+                    retrieved_evidence=tuple(evidence),
+                    generation_model=self._provider.model,
+                    abstention_reason=(
+                        "Nguồn dữ liệu thuốc được truy xuất không chứa đoạn nào xác nhận được câu trả lời. "
+                        "Không có dữ liệu không có nghĩa là an toàn: hãy hỏi bác sĩ hoặc dược sĩ."
+                    ),
+                )
+        claims = self._deduplicate_claims(verified, evidence_by_id)
         if not claims:
             return MedicationAgentOutput(
                 status="generation_rejected",
@@ -648,3 +673,44 @@ class MedicationAgent(BaseAgent):
             if total_chars >= 8000:
                 break
         return result
+
+
+def _evidence_strings(value: Any) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [t for v in value.values() for t in _evidence_strings(v)]
+    if isinstance(value, (list, tuple)):
+        return [t for v in value for t in _evidence_strings(v)]
+    return [str(value)] if value is not None else []
+
+
+def _medication_quotes_verified(claim: Any, evidence_by_id: dict[str, Any], *, min_chars: int = 5) -> bool:
+    """Every quote occurs (letters and digits compared) in an evidence item the claim cites."""
+    quotes = [q for q in getattr(claim, "source_quotes", ()) if q and q.strip()]
+    if not quotes:
+        return False
+    sources = [
+        _quote_key(" ".join(_evidence_strings(evidence_by_id[eid].content)))
+        for eid in claim.evidence_ids if eid in evidence_by_id
+    ]
+    for quote in quotes:
+        key = _quote_key(quote)
+        if len(key) < min_chars or not any(key in src for src in sources):
+            return False
+    return True
+
+
+def _require_medication_quotes(schema: dict[str, Any]) -> dict[str, Any]:
+    import copy
+
+    schema = copy.deepcopy(schema)
+    claim = schema.get("$defs", {}).get("MedicationGeneratedClaim")
+    if claim is not None:
+        claim["properties"]["source_quotes"] = {
+            "type": "array", "minItems": 1, "maxItems": 6,
+            "items": {"type": "string", "minLength": 5},
+            "description": "Exact English text copied from the cited evidence that this claim translates.",
+        }
+        claim["required"] = list(dict.fromkeys([*claim.get("required", []), "source_quotes"]))
+    return schema

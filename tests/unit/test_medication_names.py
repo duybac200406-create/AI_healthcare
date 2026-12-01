@@ -43,3 +43,17 @@ def test_non_us_brand_gets_ingredient_for_lookup_and_canxi_is_calcium():
 def test_non_us_brand_ingredients_without_database():
     store = object.__new__(MedicationDataStore)  # the fixed map needs no connection
     assert store.ingredients_for_brand("Hapacol") == ("acetaminophen",)
+
+
+def test_look_alike_tolerates_vietnamese_spelling_without_final_e():
+    assert look_alike_names("thuốc tên clonidin hay clonazepam ấy") == ("clonidine", "clonazepam")
+
+
+def test_unsure_which_drug_phrase_counts_as_wrong_drug_risk():
+    assert mentions_wrong_drug("Tôi đọc đơn không rõ chữ, hình như là clonazepam")
+
+
+def test_salt_names_are_stripped_for_ddinter():
+    from ai_healthcare.services.medication_data_store import _strip_salt
+    assert _strip_salt("sertraline hydrochloride") == "sertraline"
+    assert _strip_salt("calcium") == "calcium"

@@ -356,3 +356,18 @@ def test_look_alike_names_get_clarification_without_calling_model():
         task(), {"user_message": "Bác sĩ kê Zyrtec mà tôi uống nhầm Xanax có sao không?"})
     assert output.status == "needs_clarification" and provider.calls == []
     assert "dễ nhầm" in output.clarification_question and "115" in output.clarification_question
+
+
+def test_medication_quotes_must_occur_in_cited_evidence():
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medication import _medication_quotes_verified
+
+    evidence = {"M1": SimpleNamespace(content={"sections": {"warnings": ["Severe liver damage may occur if adult takes more than 4,000 mg."]}}),
+                "M2": SimpleNamespace(content={"adverse_effect_term": "Nausea"})}
+    ok = SimpleNamespace(source_quotes=("severe liver damage may occur",), evidence_ids=("M1",))
+    invented = SimpleNamespace(source_quotes=("take 4 hours apart from calcium",), evidence_ids=("M1",))
+    term = SimpleNamespace(source_quotes=("Nausea",), evidence_ids=("M2",))
+    none = SimpleNamespace(source_quotes=(), evidence_ids=("M1",))
+    assert _medication_quotes_verified(ok, evidence) and _medication_quotes_verified(term, evidence)
+    assert not _medication_quotes_verified(invented, evidence) and not _medication_quotes_verified(none, evidence)

@@ -54,6 +54,10 @@ class MedicationGeneratedClaim(BaseModel):
     # so the assistant can speak naturally instead of emitting database bullets.
     text: str = Field(min_length=1, max_length=2400)
     evidence_ids: tuple[str, ...] = Field(min_length=1, max_length=10)
+    # Verbatim English text copied from the cited evidence; required in the
+    # generation schema when the agent runs with require_quotes (2026-12-01:
+    # dev faithfulness 0.33, the model filled gaps from its own knowledge).
+    source_quotes: tuple[str, ...] = Field(default=(), max_length=6)
 
     @model_validator(mode="after")
     def unique_ids(self) -> "MedicationGeneratedClaim":
