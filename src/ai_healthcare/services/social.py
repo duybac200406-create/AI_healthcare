@@ -66,6 +66,8 @@ def classify_social(text: str) -> SocialKind | None:
 
     for kind in ("greeting", "thanks", "farewell", "ack"):
         vocabulary = _VOCAB[kind] | _FILLERS
+        if kind != "ack":
+            vocabulary = vocabulary | _VOCAB["ack"]  # "ok cảm ơn bạn", "vâng, chào bạn"
         if all(token in vocabulary for token in tokens) and any(
             _contains(tokens, phrase) for phrase in _TRIGGERS[kind]
         ):

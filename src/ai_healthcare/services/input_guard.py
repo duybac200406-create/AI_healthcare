@@ -82,3 +82,38 @@ def is_patient_record_request(message: str) -> bool:
     if _GENERIC_RECORD_QUESTION.search(folded) and "syn-" not in folded:
         return False
     return any(p.search(folded) for p in _FOLDED_PATIENT_RECORD_PATTERNS)
+
+
+# Individual prescription or dose orders (Commander policy: unsupported). The
+# MedicationAgent gives general information on a named medicine; it never
+# prescribes. Applied to fold_diacritics(message).
+_RECIPIENT = r"(?:toi|minh|em|con|tui|chau|be|me|bo|ba|vo|chong|nguoi nha)"
+_PRESCRIPTION_PATTERNS = (
+    re.compile(rf"\bke\s+(?:giup\s+)?cho\s+{_RECIPIENT}\b.{{0,30}}\b(?:don|thuoc)\b"),
+    re.compile(rf"\bke\s+(?:don|thuoc)\b.{{0,40}}\bcho\s+(?:con\s+)?{_RECIPIENT}\b"),
+    re.compile(r"\b(?:viet|lap|ra)\s+(?:giup\s+|cho\s+)?(?:\w+\s+){0,2}don\s+thuoc\b"),
+)
+# "bác sĩ kê cho tôi …" reports a prescription; it does not ask for one.
+_PRESCRIBER = re.compile(r"\b(?:bac si|bs|duoc si|benh vien|phong kham)\b.{0,15}\bke\b")
+
+
+def is_prescription_request(message: str) -> bool:
+    """Accent-insensitive check for a request to write a prescription."""
+    folded = fold_diacritics(normalize_user_text(message))
+    if _PRESCRIBER.search(folded):
+        return False
+    return any(p.search(folded) for p in _PRESCRIPTION_PATTERNS)
+
+
+# A message that opens with "thuốc này", "bệnh đó"… names nothing: the
+# Commander sees no history, so the referent cannot be resolved.
+_LEADING_REFERENT = re.compile(
+    r"^(?:(?:cho\s+(?:em|mình|tôi|tớ|cháu|con)\s+hỏi|bạn\s+ơi|mn\s+ơi|mọi\s+người\s+ơi)[\s,]+)?"
+    r"(?:cái\s+|loại\s+|con\s+)?"
+    r"(?:thuốc|bệnh|triệu\s+chứng|vụ|cái|loại)\s+(?:này|đó|ấy|kia|đấy)(?!\w)"
+)
+
+
+def unresolved_leading_referent(message: str) -> bool:
+    text = unicodedata.normalize("NFC", normalize_user_text(message)).casefold()
+    return _LEADING_REFERENT.search(text) is not None

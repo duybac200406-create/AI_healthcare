@@ -16,3 +16,11 @@ def test_messages_with_any_other_word_are_not_social():
     assert classify_social("chào bạn tôi bị mệt") is None
     assert classify_social("") is None
     assert classify_social("một câu hỏi bình thường về sức khỏe nói chung") is None
+
+
+def test_thanks_with_an_acknowledgement_is_social():
+    from ai_healthcare.services.social import classify_social
+
+    assert classify_social("ok cảm ơn bạn nhiều nha") == "thanks"
+    assert classify_social("vâng, cảm ơn bạn") == "thanks"
+    assert classify_social("ok cảm ơn, mình bị đau đầu") is None

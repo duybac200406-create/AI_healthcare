@@ -216,6 +216,8 @@ def render_result(result: TurnResult) -> None:
     elif result.kind == "clarification":
         if result.psychology_output is not None:
             render_psychology_answer(result.psychology_output)
+        if result.medical_output is not None:
+            render_answer(result)  # mixed plan: the general part is already answered
         st.markdown("Để hiểu rõ hơn, bạn cho mình biết thêm:")
         for question in result.questions:
             st.markdown(f"- {strip_evidence_markers(question)}")

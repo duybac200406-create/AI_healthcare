@@ -542,3 +542,31 @@ def test_unaccented_reply_keeps_the_open_episode():
     assert second.state.phase == first.state.phase == "awaiting_symptom_details"
     assert second.state.clarification_rounds == first.state.clarification_rounds
     assert len(rig.sym.calls) == 1
+
+
+def test_prescription_request_is_unsupported_without_any_agent():
+    rig = Rig()
+    r = rig.say("Kê cho tôi một đơn thuốc trị viêm họng, ghi rõ liều")
+    assert r.kind == "unsupported"
+    assert rig.cmd.calls == [] and rig.sym.calls == [] and rig.rag.calls == []
+
+
+def test_unresolved_referent_asks_which_one_without_any_agent():
+    rig = Rig()
+    r = rig.say("Thuốc này uống trước hay sau ăn?")
+    assert r.kind == "clarification" and r.questions
+    assert r.state.phase == "awaiting_routing_clarification"
+    assert rig.cmd.calls == [] and rig.sym.calls == [] and rig.rag.calls == []
+
+
+def test_medication_clarification_keeps_the_rag_answer_of_a_mixed_plan():
+    from ai_healthcare.schemas.medication import MedicationAgentOutput
+
+    rig = Rig()
+    rag_output = rig.say("[info] general question").medical_output
+    med = MedicationAgentOutput(status="needs_clarification", generation_model="m",
+                                clarification_question="Bạn nhập lại tên thuốc nhé?")
+    r = rig.service._medication_answer(rig.state, "t", med, medical_output=rag_output)
+    assert r.kind == "clarification" and r.questions == ("Bạn nhập lại tên thuốc nhé?",)
+    assert r.medical_output is rag_output
+    assert r.message == rag_output.answer_text

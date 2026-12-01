@@ -55,6 +55,8 @@ from ai_healthcare.services.dialogue import render_dialogue
 from ai_healthcare.services.input_guard import (
     MAX_USER_MESSAGE_CHARS,
     is_patient_record_request,
+    is_prescription_request,
+    unresolved_leading_referent,
     normalize_user_text,
 )
 
@@ -76,6 +78,12 @@ MSG_NO_SYMPTOM = (
     "Bạn có thể mô tả lại triệu chứng hoặc đặt một câu hỏi y khoa chung."
 )
 MSG_ERROR = "Hệ thống gặp lỗi khi xử lý yêu cầu. Vui lòng thử lại."
+MSG_PRESCRIPTION = (
+    "Hệ thống không kê đơn hay chỉ định liều điều trị cho từng người. Bạn có thể "
+    "hỏi thông tin chung về một thuốc cụ thể (công dụng, tác dụng phụ, tương tác), "
+    "hoặc đi khám để bác sĩ kê đơn phù hợp."
+)
+MSG_REFERENT = "Bạn đang hỏi về thuốc hay bệnh nào? Bạn cho mình biết tên cụ thể nhé."
 # Unaccented Vietnamese (user decision 2026-12-01): qwen3:8b misreads it (wrong
 # disease, medicine or symptom), so no specialist runs; the safety screens
 # have already run on the message.
@@ -271,6 +279,9 @@ class ConversationService:
         if is_patient_record_request(text):
             return self._terminal(state, "unsupported", MSG_RECORD, text)
 
+        if is_prescription_request(text):
+            return self._terminal(state, "unsupported", MSG_PRESCRIPTION, text, reset=True)
+
         if is_unaccented_vietnamese(text):
             # Keep any open episode: the rewritten message resumes it.
             return self._terminal(state, "clarification", MSG_DIACRITICS, text)
@@ -335,6 +346,12 @@ class ConversationService:
                     )
         if dialogue is not None and len(dialogue) > MAX_USER_MESSAGE_CHARS:
             return self._terminal(state, "error", MSG_TOO_LONG, text, reset=True)
+
+        if not episode and unresolved_leading_referent(text):
+            return self._open_episode(
+                state, "awaiting_routing_clarification",
+                texts=(text,), questions=(MSG_REFERENT,), rounds=0, user_text=text,
+            )
 
         proposed: CommanderPlan | None = None
         if resumed_medication:
@@ -780,6 +797,9 @@ class ConversationService:
                 user_text=user_text,
                 medication_output=output,
                 prior_dialogue=state.episode_dialogue,
+                # A mixed plan: keep the general answer already produced.
+                medical_output=medical_output,
+                message=medical_output.answer_text if medical_output is not None else None,
                 **extra,
             )
 
