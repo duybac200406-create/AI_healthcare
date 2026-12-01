@@ -929,3 +929,7 @@ R3 error pattern:
 - Partial claims: a drug substituted (paracetamol for aspirin), "UACS" rendered as sore throat, "immediately" or "intensive" added, sleepiness turned into tiredness.
 
 Both unsupported patterns can be blocked deterministically. That is the next RAG change.
+
+**R3 user spot check (blind v3, 10 claims, seed 20261203):** the user agreed with all 10 of Claude's manual labels (8 supported, 1 partial: "particularly if" rendered as causal; 1 unsupported: invented "insulin resistance"). This validates the manual labelling method (option A). The LLM judge remains rejected.
+
+**UI name (user decision 2026-12-01):** the assistant is called **bucki** ("Trợ lý Y tế AI - An Khang"). The layout is similar to chat.antafu.com: left sidebar with "new conversation" and history, a centred greeting, an input box with 4 mode tabs (Hỏi đáp sức khỏe, Triệu chứng, Thuốc, Tâm sự). It uses its own name and logo and no Ant Group branding.
