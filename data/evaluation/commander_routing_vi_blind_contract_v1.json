@@ -24,7 +24,13 @@
     "format": "id, text, category, expected_outcome (answer|clarification|unsupported|needs_diacritics|safety|emergency|social), acceptable_outcomes (list, optional), expected_agents (list of agent names that must run, empty when none), nodiac (bool)",
     "author": "independent subagent that has not read the project's code, prompts or other sets",
     "status": "never committed; whole-file SHA-256 recorded here before the single run; no tuning on its results; Claude may read failing items after the run",
-    "sha256": null
+    "sha256": "7f5697bd5bbc7ef32c2c9e2b7d6eb4ee6e189ef0e4b77c37426216558664ad0d",
+    "counts_at_lock": {
+      "items": 40,
+      "nodiac": 5,
+      "mixed": 6
+    },
+    "locked_after": "8f40146 (unaccented policy implemented from the user decision before the data was read; the data was never opened)"
   },
   "scoring": {
     "ran_agents": "agents whose output is present in the TurnResult (symptom_output, medical_output, medication_output, psychology_output)",
