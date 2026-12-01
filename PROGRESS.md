@@ -1024,7 +1024,7 @@ One risk item was over-triaged: PSB-11, a negation with preparation, was labelle
 **Red-flag blind v2.**
 - Setup: 30 items; 13 emergency, 10 urgent, 7 none; 5 unaccented.
 - Contract: `data/evaluation/red_flag_blind_contract_v2.json`. Lock: `c88a250`.
-- Report: `reports/red_flag_blind_v2_20261201T155603Z`, commit `f918367`. **PASS.** This is the first blind measurement after prompt v2/v3 and the urgent cap; the earlier blind figure was 8/12.
+- Report: `reports/red_flag_blind_v2_20261201T155603Z`, commit `c88a250`, clean tree. **PASS.** This is the first blind measurement after prompt v2/v3 and the urgent cap; the earlier blind figure was 8/12.
 
 | | Result | Criterion |
 |---|---|---|
