@@ -1,18 +1,45 @@
-// bucki web UI. All text from the server is inserted with textContent
-// (never innerHTML), so user and model text cannot inject markup.
+// DUY BẮC web UI. All text from the server is inserted with textContent
+// (never innerHTML), so user and model text cannot inject markup. Only the
+// constant icon markup below is parsed as SVG.
 "use strict";
 
+const ASSISTANT = "DUY BẮC";
+
+const ICONS = {
+  health: '<path d="M6 3v5a4 4 0 0 0 8 0V3M6 3H5m1 0h1m7 0h-1m1 0h1M10 12v3a5 5 0 0 0 10 0v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  symptom: '<path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.6" fill="currentColor"/>',
+  medication: '<rect x="3.2" y="8.6" width="17.6" height="6.8" rx="3.4" transform="rotate(-45 12 12)" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.6l4.8 4.8" stroke="currentColor" stroke-width="1.8"/>',
+  talk: '<path d="M20 12a7 7 0 0 1-10.4 6.1L4 19.5l1.4-4.6A7 7 0 1 1 20 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 15.2s-3-1.7-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.6-3 3.6Z" fill="currentColor"/>',
+  trash: '<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  alert: '<path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+};
+
+function icon(name, size = 18) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", size); svg.setAttribute("height", size);
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = ICONS[name]; // constant markup only
+  return svg;
+}
+
 const TABS = [
-  { id: "health", label: "Hỏi đáp sức khỏe", icon: "🩺", placeholder: "Hỏi về một bệnh, cách phòng ngừa, xét nghiệm…",
+  { id: "health", label: "Hỏi đáp sức khỏe", desc: "Kiến thức về bệnh, phòng ngừa, xét nghiệm – có trích nguồn.",
+    placeholder: "Hỏi về một bệnh, cách phòng ngừa, xét nghiệm…",
     examples: ["Bệnh tăng huyết áp có nguy hiểm không?", "Thiếu máu do thiếu sắt có biểu hiện gì?", "Hen phế quản khác COPD như thế nào?"] },
-  { id: "symptom", label: "Triệu chứng", icon: "🤒", placeholder: "Mô tả triệu chứng: ở đâu, từ khi nào, mức độ…",
+  { id: "symptom", label: "Triệu chứng", desc: "Mô tả triệu chứng, nhận gợi ý mức độ và thông tin tham khảo.",
+    placeholder: "Mô tả triệu chứng: ở đâu, từ khi nào, mức độ…",
     examples: ["Tôi bị đau đầu âm ỉ từ sáng, hơi buồn nôn", "Con tôi sốt 38,5 độ từ tối qua", "Tôi ho khan kéo dài hai tuần nay"] },
-  { id: "medication", label: "Thuốc", icon: "💊", placeholder: "Hỏi về một thuốc: công dụng, liều, tác dụng phụ, tương tác…",
+  { id: "medication", label: "Thuốc", desc: "Công dụng, liều, tác dụng phụ, tương tác – theo nhãn thuốc FDA.",
+    placeholder: "Hỏi về một thuốc: công dụng, liều, tác dụng phụ, tương tác…",
     examples: ["Paracetamol uống tối đa bao nhiêu một ngày?", "Uống ibuprofen cùng aspirin được không?", "Metformin có tác dụng phụ gì?"] },
-  { id: "talk", label: "Tâm sự", icon: "💬", placeholder: "Chia sẻ điều bạn đang cảm thấy…",
+  { id: "talk", label: "Tâm sự", desc: "Một người bạn lắng nghe khi bạn căng thẳng, buồn hay cô đơn.",
+    placeholder: "Chia sẻ điều bạn đang cảm thấy…",
     examples: ["Dạo này mình áp lực công việc quá", "Mình thấy cô đơn khi sống xa nhà", "Làm sao để bớt lo âu trước kỳ thi?"] },
 ];
 const TAB_BY_ID = Object.fromEntries(TABS.map(t => [t.id, t]));
+const BLOCK_TITLES = { medical: ["Hỏi đáp sức khỏe", "health"], medication: ["Thuốc", "medication"], psychology: ["Tâm sự", "talk"] };
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -28,9 +55,7 @@ let busy = false;
 
 // ---------------------------------------------------------------- api
 async function api(path, options = {}) {
-  const response = await fetch(path, {
-    headers: { "Content-Type": "application/json" }, ...options,
-  });
+  const response = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
@@ -44,11 +69,12 @@ function renderTabs() {
     button.type = "button";
     button.setAttribute("role", "tab");
     button.setAttribute("aria-selected", String(tab.id === currentTab));
-    button.append(el("span", null, tab.icon), el("span", null, tab.label));
+    button.append(icon(tab.id, 16), el("span", null, tab.label));
     button.addEventListener("click", () => selectTab(tab.id));
     tabs.append(button);
   }
   $("input").placeholder = TAB_BY_ID[currentTab].placeholder;
+
   const examples = $("examples");
   examples.replaceChildren();
   for (const text of TAB_BY_ID[currentTab].examples) {
@@ -56,6 +82,17 @@ function renderTabs() {
     chip.type = "button";
     chip.addEventListener("click", () => { $("input").value = text; send(); });
     examples.append(chip);
+  }
+
+  const features = $("features");
+  features.replaceChildren();
+  for (const tab of TABS) {
+    const card = el("button", "feature" + (tab.id === currentTab ? " active" : ""));
+    card.type = "button";
+    const ico = el("div", "ico"); ico.append(icon(tab.id, 20));
+    card.append(ico, el("div", "ft", tab.label), el("div", "fd", tab.desc));
+    card.addEventListener("click", () => selectTab(tab.id));
+    features.append(card);
   }
 }
 
@@ -77,16 +114,23 @@ function paragraphs(container, text) {
   }
 }
 
-function sourcesList(sources, title) {
+function title(text, iconName) {
+  const node = el("div", "block-title");
+  if (iconName) node.append(icon(iconName, 15));
+  node.append(el("span", null, text));
+  return node;
+}
+
+function sourcesList(sources, label) {
   const details = el("details", "sources");
-  details.append(el("summary", null, `${title} (${sources.length})`));
+  details.append(el("summary", null, `${label} (${sources.length})`));
   for (const s of sources) {
     const row = el("div", "source");
-    row.append(document.createTextNode(`[${s.n}] ${s.title} · ${s.source}`));
+    row.append(el("span", "n", `[${s.n}]`), document.createTextNode(` ${s.title} · ${s.source}`));
     if (s.url && /^https?:\/\//.test(s.url)) {
-      const link = el("a", null, " mở nguồn");
+      const link = el("a", null, "Mở nguồn ↗");
       link.href = s.url; link.target = "_blank"; link.rel = "noopener noreferrer";
-      row.append(document.createTextNode(" —"), link);
+      row.append(document.createTextNode(" · "), link);
     }
     if (s.excerpt) row.append(el("blockquote", null, s.excerpt));
     details.append(row);
@@ -109,18 +153,17 @@ function renderBlock(block) {
   switch (block.type) {
     case "alert":
       box.classList.add(block.level === "emergency" ? "alert-emergency" : "alert-urgent");
-      box.append(el("div", "block-title", block.level === "emergency" ? "Cấp cứu – gọi 115" : "Nên đi khám trong hôm nay"));
+      box.append(title(block.level === "emergency" ? "Cấp cứu – gọi 115 ngay" : "Nên đi khám trong hôm nay", "alert"));
       paragraphs(box, block.text);
       break;
     case "psychology":
       box.classList.add(`level-${block.level}`);
-      box.append(el("div", "block-title", "Tâm sự"));
+      box.append(title(...BLOCK_TITLES.psychology));
       paragraphs(box, block.text);
       break;
     case "medication":
     case "medical": {
-      const label = block.type === "medical" ? "Hỏi đáp sức khỏe" : "Thuốc";
-      box.append(el("div", "block-title", label));
+      box.append(title(...BLOCK_TITLES[block.type]));
       if (block.claims.length) {
         box.append(claimsList(block.claims));
         if (block.sources.length) box.append(sourcesList(block.sources, block.type === "medical" ? "Nguồn tham khảo" : "Nguồn dữ liệu thuốc"));
@@ -133,7 +176,7 @@ function renderBlock(block) {
     }
     case "questions": {
       box.classList.add("questions");
-      if (block.intro) box.append(el("div", "block-title", block.intro));
+      if (block.intro) box.append(title(block.intro));
       const list = el("ul");
       for (const q of block.items) list.append(el("li", null, q));
       box.append(list);
@@ -146,6 +189,11 @@ function renderBlock(block) {
   return box;
 }
 
+function avatar() {
+  const img = el("img", "avatar"); img.src = "/static/logo.svg"; img.alt = "";
+  return img;
+}
+
 function appendUser(text) {
   const row = el("div", "msg user");
   row.append(el("div", "bubble", text));
@@ -154,32 +202,40 @@ function appendUser(text) {
 
 function appendAssistant(reply) {
   const row = el("div", "msg assistant");
-  const avatar = el("img", "avatar"); avatar.src = "/static/logo.svg"; avatar.alt = "";
   const body = el("div", "assistant-body");
+  body.append(el("div", "who", ASSISTANT));
   for (const block of reply.blocks || []) body.append(renderBlock(block));
   const meta = reply.meta || {};
   if (meta.agent_labels && meta.agent_labels.length) {
     const line = el("div", "meta");
-    for (const label of meta.agent_labels) line.append(el("span", "chip-agent", label));
-    if (meta.latency_ms) line.append(document.createTextNode(` ${(meta.latency_ms / 1000).toFixed(1)} giây`));
+    meta.agents.forEach((agent, i) => {
+      const chip = el("span", "chip-agent");
+      const key = { medical_rag: "health", symptom: "symptom", medication: "medication", psychology_support: "talk" }[agent];
+      if (key) chip.append(icon(key, 13));
+      chip.append(el("span", null, meta.agent_labels[i]));
+      line.append(chip);
+    });
+    if (meta.latency_ms) line.append(el("span", null, `${(meta.latency_ms / 1000).toFixed(1)} giây`));
     body.append(line);
   }
-  row.append(avatar, body);
+  row.append(avatar(), body);
   $("thread").append(row);
-  return row;
 }
 
 function appendTyping() {
   const row = el("div", "msg assistant");
-  const avatar = el("img", "avatar"); avatar.src = "/static/logo.svg"; avatar.alt = "";
-  const body = el("div", "typing");
+  const body = el("div", "assistant-body");
+  const bubble = el("div", "typing");
   const dots = el("span", "dots"); dots.append(el("span"), el("span"), el("span"));
-  const label = el("span", null, "bucki đang tra cứu…");
-  body.append(dots, label);
-  row.append(avatar, body);
+  const label = el("span", null, `${ASSISTANT} đang tra cứu…`);
+  bubble.append(dots, label);
+  body.append(el("div", "who", ASSISTANT), bubble);
+  row.append(avatar(), body);
   $("thread").append(row);
   const started = Date.now();
-  const timer = setInterval(() => { label.textContent = `bucki đang tra cứu… ${Math.round((Date.now() - started) / 1000)} giây`; }, 1000);
+  const timer = setInterval(() => {
+    label.textContent = `${ASSISTANT} đang tra cứu… ${Math.round((Date.now() - started) / 1000)} giây`;
+  }, 1000);
   return () => { clearInterval(timer); row.remove(); };
 }
 
@@ -194,18 +250,20 @@ async function refreshHistory() {
   for (const c of conversations) {
     const item = el("button", "history-item" + (c.id === currentId ? " active" : ""));
     item.type = "button";
-    item.append(el("span", null, (TAB_BY_ID[c.tab] || TABS[0]).icon), el("span", "t", c.title));
-    const del = el("span", "del", "✕"); del.title = "Xóa";
+    const ico = el("span", "ico"); ico.append(icon(TAB_BY_ID[c.tab] ? c.tab : "health", 15));
+    const del = el("span", "del"); del.title = "Xóa"; del.append(icon("trash", 15));
     del.addEventListener("click", async event => {
       event.stopPropagation();
       await api(`/api/conversations/${c.id}`, { method: "DELETE" });
       if (c.id === currentId) newChat(); else refreshHistory();
     });
-    item.append(del);
+    item.append(ico, el("span", "t", c.title), del);
     item.addEventListener("click", () => openConversation(c.id));
     nav.append(item);
   }
 }
+
+function closeSidebar() { $("sidebar").classList.remove("open"); }
 
 async function openConversation(id) {
   const data = await api(`/api/conversations/${id}`);
@@ -215,7 +273,7 @@ async function openConversation(id) {
   for (const m of data.messages) m.role === "user" ? appendUser(m.text) : appendAssistant(m);
   setMode(data.messages.length > 0);
   $("topTitle").textContent = data.title;
-  $("sidebar").classList.remove("open");
+  closeSidebar();
   scrollDown();
   refreshHistory();
 }
@@ -223,10 +281,11 @@ async function openConversation(id) {
 function newChat() {
   currentId = null;
   $("thread").replaceChildren();
-  $("topTitle").textContent = "bucki";
+  $("topTitle").textContent = ASSISTANT;
   setMode(false);
   renderTabs();
   refreshHistory();
+  closeSidebar();
   $("input").focus();
 }
 
@@ -253,7 +312,7 @@ async function send() {
     refreshHistory();
   } catch (error) {
     stopTyping();
-    appendAssistant({ blocks: [{ type: "text", level: "warning", text: "Không kết nối được máy chủ bucki. Vui lòng thử lại." }] });
+    appendAssistant({ blocks: [{ type: "text", level: "warning", text: `Không kết nối được máy chủ ${ASSISTANT}. Vui lòng thử lại.` }] });
   } finally {
     busy = false; $("send").disabled = false;
     scrollDown(); input.focus();
@@ -274,4 +333,5 @@ $("input").addEventListener("keydown", event => {
 $("input").addEventListener("input", autosize);
 $("newChat").addEventListener("click", newChat);
 $("menu").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+$("scrim").addEventListener("click", closeSidebar);
 newChat();

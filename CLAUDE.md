@@ -16,7 +16,7 @@ Safety-first Vietnamese healthcare assistant prototype (research project). Multi
 .\.venv\Scripts\python.exe -m pytest tests/unit/test_commander.py      # one file
 .\.venv\Scripts\python.exe -m pytest tests/unit/test_commander.py -k "name"  # one test
 python -m compileall -q src frontend scripts                           # syntax check (no linter configured)
-$env:PYTHONPATH = "src"; .\.venv\Scripts\python.exe -m ai_healthcare.web.server   # bucki web UI at http://127.0.0.1:8000
+$env:PYTHONPATH = "src"; .\.venv\Scripts\python.exe -m ai_healthcare.web.server   # DUY BẮC web UI at http://127.0.0.1:8000
 .\.venv\Scripts\python.exe -m streamlit run frontend\app.py            # older Streamlit chat UI (technical details panel)
 python scripts/smoke_conversation.py [--collection <name>]             # terminal multi-turn smoke test (/new, /quit)
 ```

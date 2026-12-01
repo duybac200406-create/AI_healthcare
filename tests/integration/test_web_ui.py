@@ -1,4 +1,4 @@
-"""bucki web UI: API and presenter, on the scripted ConversationService rig."""
+"""Web UI: API and presenter, on the scripted ConversationService rig."""
 
 import importlib.util
 from pathlib import Path
@@ -27,7 +27,7 @@ def _new(client, tab="health"):
 def test_index_and_static_assets_are_served():
     client, _ = make_client()
     page = client.get("/")
-    assert page.status_code == 200 and "bucki" in page.text
+    assert page.status_code == 200 and "DUY BẮC" in page.text
     for asset in ("app.js", "styles.css", "logo.svg"):
         assert client.get(f"/static/{asset}").status_code == 200
 

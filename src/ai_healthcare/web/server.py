@@ -1,4 +1,4 @@
-"""bucki web UI: a thin HTTP layer over ConversationService.
+"""DUY BẮC web UI (Trợ lý Y tế AI - 苏威威): a thin HTTP layer over ConversationService.
 
 All decisions stay in ConversationService (safety screens, Commander,
 agents); this module only stores conversation state per browser session and
@@ -92,7 +92,7 @@ def create_app(service_factory: Callable[[], Any]) -> Starlette:
     # One worker thread builds the runtime and runs every turn: the medication
     # store keeps a SQLite connection that only its creating thread may use,
     # and the local GPU serves one generation at a time anyway.
-    worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="bucki-turn")
+    worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="web-turn")
 
     def service() -> Any:
         if "service" not in holder:
@@ -180,7 +180,7 @@ def main() -> None:
 
     from ai_healthcare.services.runtime import RuntimeConfig, build_runtime
 
-    parser = argparse.ArgumentParser(description="bucki web UI")
+    parser = argparse.ArgumentParser(description="DUY BẮC web UI")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
@@ -195,7 +195,7 @@ def main() -> None:
 
     app = create_app(build)
     app.state.warm_up()  # build on the worker thread; fail fast if Ollama/Qdrant are missing
-    print(f"bucki: http://{args.host}:{args.port}", flush=True)
+    print(f"DUY BẮC: http://{args.host}:{args.port}", flush=True)
     try:
         uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     finally:

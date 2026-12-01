@@ -3,41 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>bucki · Trợ lý Y tế AI - An Khang</title>
+  <title>DUY BẮC · Trợ lý Y tế AI - 苏威威</title>
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
-<body>
+<body class="welcome-mode">
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <img src="/static/logo.svg" alt="" class="brand-logo">
-        <div>
-          <div class="brand-name">bucki</div>
-          <div class="brand-sub">Trợ lý Y tế AI - An Khang</div>
+        <div class="brand-text">
+          <div class="brand-name">DUY BẮC</div>
+          <div class="brand-sub">Trợ lý Y tế AI - 苏威威</div>
         </div>
       </div>
       <button class="new-chat" id="newChat" type="button">
-        <span aria-hidden="true">＋</span> Cuộc trò chuyện mới
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        Cuộc trò chuyện mới
       </button>
       <div class="history-label">Lịch sử trò chuyện</div>
       <nav class="history" id="history" aria-label="Lịch sử trò chuyện"></nav>
       <div class="sidebar-foot">
-        Thông tin chỉ mang tính tham khảo, không thay thế bác sĩ.<br>
-        Khẩn cấp: gọi <strong>115</strong>.
+        <div class="foot-row">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" fill="currentColor"/></svg>
+          <span>Khẩn cấp: gọi <strong>115</strong></span>
+        </div>
+        Thông tin chỉ mang tính tham khảo, không thay thế bác sĩ.
       </div>
     </aside>
+    <div class="scrim" id="scrim"></div>
 
     <main class="main">
       <header class="topbar">
-        <button class="menu" id="menu" type="button" aria-label="Mở lịch sử">☰</button>
-        <span class="topbar-title" id="topTitle">bucki</span>
+        <button class="menu" id="menu" type="button" aria-label="Mở lịch sử">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <span class="topbar-title" id="topTitle">DUY BẮC</span>
       </header>
 
       <section class="welcome" id="welcome">
         <img src="/static/logo.svg" alt="" class="welcome-logo">
-        <h1>Xin chào, mình là <span class="accent">bucki</span></h1>
-        <p class="welcome-sub">Trợ lý Y tế AI - An Khang · hỏi đáp sức khỏe, triệu chứng, thuốc và tâm sự</p>
+        <h1>Xin chào, mình là <span class="gradient-text">DUY BẮC</span></h1>
+        <p class="welcome-sub">Trợ lý Y tế AI - 苏威威 · luôn sẵn sàng lắng nghe và tra cứu thông tin sức khỏe cho bạn</p>
+        <div class="features" id="features"></div>
       </section>
 
       <section class="thread" id="thread" aria-live="polite"></section>
@@ -48,12 +56,12 @@
           <form id="form" class="input-row">
             <textarea id="input" rows="2" maxlength="8000" placeholder="Nhập câu hỏi…"></textarea>
             <button id="send" class="send" type="submit" aria-label="Gửi">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.5 20.5 4 13 21.5l-2.2-7.3L3 11.5Z" fill="currentColor"/></svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </form>
         </div>
         <div class="examples" id="examples"></div>
-        <p class="disclaimer">bucki có thể sai. Hãy hỏi ý kiến nhân viên y tế trước khi quyết định điều trị. Hệ thống dùng dữ liệu tổng hợp, không truy cập hồ sơ bệnh án.</p>
+        <p class="disclaimer">DUY BẮC có thể sai. Hãy hỏi ý kiến nhân viên y tế trước khi quyết định điều trị · Dữ liệu tổng hợp, không truy cập hồ sơ bệnh án.</p>
       </section>
     </main>
   </div>
