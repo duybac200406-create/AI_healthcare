@@ -863,7 +863,7 @@ Labels are kept locally because they are derived from the user's questions. This
 | R3: answers with any claim not fully supported | 9/10 (3/10 with an unsupported claim) | ≤ 0.10 ❌ |
 
 Reading:
-- **Both retrieval misses come from the design.** The three in-scope failures are exactly the three unaccented in-scope items, which the agent deliberately asks to retype (contract , announced in the v3 scoring notes). Every accented in-scope question was retrieved and answered, and every out-of-scope question was refused.
+- **Both retrieval misses come from the design.** The three in-scope failures are exactly the three unaccented in-scope items, which the agent deliberately asks to retype (contract `medical_rag_unaccented_v1`, announced in the v3 scoring notes). Every accented in-scope question was retrieved and answered, and every out-of-scope question was refused.
 - **R3 fails, as the user expected before the run.** The errors are translation-level:
   - prune juice became apricot juice;
   - qualifiers were dropped ("sometimes", "particularly if", "2–3 % of cases");
