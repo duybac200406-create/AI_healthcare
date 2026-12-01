@@ -993,3 +993,19 @@ def test_history_only_message_becomes_no_symptoms():
     out = agent.execute(make_task(), {"user_message": message})
     assert out.status == "no_symptoms" and out.symptoms == ()
     assert out.rejected_reasons == ("medical_history_context",)
+
+
+def test_unaccented_user_text_keeps_the_users_own_span():
+    # The model restored diacritics in its quote of an unaccented message.
+    agent, _ = make_agent(make_output(symptoms=[
+        make_symptom(name="tiêu chảy", reported_text="tiêu chảy"),
+        make_symptom(name="môi khô", reported_text="môi khô"),
+    ]))
+    output = agent.execute(make_task(), {"user_message": "be nha em bi tieu chay, moi kho"})
+    assert [m.reported_text for m in output.symptoms] == ["tieu chay", "moi kho"]
+
+
+def test_accented_user_word_is_never_replaced_by_another_accented_word():
+    agent, _ = make_agent(make_output(symptoms=[make_symptom(reported_text="tôi")]))
+    with pytest.raises(SymptomGenerationError, match="source span"):
+        agent.execute(make_task(), {"user_message": "Ăn tỏi xong bị đau bụng."})

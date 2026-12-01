@@ -35,6 +35,18 @@ def _fold(text: str) -> str:
     return "".join(ch for ch in text if unicodedata.category(ch) != "Mn").strip()
 
 
+def _fold_chars(text: str) -> str:
+    """Casefold and strip Vietnamese diacritics character by character, so the
+    result has the same length as the input and offsets map back."""
+    out = []
+    for ch in unicodedata.normalize("NFC", text).casefold():
+        base = "d" if ch == "đ" else "".join(
+            c for c in unicodedata.normalize("NFD", ch) if unicodedata.category(c) != "Mn"
+        )
+        out.append(base if len(base) == 1 else ch)
+    return "".join(out)
+
+
 DEFAULT_SYMPTOM_PROMPT_PATH = (
     Path(__file__).resolve().parents[3]
     / "prompts"
@@ -435,6 +447,32 @@ class SymptomAgent(BaseAgent):
         return count
 
     @classmethod
+    def _unaccented_source_span(cls, span: str, user_message: str) -> str | None:
+        """The user's own unaccented phrase when the model only added diacritics.
+
+        Users often type without diacritics ("tieu chay"), and the model then
+        quotes the phrase with diacritics restored ("tiêu chảy"). Accept it only
+        when the user's surface has no diacritics at all and occurs exactly once
+        as complete words, so an accented user word is never replaced by a
+        different accented word ("tỏi" vs "tôi").
+        """
+        folded_span = _fold_chars(span)
+        folded_message = _fold_chars(user_message)
+        if not folded_span.strip() or len(folded_message) != len(user_message):
+            return None
+        surfaces = []
+        start = folded_message.find(folded_span)
+        while start >= 0:
+            surface = user_message[start:start + len(span)]
+            if (
+                _fold_chars(surface) == surface.casefold()
+                and cls._count_exact_source_occurrences(surface, user_message) > 0
+            ):
+                surfaces.append(surface)
+            start = folded_message.find(folded_span, start + 1)
+        return surfaces[0] if len(set(surfaces)) == 1 and len(surfaces) == 1 else None
+
+    @classmethod
     def _align_reported_text_spans(
         cls,
         extraction: SymptomExtractionOutput,
@@ -472,6 +510,13 @@ class SymptomAgent(BaseAgent):
             matches = list(pattern.finditer(user_message))
 
             if not matches:
+                unaccented_surface = cls._unaccented_source_span(span, user_message)
+                if unaccented_surface is not None:
+                    aligned_mentions.append(
+                        symptom.model_copy(update={"reported_text": unaccented_surface})
+                    )
+                    case_aligned_count += 1
+                    continue
                 rejections.append((
                     "no_source_match",
                     "Model output contains a source span in "
