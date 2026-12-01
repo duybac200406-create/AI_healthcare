@@ -454,3 +454,10 @@ def test_require_quotes_makes_source_quotes_required_in_generation_schema():
     strict = _require_quotes_in_schema(base)
     assert "source_quotes" in strict["$defs"]["GeneratedClaim"]["required"]
     assert "source_quotes" not in base["$defs"]["GeneratedClaim"].get("required", [])
+
+
+def test_han_characters_are_detected():
+    from ai_healthcare.agents.medical_rag import _has_han
+
+    assert _has_han("da 苍白 hoặc vàng")
+    assert not _has_han("da nhợt nhạt hoặc vàng; Đau đầu")

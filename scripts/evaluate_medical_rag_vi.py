@@ -167,8 +167,18 @@ def run_item(item: dict[str, Any], agent: Any, recorder: RecordingRetriever,
     try:
         output = agent.execute(task_factory(item["id"]), {"user_message": item["question"]})
         status = output.status
+        by_id = {e.evidence_id: e for e in output.retrieved_evidence}
+        answer = {"id": item["id"], "question": item["question"], "status": status,
+                  "dropped_claims": getattr(output, "dropped_claims", 0),
+                  "claims": [{"claim_id": f"{item['id']}#C{n}", "text": c.text,
+                              "evidence": [{"evidence_id": eid, "title": by_id[eid].title,
+                                            "section_title": by_id[eid].section_title,
+                                            "content": by_id[eid].excerpt}
+                                           for eid in c.evidence_ids if eid in by_id]}
+                             for n, c in enumerate(output.claims, start=1)]}
     except Exception as exc:  # scored as a generation failure
         status, error = None, type(exc).__name__
+        answer = {"id": item["id"], "question": item["question"], "status": None, "claims": []}
     retrieved = recorder.last
     doc_ids = [r.document_id for r in retrieved]
     return {
@@ -178,6 +188,7 @@ def run_item(item: dict[str, Any], agent: Any, recorder: RecordingRetriever,
         "top1_score": round(retrieved[0].score, 4) if retrieved else None,
         "status": status, "error": error, "outcome": outcome(status),
         "latency_ms": int((time.perf_counter() - started) * 1000),
+        "_answer": answer,
     }
 
 
@@ -196,6 +207,8 @@ def main() -> int:
     parser.add_argument("--allow-held-out-test", action="store_true")
     parser.add_argument("--smoke", action="store_true", help="plumbing run on a non-blind file; not scored")
     parser.add_argument("--no-text", action="store_true", help="accepted; text is never printed or saved")
+    parser.add_argument("--answers-out", type=Path, default=None,
+                        help="local file OUTSIDE the repository for question/claim text (R3 labelling)")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -269,6 +282,16 @@ def main() -> int:
             if callable(close):
                 close()
 
+    answers = [row.pop("_answer") for row in rows]
+    if args.answers_out is not None:
+        if args.answers_out.resolve().is_relative_to(ROOT):
+            print("refusing to write answer text inside the repository")
+        else:
+            with args.answers_out.open("w", encoding="utf-8") as handle:
+                for answer in answers:
+                    handle.write(json.dumps(answer, ensure_ascii=False) + "
+")
+            print(f"answers: {args.answers_out}")
     metrics = aggregate(rows)
     created = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     summary: dict[str, Any] = {

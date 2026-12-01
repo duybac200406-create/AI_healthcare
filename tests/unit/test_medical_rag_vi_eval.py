@@ -104,6 +104,8 @@ def test_run_item_records_the_agents_own_retrieval_and_no_text():
     out = ev.run_item(item, Agent(), recorder, lambda i: None)
     assert out["rank"] == 2 and out["top1_score"] == 0.61 and out["outcome"] == "answered"
     assert out["retrieved_doc_ids"] == ["doc_b", "doc_a"]
+    answer = out.pop("_answer")  # text for local R3 labelling only, popped before reports
+    assert answer["question"] == "Câu hỏi bí mật"
     assert "Câu hỏi bí mật" not in json.dumps(out, ensure_ascii=False)
 
 

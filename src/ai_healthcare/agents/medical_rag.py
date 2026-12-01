@@ -317,12 +317,23 @@ class MedicalRAGAgent(BaseAgent):
                 generation_model=self._provider.model,
             )
 
-        kept = generation.claims
+        # A claim containing Han (Chinese) characters is a language failure of
+        # the generator and is never shown (user decision 2026-12-01).
+        kept = tuple(claim for claim in generation.claims if not _has_han(claim.text))
+        if not kept:
+            return MedicalRAGOutput(
+                status="insufficient_evidence",
+                retrieved_evidence=evidence,
+                abstention_reason="insufficient_evidence",
+                generation_model=self._provider.model,
+                dropped_claims=len(generation.claims),
+            )
+        used_ids = {eid for claim in kept for eid in claim.evidence_ids}
         if self._require_quotes:
             # Keep only claims whose quotes really occur in the evidence they
             # cite; a fabricated or misattributed quote drops the claim.
             kept = tuple(
-                claim for claim in generation.claims
+                claim for claim in kept
                 if claim_quotes_verified(claim, evidence_by_id)
             )
             if not kept:
@@ -349,6 +360,14 @@ class MedicalRAGAgent(BaseAgent):
             generation_model=self._provider.model,
             dropped_claims=len(generation.claims) - len(kept),
         )
+
+
+def _has_han(text: str) -> bool:
+    """True if the text contains CJK ideographs (Chinese characters)."""
+    return any(
+        "一" <= ch <= "鿿" or "㐀" <= ch <= "䶿" or "豈" <= ch <= "﫿"
+        for ch in text
+    )
 
 
 def _quote_key(text: str) -> str:
