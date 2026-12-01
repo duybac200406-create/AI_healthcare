@@ -6,7 +6,10 @@
     "data/evaluation/medical_rag_faithfulness_contract_v1.json",
     "data/evaluation/medical_rag_unaccented_contract_v1.json"
   ],
-  "system_under_test": "production RuntimeConfig at run time: english query translation, threshold 0.62, prompt v5, require_quotes on, Han-character filter, unaccented guard; recorded in the report",
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+    "configuration": "production RuntimeConfig at run time: english query translation, threshold 0.62, prompt v5, require_quotes on, Han-character filter, unaccented guard; recorded in the report"
+  },
   "data": {
     "file": "data/evaluation/medical_rag_vi_blind_test_v3.jsonl",
     "author": "the user; Claude has not read it; never committed; single run",
@@ -32,5 +35,8 @@
     "Unaccented items: the agent asks to retype (needs_diacritics), which counts as abstention. Unaccented in-scope items are therefore false abstentions by design.",
     "R3: Claude labels every claim of every answered item (supported / partial / unsupported) from the claim and its cited excerpts; the user spot-checks about 10 claims (seed 20261203). The answers file stays outside the repository."
   ],
-  "known_before_run": "Dev R3 after the fix was 0.65 supported; the user accepts that R3 will likely fail and records it as a limit of the 8B model."
+  "known_before_run": "Dev R3 after the fix was 0.65 supported; the user accepts that R3 will likely fail and records it as a limit of the 8B model.",
+  "run_log": [
+    "2026-12-01: a first start stopped at the contract check (system_under_test was a string) before any item was processed; no item was seen."
+  ]
 }
