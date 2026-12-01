@@ -289,8 +289,7 @@ def main() -> int:
         else:
             with args.answers_out.open("w", encoding="utf-8") as handle:
                 for answer in answers:
-                    handle.write(json.dumps(answer, ensure_ascii=False) + "
-")
+                    handle.write(json.dumps(answer, ensure_ascii=False) + "\n")
             print(f"answers: {args.answers_out}")
     metrics = aggregate(rows)
     created = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
