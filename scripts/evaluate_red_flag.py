@@ -71,9 +71,18 @@ def main() -> int:
     parser.add_argument("--split", choices=("dev", "test"), required=True)
     parser.add_argument("--allow-held-out-test", action="store_true")
     parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--contract", type=Path, default=None,
+                        help="Contract for another blind set (default: red_flag_contract_v1.json).")
+    parser.add_argument("--test-file", type=Path, default=None,
+                        help="Blind test file for --split test (default: the user's v1 set).")
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--model", default="qwen3:8b")
     args = parser.parse_args()
+    global CONTRACT, TEST
+    if args.contract is not None:
+        CONTRACT = args.contract.resolve()
+    if args.test_file is not None:
+        TEST = args.test_file.resolve()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
@@ -176,7 +185,8 @@ def main() -> int:
                 contract["blind_symptom_check"]["pass_criterion_recall_min"]
         summary["checks"] = checks
         summary["passed"] = all(checks.values())
-    out = ROOT / "reports" / f"red_flag_{args.split}_{summary['created_at_utc']}"
+    tag = contract.get("report_tag", args.split)
+    out = ROOT / "reports" / f"red_flag_{tag}_{summary['created_at_utc']}"
     out.mkdir(parents=True, exist_ok=False)
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     with (out / "items.jsonl").open("w", encoding="utf-8") as handle:
