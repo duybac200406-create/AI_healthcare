@@ -511,3 +511,34 @@ def test_urgent_signs_add_advice_and_keep_the_normal_answer():
     assert r.red_flag_output is not None and r.red_flag_output.status == "urgent"
     assert r.kind == "clarification"  # the normal pipeline still ran
     assert rig.sym.calls
+
+
+# Unaccented Vietnamese (user decision 2026-12-01): ask for a rewrite with
+# diacritics and run no specialist agent; safety screens still run first.
+def test_unaccented_message_asks_for_diacritics_and_runs_no_agent():
+    from ai_healthcare.services.conversation_service import MSG_DIACRITICS
+
+    rig = Rig(red_flag=True)
+    r = rig.say("toi bi dau bung tu toi qua, co sao khong")
+    assert r.kind == "clarification" and r.message == MSG_DIACRITICS
+    assert rig.cmd.calls == [] and rig.sym.calls == [] and rig.rag.calls == []
+    assert r.state.phase == "idle"
+
+
+def test_unaccented_emergency_still_gets_115_first():
+    rig = Rig(red_flag=True)
+    r = rig.say("me toi vua ngat xiu trong bep")
+    assert r.red_flag_output is not None and "115" in r.message
+    assert rig.cmd.calls == []
+
+
+def test_unaccented_reply_keeps_the_open_episode():
+    from ai_healthcare.services.conversation_service import MSG_DIACRITICS
+
+    rig = Rig()
+    first = rig.say("I have symptom-X.")
+    second = rig.say("tu hom qua, dau nhieu lam")
+    assert second.message == MSG_DIACRITICS
+    assert second.state.phase == first.state.phase == "awaiting_symptom_details"
+    assert second.state.clarification_rounds == first.state.clarification_rounds
+    assert len(rig.sym.calls) == 1

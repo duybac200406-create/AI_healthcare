@@ -35,6 +35,7 @@ from ai_healthcare.orchestration.agent_registry import AgentRegistry
 from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.orchestration.response_assembler import ResponseAssembler
 from ai_healthcare.orchestration.language_guard import LanguageGuardedAgent
+from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
 from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
 from ai_healthcare.schemas.agent import AgentTask, CommanderPlan
 from ai_healthcare.schemas.conversation import (
@@ -75,6 +76,15 @@ MSG_NO_SYMPTOM = (
     "Bạn có thể mô tả lại triệu chứng hoặc đặt một câu hỏi y khoa chung."
 )
 MSG_ERROR = "Hệ thống gặp lỗi khi xử lý yêu cầu. Vui lòng thử lại."
+# Unaccented Vietnamese (user decision 2026-12-01): qwen3:8b misreads it (wrong
+# disease, medicine or symptom), so no specialist runs; the safety screens
+# have already run on the message.
+MSG_DIACRITICS = (
+    "Tin nhắn của bạn đang viết không dấu, nên hệ thống dễ hiểu nhầm ý "
+    "(ví dụ nhầm tên bệnh, tên thuốc hoặc triệu chứng). Bạn vui lòng gõ lại "
+    "bằng tiếng Việt có dấu để mình trả lời chính xác nhé. Nếu đang có dấu hiệu "
+    "nguy hiểm, hãy gọi 115 ngay."
+)
 MSG_LANGUAGE = (
     "Tài liệu nguồn bằng tiếng Anh; một phần câu trả lời có thể hiển thị "
     "bằng tiếng Anh."
@@ -260,6 +270,10 @@ class ConversationService:
 
         if is_patient_record_request(text):
             return self._terminal(state, "unsupported", MSG_RECORD, text)
+
+        if is_unaccented_vietnamese(text):
+            # Keep any open episode: the rewritten message resumes it.
+            return self._terminal(state, "clarification", MSG_DIACRITICS, text)
 
         episode = state.episode_user_texts
         resumed_symptom = state.phase == "awaiting_symptom_details"

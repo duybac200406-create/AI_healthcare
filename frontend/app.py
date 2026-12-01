@@ -211,7 +211,9 @@ def render_result(result: TurnResult) -> None:
             render_details(result)
             return
         st.warning(result.red_flag_output.answer_text)  # urgent: answer follows
-    if result.kind == "clarification":
+    if result.kind == "clarification" and not result.questions and result.message:
+        st.info(result.message)  # e.g. a request to rewrite with diacritics
+    elif result.kind == "clarification":
         if result.psychology_output is not None:
             render_psychology_answer(result.psychology_output)
         st.markdown("Để hiểu rõ hơn, bạn cho mình biết thêm:")
