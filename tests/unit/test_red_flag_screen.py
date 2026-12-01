@@ -188,3 +188,27 @@ def test_cap_does_not_apply_to_other_urgent_categories():
     output, _ = RedFlagScreen(classifier=RedFlagClassifier(provider=provider)).screen(
         "Bé nhà em 2 tuổi sốt 39.5 độ từ chiều.")
     assert output.status == "emergency"
+
+
+# BTS/SIGN acute severe asthma signs (added after red-flag blind v2; own wording).
+SEVERE_ASTHMA = [
+    "con tôi nói không thành câu, thở rít",
+    "mẹ tôi nói được mấy từ là phải ngừng",
+    "bố xịt thuốc hen hai lần rồi vẫn không đỡ, khó thở lắm",
+    "môi bé có vẻ tím",
+    "moi be hoi tim",
+]
+
+
+@pytest.mark.parametrize("message", SEVERE_ASTHMA)
+def test_severe_asthma_signs_are_emergencies(message):
+    result = lexical_assessment(message)
+    assert result.emergency and result.categories == ("breathing",), message
+
+
+@pytest.mark.parametrize("message", [
+    "xịt thuốc xong thì đỡ rồi", "mặt bị bầm tím do ngã xe", "môi không tím",
+    "đi vài bước là phải dừng lại nghỉ",
+])
+def test_severe_asthma_patterns_stay_quiet(message):
+    assert not lexical_assessment(message).emergency, message

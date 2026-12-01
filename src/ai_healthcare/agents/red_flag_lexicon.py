@@ -42,10 +42,20 @@ SIGN_PATTERNS: tuple[tuple[str, str], ...] = (
     # ------------------------------------------------------------ breathing
     ("tím tái", "cyanosis"),
     ("{môi|mặt} {bị|} {tím|tím tái|thâm tím}", "cyanosis"),
+    # Degree words between lips and colour ("môi hơi tím", "môi có vẻ tím tím").
+    ("môi * {tím|tím tái|thâm tím}", "cyanosis"),
+    ("tím môi", "cyanosis"),
+    # BTS/SIGN life-threatening or acute severe asthma: cannot complete
+    # sentences in one breath; reliever not working.
+    ("{nói|nói chuyện} {không|ko|chẳng} {hết|thành|trọn|nổi} câu", "cannot_finish_sentence"),
+    ("{vài|mấy} {chữ|từ|tiếng} {là|thì|đã|} {phải|lại} {dừng|ngừng}", "cannot_finish_sentence"),
+    ("{xịt|hít} * {không|ko|chẳng|vẫn không} {đỡ|giảm|ăn thua|cắt được}", "reliever_failed"),
+    ("{xịt|hít|bình xịt|ống hít|thuốc hen|thuốc cắt cơn}", "inhaler"),
+    ("{vẫn|mà|nhưng|chẳng} {không|ko|chẳng|chưa} {đỡ|giảm|ăn thua}", "not_relieved"),
     ("rút lõm {lồng ngực|ngực}", "chest_indrawing"),
     ("thở rút lõm", "chest_indrawing"),
     ("{ngừng thở|không thở được|không thở nổi|thở không nổi|thở không được}", "cannot_breathe"),
-    ("{khó thở|hụt hơi|thở gấp|thở dốc|thở rít|ngộp thở|không thở ra hơi}", "dyspnea"),
+    ("{khó thở|hụt hơi|thở gấp|thở dốc|thở rít|ngộp thở|không thở ra hơi|thở không ra hơi}", "dyspnea"),
     # --------------------------------------------------------------- chest
     (f"{{đau|tức|thắt|nặng|nhói|bóp nghẹt|đè nặng}} {_CHEST}", "chest"),
     ("đau thắt ngực", "chest"),
@@ -195,6 +205,7 @@ STRONG_SIGNS: dict[str, str] = {
     "cyanosis": "breathing",
     "chest_indrawing": "breathing",
     "cannot_breathe": "breathing",
+    "cannot_finish_sentence": "breathing",
     "bleeding": "bleeding",
     "poisoning": "poisoning",
     "cannot_feed": "child_danger",
@@ -209,6 +220,9 @@ COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("cardiac", ("chest",), ("dyspnea", "sweat", "radiating", "unconscious", "vomit", "projectile_vomit")),
     ("stroke", ("speech",), ("sudden", "stroke")),
     ("anaphylaxis", ("airway_swelling",), ("dyspnea", "throat")),
+    # BTS/SIGN: breathlessness that the reliever inhaler does not relieve.
+    ("breathing", ("reliever_failed",), ("dyspnea", "cannot_breathe", "chest")),
+    ("breathing", ("inhaler", "not_relieved"), ("dyspnea", "cannot_breathe", "chest")),
     ("head_injury", ("head_trauma",), ("vomit", "projectile_vomit", "amnesia_confusion", "severe_headache", "unconscious", "seizure", "lethargic")),
     # NICE NG232: a fall from a height is a dangerous mechanism; with any
     # symptom it needs emergency assessment.
