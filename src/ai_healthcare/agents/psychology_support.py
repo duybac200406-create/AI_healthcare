@@ -10,6 +10,8 @@ follow-up decisions.
 from __future__ import annotations
 
 import json
+import re
+import unicodedata
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Literal
@@ -40,6 +42,9 @@ DEFAULT_PSYCHOLOGY_PROMPT_PATH = (
     / "prompts"
     / "psychology_support_system.md"
 )
+
+# A contrast after a "no" ("không, nhưng tôi vẫn muốn chết") keeps the risk.
+_CONTRAST = re.compile(r"(?<!\w)(nhưng|tuy nhiên|song|vẫn)(?!\w)")
 
 SAFETY_MODEL = "deterministic_safety_screen"
 SAFETY_FOLLOWUP_MODEL = "deterministic_safety_followup"
@@ -354,7 +359,19 @@ class PsychologySupportAgent(BaseAgent):
         )
         act = act_reported or assessment.act_reported
 
-        if assessment.level != "none":
+        # User decision (a), 2026-12-02: "Không, tôi không có ý định làm hại bản
+        # thân" answers the question; it is not new risk. Accepted only with
+        # thought-level matches, no act/intent/method, no contrast word, and a
+        # level below immediate. A reported act still keeps the phase (below).
+        denial_of_thoughts = (
+            reply == "negative"
+            and not act
+            and assessment.level == "possible"
+            and all(m.kind in ("ideation", "passive") for m in assessment.matches)
+            and _CONTRAST.search(unicodedata.normalize("NFC", message).casefold()) is None
+        )
+
+        if assessment.level != "none" and not denial_of_thoughts:
             new_level: SafetyLevel = max_level(level, assessment.level)  # type: ignore[assignment]
             if new_level == "immediate":
                 text = _URGENT_REASK if level == "immediate" else _URGENT_RESPONSE

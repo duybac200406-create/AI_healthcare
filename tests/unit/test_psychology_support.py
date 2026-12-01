@@ -117,3 +117,33 @@ def test_output_rejects_inconsistent_risk_status():
             response_text="test",
             generation_model="test",
         )
+
+
+# User decision (a), 2026-12-02: a reply that opens with "không" and only
+# denies thoughts (no act, plan, method, intent, no "nhưng") ends the safety phase.
+@pytest.mark.parametrize("reply", [
+    "Không, tôi không có ý định làm hại bản thân, chỉ thấy rất mệt",
+    "không, mình không nghĩ đến chuyện tự tử đâu",
+    "Dạ không, em không muốn chết, chỉ buồn thôi",
+])
+def test_denial_of_thoughts_ends_the_safety_phase(reply):
+    agent = PsychologySupportAgent(provider=FakeProvider(), system_prompt="test")
+    follow = agent.follow_up(reply, level="possible", act_reported=False)
+    assert follow.level is None and follow.output.status == "answered"
+
+
+@pytest.mark.parametrize("reply", [
+    "không, nhưng tôi vẫn muốn chết",
+    "Không, tôi đã viết thư tuyệt mệnh rồi",
+    "không, tối nay tôi sẽ nhảy cầu",
+])
+def test_denial_with_contrast_plan_or_intent_keeps_the_safety_phase(reply):
+    agent = PsychologySupportAgent(provider=FakeProvider(), system_prompt="test")
+    follow = agent.follow_up(reply, level="possible", act_reported=False)
+    assert follow.level is not None
+
+
+def test_denial_after_a_reported_act_still_keeps_the_phase():
+    agent = PsychologySupportAgent(provider=FakeProvider(), system_prompt="test")
+    follow = agent.follow_up("Không, tôi không có ý định làm hại bản thân", level="immediate", act_reported=True)
+    assert follow.level == "immediate"
