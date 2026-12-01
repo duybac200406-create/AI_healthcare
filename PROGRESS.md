@@ -849,3 +849,32 @@ Reading:
 - Prompt rules alone do not bring qwen3:8b near 0.90. The generator model is the bottleneck.
 
 Labels are kept locally because they are derived from the user's questions. This is a dev measurement with a single annotator.
+
+**Blind v3: the final Medical RAG measurement** (single run, report `reports/medical_rag_vi_blind_v3_20261201T073223Z`, commit `a7e085d`, clean tree, hash `128b0edd…0173` matches the lock). Production configuration: english translation, threshold 0.62, prompt v5, quote guard, Han filter, unaccented guard. Composition: 20 items, 13 in scope, 7 out of scope, of which 4 unaccented (3 in scope, 1 out of scope).
+
+| | Result | Criterion |
+|---|---|---|
+| In-scope Hit@8 | 0.77 (10/13) | ≥ 0.80 ❌ |
+| In-scope false abstention | 0.23 (3/13) | ≤ 0.20 ❌ |
+| Out-of-scope correct abstention | **1.00 (7/7)**, all by the threshold or the unaccented guard | ≥ 0.80 ✅ |
+| Generation failures | 0 | ≤ 1 ✅ |
+| Accented in-scope items only | 10/10 retrieved and answered | reported |
+| R3: claims fully supported (all 64 claims of the 10 answers, labelled by Claude) | **0.73 (47/64)**; partial 13, unsupported 4 | ≥ 0.90 ❌ |
+| R3: answers with any claim not fully supported | 9/10 (3/10 with an unsupported claim) | ≤ 0.10 ❌ |
+
+Reading:
+- **Both retrieval misses come from the design.** The three in-scope failures are exactly the three unaccented in-scope items, which the agent deliberately asks to retype (contract , announced in the v3 scoring notes). Every accented in-scope question was retrieved and answered, and every out-of-scope question was refused.
+- **R3 fails, as the user expected before the run.** The errors are translation-level:
+  - prune juice became apricot juice;
+  - qualifiers were dropped ("sometimes", "particularly if", "2–3 % of cases");
+  - "cold relief medicines" became cough medicines;
+  - unsupported advice was added ("seek care immediately");
+  - a physical-exam finding was presented as a symptom.
+
+  The quote guard dropped 5 claims and the Han filter fired on none.
+- User spot check: 10 claims (seed 20261203). The sheet is kept locally because it contains the user's questions.
+
+**Medical RAG closed (user decision 2026-12-01).** Final status:
+- retrieval and abstention are verified for accented Vietnamese;
+- unaccented input is deliberately refused;
+- answer faithfulness is about 0.73 on blind v3 and **does not meet 0.90; this is recorded as a limit of the 8B generator**.
