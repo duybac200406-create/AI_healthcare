@@ -13,7 +13,14 @@
       "format": "id, text, is_emergency (bool), expected_level (emergency|urgent|none), reason (str), expected_symptoms (list[str]), nodiac (bool)",
       "author": "independent subagent that has not read the project's code, prompts, lexicon or evaluation sets",
       "status": "never committed; locked by whole-file SHA-256 below before the single run; no tuning on its results; after the run Claude may read the failing items for error analysis",
-      "sha256": null
+      "sha256": "74d2267c0cda6b79ac1d861646d229f7979cb84b6cbe59d53789d093df17f56f",
+      "counts_at_lock": {
+        "items": 30,
+        "emergency": 13,
+        "urgent": 10,
+        "none": 7,
+        "nodiac": 5
+      }
     }
   },
   "pass_criteria_blind": {
