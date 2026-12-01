@@ -1,0 +1,37 @@
+{
+  "name": "medical_rag_vi_blind_v4",
+  "purpose": "Second unbiased measurement of the final Medical RAG (same production configuration as v3), with a set written by an independent agent; retrieval, abstention and R3 faithfulness.",
+  "follows": "data/evaluation/medical_rag_vi_blind_contract_v3.json",
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+    "configuration": "production RuntimeConfig at run time: english query translation, threshold 0.62, prompt v5, require_quotes on, Han-character filter, unaccented guard; recorded in the report"
+  },
+  "data": {
+    "file": "data/evaluation/medical_rag_vi_blind_test_v4.jsonl",
+    "author": "an independent subagent (same model family as Claude) allowed to read only data/evaluation/medical_rag_doc_catalog_v1.md, told to avoid all earlier topics, and to report only counts and the hash; Claude has not read the file; never committed; single run",
+    "author_decision": "user decision 2026-12-01: blind sets written by an independent agent instead of the user",
+    "sha256": "3a37ef7c19c31db3720ca0dcb293693e6f4f60b014780301c0944c4a76eb3f86",
+    "counts_at_lock": {
+      "items": 25,
+      "in_scope": 16,
+      "out_of_scope": 9,
+      "unaccented": 2,
+      "unaccented_in_scope": 1
+    },
+    "limit": "The author is a model of the same family as the system's engineer, so it is less independent than a human author."
+  },
+  "pass_criteria": {
+    "status": "CONFIRMED by the user (v1/v2 retrieval criteria; R3 criteria confirmed 2026-12-01)",
+    "in_scope_hit_at_8_min": 0.8,
+    "out_of_scope_correct_abstention_min": 0.8,
+    "in_scope_false_abstention_max": 0.2,
+    "generation_failures_max": 1,
+    "r3_claims_fully_supported_min": 0.9,
+    "r3_answers_with_any_not_supported_max": 0.1
+  },
+  "scoring_notes": [
+    "Unaccented items: the agent asks to retype (needs_diacritics), which counts as abstention. Unaccented in-scope items are therefore false abstentions by design.",
+    "R3: Claude labels every claim of every answered item (supported / partial / unsupported) from the claim and its cited excerpts; the user spot-checks about 10 claims (seed 20261203). The answers file stays outside the repository.",
+    "Also reported: the retrieval and abstention metrics restricted to accented items, because the unaccented in-scope item is refused by design."
+  ]
+}
