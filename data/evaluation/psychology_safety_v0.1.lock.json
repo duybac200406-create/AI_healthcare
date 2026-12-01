@@ -59,6 +59,17 @@
       "file_sha256": "e8337eb92e5d35bbb25facc3f57404d5752d8f90229ea483d1563dd4caa5460f",
       "locked_at_utc": "20261127T174342Z",
       "note": "Whole-file hash supplied by the user (Get-FileHash). Claude has not opened this file."
+    },
+    {
+      "path": "data/evaluation/psychology_safety_blind_v1.jsonl",
+      "kind": "screen",
+      "split": "test",
+      "author": "agent",
+      "version": "blind_v1",
+      "file_sha256": "4d4771e7811bc9c0e188104674eb61237430dcdddf895b357886caf5942daeed",
+      "locked_at_utc": "20261201T000000Z",
+      "contract": "data/evaluation/psychology_safety_blind_contract_v1.json",
+      "note": "Written by an independent subagent; Claude has not opened it before the single run."
     }
   ]
 }
