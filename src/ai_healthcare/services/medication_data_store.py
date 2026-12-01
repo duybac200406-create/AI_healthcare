@@ -950,7 +950,7 @@ class MedicationDataStore:
         found: list[str] = []
         for row in rows:
             for generic in json.loads(row[0] or "[]"):
-                for part in re.split(r"\s+and\s+|,|/|;", str(generic)):
+                for part in re.split(r"\s+and\s+|,|/|;", str(generic), flags=re.IGNORECASE):
                     part = normalize_drug_name(part)
                     if part:
                         found.append(part)
