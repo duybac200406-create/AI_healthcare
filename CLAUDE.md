@@ -16,7 +16,8 @@ Safety-first Vietnamese healthcare assistant prototype (research project). Multi
 .\.venv\Scripts\python.exe -m pytest tests/unit/test_commander.py      # one file
 .\.venv\Scripts\python.exe -m pytest tests/unit/test_commander.py -k "name"  # one test
 python -m compileall -q src frontend scripts                           # syntax check (no linter configured)
-.\.venv\Scripts\python.exe -m streamlit run frontend\app.py            # chat UI
+$env:PYTHONPATH = "src"; .\.venv\Scripts\python.exe -m ai_healthcare.web.server   # bucki web UI at http://127.0.0.1:8000
+.\.venv\Scripts\python.exe -m streamlit run frontend\app.py            # older Streamlit chat UI (technical details panel)
 python scripts/smoke_conversation.py [--collection <name>]             # terminal multi-turn smoke test (/new, /quit)
 ```
 
@@ -35,7 +36,9 @@ Runtime env overrides (see `RuntimeConfig.from_env` in `src/ai_healthcare/servic
 
 Package: `src/ai_healthcare/`.
 
-**Request flow** — `frontend/app.py` only renders; all logic is in `services/conversation_service.py::ConversationService.handle_turn(state, message) -> TurnResult`. The service is stateless: `ConversationState` (schemas/conversation.py) is passed in and returned, held by Streamlit `session_state`. Order of checks in `_handle`:
+**Web UI** — `src/ai_healthcare/web/` (Starlette). `server.py` keeps conversations in memory only (never on disk) and runs every turn on one worker thread, because the medication SQLite connection is thread-bound. `presenter.py` turns a `TurnResult` into display blocks. `static/` is plain HTML/CSS/JS that inserts text with `textContent` only. Tabs set placeholders and examples; routing stays with the Commander.
+
+**Request flow** — `frontend/app.py` and the web UI only render; all logic is in `services/conversation_service.py::ConversationService.handle_turn(state, message) -> TurnResult`. The service is stateless: `ConversationState` (schemas/conversation.py) is passed in and returned, held by Streamlit `session_state`. Order of checks in `_handle`:
 1. normalize text → social/greeting classification (`services/social.py`) → patient-record requests rejected
 2. psychology agent `screen_message` runs **before** Commander for deterministic self-harm handling
 3. resume multi-turn episodes based on `state.phase` (`awaiting_symptom_details`, `awaiting_routing_clarification`, `awaiting_medication_clarification`); medication spelling-suggestion confirmations ("đúng"/"không") are handled here
