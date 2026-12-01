@@ -16,9 +16,10 @@ reason codes and statuses only, never user or medical text.
 from __future__ import annotations
 
 import logging
+import re
 import time
 import uuid
-from typing import Any
+from typing import Any, Callable
 
 from ai_healthcare.agents.red_flag_screen import RedFlagScreen
 from ai_healthcare.agents.base import BaseAgent
@@ -132,6 +133,40 @@ def medication_workflow_plan() -> CommanderPlan:
             objective="Answer the medication question using identified medicine concepts and source evidence.",
         ),),
     )
+
+
+# Sentence boundaries and Vietnamese joiners between two questions.
+_QUESTION_SPLIT = re.compile(
+    r"(?<=[.?!;])\s+|\n+|,\s*(?:và|còn|với lại)\s+|\s+(?:à mà|à còn)\s+", re.IGNORECASE
+)
+_LEADING_JOINER = re.compile(r"^(?:và|còn|à mà|mà|với lại|thêm nữa)[,\s]+", re.IGNORECASE)
+
+
+def focus_for_rag(message: str, names_medicine: Callable[[str], bool]) -> str:
+    """For a mixed medical_rag + medication plan: the parts of the message that
+    name no medicine, so retrieval is not pulled toward the drug question.
+    The whole message is kept when nothing is left or nothing can be split."""
+    parts = [p.strip() for p in _QUESTION_SPLIT.split(message) if p and p.strip()]
+    parts = [_LEADING_JOINER.sub("", p).strip() for p in parts]
+    keep = [p for p in parts if p and not names_medicine(p)]
+    if not keep or len(keep) == len(parts):
+        return message
+    return " ".join(keep)
+
+
+class _UserMessageOverride(BaseAgent):
+    """Runs an agent with its own user_message (the rest of the context is shared)."""
+
+    def __init__(self, inner: BaseAgent, user_message: str) -> None:
+        self._inner = inner
+        self._user_message = user_message
+
+    @property
+    def name(self):
+        return self._inner.name
+
+    def execute(self, task, context):
+        return self._inner.execute(task, {**context, "user_message": self._user_message})
 
 
 def build_coverage_notice(
@@ -269,6 +304,13 @@ class ConversationService:
             # Urgent: advise a same-day visit, and still give the normal answer.
             result = result.model_copy(update={"red_flag_output": urgent_output})
         return result
+
+    def _names_medicine(self, sentence: str) -> bool:
+        preview = getattr(self._medication_agent, "preview_mentions", None)
+        if not callable(preview):
+            return False
+        exact, _ = preview(sentence)
+        return bool(exact)
 
     def _plan_with_retry(self, text: str) -> CommanderPlan:
         """One retry when qwen3:8b returns invalid JSON or a schema-invalid plan
@@ -461,9 +503,19 @@ class ConversationService:
             asked_questions=state.asked_questions if rounds else (),
             dialogue=dialogue,
         )
+        rag_agent: BaseAgent = gate_agent
+        plan_agents = {t.agent for t in plan.tasks}
+        if (
+            dialogue is None
+            and {"medical_rag", "medication"} <= plan_agents
+            and self._medication_agent is not None
+        ):
+            focused = focus_for_rag(effective, self._names_medicine)
+            if focused != effective:
+                rag_agent = _UserMessageOverride(gate_agent, focused)
         registry = AgentRegistry()
         registry.register(self._symptom_agent)
-        registry.register(gate_agent)
+        registry.register(rag_agent)
         enabled_agents = {"symptom", "medical_rag"}
         if self._medication_agent is not None:
             registry.register(self._medication_agent)

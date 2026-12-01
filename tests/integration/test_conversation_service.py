@@ -584,3 +584,19 @@ def test_invalid_commander_json_is_retried_once():
     rig.cmd.fn = flaky
     r = rig.say("[info] general question")
     assert r.kind == "answer" and len(rig.cmd.calls) == 2
+
+
+# Mixed medical_rag + medication plans: Medical RAG searches only the
+# sentences that name no medicine (S7 of the multi-turn smoke, 2026-12-02).
+def test_rag_focus_keeps_only_sentences_without_a_medicine():
+    from ai_healthcare.services.conversation_service import focus_for_rag
+
+    names = lambda s: "metformin" in s.casefold() or "canxi" in s.casefold()  # noqa: E731
+    assert focus_for_rag("Bệnh tiểu đường type 2 là gì? Và metformin có tác dụng phụ gì?", names) \
+        == "Bệnh tiểu đường type 2 là gì?"
+    assert focus_for_rag("Loãng xương do đâu vậy? À mà vitamin D3 với canxi uống cùng được không?", names) \
+        == "Loãng xương do đâu vậy?"
+    assert focus_for_rag("Metformin có tác dụng phụ gì, còn bệnh thận mạn có mấy giai đoạn", names) \
+        == "bệnh thận mạn có mấy giai đoạn"
+    # Nothing left without a medicine, or nothing to split: keep the message.
+    assert focus_for_rag("Metformin có hại thận không?", names) == "Metformin có hại thận không?"
