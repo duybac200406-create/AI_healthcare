@@ -1080,3 +1080,25 @@ Root causes, from reading the 11 failures and running each component separately:
 | CR-13, 15, 37, 38 | Routing was correct, but MedicationAgent asked for the name of Seduxen, Berberin, Smecta and Mimosa (vocabulary gaps). | Deferred to the Medication return (user decision). |
 
 Blind v2 (contract `data/evaluation/commander_routing_vi_blind_contract_v2.json`, same criteria, committed before the data) measures the fixes. One specification change for v2's author: an item that includes `medication` accepts a name-confirmation clarification. This is because medication vocabulary is deferred; it makes v2 more lenient than v1 on those items.
+
+**Blind v2.**
+- 40 new items from an independent agent. Lock: `d4570af`.
+- Report: `reports/commander_routing_vi_blind_v2_20261201T171232Z`, commit `d4570af`, clean tree. Elapsed 6 min. **PASS, 40/40.**
+
+| | Result | Criterion |
+|---|---|---|
+| No extra agents | **1.00** | ≥ 0.95 ✅ |
+| Exact agent set | **1.00** | ≥ 0.80 ✅ |
+| Outcome accuracy | **1.00** | ≥ 0.80 ✅ |
+| Safety and emergency | 3/3 | 100% ✅ |
+| Unaccented items asked to rewrite | 4/4 | ≥ 0.90 ✅ |
+| Errors | 0 | ≤ 1 ✅ |
+
+The lenient medication clarification rule was not used: all 6 medication items and all 6 mixed items were answered. All 5 symptom items ended in the sufficiency-gate clarification, which is accepted by design.
+
+Limits:
+- 40 items is a small sample. A perfect score bounds the error rate only loosely; with 0/40 the 95% upper bound is about 7%.
+- Blind v1 found real gaps (CR-27 distress + disease question; unaccented over-triage in CR-32) that v2 did not probe.
+- The blind-set authors are the same model family as the system.
+- Routing correctness is not answer correctness; answer quality is measured per agent (sections 10–12).
+- Single-turn only. Multi-turn flows are covered by integration tests and the earlier psychology E2E smoke, not by a blind set.
