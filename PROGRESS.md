@@ -1102,3 +1102,27 @@ Limits:
 - The blind-set authors are the same model family as the system.
 - Routing correctness is not answer correctness; answer quality is measured per agent (sections 10–12).
 - Single-turn only. Multi-turn flows are covered by integration tests and the earlier psychology E2E smoke, not by a blind set.
+
+## 14. Web UI and multi-turn system smoke (2026-12-02)
+
+**Web UI.** Built in `src/ai_healthcare/web/` with Starlette and plain HTML/CSS/JS. The user chose a separate web UI over Streamlit. The assistant was renamed by the user to **DUY BẮC**, with the subtitle "Trợ lý Y tế AI - 苏威威".
+- Conversations are kept in memory only.
+- Every turn runs on one worker thread, because the medication SQLite connection is thread-bound. This was found when the web UI returned an error for every medication question; a regression test now covers it.
+
+**Multi-turn smoke.** 8 scenarios written by Claude, run through the web API with the production runtime. This is a smoke check, not a blind measurement.
+- **Passed on the first run:** unaccented input followed by a rewrite; an unresolved "thuốc này" followed by the name; urgent advice turning into a 115 response on the second turn; a social greeting and thanks; a two-turn emotional conversation.
+- **Failed; root causes and fixes:**
+
+| Scenario | Root cause | Fix |
+|---|---|---|
+| S2: misspelled "paracetamon" | RxNorm fuzzy matching only knows US names, so no suggestion was made, and "đúng" looped. | Alias suggestions for international and non-US brand names (`17fd198`); confirmation is still required. |
+| S4: "Không, tôi không có ý định làm hại bản thân" | The safety phase re-asked, because "làm hại bản thân" was matched as non-negated ideation. | User decision (a): a "no" that only denies thoughts ends the phase, with no act, intent or method, no contrast word, and a level below immediate. A reported act still keeps the phase (`773868e`). Dev dialogues 15/15 before and after. |
+| S7: diabetes question + metformin question | Medical RAG searched the whole message and abstained. | In mixed Medical RAG + Medication plans, Medical RAG searches only the sentences that name no medicine (`4cd57ed`). |
+
+- **Rerun of S2, S4 and S7 after the fixes:** all three behave as intended.
+- **Remaining issues:**
+  - MedicationAgent abstains on "metformin có tác dụng phụ gì". This is the known over-caution from blind v4, deferred to the Medication return.
+  - A spelling-variant bug made "vitamin D3" suggest vitamin E. It was introduced by `e067fe4` and fixed in `a47bdb7`.
+  - "Lactic acidosis" was mistranslated as "suy hô hấp do axit lactic". This is a model-level faithfulness error and is not fixed.
+  - The psychology reply sometimes uses "mình" for both the assistant and the user.
+  - The Commander now retries once on invalid JSON or a schema-invalid plan (`6a99b57`), after one transient error in the UI.
