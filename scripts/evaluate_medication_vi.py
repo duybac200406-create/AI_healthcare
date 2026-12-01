@@ -234,6 +234,8 @@ def main() -> int:
     parser.add_argument("--allow-held-out-test", action="store_true")
     parser.add_argument("--smoke", action="store_true", help="non-blind file; never scored against criteria")
     parser.add_argument("--no-text", action="store_true", help="accepted; text is never printed or saved")
+    parser.add_argument("--answers-out", type=Path, default=None,
+                        help="local file OUTSIDE the repository for question/claim text (faithfulness labelling)")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -279,6 +281,7 @@ def main() -> int:
     task = AgentTask(task_id="task_1", agent="medication", objective="Answer the user's medication question.")
 
     rows: list[dict[str, Any]] = []
+    answers: list[dict[str, Any]] = []
     started = time.perf_counter()
     try:
         for item in items:
@@ -288,6 +291,16 @@ def main() -> int:
                 output = agent.execute(task, {"user_message": item["question"]})
                 status = output.status
                 terms = [m.term for m in output.medication_mentions]
+                by_id = {e.evidence_id: e for e in output.retrieved_evidence}
+                answers.append({"id": item["id"], "question": item["question"], "status": output.status,
+                                "claims": [{"claim_id": f"{item['id']}#C{n}", "text": c.text,
+                                            "evidence": [{"evidence_id": eid, "title": by_id[eid].title,
+                                                          "source_name": by_id[eid].source_name,
+                                                          "content": by_id[eid].content}
+                                                         for eid in c.evidence_ids if eid in by_id]}
+                                           for n, c in enumerate(output.claims, start=1)],
+                                "abstention_reason": output.abstention_reason,
+                                "clarification_question": output.clarification_question})
                 rxcuis = [m.rxcui for m in output.medication_mentions]
             except Exception as exc:  # scored as a failure
                 error = type(exc).__name__
@@ -303,6 +316,14 @@ def main() -> int:
         store.close()
         llm.close()
 
+    if args.answers_out is not None:
+        if args.answers_out.resolve().is_relative_to(ROOT):
+            print("refusing to write answer text inside the repository")
+        else:
+            with args.answers_out.open("w", encoding="utf-8") as handle:
+                for answer in answers:
+                    handle.write(json.dumps(answer, ensure_ascii=False, default=str) + "\n")
+            print(f"answers: {args.answers_out}")
     metrics = aggregate(rows)
     created = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     summary: dict[str, Any] = {
