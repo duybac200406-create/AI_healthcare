@@ -9,6 +9,8 @@ from __future__ import annotations
 from types import TracebackType
 from typing import Any
 from ai_healthcare.providers.base import GenerationConfig
+import time
+
 import httpx
 
 DEFAULT_BASE_URL = "http://127.0.0.1:11434"
@@ -62,6 +64,8 @@ class OllamaProvider:
         timeout: float = 120.0,
         no_think: bool = True,
         client: httpx.Client | None = None,
+        server_error_retries: int = 3,
+        retry_delay_seconds: float = 5.0,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.model = model
@@ -70,6 +74,8 @@ class OllamaProvider:
         self.num_predict = num_predict
         self.timeout = timeout
         self.no_think = no_think
+        self.server_error_retries = max(0, int(server_error_retries))
+        self.retry_delay_seconds = retry_delay_seconds
         self._owns_client = client is None
         self._client = client if client is not None else httpx.Client(timeout=timeout)
 
@@ -127,16 +133,24 @@ class OllamaProvider:
             "options": options,
         }
 
-        try:
-            response = self._client.post(self.chat_url, json=payload)
-        except httpx.TimeoutException as exc:
-            raise OllamaTimeoutError(
-                f"Ollama did not respond within {self.timeout}s"
-            ) from exc
-        except httpx.TransportError as exc:
-            raise OllamaConnectionError(
-                f"Cannot reach Ollama at {self.base_url}: {type(exc).__name__}"
-            ) from exc
+        # Ollama answers HTTP 5xx while it reloads a model that hit a transient
+        # GPU out-of-memory (seen on blind RAG v4, 2026-12-01: 9 items failed
+        # in a row, later items succeeded). Retry server errors a few times.
+        for attempt in range(1 + self.server_error_retries):
+            try:
+                response = self._client.post(self.chat_url, json=payload)
+            except httpx.TimeoutException as exc:
+                raise OllamaTimeoutError(
+                    f"Ollama did not respond within {self.timeout}s"
+                ) from exc
+            except httpx.TransportError as exc:
+                raise OllamaConnectionError(
+                    f"Cannot reach Ollama at {self.base_url}: {type(exc).__name__}"
+                ) from exc
+            if response.status_code >= 500 and attempt < self.server_error_retries:
+                time.sleep(self.retry_delay_seconds * (attempt + 1))
+                continue
+            break
 
         if response.status_code >= 400:
             raise OllamaHTTPError(response.status_code, self._error_detail(response))

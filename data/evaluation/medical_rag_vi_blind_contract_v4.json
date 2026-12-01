@@ -33,5 +33,19 @@
     "Unaccented items: the agent asks to retype (needs_diacritics), which counts as abstention. Unaccented in-scope items are therefore false abstentions by design.",
     "R3: Claude labels every claim of every answered item (supported / partial / unsupported) from the claim and its cited excerpts; the user spot-checks about 10 claims (seed 20261203). The answers file stays outside the repository.",
     "Also reported: the retrieval and abstention metrics restricted to accented items, because the unaccented in-scope item is refused by design."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "report": "reports/medical_rag_vi_blind_v4_20261201T080727Z",
+      "commit": "3b9d911",
+      "outcome": "INVALID (infrastructure): 9 in-scope items (RAG4-02, 04, 06-12) failed with OllamaHTTPError after 4-7 s because Ollama hit a transient CUDA out-of-memory while reloading qwen3:8b (server.log: 'cudaMalloc failed: out of memory ... failed to allocate buffer for kv cache'). These items never reached retrieval or generation.",
+      "seen_by_claude": "ids, statuses, document ids and scores of the 16 items that ran; no question text"
+    },
+    {
+      "run": 2,
+      "reason": "re-run after the infrastructure failure, with an Ollama provider retry on HTTP 5xx (no change to retrieval, prompts or thresholds); same precedent as blind v2 run 2 (user-authorised)",
+      "criteria": "unchanged"
+    }
   ]
 }
