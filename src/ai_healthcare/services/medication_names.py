@@ -49,6 +49,9 @@ SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
     ("estradiol", "oestradiol"),
     ("sulfamethoxazole", "sulphamethoxazole"),
     ("levothyroxine", "thyroxine"),
+    ("methimazole", "thiamazole"),
+    ("allopurinol", "zyloric"),
+    ("amiodarone", "cordarone"),
     ("calcium", "canxi"),
 )
 
@@ -92,7 +95,7 @@ LOOK_ALIKE_GROUPS: tuple[tuple[str, ...], ...] = (
 # Also "unsure which drug" phrases (blind v2 MED-10: "đọc đơn không rõ chữ").
 WRONG_DRUG_TERMS: tuple[str, ...] = (
     "không rõ chữ", "đọc không rõ", "không nhớ rõ tên", "không chắc tên", "không chắc là thuốc",
-    "không biết là thuốc", "không rõ tên thuốc","nhầm thuốc", "uống nhầm", "dùng nhầm", "đọc nhầm", "lấy nhầm", "nhầm lẫn", "nhầm sang", "nhầm thành")
+    "không biết là thuốc", "không rõ tên thuốc", "không nhớ", "na ná", "tên giống", "giống tên","nhầm thuốc", "uống nhầm", "dùng nhầm", "đọc nhầm", "lấy nhầm", "nhầm lẫn", "nhầm sang", "nhầm thành")
 
 
 @lru_cache(maxsize=1)
@@ -125,7 +128,25 @@ def to_rxnorm_text(message: str) -> str:
             text = text.replace(f" {normalize_drug_name(other)} ", f" {us} ")
     for brand, ingredients in NON_US_BRANDS.items():
         text = text.replace(f" {brand} ", f" {brand} {' '.join(ingredients)} ")
+    # Vietnamese spellings drop a final -e (hydralazin, hydroxyzin, prednisolon,
+    # thiamazol): add the -e form next to the word; matching stays exact.
+    extra = [w + "e" for w in text.split() if len(w) >= 7 and w[-1] in "nlm" and w.isalpha()]
+    if extra:
+        text = f" {text.strip()} {' '.join(dict.fromkeys(extra))} "
+    for group in SYNONYM_GROUPS:
+        us = normalize_drug_name(group[0])
+        for other in group[1:]:
+            text = text.replace(f" {normalize_drug_name(other)} ", f" {us} ")
     return text.strip()
+
+
+# Items that FDA labels do cover, with their English label wording; used to
+# check that a claim naming the item cites a source that names it too.
+LABEL_FOOD_TERMS: dict[str, tuple[str, ...]] = {
+    "bưởi": ("grapefruit",), "nước bưởi": ("grapefruit",), "sữa": ("milk", "dairy"),
+    "canxi": ("calcium",), "rượu": ("alcohol",), "bia": ("alcohol", "beer"),
+    "cà phê": ("caffeine", "coffee"), "thức ăn": ("food", "meal"),
+}
 
 
 def look_alike_names(message: str) -> tuple[str, ...]:
@@ -155,9 +176,11 @@ def mentions_wrong_drug(message: str) -> bool:
 FOOD_HERB_TERMS: tuple[str, ...] = (
     # Vietnamese foods and drinks
     "rau muống", "rau cải", "cải xanh", "cải bó xôi", "bông cải", "súp lơ",
-    "trà xanh", "chè xanh", "trà", "cà phê", "mướp đắng", "khổ qua", "đu đủ",
+    "trà xanh", "chè xanh", "trà", "mướp đắng", "khổ qua", "đu đủ",
     "chuối", "cam", "đậu nành", "giá đỗ", "tỏi", "gừng", "nghệ", "mật ong",
     # herbs and traditional medicine
+    "lá sen", "tâm sen", "hoạt huyết dưỡng não", "bổ não", "thuốc bổ", "tinh bột nghệ", "nước lá",
+    "cao lá", "an cung", "lá ổi", "đông trùng hạ thảo", "kỷ tử", "táo đỏ", "trà thảo mộc", "thảo mộc",
     "diếp cá", "xuyên tâm liên", "nhân sâm", "hồng sâm", "sâm", "cam thảo", "đương quy", "hà thủ ô",
     "atiso", "actiso", "linh chi", "đinh lăng", "cà gai leo", "kim tiền thảo", "tía tô", "lô hội",
     "nha đam", "ngải cứu", "lá vối", "thuốc nam", "thuốc bắc", "đông y", "thảo dược", "dược liệu",

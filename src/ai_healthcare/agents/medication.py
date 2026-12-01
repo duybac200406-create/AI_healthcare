@@ -12,6 +12,8 @@ from pydantic import ValidationError
 
 from ai_healthcare.services.medication_data_store import normalize_drug_name
 from ai_healthcare.services.medication_names import (
+    LABEL_FOOD_TERMS,
+    name_variants,
     food_herb_terms,
     look_alike_names,
     mentions_wrong_drug,
@@ -73,6 +75,8 @@ class MedicationStore(Protocol):
 _INTERACTION_TERMS = (
     "tương tác", "tuong tac", "uống cùng", "uong cung", "dùng cùng", "dung cung",
     "dùng chung", "dung chung", "kết hợp với", "ket hop voi", "có dùng chung",
+    "uống thêm", "uong them", "dùng thêm", "dung them", "cùng lúc", "cung luc",
+    "uống chung", "uong chung", "uống cả hai", "uong ca hai",
     "interaction", "interact", "take together", "combine",
 )
 _SIDE_EFFECT_TERMS = (
@@ -539,6 +543,7 @@ class MedicationAgent(BaseAgent):
                 claim for claim in generated.claims
                 if _medication_quotes_verified(claim, evidence_by_id)
                 and not _unsupported_advice(claim)
+                and _named_items_grounded(claim, evidence_by_id, self._question_items(message, mentions))
             )
             if not verified:
                 return MedicationAgentOutput(
@@ -570,6 +575,27 @@ class MedicationAgent(BaseAgent):
             retrieved_evidence=tuple(evidence),
             generation_model=self._provider.model,
         )
+
+    def _question_items(self, message: str, mentions) -> list[tuple[set[str], set[str]]]:
+        """(names that may appear in a claim, names the cited source must contain)."""
+        items: list[tuple[set[str], set[str]]] = []
+        bridge = getattr(self._store, "interaction_names", None)
+        for mention in mentions:
+            names = set(name_variants(mention.term))
+            if callable(bridge):
+                names |= set(bridge(mention.term))
+            names = {n for n in names if n}
+            items.append((names, names))
+        lowered = message.casefold()
+        for term, english in LABEL_FOOD_TERMS.items():
+            if term in lowered:
+                items.append(({normalize_drug_name(term), *english}, set(english)))
+        covered = {n for surfaces, _ in items for n in surfaces}
+        for word in re.findall(r"[A-Za-z][A-Za-z-]{4,}", message):
+            key = normalize_drug_name(word)
+            if key and key not in covered and not _looks_vietnamese(key):
+                items.append(({key}, set(name_variants(key)) | {key}))
+        return items
 
     def _clarification(
         self, mentions: tuple[MedicationMention, ...], question: str
@@ -626,6 +652,13 @@ class MedicationAgent(BaseAgent):
             priorities = [
                 "boxed_warning", "contraindications", "drug_interactions",
                 "warnings", "warnings_and_cautions",
+            ]
+        elif any(term in question.casefold() for term in LABEL_FOOD_TERMS):
+            # Foods the FDA labels do cover (grapefruit, milk, alcohol, ...):
+            # they appear in the interaction and administration sections.
+            priorities = [
+                "drug_interactions", "dosage_and_administration", "warnings_and_cautions",
+                "warnings", "boxed_warning", "contraindications",
             ]
         elif any(_fold(term) in q for term in _OVERDOSE_TERMS):
             priorities = [
@@ -714,3 +747,26 @@ def _require_medication_quotes(schema: dict[str, Any]) -> dict[str, Any]:
         }
         claim["required"] = list(dict.fromkeys([*claim.get("required", []), "source_quotes"]))
     return schema
+
+
+def _looks_vietnamese(word: str) -> bool:
+    from ai_healthcare.orchestration.diacritics import _SYLLABLE
+
+    return bool(_SYLLABLE.match(word))
+
+
+def _named_items_grounded(claim: Any, evidence_by_id: dict[str, Any], items) -> bool:
+    """A claim that names a drug, food or product from the question must cite a
+    source that names it too (blind v3: all 5 unsupported claims named an item
+    absent from the cited label, e.g. Cordarone in the digoxin label)."""
+    text = f" {normalize_drug_name(claim.text)} "
+    sources = " ".join(
+        normalize_drug_name(" ".join(_evidence_strings(evidence_by_id[eid].content)))
+        for eid in claim.evidence_ids if eid in evidence_by_id
+    )
+    sources = f" {sources} "
+    for surfaces, required in items:
+        if any(f" {s} " in text for s in surfaces if s):
+            if not any(f" {r} " in sources for r in required if r):
+                return False
+    return True

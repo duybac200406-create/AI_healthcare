@@ -15,7 +15,7 @@ def test_name_variants_cover_inn_and_us_names():
 
 
 def test_to_rxnorm_text_replaces_whole_words_only():
-    assert to_rxnorm_text("Paracetamol và Salbutamol") == "acetaminophen va albuterol"
+    assert to_rxnorm_text("Paracetamol và Salbutamol").startswith("acetaminophen va albuterol")
     assert "acetaminophen" not in to_rxnorm_text("paracetamolxyz")
 
 
@@ -36,7 +36,7 @@ def test_look_alike_pairs_and_wrong_drug_phrases():
 
 
 def test_non_us_brand_gets_ingredient_for_lookup_and_canxi_is_calcium():
-    assert to_rxnorm_text("Efferalgan với warfarin") == "efferalgan acetaminophen voi warfarin"
+    assert to_rxnorm_text("Efferalgan với warfarin").startswith("efferalgan acetaminophen voi warfarin")
     assert "calcium" in to_rxnorm_text("uống canxi cùng levothyroxine")
 
 
@@ -57,3 +57,14 @@ def test_salt_names_are_stripped_for_ddinter():
     from ai_healthcare.services.medication_data_store import _strip_salt
     assert _strip_salt("sertraline hydrochloride") == "sertraline"
     assert _strip_salt("calcium") == "calcium"
+
+
+def test_vietnamese_spelling_without_final_e_is_looked_up_with_it():
+    text = to_rxnorm_text("Bà uống hydralazin và thiamazol")
+    assert " hydralazine" in f" {text}" and " methimazole" in f" {text}"
+
+
+def test_vietnamese_herbal_products_are_guarded_and_coffee_is_not():
+    assert food_herb_terms("ông uống Pradaxa với hoạt huyết dưỡng não") == ("hoạt huyết dưỡng não",)
+    assert food_herb_terms("uống nước lá sen cho dễ ngủ")  # "nước lá" or "lá sen": guarded either way
+    assert food_herb_terms("uống Fosamax với cà phê") == ()

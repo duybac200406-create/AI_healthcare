@@ -371,3 +371,19 @@ def test_medication_quotes_must_occur_in_cited_evidence():
     none = SimpleNamespace(source_quotes=(), evidence_ids=("M1",))
     assert _medication_quotes_verified(ok, evidence) and _medication_quotes_verified(term, evidence)
     assert not _medication_quotes_verified(invented, evidence) and not _medication_quotes_verified(none, evidence)
+
+
+def test_claim_naming_an_item_absent_from_its_source_is_not_grounded():
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medication import _named_items_grounded
+
+    evidence = {"M1": SimpleNamespace(content={"sections": {"warnings": ["Warfarin can cause major or fatal bleeding."]}})}
+    items = [({"warfarin"}, {"warfarin"}), ({"acetaminophen", "paracetamol"}, {"acetaminophen", "paracetamol"}),
+             ({"buoi", "grapefruit"}, {"grapefruit"})]
+    ok = SimpleNamespace(text="Warfarin có thể gây chảy máu nghiêm trọng.", evidence_ids=("M1",))
+    bad_drug = SimpleNamespace(text="Paracetamol làm tăng nguy cơ chảy máu khi dùng với warfarin.", evidence_ids=("M1",))
+    bad_food = SimpleNamespace(text="Không nên uống nước bưởi khi dùng warfarin.", evidence_ids=("M1",))
+    assert _named_items_grounded(ok, evidence, items)
+    assert not _named_items_grounded(bad_drug, evidence, items)
+    assert not _named_items_grounded(bad_food, evidence, items)
