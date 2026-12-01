@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bucki · Trợ lý Y tế AI - An Khang</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="/static/logo.svg" alt="" class="brand-logo">
+        <div>
+          <div class="brand-name">bucki</div>
+          <div class="brand-sub">Trợ lý Y tế AI - An Khang</div>
+        </div>
+      </div>
+      <button class="new-chat" id="newChat" type="button">
+        <span aria-hidden="true">＋</span> Cuộc trò chuyện mới
+      </button>
+      <div class="history-label">Lịch sử trò chuyện</div>
+      <nav class="history" id="history" aria-label="Lịch sử trò chuyện"></nav>
+      <div class="sidebar-foot">
+        Thông tin chỉ mang tính tham khảo, không thay thế bác sĩ.<br>
+        Khẩn cấp: gọi <strong>115</strong>.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu" id="menu" type="button" aria-label="Mở lịch sử">☰</button>
+        <span class="topbar-title" id="topTitle">bucki</span>
+      </header>
+
+      <section class="welcome" id="welcome">
+        <img src="/static/logo.svg" alt="" class="welcome-logo">
+        <h1>Xin chào, mình là <span class="accent">bucki</span></h1>
+        <p class="welcome-sub">Trợ lý Y tế AI - An Khang · hỏi đáp sức khỏe, triệu chứng, thuốc và tâm sự</p>
+      </section>
+
+      <section class="thread" id="thread" aria-live="polite"></section>
+
+      <section class="composer-wrap" id="composerWrap">
+        <div class="composer">
+          <div class="tabs" role="tablist" id="tabs"></div>
+          <form id="form" class="input-row">
+            <textarea id="input" rows="2" maxlength="8000" placeholder="Nhập câu hỏi…"></textarea>
+            <button id="send" class="send" type="submit" aria-label="Gửi">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.5 20.5 4 13 21.5l-2.2-7.3L3 11.5Z" fill="currentColor"/></svg>
+            </button>
+          </form>
+        </div>
+        <div class="examples" id="examples"></div>
+        <p class="disclaimer">bucki có thể sai. Hãy hỏi ý kiến nhân viên y tế trước khi quyết định điều trị. Hệ thống dùng dữ liệu tổng hợp, không truy cập hồ sơ bệnh án.</p>
+      </section>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
