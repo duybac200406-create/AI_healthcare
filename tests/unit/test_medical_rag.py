@@ -461,3 +461,18 @@ def test_han_characters_are_detected():
 
     assert _has_han("da 苍白 hoặc vàng")
     assert not _has_han("da nhợt nhạt hoặc vàng; Đau đầu")
+
+
+def test_unsupported_doctor_advice_and_question_echo_are_detected():
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medical_rag import _echoes_question, _unsupported_advice
+
+    advice = SimpleNamespace(text="Nếu triệu chứng kéo dài, bạn nên đi khám bác sĩ.",
+                             source_quotes=("Symptoms may be mild or severe.",))
+    backed = SimpleNamespace(text="Nếu triệu chứng kéo dài, bạn nên đi khám bác sĩ.",
+                             source_quotes=("If you have these symptoms, you should see a health care provider right away.",))
+    plain = SimpleNamespace(text="Ho kéo dài hơn 8 tuần là ho mạn tính.", source_quotes=("A chronic cough lasts more than 8 weeks.",))
+    assert _unsupported_advice(advice) and not _unsupported_advice(backed) and not _unsupported_advice(plain)
+    q = "Ba tôi bị thoát vị bẹn, có bắt buộc phải mổ không?"
+    assert _echoes_question(q, q) and not _echoes_question("Phẫu thuật là phương pháp điều trị duy nhất.", q)

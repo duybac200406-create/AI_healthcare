@@ -1,6 +1,8 @@
 from __future__ import annotations
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 import json
+from difflib import SequenceMatcher
+import re
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
@@ -319,7 +321,12 @@ class MedicalRAGAgent(BaseAgent):
 
         # A claim containing Han (Chinese) characters is a language failure of
         # the generator and is never shown (user decision 2026-12-01).
-        kept = tuple(claim for claim in generation.claims if not _has_han(claim.text))
+        kept = tuple(
+            claim for claim in generation.claims
+            if not _has_han(claim.text)
+            and not _echoes_question(claim.text, query)
+            and not (self._require_quotes and _unsupported_advice(claim))
+        )
         if not kept:
             return MedicalRAGOutput(
                 status="insufficient_evidence",
@@ -360,6 +367,34 @@ class MedicalRAGAgent(BaseAgent):
             generation_model=self._provider.model,
             dropped_claims=len(generation.claims) - len(kept),
         )
+
+
+# Blind v4 R3 (2026-12-01): 3 of 4 unsupported claims were added "see a doctor"
+# advice, and 1 echoed the user's question.
+_ADVICE_VI = re.compile(
+    r"(đi khám|khám bác sĩ|gặp bác sĩ|hỏi ý kiến|tham khảo ý kiến|cơ sở y tế|bệnh viện|"
+    r"chuyên gia y tế|nhân viên y tế|liên hệ bác sĩ|tìm kiếm sự chăm sóc)",
+    re.IGNORECASE,
+)
+_ADVICE_EN = re.compile(
+    r"(doctor|health care provider|provider|physician|specialist|medical help|medical care|"
+    r"hospital|emergency|911|clinic|nurse|dietitian|checkup|check-up)",
+    re.IGNORECASE,
+)
+
+
+def _unsupported_advice(claim: Any) -> bool:
+    """Advice to see a doctor that none of the claim's own quotes supports."""
+    if not _ADVICE_VI.search(claim.text):
+        return False
+    return not any(_ADVICE_EN.search(q) for q in getattr(claim, "source_quotes", ()))
+
+
+def _echoes_question(text: str, question: str) -> bool:
+    a, b = _quote_key(text), _quote_key(question)
+    if not a or not b:
+        return False
+    return a == b or (len(a) > 20 and SequenceMatcher(None, a, b).ratio() >= 0.85)
 
 
 def _has_han(text: str) -> bool:
