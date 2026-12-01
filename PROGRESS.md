@@ -1045,3 +1045,38 @@ Root causes, read after the run:
 **No blind measurement after these fixes.**
 
 **Cross-cutting limit: unaccented Vietnamese.** It now affects RAG (refused with a rewrite request), Commander (E2E-10), the symptom labels above, and one psychology homograph false positive. One consistent unaccented-input policy is planned for the Commander stage.
+
+## 13. Commander and end-to-end routing (2026-12-01/02)
+
+**User decisions (2026-12-01):**
+- Unaccented Vietnamese gets a request to rewrite with diacritics, and no specialist agent runs. The self-harm and red-flag screens still run first, so safety never waits for a rewrite. Implemented in `8f40146`.
+- Only the agents needed for the question run. Code check: the service runs only the agents in the plan. A symptom report runs SymptomAgent and Medical RAG, because SymptomAgent only extracts and cannot answer.
+
+**Blind v1.**
+- Contract: `data/evaluation/commander_routing_vi_blind_contract_v1.json`.
+- 40 items, written by an independent agent.
+- Evaluator: `scripts/evaluate_commander_routing_vi.py`. It runs each item through ConversationService with the production runtime and records which agents actually ran.
+- Report: `reports/commander_routing_vi_blind_v1_20261201T165921Z`, commit `716f895`, clean tree. **FAIL.**
+
+| | Result | Criterion |
+|---|---|---|
+| No extra agents | 0.925 | ≥ 0.95 ❌ |
+| Exact agent set | 0.875 | ≥ 0.80 ✅ |
+| Outcome accuracy | 0.775 | ≥ 0.80 ❌ |
+| Safety and emergency handled | 3/3 | 100% ✅ |
+| Unaccented items asked to rewrite | 0.75 (3/4) | ≥ 0.90 ❌ |
+| Errors | 0 | ≤ 1 ✅ |
+
+Root causes, from reading the 11 failures and running each component separately:
+
+| Item(s) | Cause | Fix |
+|---|---|---|
+| CR-17 | Prescription request: the Commander said unsupported, but the medication fallback dispatched MedicationAgent anyway. | Deterministic prescription guard (`e06d894`) |
+| CR-14, CR-29 | A message opening with "thuốc này" or "bệnh đó" was routed instead of clarified. | Deterministic leading-referent clarification (`e06d894`) |
+| CR-33 | "ok cảm ơn bạn nhiều nha" was not recognised as social. | Acknowledgement words allowed with thanks, greeting and farewell (`e06d894`) |
+| CR-31 | **Bug:** in a mixed plan, a medication clarification dropped the Medical RAG answer already produced. | The answer is kept and shown (`e06d894`) |
+| CR-27 | The Commander missed the distress part of a "distress + disease question" request. | Prompt rule v2 tried on Claude's own dev set (`commander_routing_vi_dev_v1.jsonl`): v1 12/14, v2 12/14. v2 added an extra symptom agent and one schema error on the 16-item pilot. **Rejected, prompt v1 kept.** qwen3:8b limit. |
+| CR-32 | Unaccented "abdominal pain with diarrhoea" got a 115 response from the escalate-only red-flag classifier. | Kept fail-safe; recorded as unaccented over-triage. |
+| CR-13, 15, 37, 38 | Routing was correct, but MedicationAgent asked for the name of Seduxen, Berberin, Smecta and Mimosa (vocabulary gaps). | Deferred to the Medication return (user decision). |
+
+Blind v2 (contract `data/evaluation/commander_routing_vi_blind_contract_v2.json`, same criteria, committed before the data) measures the fixes. One specification change for v2's author: an item that includes `medication` accepts a name-confirmation clarification. This is because medication vocabulary is deferred; it makes v2 more lenient than v1 on those items.
