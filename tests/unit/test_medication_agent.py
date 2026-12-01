@@ -398,3 +398,13 @@ def test_two_medicines_joined_by_cung_is_an_interaction_question():
         task(), {"user_message": "Uống paracetamol cùng warfarin có sao không?"})
     assert any(call[0] == "interaction" for call in store.calls)
     assert output.status == "answered" and "Moderate" in output.claims[0].text
+
+
+def test_spelling_variants_are_used_for_exact_lookup_but_never_for_suggestions():
+    # "vitamin" + "e" made "vitamine", which the fuzzy matcher read as vitamin E.
+    store = FakeStore()
+    agent = MedicationAgent(provider=FakeProvider({}), data_store=store, system_prompt="test")
+    agent.preview_mentions("vitamin D3 với furosemid uống chung được không")
+    lookups = {kind: text for kind, text in store.calls}
+    assert "furosemide" in lookups["mentions"]
+    assert "vitamine" not in lookups["suggestions"] and "furosemide" not in lookups["suggestions"]

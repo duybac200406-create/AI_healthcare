@@ -215,7 +215,9 @@ class MedicationAgent(BaseAgent):
         lookup = to_rxnorm_text(message)
         exact = self._store.find_mentions(lookup, max_mentions=self._max_mentions)
         suggest = getattr(self._store, "suggest_mentions", None)
-        fuzzy = suggest(lookup, max_suggestions=3) if callable(suggest) else ()
+        # Spelling variants are for exact lookup only, never for suggestions.
+        fuzzy = (suggest(to_rxnorm_text(message, spelling_variants=False), max_suggestions=3)
+                 if callable(suggest) else ())
         return tuple(exact), tuple(fuzzy)
 
     def execute(self, task: AgentTask, context: dict[str, Any]) -> MedicationAgentOutput:

@@ -68,3 +68,12 @@ def test_vietnamese_herbal_products_are_guarded_and_coffee_is_not():
     assert food_herb_terms("ông uống Pradaxa với hoạt huyết dưỡng não") == ("hoạt huyết dưỡng não",)
     assert food_herb_terms("uống nước lá sen cho dễ ngủ")  # "nước lá" or "lá sen": guarded either way
     assert food_herb_terms("uống Fosamax với cà phê") == ()
+
+
+def test_common_vitamin_names_map_to_rxnorm_ingredients():
+    from ai_healthcare.services.medication_names import to_rxnorm_text
+
+    assert to_rxnorm_text("Vitamin D3 với canxi", spelling_variants=False) == "cholecalciferol voi calcium"
+    assert to_rxnorm_text("cyanocobalamin", spelling_variants=False) == "vitamin b12"
+    assert "folic acid" in to_rxnorm_text("axit folic cho bà bầu")
+    assert "diazepam" in to_rxnorm_text("Seduxen có gây nghiện không")

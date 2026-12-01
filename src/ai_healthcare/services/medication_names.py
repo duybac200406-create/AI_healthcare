@@ -37,7 +37,14 @@ SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
     ("acyclovir", "aciclovir"),
     ("valacyclovir", "valaciclovir"),
     ("cephalexin", "cefalexin"),
-    ("cholecalciferol", "colecalciferol"),
+    ("cholecalciferol", "colecalciferol", "vitamin d3"),
+    ("ergocalciferol", "vitamin d2"),
+    ("vitamin b12", "cyanocobalamin"),
+    ("ascorbic acid", "vitamin c"),
+    ("thiamine", "vitamin b1"),
+    ("pyridoxine", "vitamin b6"),
+    ("vitamin k1", "phytonadione"),
+    ("folic acid", "vitamin b9", "axit folic", "acid folic"),
     ("metamizole", "dipyrone"),
     ("amoxicillin", "amoxycillin"),
     ("nitroglycerin", "glyceryl trinitrate"),
@@ -71,6 +78,7 @@ NON_US_BRANDS: dict[str, tuple[str, ...]] = {
     "no spa": ("drotaverine",),
     "berlthyrox": ("levothyroxine",),
     "medrol": ("methylprednisolone",),
+    "seduxen": ("diazepam",),
 }
 
 # Look-alike/sound-alike groups (subset of the ISMP list of confused drug names,
@@ -119,10 +127,14 @@ def name_variants(name: str) -> tuple[str, ...]:
     return group
 
 
-def to_rxnorm_text(message: str) -> str:
+def to_rxnorm_text(message: str, *, spelling_variants: bool = True) -> str:
     """Normalized message with INN names replaced by the RxNorm (US) names and
     non-US brands followed by their ingredient names (the brand stays, so a
-    look-alike check still sees it)."""
+    look-alike check still sees it).
+
+    ``spelling_variants`` appends Vietnamese spelling variants (final -e,
+    clo->chlo); they are only for exact lookup, never for fuzzy suggestions
+    ("vitamin" + "e" would read as vitamin E)."""
     text = f" {normalize_drug_name(message)} "
     for group in SYNONYM_GROUPS:
         us = normalize_drug_name(group[0])
@@ -135,7 +147,7 @@ def to_rxnorm_text(message: str) -> str:
     # Vietnamese spellings also write "clo" for "chlo" and drop a final -e
     # (hydroclorothiazid, fenofibrat, furosemid); "lithi" is lithium.
     extra = []
-    for w in text.split():
+    for w in (text.split() if spelling_variants else ()):
         if not w.isalpha():
             continue
         if w == "lithi":
