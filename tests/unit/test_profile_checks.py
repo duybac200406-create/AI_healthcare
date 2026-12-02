@@ -130,3 +130,10 @@ def test_empty_profile_and_non_matching_turns_add_nothing():
     assert profile_warnings(MedicalProfile(), med_turn("ibuprofen"), FakeStore()) == []
     plain = SimpleNamespace(medication_output=None, symptom_output=None, red_flag_output=None)
     assert profile_warnings(MedicalProfile(sex="nữ", pregnant=True), plain, FakeStore()) == []
+
+
+def test_vietnamese_single_l_spelling_and_named_ingredient_in_the_class_warning():
+    store = FakeStore(brands={"augmentin": ("amoxicillin", "clavulanate")})
+    profile = MedicalProfile(allergies=(ProfileItem(text="penicilin"),))
+    found = texts(profile_warnings(profile, med_turn("Augmentin"), store))
+    assert any("chứa amoxicillin (nhóm penicillin)" in t for t in found)

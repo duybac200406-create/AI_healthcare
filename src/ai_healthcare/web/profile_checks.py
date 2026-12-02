@@ -19,6 +19,8 @@ DRUG_CLASSES: dict[str, frozenset[str]] = {
     "penicillin": frozenset({
         "penicillin", "penicillin g", "penicillin v", "amoxicillin", "ampicillin", "piperacillin",
         "dicloxacillin", "nafcillin", "oxacillin", "cloxacillin", "flucloxacillin", "benzathine penicillin",
+        # Vietnamese spellings with a single "l" (allergies are often kept as plain text).
+        "penicilin", "amoxicilin", "ampicilin", "cloxacilin", "oxacilin",
     }),
     "cephalosporin": frozenset({
         "cephalexin", "cefadroxil", "cefazolin", "cefaclor", "cefuroxime", "cefprozil", "cefixime",
@@ -127,8 +129,10 @@ def _allergy_items(profile: MedicalProfile, term: str, ingredients: set[str], st
         drug_classes = {_class_of(n) for n in ingredients} - {None}
         shared = sorted(allergy_classes & drug_classes)
         if shared:
+            member = sorted(n for n in ingredients if _class_of(n) == shared[0])
+            contains = f"chứa {member[0]} (nhóm {shared[0]})" if member and member[0] != normalize_drug_name(term) else f"thuộc nhóm {shared[0]}"
             items.append({"level": "warning", "source": SRC_CLASS, "text":
-                          f"Hồ sơ ghi bạn dị ứng {label}; thuốc {term} cùng nhóm {shared[0]}. "
+                          f"Hồ sơ ghi bạn dị ứng {label}; thuốc {term} {contains}. "
                           "Dị ứng trong cùng nhóm thuốc là thường gặp, hãy hỏi bác sĩ hoặc dược sĩ trước khi dùng."})
         elif "penicillin" in allergy_classes and "cephalosporin" in drug_classes:
             items.append({"level": "warning", "source": SRC_CLASS, "text":
