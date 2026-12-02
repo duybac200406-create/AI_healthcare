@@ -28,6 +28,7 @@ from ai_healthcare.providers.ollama_embedding_provider import (
 )
 from ai_healthcare.providers.ollama_provider import OllamaProvider
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
+from ai_healthcare.retrieval.document_expansion import DocumentExpandingRetriever
 from ai_healthcare.retrieval.query_translation import QueryTranslator, TranslatingRetriever
 from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
 from ai_healthcare.schemas.vector import VectorStoreConfig
@@ -70,6 +71,8 @@ class RuntimeConfig:
     # Each claim must carry verbatim evidence quotes, checked in code
     # (contract medical_rag_faithfulness_v1, R3 fix).
     rag_require_quotes: bool = True
+    # Chunks taken from the best-matching document (depth contract v1, change A); 0 = off.
+    rag_expand_chunks: int = 8
     # Same verbatim-quote guard for medication claims (2026-12-01).
     medication_require_quotes: bool = True
 
@@ -98,6 +101,7 @@ class RuntimeConfig:
             rag_query_mode=env("AI_HEALTHCARE_RAG_QUERY_MODE", cls.rag_query_mode),
             rag_require_quotes=env("AI_HEALTHCARE_RAG_REQUIRE_QUOTES", "on").lower()
             not in {"off", "0", "false"},
+            rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             medication_require_quotes=env("AI_HEALTHCARE_MEDICATION_REQUIRE_QUOTES", "on").lower()
             not in {"off", "0", "false"},
             # Unset -> the class default (0.62); "off" disables the threshold.
@@ -133,7 +137,10 @@ def build_rag_retriever(config: RuntimeConfig, llm, embedder, store) -> UserText
     translator = None if config.rag_query_mode == "original" else QueryTranslator(provider=llm)
     return UserTextRetriever(
         TranslatingRetriever(
-            DenseRetriever(embedding_provider=embedder, vector_store=store),
+            DocumentExpandingRetriever(
+                DenseRetriever(embedding_provider=embedder, vector_store=store),
+                expand_chunks=config.rag_expand_chunks,
+            ),
             translator,
             mode=config.rag_query_mode,  # type: ignore[arg-type]
         )

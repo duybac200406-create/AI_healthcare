@@ -356,7 +356,7 @@ class MedicalRAGAgent(BaseAgent):
             item for item in generation_evidence if item.evidence_id in used_ids
         )
         claims = tuple(
-            GroundedClaim(text=claim.text, evidence_ids=claim.evidence_ids)
+            GroundedClaim(text=claim.text, evidence_ids=claim.evidence_ids, section=claim.section)
             for claim in kept
         )
         return MedicalRAGOutput(

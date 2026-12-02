@@ -53,6 +53,9 @@ class GeneratedClaim(BaseModel):
     # translates. Optional here; required in the generation schema when the
     # agent runs with require_quotes (R3 fix, 2026-12-01).
     source_quotes: tuple[str, ...] = Field(default=(), max_length=6)
+    # Short Vietnamese heading the claim belongs under (prompt v6, structured
+    # answers). Display only; never used for verification.
+    section: str | None = Field(default=None, max_length=80)
 
     @model_validator(mode="after")
     def validate_evidence_ids(self) -> "GeneratedClaim":
@@ -94,6 +97,7 @@ class GroundedClaim(BaseModel):
 
     text: str = Field(min_length=1, max_length=2000)
     evidence_ids: tuple[str, ...] = Field(min_length=1, max_length=10)
+    section: str | None = Field(default=None, max_length=80)
 
 
 class MedicalRAGOutput(BaseModel):

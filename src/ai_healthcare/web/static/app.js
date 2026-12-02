@@ -140,13 +140,20 @@ function sourcesList(sources, label) {
 }
 
 function claimsList(claims) {
-  const list = el("ul");
+  // Claims with a `section` (structured answers) are grouped under headings.
+  const box = el("div", "claims");
+  let list = null, current;
   for (const claim of claims) {
+    const section = claim.section || null;
+    if (!list || section !== current) {
+      if (section) box.append(el("h4", "claim-section", section));
+      list = el("ul"); box.append(list); current = section;
+    }
     const item = el("li", null, claim.text);
     for (const n of claim.refs) item.append(el("span", "ref", String(n)));
     list.append(item);
   }
-  return list;
+  return box;
 }
 
 function renderBlock(block) {

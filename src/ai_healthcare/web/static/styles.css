@@ -275,3 +275,8 @@ textarea::placeholder { color: #94a3b8; }
 .block.profile .pw { margin: 6px 0; }
 .block.profile .pw.emergency { color: var(--danger); font-weight: 600; }
 .block.profile .pw-src { font-size: 12px; color: var(--muted); }
+
+/* ---------------- structured answers ---------------- */
+.claim-section { margin: 14px 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.claim-section:first-child { margin-top: 2px; }
+.claims ul + .claim-section { padding-top: 10px; border-top: 1px dashed var(--line); }
