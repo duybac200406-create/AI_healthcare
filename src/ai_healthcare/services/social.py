@@ -16,7 +16,7 @@ from ai_healthcare.services.input_guard import fold_diacritics
 SocialKind = Literal["greeting", "thanks", "farewell", "ack"]
 
 _PUNCT_RE = re.compile(r"[^\w\s]|_")
-_MAX_TOKENS = 6
+_MAX_TOKENS = 10
 
 _FILLERS = frozenset(
     {"ban", "nhe", "nha", "oi", "a", "minh", "em", "anh", "chi",
@@ -26,7 +26,8 @@ _VOCAB: dict[SocialKind, frozenset[str]] = {
     "greeting": frozenset({"xin", "chao", "hello", "hi", "hey", "alo"}),
     "thanks": frozenset({"cam", "on", "thanks", "thank", "thankyou"}),
     "farewell": frozenset({"tam", "biet", "bye", "goodbye", "hen", "gap", "lai"}),
-    "ack": frozenset({"ok", "oke", "okay", "vang", "da", "u", "uh", "um", "ah"}),
+    "ack": frozenset({"ok", "oke", "okay", "vang", "da", "u", "uh", "um", "ah",
+                      "hieu", "biet", "ro", "roi"}),  # "mình hiểu rồi", "biết rồi", "rõ rồi"
 }
 _TRIGGERS: dict[SocialKind, tuple[tuple[str, ...], ...]] = {
     "greeting": (("chao",), ("hello",), ("hi",), ("hey",), ("alo",)),

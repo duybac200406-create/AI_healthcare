@@ -439,9 +439,10 @@ class ConversationService:
         commander_text = effective
         if prior:
             commander_text = render_context(prior, effective)
-            if mentions_referent(text):
+            if mentions_referent(text) and not self._names_medicine(text):
                 # "nó", "thuốc đó": the agents also need the antecedent, which is
-                # the user's own previous message.
+                # the user's own previous message. A message that names its own
+                # medicine ("Thế còn amoxicillin…") is a new subject: no carry-over.
                 effective = f"{prior[-1]}\n{text}"
 
         if not episode and not prior and unresolved_leading_referent(text):

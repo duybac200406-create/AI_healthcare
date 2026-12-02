@@ -24,3 +24,11 @@ def test_thanks_with_an_acknowledgement_is_social():
     assert classify_social("ok cảm ơn bạn nhiều nha") == "thanks"
     assert classify_social("vâng, cảm ơn bạn") == "thanks"
     assert classify_social("ok cảm ơn, mình bị đau đầu") is None
+
+
+def test_longer_thanks_with_understanding_is_social():
+    from ai_healthcare.services.social import classify_social
+
+    assert classify_social("Ok mình hiểu rồi, cảm ơn bạn nha.") == "thanks"
+    assert classify_social("dạ em biết rồi ạ, cảm ơn bác sĩ") is None  # "bác sĩ" is not social vocabulary
+    assert classify_social("hiểu rồi nhưng mình vẫn bị đau đầu") is None

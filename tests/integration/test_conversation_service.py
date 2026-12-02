@@ -642,3 +642,11 @@ def test_leading_referent_in_a_new_conversation_still_asks_which_one():
     rig = Rig()
     r = rig.say("Thuốc này uống sau ăn được không?")
     assert r.kind == "clarification" and rig.cmd.calls == []
+
+
+def test_a_new_named_subject_after_thế_còn_does_not_carry_the_old_message():
+    rig = Rig()
+    rig.service._names_medicine = lambda text: "amoxicillin" in text
+    rig.say("[info] omeprazole uống trước ăn bao lâu")
+    rig.say("[info] Thế còn amoxicillin có cần uống đủ liều không")
+    assert "omeprazole" not in rig.retriever.queries[-1]
