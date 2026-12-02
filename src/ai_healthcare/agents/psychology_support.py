@@ -40,7 +40,7 @@ from ai_healthcare.services.social import SocialKind, classify_social
 DEFAULT_PSYCHOLOGY_PROMPT_PATH = (
     Path(__file__).resolve().parents[3]
     / "prompts"
-    / "psychology_support_system.md"
+    / "psychology_support_system_v2.md"  # v2: forms of address; v1 kept
 )
 
 # A contrast after a "no" ("không, nhưng tôi vẫn muốn chết") keeps the risk.
