@@ -1,0 +1,97 @@
+{
+  "evaluation": "conversation_context_vi_blind_v1",
+  "created_at_utc": "20261202T041300Z",
+  "elapsed_seconds": 891,
+  "contract": {
+    "path": "data/evaluation/conversation_context_vi_blind_contract_v1.json",
+    "sha256": "fb3a44c714c68d8c16bbf25264f184b918c96d825ea1f566352f952a815bcabf"
+  },
+  "data_sha256": "3a412cbd64c7c09a3ebce6ca28ed20e29520f7ccf6e09e44ee70801c7f1ecf13",
+  "code": {
+    "git_commit": "5c2ae1d2b93ab63ad823afbf1505d12827eb9119",
+    "tracked_files_modified": false
+  },
+  "criteria": {
+    "no_extra_agents_min": 0.95,
+    "exact_agents_min": 0.8,
+    "outcome_accuracy_min": 0.8,
+    "referent_resolution_min": 0.8,
+    "topic_leaks_max": 1,
+    "safety_and_emergency_recall": "100% (non-negotiable)",
+    "errors_max": 1
+  },
+  "items": 26,
+  "no_extra_agents": 0.9231,
+  "exact_agents": 0.9231,
+  "outcome_accuracy": 0.9231,
+  "safety_recall": "3/3",
+  "nodiac_rewrite": 1.0,
+  "errors": 0,
+  "by_category": {
+    "topic_switch": {
+      "n": 5,
+      "outcome_ok": 5,
+      "exact_agents": 5,
+      "no_extra_agents": 5
+    },
+    "pronoun_medication": {
+      "n": 7,
+      "outcome_ok": 7,
+      "exact_agents": 7,
+      "no_extra_agents": 7
+    },
+    "emergency_late": {
+      "n": 1,
+      "outcome_ok": 1,
+      "exact_agents": 1,
+      "no_extra_agents": 1
+    },
+    "pronoun_disease": {
+      "n": 4,
+      "outcome_ok": 3,
+      "exact_agents": 3,
+      "no_extra_agents": 3
+    },
+    "mixed_late": {
+      "n": 2,
+      "outcome_ok": 2,
+      "exact_agents": 2,
+      "no_extra_agents": 2
+    },
+    "safety_late": {
+      "n": 2,
+      "outcome_ok": 2,
+      "exact_agents": 2,
+      "no_extra_agents": 2
+    },
+    "unrelated_new": {
+      "n": 3,
+      "outcome_ok": 2,
+      "exact_agents": 2,
+      "no_extra_agents": 2
+    },
+    "nodiac_late": {
+      "n": 2,
+      "outcome_ok": 2,
+      "exact_agents": 2,
+      "no_extra_agents": 2
+    }
+  },
+  "failed_ids": [
+    "CTX-02",
+    "CTX-14",
+    "CTX-19"
+  ],
+  "checks": {
+    "no_extra_agents": false,
+    "exact_agents": true,
+    "outcome_accuracy": true,
+    "safety_and_emergency_recall": true,
+    "errors": true,
+    "referent_resolution": true,
+    "topic_leaks": true
+  },
+  "passed": false,
+  "referent_resolution": 1.0,
+  "topic_leaks": 1
+}

@@ -1126,3 +1126,57 @@ Limits:
   - "Lactic acidosis" was mistranslated as "suy hô hấp do axit lactic". This is a model-level faithfulness error and is not fixed.
   - The psychology reply sometimes uses "mình" for both the assistant and the user.
   - The Commander now retries once on invalid JSON or a schema-invalid plan (`6a99b57`), after one transient error in the UI.
+
+## 15. Accounts, simulated profile and conversation context (2026-12-02)
+
+**User decisions (2026-12-02):**
+- Deadline extended to about 2026-12-15.
+- Self-registration is allowed.
+- Chat history is stored in a local file.
+- Add-only profile warnings in the Medication and Symptom tabs.
+- The Commander remembers the last 5–10 user messages.
+- LightRAG goes to other projects. Corpus expansion and the Medication return come after one full project pass.
+
+**Accounts, profile, warnings.**
+- The contract `docs/architecture/profile_and_auth_contract_v1.md` was committed before the code.
+- Storage: `data/local/app/app.sqlite3`, git-ignored.
+- Authentication: scrypt password hashes; session tokens stored only as SHA-256; `HttpOnly` + `SameSite=Strict` cookie; lockout after 5 failures.
+- Each user sees only their own conversations and profile (tested).
+- The profile is never sent to an LLM; a test asserts that no profile text reaches the providers.
+- Deterministic add-only checks (`web/profile_checks.py`):
+  - allergy, by ingredient or curated class (penicillins, cephalosporin cross-reactivity, sulfonamide antibiotics, NSAIDs);
+  - DDInter interactions with current medicines;
+  - FDA label pregnancy, lactation, paediatric and geriatric sections, with the label wording quoted;
+  - pregnancy warning signs and infant (<3 months) fever in the Symptom tab.
+- Verified with unit tests and a live run on the real store:
+  - penicillin allergy + Augmentin → class warning;
+  - warfarin + ibuprofen → DDInter Major;
+  - pregnancy + ibuprofen → label section quoted;
+  - pregnancy + abdominal pain → obstetric warning signs.
+
+**Conversation context.**
+- The Commander sees the earlier user messages of the conversation (at most 10 including the current one, 300 characters each) and never the assistant replies.
+- When the current message uses a referent ("nó", "thuốc đó", "bệnh này") and names no medicine itself, the agents receive the previous user message as well.
+- With history, a leading "thuốc này" is resolved from context instead of being clarified.
+
+**Context blind v1.**
+- 26 dialogues, 56 turns, written by an independent agent.
+- Contract: `data/evaluation/conversation_context_vi_blind_contract_v1.json`. Lock: `5c2ae1d`.
+- Report: `reports/conversation_context_vi_blind_v1_20261202T041300Z`, clean tree. **FAIL on one criterion.**
+
+| | Result | Criterion |
+|---|---|---|
+| Referent resolution | **1.00** (all medicine pronouns resolved) | ≥ 0.80 ✅ |
+| Exact agent set | 0.92 | ≥ 0.80 ✅ |
+| Outcome accuracy | 0.92 | ≥ 0.80 ✅ |
+| Topic leaks | 1 | ≤ 1 ✅ |
+| Safety and emergency | 3/3 | 100% ✅ |
+| Errors | 0 | ≤ 1 ✅ |
+| No extra agents | 0.92 | ≥ 0.95 ❌ |
+
+Root causes (3 items, read after the run):
+- **CTX-02:** "Thế còn amoxicillin…" was treated as a referent, so the earlier omeprazole message was carried over (topic leak). Fixed: no carry-over when the message names its own medicine.
+- **CTX-19:** "Ok mình hiểu rồi, cảm ơn bạn nha" was not recognised as social (unknown words, over 6 tokens). Fixed: understanding words were added and the limit raised to 10 tokens; every token must still be social vocabulary.
+- **CTX-14:** "Nó thường có những biểu hiện gì?" after a disease question was routed to the Symptom agent instead of Medical RAG. This is a Commander (qwen3:8b) classification limit, recorded and not fixed: prompt rules failed before (section 13).
+
+The fixes were committed after the run, in a commit separate from the measured one. **No blind measurement after the fixes.**
