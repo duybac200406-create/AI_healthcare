@@ -46,6 +46,7 @@ def _medical_block(result: TurnResult) -> dict[str, Any]:
                 refs.append(numbers[evidence.title])
         claims.append({"text": _plain(claim.text), "refs": refs, "section": getattr(claim, "section", None)})
     return {"type": "medical", "status": "answered", "text": None, "claims": claims,
+            "retrieved": len(output.retrieved_evidence),
             "sources": sources, "notices": notices}
 
 
@@ -73,6 +74,7 @@ def _medication_block(result: TurnResult) -> dict[str, Any]:
             refs.append(numbers[evidence_id])
         claims.append({"text": _plain(claim.text), "refs": refs})
     return {"type": "medication", "status": "answered", "text": None, "claims": claims,
+            "retrieved": len(output.retrieved_evidence),
             "sources": sources}
 
 

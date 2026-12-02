@@ -122,24 +122,41 @@ function title(text, iconName) {
   return node;
 }
 
-function sourcesList(sources, label) {
-  const details = el("details", "sources");
-  details.append(el("summary", null, `${label} (${sources.length})`));
+// ------------------------------------------------- reference side panel
+function openRefs(sources, label, highlight) {
+  const list = $("refsList");
+  list.replaceChildren();
+  $("refsTitle").textContent = `${label} (${sources.length})`;
+  let target = null;
   for (const s of sources) {
-    const row = el("div", "source");
-    row.append(el("span", "n", `[${s.n}]`), document.createTextNode(` ${s.title} · ${s.source}`));
+    const card = el("div", "ref-card" + (s.n === highlight ? " active" : ""));
+    const head = el("div", "ref-head");
+    head.append(el("span", "ref-n", String(s.n)), el("span", "ref-title", s.title));
+    card.append(head, el("div", "ref-src", s.source));
+    if (s.excerpt) card.append(el("blockquote", null, s.excerpt));
     if (s.url && /^https?:\/\//.test(s.url)) {
-      const link = el("a", null, "Mở nguồn ↗");
+      const link = el("a", "ref-link", "Mở nguồn gốc ↗");
       link.href = s.url; link.target = "_blank"; link.rel = "noopener noreferrer";
-      row.append(document.createTextNode(" · "), link);
+      card.append(link);
     }
-    if (s.excerpt) row.append(el("blockquote", null, s.excerpt));
-    details.append(row);
+    if (s.n === highlight) target = card;
+    list.append(card);
   }
-  return details;
+  document.body.classList.add("refs-open");
+  if (target) target.scrollIntoView({ block: "nearest" });
 }
 
-function claimsList(claims) {
+function researchBar(block, label) {
+  const bar = el("button", "research-bar");
+  bar.type = "button";
+  const count = block.retrieved || block.sources.length;
+  bar.append(icon("book", 15), el("span", null,
+    `Đã tra cứu ${count} đoạn tài liệu · trích dẫn ${block.sources.length} nguồn`), el("span", "chev", "›"));
+  bar.addEventListener("click", () => openRefs(block.sources, label));
+  return bar;
+}
+
+function claimsList(claims, sources = [], label = "") {
   // Claims with a `section` (structured answers) are grouped under headings.
   const box = el("div", "claims");
   let list = null, current;
@@ -150,7 +167,12 @@ function claimsList(claims) {
       list = el("ul"); box.append(list); current = section;
     }
     const item = el("li", null, claim.text);
-    for (const n of claim.refs) item.append(el("span", "ref", String(n)));
+    for (const n of claim.refs) {
+      const ref = el("button", "ref", String(n));
+      ref.type = "button"; ref.title = "Xem nguồn";
+      ref.addEventListener("click", () => openRefs(sources, label, n));
+      item.append(ref);
+    }
     list.append(item);
   }
   return box;
@@ -173,8 +195,9 @@ function renderBlock(block) {
     case "medical": {
       box.append(title(...BLOCK_TITLES[block.type]));
       if (block.claims.length) {
-        box.append(claimsList(block.claims));
-        if (block.sources.length) box.append(sourcesList(block.sources, block.type === "medical" ? "Nguồn tham khảo" : "Nguồn dữ liệu thuốc"));
+        const label = block.type === "medical" ? "Tài liệu tham khảo" : "Nguồn dữ liệu thuốc";
+        if (block.sources.length) box.append(researchBar(block, label));
+        box.append(claimsList(block.claims, block.sources, label));
       } else if (block.text) {
         box.classList.add("level-info");
         paragraphs(box, block.text);
@@ -352,6 +375,7 @@ $("input").addEventListener("input", autosize);
 $("newChat").addEventListener("click", newChat);
 $("menu").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 $("scrim").addEventListener("click", closeSidebar);
+$("refsClose").addEventListener("click", () => document.body.classList.remove("refs-open"));
 $("logout").addEventListener("click", async () => {
   await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" } });
   window.location.href = "/login";
