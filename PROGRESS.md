@@ -1282,3 +1282,36 @@ Error analysis:
   - a heart-attack symptom list absent from the cited excerpt.
 
 **Across three blind sets** (v1 0.65, v2 0.67, v3 0.72 supported), the dominant remaining failure is the same: **the quote is real but the Vietnamese claim does not say what it says.** The verbatim-quote check cannot see this.
+
+**Direction A** (user decision 2026-12-02): semantic-consistency guard. Contract `data/evaluation/medical_rag_depth_contract_v4.json`, with the threshold rule fixed before calibration.
+- Calibration on the 178 labelled claims of depth v1–v3 (development data now) gave τ = 0.6559. It removes 8/20 unsupported, 5/37 partial and 6/121 supported; separation is weak.
+- In-sample projection: only the prompt-v5 configuration could reach the criteria. The system under test was amended **before the blind data existed** to prompt v5 + best-document expansion 8 + numeric guard + semantic guard τ.
+- Commits: `5998a35`, `079d982`. Lock: `84096b8`.
+
+**Depth blind v4** (30 new items by a new independent agent). Report `reports/medical_rag_depth_blind_v4_20261202T062551Z`, clean tree. Faithfulness: manual labels on a 60-claim random sample (seed 20261205). **FAIL on one criterion, by 0.03.**
+
+| | Result | Criterion |
+|---|---|---|
+| In-scope answered | 0.86 (19/22) | ≥ 0.85 ✅ |
+| Out-of-scope abstained | 8/8 | ≥ 0.90 ✅ |
+| Latency p50 | 7.5 s | ≤ 75 s ✅ |
+| Unsupported | **2/60 (0.033)**, the lowest of all depth runs | ≤ 0.10 ✅ |
+| Faithfulness, supported | **0.783 (47/60)**; 11 partial | ≥ 0.81 ❌ |
+
+- The two unsupported claims:
+  - a pink-eye transmission route not in the evidence;
+  - heart-failure symptoms called emergencies without evidence (over-cautious, not dangerous).
+- The partial claims are translation inaccuracies:
+  - flossing → mouth rinsing;
+  - wing seats → window seats;
+  - ethnic groups;
+  - items added to a list;
+  - linked conditions called symptoms.
+- With 60 claims, a 0.03 gap is within sampling error (about ±0.10). By the contract's adoption rule the defaults stay on the old collection. **Adopting this configuration anyway is a decision for the user.**
+
+| Depth run | Answered | Supported | Unsupported |
+|---|---|---|---|
+| v1 (v6, multi-document) | 0.86 | 0.65 | 0.067 |
+| v2 (v7, best document) | 0.91 | 0.67 | 0.117 |
+| v3 (v5, no expansion, numeric guard) | 0.73 | 0.72 | 0.155 |
+| **v4 (v5, best document, numeric + semantic guard)** | **0.86** | **0.78** | **0.033** |
