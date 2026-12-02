@@ -21,7 +21,12 @@
     "format": "id, question (Vietnamese), in_scope (bool), topic (English corpus title it targets, null when out of scope), kind (condition|complaint|out_of_scope)",
     "author": "new independent subagent; sees only corpus titles; emphasises detailed first-person symptom descriptions",
     "size": "30: 8 condition, 14 complaint (detailed descriptions), 8 out_of_scope",
-    "sha256": null
+    "sha256": "8aa3b4f7899dba651681a77241bdf30bae5db6d204e0830791c8956689a2ae6d",
+    "counts_at_lock": {
+      "complaint": 14,
+      "condition": 8,
+      "out_of_scope": 8
+    }
   },
   "pass_criteria": {
     "in_scope_answered_min": 0.85,
