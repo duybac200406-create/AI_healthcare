@@ -1180,3 +1180,47 @@ Root causes (3 items, read after the run):
 - **CTX-14:** "Nó thường có những biểu hiện gì?" after a disease question was routed to the Symptom agent instead of Medical RAG. This is a Commander (qwen3:8b) classification limit, recorded and not fixed: prompt rules failed before (section 13).
 
 The fixes were committed after the run, in a commit separate from the measured one. **No blind measurement after the fixes.**
+
+## 16. Medical RAG depth (A), corpus expansion (B), reference panel (C) (2026-12-02)
+
+User request after comparing with antafu: answers too short and generic; "mệt từ sáng nay" found nothing. Contract `data/evaluation/medical_rag_depth_contract_v1.json`, written before the code and the data.
+
+**Root causes:**
+- Hypertension: only one "High Blood Pressure" chunk passed the 0.62 threshold (score 0.623), next to an unrelated "Hypotension" chunk, so the model saw one chunk.
+- Fatigue: no fatigue document in the 1,974-chunk corpus.
+
+**Changes:**
+- **(A)**
+  - Best-document expansion (`retrieval/document_expansion.py`, default 8 chunks, `AI_HEALTHCARE_RAG_EXPAND_CHUNKS`). It is now the runtime default.
+  - Structured prompt v6 (`prompts/medical_rag_system_v6.md`) with claim sections. It is not the default.
+  - Dev check: the hypertension question went from 2 evidence chunks / 3 claims to 9 / 6.
+- **(B)** MedlinePlus full health-topic corpus:
+  - 982 English public-domain summaries, built by `scripts/build_medlineplus_full_corpus.py`; manifest with XML and per-document SHA-256.
+  - New collection `medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1`: 1,120 documents, 4,404 chunks, indexing PASS. Existing collections are untouched.
+- **(C)** Web research bar ("Đã tra cứu N đoạn · trích dẫn M nguồn") and a reference side panel.
+
+**Depth blind v1** (30 items by an independent agent that saw only corpus titles).
+- System: new collection + v6 + expansion 8. Lock `f3e4b9a`. Report `reports/medical_rag_depth_blind_v1_20261202T052854Z`, clean tree.
+- Faithfulness: Claude's manual labels on a random 60-claim sample (seed 20261202); labels are kept outside the repository. **FAIL.**
+
+| | Result | Criterion |
+|---|---|---|
+| In-scope answered | 0.86 (19/22; RD-17, 20, 30 no_evidence) | ≥ 0.85 ✅ |
+| Out-of-scope abstained | 8/8 | ≥ 0.90 ✅ |
+| Topic document retrieved | 0.86 | reported |
+| Mean claims per answer | 5.26 | ≥ 6 ❌ |
+| Latency p50 | 12 s | ≤ 75 s ✅ |
+| Faithfulness, supported | **0.65 (39/60)**; 17 partial | ≥ 0.81 ❌ |
+| Unsupported | 4/60 (0.067) | ≤ 0.10 ✅ |
+
+**Error analysis (read after the run):**
+- **All 4 unsupported claims** have one of two causes:
+  - **topic transfer from other retrieved documents**: hypertension complications taken from "High Blood Pressure in Pregnancy" and "Cholesterol";
+  - inference: "psoriasis is not contagious" is not in the evidence. One more is an evidence risk factor (diuretics) turned into advice to avoid medicines.
+- **Partial claims:**
+  - small additions;
+  - scope shifts ("prevent" → "improve");
+  - mistranslations ("slurred speech" → "nói lắp", "Black" → "người châu Phi");
+  - one urgency downgrade: "get emergency help right away" → "đi khám ngay".
+- The breadth requested by v6 appears to trade faithfulness for length. This is not proven: v5 was not run on this set.
+- The 0.81 baseline came from a different question set (blind v5).

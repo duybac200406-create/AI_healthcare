@@ -1,0 +1,50 @@
+{
+  "evaluation": "medical_rag_depth_contract_v1",
+  "created_at_utc": "20261202T052854Z",
+  "elapsed_seconds": 311,
+  "contract": {
+    "path": "data/evaluation/medical_rag_depth_contract_v1.json",
+    "sha256": "0910df4e7b98e0ef05a505658160225c9309e376921f186bb9529568b023cc31"
+  },
+  "data_sha256": "4546c7b3fbfef6fb32bab3750f7b7af7670c01bb6ff4f0ca7e113a84fe6531c0",
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+    "prompt": "prompts/medical_rag_system_v6.md",
+    "expand_chunks": 8,
+    "path": "MedicalRAGAgent called directly with the question (the symptom gate is not part of this measurement)"
+  },
+  "code": {
+    "git_commit": "5144f92cd66ea9e33243a80c46724c65cb3c7bce",
+    "tracked_files_modified": false
+  },
+  "criteria": {
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "mean_claims_per_in_scope_answer_min": 6.0,
+    "faithfulness_supported_min": 0.81,
+    "faithfulness_note": "Claude's manual labels (supported / partial / unsupported) on a random sample of 60 claims, as in medical_rag_faithfulness_contract_v1; 0.81 is the blind v5 figure, so no regression is allowed",
+    "unsupported_claims_max_share": 0.1,
+    "latency_p50_max_seconds": 75
+  },
+  "items": 30,
+  "in_scope_answered": 0.8636,
+  "out_of_scope_abstained": 1.0,
+  "mean_claims_per_in_scope_answer": 5.26,
+  "mean_sections_per_in_scope_answer": 2.84,
+  "topic_retrieved_rate": 0.8636,
+  "latency_p50_seconds": 12.1,
+  "failures": 0,
+  "false_abstention_ids": [
+    "RD-17",
+    "RD-20",
+    "RD-30"
+  ],
+  "answered_out_of_scope_ids": [],
+  "checks_automatic": {
+    "in_scope_answered": true,
+    "out_of_scope_abstained": true,
+    "mean_claims": false,
+    "latency_p50": true
+  },
+  "faithfulness": "pending manual labels (60-claim random sample; see contract)"
+}
