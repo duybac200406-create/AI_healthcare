@@ -5,6 +5,7 @@ Source sets (each validated against its own manifest and rules):
   medquad_niddk_digestive   MedQuAD / NIDDK digestive-diseases pages (36)
   medquad_nhlbi             MedQuAD / NHLBI heart, lung, blood and sleep pages (88)
   medlineplus_full          MedlinePlus English health topics, full XML (982; not in the default sets)
+  psychology_v1             Psychology Support corpus: MedlinePlus, NIMH, VA PTSD, WHO (EN+VI) (56; separate collection)
 
 Uses the structure-aware chunker. Existing collections are never overwritten.
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -104,6 +106,28 @@ def _validate_medquad_nhlbi(doc: MedicalDocument) -> list[str]:
     return problems
 
 
+_PSYCHOLOGY_HOSTS = {"www.nimh.nih.gov", "www.ptsd.va.gov", "iris.who.int", "medlineplus.gov"}
+
+
+def _validate_psychology(doc: MedicalDocument) -> list[str]:
+    """Psychology corpus v1 (user approval 2026-12-03): every document carries
+    its licence and comes from an approved host; no US crisis numbers."""
+    problems = []
+    if doc.medical_domain != "mental_health":
+        problems.append("domain must be mental_health")
+    if doc.source_url is None or doc.source_url.host not in _PSYCHOLOGY_HOSTS:
+        problems.append("source host not approved")
+    if not doc.license or not any(k in doc.license for k in ("Public domain", "CC BY-NC-SA 3.0")):
+        problems.append("missing licence statement")
+    if doc.language not in {"en", "vi"}:
+        problems.append("language must be en or vi")
+    if len(doc.content.strip()) < 500:
+        problems.append("content shorter than 500 characters")
+    if re.search(r"\b988\b|\b911\b", doc.content):
+        problems.append("contains a US crisis number")
+    return problems
+
+
 @dataclass(frozen=True)
 class SourceSet:
     name: str
@@ -134,6 +158,12 @@ SETS = {
             ROOT / "data" / "external" / "medlineplus_full_v1",
             ROOT / "data" / "manifests" / "medlineplus_full_v1.json",
             _validate_medlineplus,
+        ),
+        SourceSet(
+            "psychology_v1",
+            ROOT / "data" / "external" / "psychology_v1" / "docs",
+            ROOT / "data" / "manifests" / "psychology_corpus_v1.json",
+            _validate_psychology,
         ),
         SourceSet(
             "medquad_nhlbi",
@@ -195,7 +225,7 @@ def assert_collection_free(name: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--sets", nargs="+", choices=sorted(SETS),
-                        default=sorted(s for s in SETS if s != "medlineplus_full"))
+                        default=sorted(s for s in SETS if s not in {"medlineplus_full", "psychology_v1"}))
     parser.add_argument("--collection-name", default=DEFAULT_COLLECTION)
     parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()

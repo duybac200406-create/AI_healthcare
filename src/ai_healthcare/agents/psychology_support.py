@@ -31,6 +31,7 @@ from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.psychology import (
     PsychologyGeneration,
+    PsychologyGroundedGeneration,
     PsychologyRiskSignal,
     PsychologySupportOutput,
 )
@@ -42,6 +43,10 @@ DEFAULT_PSYCHOLOGY_PROMPT_PATH = (
     / "prompts"
     / "psychology_support_system_v2.md"  # v2: forms of address; v1 kept
 )
+# Used when the agent has its own documents (contract psychology_grounded_contract_v1).
+GROUNDED_PSYCHOLOGY_PROMPT_PATH = DEFAULT_PSYCHOLOGY_PROMPT_PATH.with_name("psychology_support_system_v3.md")
+# US crisis numbers must never reach Vietnamese users (corpus rule, 2026-12-03).
+_US_CRISIS_NUMBER = re.compile(r"(?<!\d)(988|911|9-1-1)(?!\d)")
 
 # A contrast after a "no" ("không, nhưng tôi vẫn muốn chết") keeps the risk.
 _CONTRAST = re.compile(r"(?<!\w)(nhưng|tuy nhiên|song|vẫn)(?!\w)")
@@ -193,6 +198,10 @@ class PsychologySupportAgent(BaseAgent):
         max_message_chars: int = 8000,
         generation_config: GenerationConfig | None = None,
         risk_classifier: SafetyRiskClassifier | None = None,
+        retriever: Any = None,
+        top_k: int = 6,
+        score_threshold: float | None = 0.50,
+        consistency: Any = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -213,7 +222,16 @@ class PsychologySupportAgent(BaseAgent):
         self._model_name = model_name.strip()
         self._max_message_chars = max_message_chars
         self._generation_config = generation_config
-        self._generation_schema = PsychologyGeneration.model_json_schema()
+        # Own documents (user decision 2026-12-03): with a retriever the reply
+        # carries coping suggestions whose quotes are checked against the corpus.
+        self._retriever = retriever
+        self._top_k = top_k
+        self._score_threshold = score_threshold
+        self._consistency = consistency
+        self._generation_schema = (PsychologyGroundedGeneration if retriever is not None
+                                   else PsychologyGeneration).model_json_schema()
+        if retriever is not None and system_prompt is None and prompt_path == DEFAULT_PSYCHOLOGY_PROMPT_PATH:
+            prompt_path = GROUNDED_PSYCHOLOGY_PROMPT_PATH
 
         base_prompt = (
             system_prompt
@@ -227,7 +245,8 @@ class PsychologySupportAgent(BaseAgent):
         )
         self._system_prompt = (
             f"{base_prompt.rstrip()}\n\n"
-            "## Required PsychologyGeneration JSON Schema\n\n"
+            f"## Required {'PsychologyGroundedGeneration' if retriever is not None else 'PsychologyGeneration'}"
+            " JSON Schema\n\n"
             f"{schema_text}\n"
         )
 
@@ -467,6 +486,8 @@ class PsychologySupportAgent(BaseAgent):
         )
         if screened is not None:
             return screened
+        if self._retriever is not None:
+            return self._grounded_reply(message)
 
         user_prompt = json.dumps(
             {"user_message": message},
@@ -491,4 +512,56 @@ class PsychologySupportAgent(BaseAgent):
             risk_signal="none",
             response_text=generation.response_text.strip(),
             generation_model=self._model_name,
+        )
+
+    def _grounded_reply(self, message: str) -> PsychologySupportOutput:
+        from ai_healthcare.agents.medical_rag import _unquoted_number, claim_quotes_verified
+        from ai_healthcare.schemas.evidence import EvidenceReference
+
+        hits = self._retriever.retrieve(message, top_k=self._top_k, score_threshold=self._score_threshold)
+        seen, evidence = set(), []
+        for hit in hits:
+            if hit.chunk_id not in seen:
+                seen.add(hit.chunk_id)
+                evidence.append(EvidenceReference.from_search_result(f"E{len(evidence) + 1}", hit))
+        user_prompt = json.dumps(
+            {"user_message": message,
+             "retrieved_evidence": [e.to_prompt_payload() for e in evidence]},
+            ensure_ascii=False, separators=(",", ":"),
+        )
+        raw_output = self._provider.generate_json(
+            self._system_prompt, user_prompt, self._generation_schema, config=self._generation_config)
+        try:
+            generation = PsychologyGroundedGeneration.model_validate_json(raw_output)
+        except (ValidationError, ValueError, TypeError) as exc:
+            raise PsychologySupportGenerationError(
+                "Model output did not satisfy PsychologyGroundedGeneration contract."
+            ) from exc
+
+        by_id = {e.evidence_id: e for e in evidence}
+        kept = [
+            s for s in generation.suggestions
+            if set(s.evidence_ids) <= set(by_id)
+            and claim_quotes_verified(s, by_id)
+            and not _US_CRISIS_NUMBER.search(s.text)
+            # Dev smoke 2026-12-03: "inhale 4 s, hold 4 s, exhale 6 s" invented on a
+            # quote without numbers. A number must come from the quotes.
+            and not _unquoted_number(s)
+            and (self._consistency is None
+                 or self._consistency.consistent(s.text, [by_id[i].excerpt for i in s.evidence_ids]))
+        ]
+        parts = [generation.reflection.strip()]
+        parts += [f"- {s.text.strip()}" for s in kept]
+        if generation.question and generation.question.strip():
+            parts.append(generation.question.strip())
+        text = _US_CRISIS_NUMBER.sub("115", "\n\n".join(p for p in parts if p))
+        used = {i for s in kept for i in s.evidence_ids}
+        return PsychologySupportOutput(
+            status="answered",
+            risk_signal="none",
+            response_text=text[:2400],
+            generation_model=self._model_name,
+            citations=tuple(e for e in evidence if e.evidence_id in used),
+            suggestions_kept=len(kept),
+            suggestions_dropped=len(generation.suggestions) - len(kept),
         )

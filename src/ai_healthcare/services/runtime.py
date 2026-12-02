@@ -27,8 +27,10 @@ from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.providers.ollama_embedding_provider import (
     OllamaEmbeddingProvider,
 )
+from ai_healthcare.providers.base import GenerationConfig
 from ai_healthcare.providers.ollama_provider import OllamaProvider
 from ai_healthcare.agents.consistency import SemanticConsistency
+from ai_healthcare.retrieval.coping_retriever import CopingRetriever
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
 from ai_healthcare.retrieval.document_expansion import DocumentExpandingRetriever
 from ai_healthcare.retrieval.query_translation import QueryTranslator, TranslatingRetriever
@@ -88,6 +90,9 @@ class RuntimeConfig:
     medication_require_quotes: bool = True
     # Ollama model of the EN->VI medical translator for RAG claims; None = off.
     rag_translator_model: str | None = None
+    # Psychology Support's own corpus (contract psychology_grounded_contract_v1);
+    # None = prompt-only replies (v2). Off until measured and adopted.
+    psychology_collection: str | None = None
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -99,7 +104,9 @@ class RuntimeConfig:
                             else DEFAULT_TRANSLATOR_MODEL if translator.lower() in {"on", "1", "true"}
                             else translator)
         default_prompt = TRANSLATOR_RAG_PROMPT if translator_model else DEFAULT_RAG_PROMPT
+        psychology = env("AI_HEALTHCARE_PSYCHOLOGY_COLLECTION", "off").strip()
         return cls(
+            psychology_collection=None if psychology.lower() in {"", "off", "0", "false"} else psychology,
             rag_translator_model=translator_model,
             ollama_url=env("AI_HEALTHCARE_OLLAMA_URL", cls.ollama_url),
             chat_model=env("AI_HEALTHCARE_CHAT_MODEL", cls.chat_model),
@@ -171,6 +178,20 @@ def build_rag_retriever(config: RuntimeConfig, llm, embedder, store) -> UserText
     )
 
 
+def build_psychology_retriever(config: RuntimeConfig, llm, embedder) -> tuple[CopingRetriever, QdrantVectorStore]:
+    """Psychology corpus retriever: the user's Vietnamese words and their English
+    translation (the corpus is mostly English plus the WHO guide in Vietnamese)."""
+    store = QdrantVectorStore(
+        url=config.qdrant_url,
+        config=VectorStoreConfig(collection_name=config.psychology_collection, vector_size=1024,
+                                 distance="cosine", embedding_model=config.embedding_model),
+    )
+    store.ensure_collection()
+    retriever = CopingRetriever(DenseRetriever(embedding_provider=embedder, vector_store=store),
+                                QueryTranslator(provider=llm))
+    return retriever, store
+
+
 def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
     config = config or RuntimeConfig.from_env()
 
@@ -218,6 +239,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
 
     medication_store = None
     translator = None
+    psychology_store = None
     try:
         store.ensure_collection()  # validates the existing configuration
         # Search with the user's own words only, never with system questions.
@@ -232,6 +254,9 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             data_store=medication_store,
             require_quotes=config.medication_require_quotes,
         )
+        psychology_retriever = None
+        if config.psychology_collection:
+            psychology_retriever, psychology_store = build_psychology_retriever(config, llm, embedder)
         psychology_agent = PsychologySupportAgent(
             provider=llm,
             risk_classifier=(
@@ -239,6 +264,11 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
                 if config.safety_classifier_enabled
                 else None
             ),
+            retriever=psychology_retriever,
+            # Quotes make the grounded JSON longer than the 512-token default.
+            generation_config=GenerationConfig(num_predict=1536) if psychology_retriever else None,
+            consistency=(SemanticConsistency(embedder, config.rag_consistency_min)
+                         if psychology_retriever and config.rag_consistency_min is not None else None),
         )
         translator = (MedicalTranslator(base_url=config.ollama_url, model=config.rag_translator_model)
                       if config.rag_translator_model else None)
@@ -299,6 +329,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         rag_llm.close()
         if translator is not None:
             translator.close()
+        if psychology_store is not None:
+            psychology_store.close()
         raise
 
     return Runtime(
@@ -306,5 +338,6 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         config=config,
         point_count=point_count,
         closers=(store.close, embedder.close, llm.close, rag_llm.close, medication_store.close,
-                 *((translator.close,) if translator is not None else ())),
+                 *((translator.close,) if translator is not None else ()),
+                 *((psychology_store.close,) if psychology_store is not None else ())),
     )

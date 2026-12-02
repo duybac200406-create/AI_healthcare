@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from ai_healthcare.schemas.evidence import EvidenceReference
+
 
 PsychologyStatus = Literal[
     "answered", "safety_check", "urgent_help",
@@ -21,6 +23,28 @@ class PsychologyGeneration(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     response_text: str = Field(min_length=1, max_length=2400)
+
+
+class PsychologySuggestion(BaseModel):
+    """One coping suggestion grounded in the psychology corpus (contract
+    psychology_grounded_contract_v1). Kept only when every quote is verbatim
+    in the evidence it cites."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    text: str = Field(min_length=1, max_length=600)
+    evidence_ids: tuple[str, ...] = Field(min_length=1, max_length=3)
+    source_quotes: tuple[str, ...] = Field(min_length=1, max_length=3)
+
+
+class PsychologyGroundedGeneration(BaseModel):
+    """LLM-facing schema when the agent has its own documents (prompt v3)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    reflection: str = Field(min_length=1, max_length=600)
+    suggestions: tuple[PsychologySuggestion, ...] = Field(default=(), max_length=2)
+    question: str | None = Field(default=None, max_length=300)
 
 
 class SafetyRiskJudgement(BaseModel):
@@ -42,6 +66,11 @@ class PsychologySupportOutput(BaseModel):
     risk_signal: PsychologyRiskSignal
     response_text: str = Field(min_length=1, max_length=2400)
     generation_model: str = Field(min_length=1)
+    # Grounded replies only: the evidence behind the kept suggestions, and how
+    # many suggestions the quote/consistency checks removed.
+    citations: tuple[EvidenceReference, ...] = ()
+    suggestions_kept: int = 0
+    suggestions_dropped: int = 0
 
     @model_validator(mode="after")
     def validate_status_matches_risk(self) -> "PsychologySupportOutput":
