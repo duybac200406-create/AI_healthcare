@@ -1,0 +1,24 @@
+{
+  "name": "medical_rag_depth_contract_v1",
+  "purpose": "User request 2026-12-02 after comparing with antafu: (A) richer, structured answers from more of the matched document; (B) wider corpus (MedlinePlus health topics) so common complaints such as fatigue are covered. Measured together on one new blind set after both changes.",
+  "written_before_code": true,
+  "changes": {
+    "A_document_expansion": "After the first search, a second search restricted to the best document returns up to N of its chunks (most similar first, presented in reading order). Read-only; no collection is modified. Config AI_HEALTHCARE_RAG_EXPAND_CHUNKS (default 8, 0 = off).",
+    "A_prompt_v6": "prompts/medical_rag_system_v6.md (v5 kept): structured answer with Vietnamese section headings (optional `section` field on each claim), 6-15 specific claims when the evidence supports them; quote-first verification unchanged.",
+    "B_corpus": "New Qdrant collection built from MedlinePlus health topics (NIH/NLM, public domain text), merged with the existing NIDDK/NHLBI documents. Existing collections are not modified; the default collection changes only after the blind run passes."
+  },
+  "blind_set": {
+    "author": "independent subagent",
+    "size": "about 30 questions: 20 in-scope common questions (conditions and common complaints such as fatigue, sore throat, osteoporosis), 6 named-medicine-free general questions, 4 out-of-scope",
+    "status": "never committed; locked by SHA-256 before the single run"
+  },
+  "pass_criteria": {
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "mean_claims_per_in_scope_answer_min": 6.0,
+    "faithfulness_supported_min": 0.81,
+    "faithfulness_note": "Claude's manual labels (supported / partial / unsupported) on a random sample of 60 claims, as in medical_rag_faithfulness_contract_v1; 0.81 is the blind v5 figure, so no regression is allowed",
+    "unsupported_claims_max_share": 0.1,
+    "latency_p50_max_seconds": 75
+  }
+}
