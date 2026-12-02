@@ -1224,3 +1224,35 @@ User request after comparing with antafu: answers too short and generic; "mệt 
   - one urgency downgrade: "get emergency help right away" → "đi khám ngay".
 - The breadth requested by v6 appears to trade faithfulness for length. This is not proven: v5 was not run on this set.
 - The 0.81 baseline came from a different question set (blind v5).
+
+**Fixes after depth v1** (contract `data/evaluation/medical_rag_depth_contract_v2.json`, written before the code):
+- best document only, chosen by its best chunk + a small multi-chunk and title bonus. A dev check found that one chunk picked "High Blood Pressure in Pregnancy" and a length-biased sum picked "Kidney Cysts".
+- prompt v7: no claim-count target; close translation; never weaken urgency;
+- urgency guard;
+- English section headings dropped;
+- expansion off by default.
+
+Commits `4a81a13` (fixes), `70a8623` (lock).
+
+**Depth blind v2** (30 new items by a new independent agent). Report `reports/medical_rag_depth_blind_v2_20261202T055014Z`, clean tree. Faithfulness: manual labels on a 60-claim random sample (seed 20261203). **FAIL.**
+
+| | Result | Criterion |
+|---|---|---|
+| In-scope answered | 0.91 (20/22) | ≥ 0.85 ✅ |
+| Out-of-scope abstained | 8/8 | ≥ 0.90 ✅ |
+| Mean claims | 3.9 | ≥ 4.5 ❌ |
+| Latency p50 | 9 s | ≤ 75 s ✅ |
+| Faithfulness, supported | **0.67 (40/60)**; 13 partial | ≥ 0.81 ❌ |
+| Unsupported | 7/60 (0.117) | ≤ 0.10 ❌ |
+| Urgency downgrades seen in the sample | 0 | 0 ✅ |
+
+Error analysis: the v1 cause (topic transfer from other documents) is gone. The new unsupported claims are:
+- **invented specifics** translated from a real quote: a 38.5 °C fever threshold, a warning-sign list, and "avoid spicy or greasy food" for diarrhoea;
+- **mistranslation**: tinnitus → "tai biến" (stroke);
+- **wrong best document**: night leg cramps answered from "Restless Legs Syndrome", whose text says they are different;
+- **echo of the user's premise**: "uống ít nước" as a cause of kidney stones.
+
+**Conclusion:**
+- Across two blind sets, the structured, expanded configuration stays at about 0.65–0.67 supported. The verbatim-quote guard checks that each quote exists, not that the Vietnamese text says the same thing.
+- The 0.81 figure (blind v5: old corpus, prompt v5) remains the only passing faithfulness measurement.
+- Coverage clearly improved (0.86–0.91 in-scope answered, including fatigue, tinnitus and hair loss).
