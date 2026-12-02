@@ -221,7 +221,7 @@ def create_app(
                     except Exception as exc:  # a check failure never hides the answer
                         logger.warning("profile check failed: %s", type(exc).__name__)
                         warnings = []
-                    _insert_profile_blocks(reply, warnings)
+                    _insert_profile_blocks(reply, _not_yet_shown(warnings, conv.messages))
                 conv.state = result.state
             except Exception as exc:  # never leak internals to the page
                 logger.warning("turn failed: %s", type(exc).__name__)
@@ -256,6 +256,19 @@ def create_app(
     app = Starlette(routes=routes)
     app.state.warm_up = lambda: worker.submit(service).result()
     return app
+
+
+def _not_yet_shown(warnings: list[dict[str, Any]], messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A profile warning is shown once per conversation; emergency items always."""
+    shown = {item.get("text") for m in messages if m.get("role") == "assistant"
+             for block in m.get("blocks", []) if block.get("type") == "profile"
+             for item in block.get("items", [])}
+    kept = []
+    for block in warnings:
+        items = [i for i in block.get("items", []) if i.get("level") == "emergency" or i.get("text") not in shown]
+        if items:
+            kept.append({**block, "items": items})
+    return kept
 
 
 def _insert_profile_blocks(reply: dict[str, Any], warnings: list[dict[str, Any]]) -> None:

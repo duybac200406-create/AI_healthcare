@@ -230,3 +230,26 @@ def test_profile_never_reaches_the_llm_providers():
     client.post(f"/api/conversations/{cid}/messages", json={"message": "Since yesterday and it is severe."})
     sent = " ".join(rig.cmd.calls + rig.sym.calls + rig.rag.calls)
     assert sent and "BENH-BI-MAT" not in sent and "DI-UNG-BI-MAT" not in sent
+
+
+def test_each_profile_warning_is_shown_once_per_conversation_except_emergencies():
+    rig = _rig.Rig()
+
+    def checker_factory(service):
+        def check(profile, result):
+            return [{"type": "profile", "items": [
+                {"level": "warning", "text": "Cảnh báo A"},
+                {"level": "emergency", "text": "Cấp cứu B"},
+            ]}]
+        return check
+
+    client = logged_in(build(lambda: rig.service, profile_checker=checker_factory))
+    cid = _new(client)
+    first = client.post(f"/api/conversations/{cid}/messages", json={"message": "[info] q1"}).json()["reply"]
+    second = client.post(f"/api/conversations/{cid}/messages", json={"message": "[info] q2"}).json()["reply"]
+    texts = lambda r: [i["text"] for b in r["blocks"] if b["type"] == "profile" for i in b["items"]]  # noqa: E731
+    assert texts(first) == ["Cảnh báo A", "Cấp cứu B"]
+    assert texts(second) == ["Cấp cứu B"]
+    other = _new(client)  # a new conversation shows it again
+    third = client.post(f"/api/conversations/{other}/messages", json={"message": "[info] q3"}).json()["reply"]
+    assert texts(third) == ["Cảnh báo A", "Cấp cứu B"]
