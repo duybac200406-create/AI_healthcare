@@ -14,7 +14,7 @@
     "expand_chunks": 8,
     "other_hits": 0,
     "consistency_min": 0.6559,
-    "score_threshold": "from calibration"
+    "score_threshold": 0.545
   },
   "blind_set": {
     "file": "data/evaluation/medical_rag_depth_blind_test_v5.jsonl",
@@ -32,5 +32,10 @@
     "urgency_downgrades_max": 0,
     "latency_p50_max_seconds": 75
   },
-  "adoption": "if in-scope answered, out-of-scope abstention and unsupported pass and supported is not lower than depth v4 (0.783) by more than the sampling error, the threshold becomes the default; otherwise 0.62 stays"
+  "adoption": "if in-scope answered, out-of-scope abstention and unsupported pass and supported is not lower than depth v4 (0.783) by more than the sampling error, the threshold becomes the default; otherwise 0.62 stays",
+  "calibration_result": {
+    "threshold": 0.545,
+    "dev_in_scope_passing": "87/88 (77/88 at 0.62)",
+    "dev_out_of_scope_passing": "1/32 (1/32 at 0.62)"
+  }
 }
