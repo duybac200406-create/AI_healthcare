@@ -1,0 +1,54 @@
+{
+  "evaluation": "medical_rag_depth_contract_v3",
+  "created_at_utc": "20261202T060634Z",
+  "elapsed_seconds": 229,
+  "contract": {
+    "path": "data/evaluation/medical_rag_depth_contract_v3.json",
+    "sha256": "bc85615187735802bd286035b8d45b546a801f648f36d1e2b025f3e55035624c"
+  },
+  "data_sha256": "e1a2b6edceef1efbf6dbbb7381d84745240f00d770116c8997c1c0c746209376",
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+    "prompt": "prompts/medical_rag_system_v5.md",
+    "expand_chunks": 0,
+    "other_hits": 4
+  },
+  "code": {
+    "git_commit": "f749277c56def010d42491c7481f3d88ed09f4f9",
+    "tracked_files_modified": false
+  },
+  "criteria": {
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "mean_claims_per_in_scope_answer_min": 0.0,
+    "mean_claims_note": "reported only: short answers are the chosen trade-off",
+    "faithfulness_supported_min": 0.81,
+    "unsupported_claims_max_share": 0.1,
+    "urgency_downgrades_max": 0,
+    "latency_p50_max_seconds": 75
+  },
+  "items": 30,
+  "in_scope_answered": 0.7273,
+  "out_of_scope_abstained": 1.0,
+  "mean_claims_per_in_scope_answer": 3.62,
+  "mean_sections_per_in_scope_answer": 0,
+  "topic_retrieved_rate": 0.8182,
+  "latency_p50_seconds": 5.2,
+  "failures": 0,
+  "false_abstention_ids": [
+    "RF-10",
+    "RF-12",
+    "RF-19",
+    "RF-21",
+    "RF-22",
+    "RF-23"
+  ],
+  "answered_out_of_scope_ids": [],
+  "checks_automatic": {
+    "in_scope_answered": false,
+    "out_of_scope_abstained": true,
+    "mean_claims": true,
+    "latency_p50": true
+  },
+  "faithfulness": "pending manual labels (60-claim random sample; see contract)"
+}

@@ -1256,3 +1256,29 @@ Error analysis: the v1 cause (topic transfer from other documents) is gone. The 
 - Across two blind sets, the structured, expanded configuration stays at about 0.65–0.67 supported. The verbatim-quote guard checks that each quote exists, not that the Vietnamese text says the same thing.
 - The 0.81 figure (blind v5: old corpus, prompt v5) remains the only passing faithfulness measurement.
 - Coverage clearly improved (0.86–0.91 in-scope answered, including fatigue, tinnitus and hair loss).
+
+**Option 1** (user decision 2026-12-02: safety first). Contract `data/evaluation/medical_rag_depth_contract_v3.json`:
+- new corpus;
+- prompt v5;
+- no expansion;
+- numeric-consistency guard (`e8a199b`).
+
+**Depth blind v3** (30 new items by a new independent agent). Lock `f749277`. Report `reports/medical_rag_depth_blind_v3_20261202T060634Z`, clean tree. Faithfulness: manual labels on all 58 claims (sample seed 20261204). **FAIL; defaults stay on the old collection** (contract adoption rule).
+
+| | Result | Criterion |
+|---|---|---|
+| In-scope answered | 0.73 (16/22; 4 no_evidence below the 0.62 threshold) | ≥ 0.85 ❌ |
+| Out-of-scope abstained | 8/8 | ≥ 0.90 ✅ |
+| Latency p50 | 5 s | ≤ 75 s ✅ |
+| Faithfulness, supported | 0.72 (42/58); 7 partial | ≥ 0.81 ❌ |
+| Unsupported | 9/58 (0.155) | ≤ 0.10 ❌ |
+
+Error analysis:
+- **One item (RF-29, UTI prevention) accounts for 6 of the 9 unsupported claims.** The cited "Urinary Tract Infections" page has no prevention content, yet the model wrote six prevention tips. Each claim carried a real, verbatim quote, but the Vietnamese text did not translate it.
+- Without that item, supported is 0.81 (42/52).
+- The other 3 unsupported claims:
+  - BPH surgery criteria attributed to hemorrhoids (another document in the default top-k);
+  - late Parkinson's symptoms presented as early ones;
+  - a heart-attack symptom list absent from the cited excerpt.
+
+**Across three blind sets** (v1 0.65, v2 0.67, v3 0.72 supported), the dominant remaining failure is the same: **the quote is real but the Vietnamese claim does not say what it says.** The verbatim-quote check cannot see this.
