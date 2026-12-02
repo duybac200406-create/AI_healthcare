@@ -77,6 +77,7 @@ def summarise(rows: list[dict[str, Any]], criteria: dict[str, Any]) -> dict[str,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--contract", type=Path, default=CONTRACT)
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--allow-blind-run", action="store_true")
     parser.add_argument("--answers-out", type=Path, default=None)
@@ -86,7 +87,7 @@ def main() -> int:
 
     from ai_healthcare.evaluation.provenance import code_provenance, sha256_file
 
-    contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    contract = json.loads(args.contract.read_text(encoding="utf-8"))
     data = ROOT / contract["blind_set"]["file"]
     file_hash = sha256_file(data)
     items = load_items(data)
@@ -107,7 +108,8 @@ def main() -> int:
 
     sut = contract["system_under_test"]
     config = dataclasses.replace(RuntimeConfig.from_env(), collection=sut["collection"],
-                                 rag_prompt_path=ROOT / sut["prompt"], rag_expand_chunks=sut["expand_chunks"])
+                                 rag_prompt_path=ROOT / sut["prompt"], rag_expand_chunks=sut["expand_chunks"],
+                                 rag_other_hits=sut.get("other_hits", 4))
     runtime = build_runtime(config)
     rag = runtime.service._rag_agent
     task = AgentTask(task_id="task_1", agent="medical_rag",
@@ -145,11 +147,11 @@ def main() -> int:
     summary = {
         "evaluation": contract["name"], "created_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
         "elapsed_seconds": int(time.perf_counter() - started),
-        "contract": {"path": CONTRACT.relative_to(ROOT).as_posix(), "sha256": sha256_file(CONTRACT)},
+        "contract": {"path": args.contract.resolve().relative_to(ROOT).as_posix(), "sha256": sha256_file(args.contract)},
         "data_sha256": file_hash, "system_under_test": sut, "code": code_provenance(),
         "criteria": contract["pass_criteria"], **summarise(rows, contract["pass_criteria"]),
     }
-    out_dir = ROOT / "reports" / f"medical_rag_depth_blind_v1_{summary['created_at_utc']}"
+    out_dir = ROOT / "reports" / f"{contract['name'].replace('_contract', '_blind')}_{summary['created_at_utc']}"
     out_dir.mkdir(parents=True, exist_ok=False)
     (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     with (out_dir / "items.jsonl").open("w", encoding="utf-8") as handle:

@@ -26,7 +26,7 @@ class DocumentExpandingRetriever:
         hits = tuple(self._inner.retrieve(query, top_k=top_k, filters=filters, score_threshold=score_threshold))
         if not hits or self._expand == 0:
             return hits
-        best = hits[0].document_id
+        best = self._best_document(query, hits, filters)
         matched = [h for h in hits if h.document_id == best]
         siblings = self._inner.retrieve(
             query, top_k=min(20, max(self._expand, len(matched))),
@@ -40,3 +40,33 @@ class DocumentExpandingRetriever:
         document = sorted(chosen.values(), key=lambda c: c.chunk_index)
         others = [h for h in hits if h.document_id != best][: self._max_other]
         return tuple(document + others)
+
+    def _best_document(self, query: str, hits: tuple[Any, ...], filters: Any) -> str:
+        """The document with the strongest evidence, not just the single top chunk.
+
+        Strength = its best chunk score, + 0.01 for each further chunk among the
+        20 nearest (at most 2), + 0.05 when its title appears in the query.
+        A sum of chunk scores would favour long documents (blind dev 2026-12-02:
+        "Kidney Cysts" beat the short "Kidney Stones" page). The threshold has
+        already decided that the question is in scope; any document among the
+        nearest chunks can then be chosen, so a look-alike title just above the
+        threshold ("Hypotension" for "hypertension") cannot hide the right one.
+        """
+        pool = tuple(self._inner.retrieve(query, top_k=20, filters=filters, score_threshold=None)) or hits
+        by_chunk: dict[str, Any] = {}
+        for chunk in (*hits, *pool):
+            by_chunk.setdefault(chunk.chunk_id, chunk)
+        scores: dict[str, list[float]] = {}
+        titles: dict[str, str] = {}
+        for chunk in by_chunk.values():
+            scores.setdefault(chunk.document_id, []).append(chunk.score)
+            titles.setdefault(chunk.document_id, chunk.title or "")
+        folded_query = f" {' '.join(query.casefold().split())} "
+
+        def strength(document_id: str) -> float:
+            values = sorted(scores[document_id], reverse=True)
+            title = " ".join(titles[document_id].casefold().split())
+            bonus = 0.05 if title and f" {title} " in folded_query else 0.0
+            return values[0] + 0.01 * min(len(values) - 1, 2) + bonus
+
+        return max(sorted(scores), key=lambda d: (strength(d), d == hits[0].document_id))

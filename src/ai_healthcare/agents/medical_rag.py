@@ -326,6 +326,7 @@ class MedicalRAGAgent(BaseAgent):
             if not _has_han(claim.text)
             and not _echoes_question(claim.text, query)
             and not (self._require_quotes and _unsupported_advice(claim))
+            and not (self._require_quotes and _weakened_urgency(claim))
         )
         if not kept:
             return MedicalRAGOutput(
@@ -356,7 +357,7 @@ class MedicalRAGAgent(BaseAgent):
             item for item in generation_evidence if item.evidence_id in used_ids
         )
         claims = tuple(
-            GroundedClaim(text=claim.text, evidence_ids=claim.evidence_ids, section=claim.section)
+            GroundedClaim(text=claim.text, evidence_ids=claim.evidence_ids, section=_vietnamese_section(claim.section))
             for claim in kept
         )
         return MedicalRAGOutput(
@@ -388,6 +389,29 @@ def _unsupported_advice(claim: Any) -> bool:
     if not _ADVICE_VI.search(claim.text):
         return False
     return not any(_ADVICE_EN.search(q) for q in getattr(claim, "source_quotes", ()))
+
+
+# Depth blind v1 (2026-12-02): "get emergency help right away" became "đi khám
+# ngay". A claim whose quotes give an emergency instruction must keep it.
+_URGENT_EN = re.compile(r"(emergency|right away|immediately|911|9-1-1|call an ambulance)", re.IGNORECASE)
+_URGENT_VI = re.compile(r"(cấp cứu|115|ngay lập tức|gọi xe cứu thương)", re.IGNORECASE)
+
+
+def _weakened_urgency(claim: Any) -> bool:
+    """The quotes say emergency/right away, the Vietnamese text does not."""
+    if not any(_URGENT_EN.search(q) for q in getattr(claim, "source_quotes", ())):
+        return False
+    return _URGENT_VI.search(claim.text) is None
+
+
+def _vietnamese_section(section: str | None) -> str | None:
+    """Section headings are shown to Vietnamese users; an English heading copied
+    from the evidence ("How can I treat hemorrhoids at home?") is dropped."""
+    from ai_healthcare.orchestration.diacritics import has_vietnamese_diacritics
+
+    if not section or not section.strip():
+        return None
+    return section.strip() if has_vietnamese_diacritics(section) else None
 
 
 def _echoes_question(text: str, question: str) -> bool:

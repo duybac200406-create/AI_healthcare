@@ -72,7 +72,9 @@ class RuntimeConfig:
     # (contract medical_rag_faithfulness_v1, R3 fix).
     rag_require_quotes: bool = True
     # Chunks taken from the best-matching document (depth contract v1, change A); 0 = off.
-    rag_expand_chunks: int = 8
+    rag_expand_chunks: int = 0  # off until depth contract v2 passes
+    # Hits from documents other than the expanded one (v2: 0 = best document only).
+    rag_other_hits: int = 0
     # Same verbatim-quote guard for medication claims (2026-12-01).
     medication_require_quotes: bool = True
 
@@ -102,6 +104,7 @@ class RuntimeConfig:
             rag_require_quotes=env("AI_HEALTHCARE_RAG_REQUIRE_QUOTES", "on").lower()
             not in {"off", "0", "false"},
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
+            rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
             medication_require_quotes=env("AI_HEALTHCARE_MEDICATION_REQUIRE_QUOTES", "on").lower()
             not in {"off", "0", "false"},
             # Unset -> the class default (0.62); "off" disables the threshold.
@@ -140,6 +143,7 @@ def build_rag_retriever(config: RuntimeConfig, llm, embedder, store) -> UserText
             DocumentExpandingRetriever(
                 DenseRetriever(embedding_provider=embedder, vector_store=store),
                 expand_chunks=config.rag_expand_chunks,
+                max_other_hits=config.rag_other_hits,
             ),
             translator,
             mode=config.rag_query_mode,  # type: ignore[arg-type]

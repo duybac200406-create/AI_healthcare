@@ -476,3 +476,27 @@ def test_unsupported_doctor_advice_and_question_echo_are_detected():
     assert _unsupported_advice(advice) and not _unsupported_advice(backed) and not _unsupported_advice(plain)
     q = "Ba tôi bị thoát vị bẹn, có bắt buộc phải mổ không?"
     assert _echoes_question(q, q) and not _echoes_question("Phẫu thuật là phương pháp điều trị duy nhất.", q)
+
+
+def test_weakened_urgency_is_detected():
+    # Depth blind v1: "get emergency help right away" was translated as "đi khám ngay"... and
+    # sometimes the urgency disappears entirely. A claim that drops it is removed.
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medical_rag import _weakened_urgency
+
+    quote = ("Get emergency help right away if you have sudden or severe dizziness along with "
+             "vision problems, slurred speech or weakness.",)
+    weakened = SimpleNamespace(text="Nếu chóng mặt kèm nói ngọng hoặc yếu cơ, bạn nên đi khám.", source_quotes=quote)
+    kept = SimpleNamespace(text="Hãy gọi cấp cứu 115 ngay nếu chóng mặt đột ngột kèm nói ngọng hoặc yếu cơ.",
+                           source_quotes=quote)
+    calm = SimpleNamespace(text="Chóng mặt thường tự hết.", source_quotes=("Dizziness often gets better on its own.",))
+    assert _weakened_urgency(weakened) and not _weakened_urgency(kept) and not _weakened_urgency(calm)
+
+
+def test_english_section_headings_are_dropped():
+    from ai_healthcare.agents.medical_rag import _vietnamese_section
+
+    assert _vietnamese_section("Biến chứng") == "Biến chứng"
+    assert _vietnamese_section("How can I treat hemorrhoids at home?") is None
+    assert _vietnamese_section(None) is None
