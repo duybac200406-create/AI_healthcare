@@ -327,6 +327,7 @@ class MedicalRAGAgent(BaseAgent):
             and not _echoes_question(claim.text, query)
             and not (self._require_quotes and _unsupported_advice(claim))
             and not (self._require_quotes and _weakened_urgency(claim))
+            and not (self._require_quotes and _unquoted_number(claim))
         )
         if not kept:
             return MedicalRAGOutput(
@@ -402,6 +403,36 @@ def _weakened_urgency(claim: Any) -> bool:
     if not any(_URGENT_EN.search(q) for q in getattr(claim, "source_quotes", ())):
         return False
     return _URGENT_VI.search(claim.text) is None
+
+
+# Depth blind v2 (2026-12-02): invented specifics such as a "38.5 °C" threshold
+# were translated from quotes that contain no number. A number in the claim
+# must appear in one of its quotes (as digits or as an English number word).
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+_NUMBER_WORDS = {
+    "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+    "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "fifteen": "15",
+    "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "hundred": "100",
+    "half": "50", "twice": "2", "once": "1", "double": "2", "triple": "3",
+}
+
+
+def _numbers(text: str) -> set[str]:
+    found = set()
+    for raw in _NUMBER.findall(text):
+        value = raw.replace(",", ".")
+        found.add(value.rstrip("0").rstrip(".") if "." in value else value)
+    return found
+
+
+def _unquoted_number(claim: Any) -> bool:
+    quotes = " ".join(getattr(claim, "source_quotes", ()))
+    allowed = _numbers(quotes)
+    words = re.findall(r"[a-z]+", quotes.casefold())
+    allowed |= {_NUMBER_WORDS[w] for w in words if w in _NUMBER_WORDS}
+    if _URGENT_EN.search(quotes):
+        allowed.add("115")  # Vietnam's emergency number replaces 911
+    return any(number not in allowed for number in _numbers(claim.text))
 
 
 def _vietnamese_section(section: str | None) -> str | None:

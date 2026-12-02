@@ -500,3 +500,25 @@ def test_english_section_headings_are_dropped():
     assert _vietnamese_section("Biến chứng") == "Biến chứng"
     assert _vietnamese_section("How can I treat hemorrhoids at home?") is None
     assert _vietnamese_section(None) is None
+
+
+def test_numbers_not_in_the_quotes_are_detected():
+    # Depth blind v2: "sốt trên 38,5°C thì đi khám" was translated from a quote with no number.
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medical_rag import _unquoted_number
+
+    def claim(text, *quotes):
+        return SimpleNamespace(text=text, source_quotes=quotes)
+
+    assert _unquoted_number(claim("Nếu sốt trên 38,5°C, bạn nên đi khám.",
+                                  "If the fever is very high, your provider may recommend medicine."))
+    assert not _unquoted_number(claim("Nhiệt độ bình thường khoảng 37 °C (98,6 °F).",
+                                      "it is usually around 98.6 °F (37 °C)."))
+    assert not _unquoted_number(claim("Huyết áp cao khi thường xuyên ở mức 140/90 mmHg trở lên.",
+                                      "It is considered high if it stays at or above 140/90 mmHg."))
+    assert not _unquoted_number(claim("Phụ nữ có nguy cơ cao gấp 3 lần nam giới.",
+                                      "Women are three times more likely than men to get migraines."))
+    assert not _unquoted_number(claim("Hãy gọi 115 ngay.", "call 911 right away."))
+    assert not _unquoted_number(claim("Bệnh lao thường tấn công phổi.", "TB usually attacks the lungs."))
+    assert _unquoted_number(claim("Uống 8 cốc nước mỗi ngày.", "Drink plenty of water."))
