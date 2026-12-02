@@ -8,9 +8,12 @@
     "B_corpus": "New Qdrant collection built from MedlinePlus health topics (NIH/NLM, public domain text), merged with the existing NIDDK/NHLBI documents. Existing collections are not modified; the default collection changes only after the blind run passes."
   },
   "blind_set": {
-    "author": "independent subagent",
-    "size": "about 30 questions: 20 in-scope common questions (conditions and common complaints such as fatigue, sore throat, osteoporosis), 6 named-medicine-free general questions, 4 out-of-scope",
-    "status": "never committed; locked by SHA-256 before the single run"
+    "file": "data/evaluation/medical_rag_depth_blind_test_v1.jsonl",
+    "format": "id, question (Vietnamese), in_scope (bool), topic (English corpus title it targets, null when out of scope), kind (condition|complaint|out_of_scope)",
+    "author": "independent subagent; it sees only the list of corpus document titles, not code, prompts or other sets",
+    "size": "30: 13 condition questions, 9 common-complaint questions, 8 out-of-scope",
+    "status": "never committed; SHA-256 recorded here before the single run",
+    "sha256": null
   },
   "pass_criteria": {
     "in_scope_answered_min": 0.85,
@@ -20,5 +23,12 @@
     "faithfulness_note": "Claude's manual labels (supported / partial / unsupported) on a random sample of 60 claims, as in medical_rag_faithfulness_contract_v1; 0.81 is the blind v5 figure, so no regression is allowed",
     "unsupported_claims_max_share": 0.1,
     "latency_p50_max_seconds": 75
-  }
+  },
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+    "prompt": "prompts/medical_rag_system_v6.md",
+    "expand_chunks": 8,
+    "path": "MedicalRAGAgent called directly with the question (the symptom gate is not part of this measurement)"
+  },
+  "evaluator": "scripts/evaluate_medical_rag_depth.py"
 }
