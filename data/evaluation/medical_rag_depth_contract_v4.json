@@ -1,0 +1,36 @@
+{
+  "name": "medical_rag_depth_contract_v4",
+  "written_before_code": true,
+  "user_decision": "2026-12-02, direction A: add a cross-lingual semantic-consistency guard, the generic fix for the dominant failure of depth v1-v3 (real quote, unfaithful Vietnamese claim)",
+  "guard": {
+    "score": "max cosine (bge-m3, the retrieval embedding model) between the Vietnamese claim and any sentence or pair of adjacent sentences of the evidence items the claim cites",
+    "action": "a claim whose score is below the threshold tau is dropped (the existing insufficient_evidence path applies when nothing is left)",
+    "calibration_data": "the labelled claims of depth blind v1, v2 and v3 (178 claims; these sets are now seen and serve only as development data). The labels and answers stay outside the repository.",
+    "threshold_rule": "tau = the largest value that keeps at least 95% of the claims labelled supported on the calibration data; reported with the share of unsupported and partial claims it removes. Chosen once, before the new blind set exists.",
+    "config": "AI_HEALTHCARE_RAG_CONSISTENCY_MIN (default off until this contract passes)"
+  },
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+    "prompt": "prompts/medical_rag_system_v7.md",
+    "expand_chunks": 8,
+    "other_hits": 0,
+    "consistency_min": "tau from calibration"
+  },
+  "blind_set": {
+    "file": "data/evaluation/medical_rag_depth_blind_test_v4.jsonl",
+    "format": "id, question (Vietnamese), in_scope (bool), topic (English corpus title it targets, null when out of scope), kind (condition|complaint|out_of_scope)",
+    "author": "new independent subagent; sees only corpus titles; avoids the topics of depth v1-v3",
+    "size": "30: 13 condition, 9 complaint, 8 out_of_scope",
+    "sha256": null
+  },
+  "pass_criteria": {
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "mean_claims_per_in_scope_answer_min": 0.0,
+    "faithfulness_supported_min": 0.81,
+    "unsupported_claims_max_share": 0.1,
+    "urgency_downgrades_max": 0,
+    "latency_p50_max_seconds": 75
+  },
+  "adoption": "if PASS, runtime defaults switch to this configuration; if FAIL, defaults stay on the old collection with prompt v5"
+}
