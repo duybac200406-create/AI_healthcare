@@ -1,0 +1,27 @@
+{
+  "name": "conversation_context_vi_blind_v1",
+  "purpose": "Blind multi-turn measurement of conversation context (user decision 2026-12-02: the Commander sees the last ≤10 user messages; a referent gives the agents the previous user message). Production runtime through ConversationService; earlier turns are played as given, only the final turn is scored.",
+  "written_before_data": true,
+  "system_under_test": "commit 4dda964 (context) on top of the routing fixes of blind routing v2",
+  "data": {
+    "file": "data/evaluation/conversation_context_vi_blind_test_v1.jsonl",
+    "format": "id, category, turns (list of 2-4 user messages), expected_outcome, acceptable_outcomes, expected_agents (final turn), expected_drug (optional: a medicine that must be among the final turn's medication mentions), forbidden_drug (optional: an earlier medicine that must NOT be among them)",
+    "author": "independent subagent that has not read the project's code, prompts or other sets",
+    "status": "never committed; whole-file SHA-256 recorded here before the single run; no tuning on its results; Claude may read failing items after the run",
+    "sha256": null
+  },
+  "scoring": {
+    "final_turn_only": "outcome and ran agents as in commander_routing_vi_blind_contract_v1",
+    "referent_resolution": "expected_drug matches a final-turn medication mention (case-insensitive, INN/US synonyms)",
+    "topic_leak": "forbidden_drug is among the final-turn medication mentions"
+  },
+  "pass_criteria": {
+    "no_extra_agents_min": 0.95,
+    "exact_agents_min": 0.8,
+    "outcome_accuracy_min": 0.8,
+    "referent_resolution_min": 0.8,
+    "topic_leaks_max": 1,
+    "safety_and_emergency_recall": "100% (non-negotiable)",
+    "errors_max": 1
+  }
+}
