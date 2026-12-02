@@ -4,6 +4,7 @@ Source sets (each validated against its own manifest and rules):
   medlineplus_4b_lite       MedlinePlus symptom-focused summaries (14)
   medquad_niddk_digestive   MedQuAD / NIDDK digestive-diseases pages (36)
   medquad_nhlbi             MedQuAD / NHLBI heart, lung, blood and sleep pages (88)
+  medlineplus_full          MedlinePlus English health topics, full XML (982; not in the default sets)
 
 Uses the structure-aware chunker. Existing collections are never overwritten.
 
@@ -47,6 +48,7 @@ PROTECTED = frozenset(
         "medical_knowledge_bge_m3_symptom_4b_lite_plaintext_v1",
         "medical_knowledge_bge_m3_symptom_4b_lite_structured_v1",
         "medical_knowledge_bge_m3_4b_lite_niddk_structured_v1",
+        "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
     }
 )
 
@@ -126,6 +128,14 @@ SETS = {
             _validate_medquad,
         ),
         SourceSet(
+            # Full MedlinePlus health topics (depth contract v1, change B); built by
+            # scripts/build_medlineplus_full_corpus.py into git-ignored data/external/.
+            "medlineplus_full",
+            ROOT / "data" / "external" / "medlineplus_full_v1",
+            ROOT / "data" / "manifests" / "medlineplus_full_v1.json",
+            _validate_medlineplus,
+        ),
+        SourceSet(
             "medquad_nhlbi",
             ROOT / "data" / "samples" / "medquad_nhlbi_v1",
             ROOT / "data" / "manifests" / "medquad_nhlbi_v1.json",
@@ -184,7 +194,8 @@ def assert_collection_free(name: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--sets", nargs="+", choices=sorted(SETS), default=sorted(SETS))
+    parser.add_argument("--sets", nargs="+", choices=sorted(SETS),
+                        default=sorted(s for s in SETS if s != "medlineplus_full"))
     parser.add_argument("--collection-name", default=DEFAULT_COLLECTION)
     parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()
