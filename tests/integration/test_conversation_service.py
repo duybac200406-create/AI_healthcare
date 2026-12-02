@@ -600,3 +600,45 @@ def test_rag_focus_keeps_only_sentences_without_a_medicine():
         == "bệnh thận mạn có mấy giai đoạn"
     # Nothing left without a medicine, or nothing to split: keep the message.
     assert focus_for_rag("Metformin có hại thận không?", names) == "Metformin có hại thận không?"
+
+
+# Conversation context for the Commander (user decision 2026-12-02): the last
+# user messages (at most 10 including the current one), never assistant text.
+def test_commander_sees_recent_user_messages_but_no_assistant_text():
+    rig = Rig()
+    rig.say("[info] first general question")
+    rig.say("[info] second general question")
+    rig.say("[info] third")
+    prompt = rig.cmd.calls[-1]
+    assert "first general question" in prompt and "second general question" in prompt
+    assert "Placeholder claim" not in prompt  # assistant answers are never included
+    assert prompt.splitlines()[-1].endswith("[info] third")
+
+
+def test_commander_context_is_capped_at_ten_user_messages():
+    rig = Rig()
+    for i in range(12):
+        rig.say(f"[info] question number {i:02d}")
+    prompt = rig.cmd.calls[-1]
+    assert "question number 02" in prompt and "question number 01" not in prompt
+
+
+def test_a_referent_after_an_answer_resolves_with_the_previous_message():
+    rig = Rig()
+    rig.say("[info] bệnh gút là gì")
+    r = rig.say("[info] bệnh đó có lây không")
+    assert r.kind == "answer"
+    assert "bệnh gút là gì" in rig.retriever.queries[-1]  # the agent got the referent's antecedent
+
+
+def test_without_a_referent_the_agent_gets_only_the_current_message():
+    rig = Rig()
+    rig.say("[info] bệnh gút là gì")
+    rig.say("[info] tiểu đường type 2 là gì")
+    assert "gút" not in rig.retriever.queries[-1]
+
+
+def test_leading_referent_in_a_new_conversation_still_asks_which_one():
+    rig = Rig()
+    r = rig.say("Thuốc này uống sau ăn được không?")
+    assert r.kind == "clarification" and rig.cmd.calls == []

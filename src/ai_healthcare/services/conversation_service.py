@@ -57,6 +57,7 @@ from ai_healthcare.services.input_guard import (
     MAX_USER_MESSAGE_CHARS,
     is_patient_record_request,
     is_prescription_request,
+    mentions_referent,
     unresolved_leading_referent,
     normalize_user_text,
 )
@@ -140,6 +141,27 @@ _QUESTION_SPLIT = re.compile(
     r"(?<=[.?!;])\s+|\n+|,\s*(?:và|còn|với lại)\s+|\s+(?:à mà|à còn)\s+", re.IGNORECASE
 )
 _LEADING_JOINER = re.compile(r"^(?:và|còn|à mà|mà|với lại|thêm nữa)[,\s]+", re.IGNORECASE)
+
+
+MAX_CONTEXT_USER_MESSAGES = 10  # including the current message
+_CONTEXT_CHARS_PER_MESSAGE = 300
+
+
+def _prior_user_texts(state: ConversationState) -> tuple[str, ...]:
+    texts = [t.text for t in state.turns if t.role == "user"]
+    recent = texts[-(MAX_CONTEXT_USER_MESSAGES - 1):]
+    return tuple(t if len(t) <= _CONTEXT_CHARS_PER_MESSAGE else t[:_CONTEXT_CHARS_PER_MESSAGE] + "…" for t in recent)
+
+
+def render_context(prior: tuple[str, ...], current: str) -> str:
+    """Commander input with earlier user messages as reference-only context;
+    the message to plan stays on the last line."""
+    lines = "\n".join(f"- {t}" for t in prior)
+    return (
+        "Ngữ cảnh: các tin nhắn trước của người dùng trong cuộc trò chuyện này, chỉ để hiểu các từ "
+        "như \"nó\", \"thuốc đó\", \"bệnh đó\". KHÔNG lập kế hoạch cho các tin nhắn này.\n"
+        f"{lines}\nTin nhắn hiện tại cần lập kế hoạch:\n{current}"
+    )
 
 
 def focus_for_rag(message: str, names_medicine: Callable[[str], bool]) -> str:
@@ -410,7 +432,19 @@ class ConversationService:
         if dialogue is not None and len(dialogue) > MAX_USER_MESSAGE_CHARS:
             return self._terminal(state, "error", MSG_TOO_LONG, text, reset=True)
 
-        if not episode and unresolved_leading_referent(text):
+        # Conversation context (user decision 2026-12-02): earlier user messages
+        # of this conversation, never assistant text. Only for a fresh turn; an
+        # open episode already passes its own dialogue.
+        prior = () if (resumed_symptom or resumed_routing or resumed_medication) else _prior_user_texts(state)
+        commander_text = effective
+        if prior:
+            commander_text = render_context(prior, effective)
+            if mentions_referent(text):
+                # "nó", "thuốc đó": the agents also need the antecedent, which is
+                # the user's own previous message.
+                effective = f"{prior[-1]}\n{text}"
+
+        if not episode and not prior and unresolved_leading_referent(text):
             return self._open_episode(
                 state, "awaiting_routing_clarification",
                 texts=(text,), questions=(MSG_REFERENT,), rounds=0, user_text=text,
@@ -424,7 +458,7 @@ class ConversationService:
         else:
             medication_fallback = False
             try:
-                proposed = self._plan_with_retry(effective)
+                proposed = self._plan_with_retry(commander_text)
             except CommanderPolicyError:
                 if self._can_dispatch_medication(effective):
                     medication_fallback = True

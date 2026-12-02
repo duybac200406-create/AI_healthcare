@@ -117,3 +117,14 @@ _LEADING_REFERENT = re.compile(
 def unresolved_leading_referent(message: str) -> bool:
     text = unicodedata.normalize("NFC", normalize_user_text(message)).casefold()
     return _LEADING_REFERENT.search(text) is not None
+
+
+# A reference to something said earlier ("nó", "thuốc đó", "bệnh này").
+_REFERENT = re.compile(
+    r"(?<!\w)(?:nó|(?:thuốc|bệnh|cái|loại|triệu\s+chứng|vụ)\s+(?:này|đó|ấy|kia|đấy)|thế\s+còn|vậy\s+còn)(?!\w)"
+)
+
+
+def mentions_referent(message: str) -> bool:
+    text = unicodedata.normalize("NFC", normalize_user_text(message)).casefold()
+    return _REFERENT.search(text) is not None
