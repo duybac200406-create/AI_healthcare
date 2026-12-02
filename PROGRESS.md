@@ -1344,3 +1344,27 @@ Error analysis:
 2. Profile warnings repeat on every turn of a conversation (correct, but noisy).
 3. The psychology reply still sometimes uses "mình" for both the assistant and the user.
 4. The "aneurysms" → "động mạch chủ" mistranslation persists in the hypertension answer (partial-faithfulness class).
+
+## 18. Fixes after the final smoke (2026-12-02)
+
+- **(2) Profile warnings:** each is shown once per conversation; emergency items are always shown (`ecbbb1e`).
+- **(3) Psychology prompt v2:** forms of address. The assistant is "mình" and the user is always "bạn". On 5 dev messages, the user was called "mình" in 1/5 replies before and 0/5 after (`074e8e2`).
+- **(1) Retrieval threshold recalibration.**
+  - Contract `data/evaluation/medical_rag_threshold_contract_v1.json`, with the rule fixed before calibration.
+  - Dev calibration on the 120 questions of depth v1–v4 gave **0.545**: in scope 87/88 pass (77/88 at 0.62); out of scope 1/32 at both thresholds.
+  - **Threshold blind v5** (30 new items, 14 of them detailed first-person symptom descriptions). Lock `1f7ac5e`. Report `reports/medical_rag_threshold_blind_v1_20261202T065851Z`, clean tree. Faithfulness: all 52 claims labelled.
+
+| | Result | Criterion |
+|---|---|---|
+| In-scope answered | **0.91** | ≥ 0.85 ✅ |
+| Out-of-scope abstained | 8/8 | ✅ |
+| Latency p50 | 9 s | ✅ |
+| Supported | 0.654 (condition questions **0.84**, symptom descriptions **0.48**) | ≥ 0.81 ❌ |
+| Unsupported | 6/52 (0.115); 5 of the 6 are on symptom descriptions | ≤ 0.10 ❌ |
+
+**Root cause:** below 0.62, symptom descriptions are matched to a neighbouring document, and the model turns it into a diagnosis. Examples:
+- tooth sensitivity → temporomandibular disorder;
+- outer-ear pain → barotrauma;
+- dysuria → enlarged prostate, including the BPH advice "drink less", for a user who said less water makes it worse.
+
+**Decision under the contract's adoption rule: the threshold stays at 0.62.** Answering a symptom description from the wrong document is worse than abstaining. The final-smoke finding remains: some detailed symptom descriptions get "no document".
