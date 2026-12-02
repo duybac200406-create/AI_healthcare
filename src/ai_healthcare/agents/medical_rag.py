@@ -85,6 +85,7 @@ class MedicalRAGAgent(BaseAgent):
         generation_config: GenerationConfig | None = None,
         require_quotes: bool = False,
         consistency: Any = None,
+        translator: Any = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -115,11 +116,16 @@ class MedicalRAGAgent(BaseAgent):
         # Optional SemanticConsistency (depth contract v4): drops a claim whose
         # Vietnamese text does not match any sentence of the evidence it cites.
         self._consistency = consistency
+        # Optional MedicalTranslator (pipeline 2026-12-03): the generator writes
+        # English claims, the translator renders them in Vietnamese, then every
+        # guard below checks the Vietnamese text exactly as without it.
+        self._translator = translator
         self._max_query_chars = max_query_chars
         self._require_quotes = require_quotes
         self._generation_schema = MedicalGeneration.model_json_schema()
         if require_quotes:
-            self._generation_schema = _require_quotes_in_schema(self._generation_schema)
+            self._generation_schema = _require_quotes_in_schema(
+                self._generation_schema, restates=translator is not None)
         self._generation_config = generation_config
         base_prompt = (
             system_prompt
@@ -272,6 +278,10 @@ class MedicalRAGAgent(BaseAgent):
                 item.to_prompt_payload() for item in generation_evidence
             ],
         }
+        if self._translator is not None:
+            # Smoke 2026-12-03: with a Vietnamese question the generator often
+            # wrote Vietnamese despite the system prompt; restate it last.
+            user_payload["output_language"] = "English (claims and sections are translated afterwards)"
         user_prompt = json.dumps(
             user_payload,
             ensure_ascii=False,
@@ -323,10 +333,19 @@ class MedicalRAGAgent(BaseAgent):
                 generation_model=self._provider.model,
             )
 
+        candidates: tuple[Any, ...] = generation.claims
+        english: dict[int, str] = {}
+        if self._translator is not None:
+            if self._require_quotes:
+                # Language-independent check first: no time spent translating
+                # claims that would be dropped anyway.
+                candidates = tuple(c for c in candidates if claim_quotes_verified(c, evidence_by_id))
+            candidates, english = self._translate(candidates)
+
         # A claim containing Han (Chinese) characters is a language failure of
         # the generator and is never shown (user decision 2026-12-01).
         kept = tuple(
-            claim for claim in generation.claims
+            claim for claim in candidates
             if not _has_han(claim.text)
             and not _echoes_question(claim.text, query)
             and not (self._require_quotes and _unsupported_advice(claim))
@@ -371,7 +390,8 @@ class MedicalRAGAgent(BaseAgent):
             item for item in generation_evidence if item.evidence_id in used_ids
         )
         claims = tuple(
-            GroundedClaim(text=claim.text, evidence_ids=claim.evidence_ids, section=_vietnamese_section(claim.section))
+            GroundedClaim(text=claim.text, evidence_ids=claim.evidence_ids,
+                          section=_vietnamese_section(claim.section), english_text=english.get(id(claim)))
             for claim in kept
         )
         return MedicalRAGOutput(
@@ -382,6 +402,40 @@ class MedicalRAGAgent(BaseAgent):
             generation_model=self._provider.model,
             dropped_claims=len(generation.claims) - len(kept),
         )
+
+    def _translate(self, claims: tuple[Any, ...]) -> tuple[tuple[Any, ...], dict[int, str]]:
+        """Vietnamese copies of the English claims; a failed translation drops the claim."""
+        from ai_healthcare.services.medical_translator import MedicalTranslatorError
+
+        from ai_healthcare.orchestration.diacritics import has_vietnamese_diacritics
+
+        sections = list(dict.fromkeys(c.section.strip() for c in claims
+                                      if c.section and c.section.strip() and not has_vietnamese_diacritics(c.section)))
+        try:
+            results = self._translator.translate_many(
+                [("" if has_vietnamese_diacritics(c.text) else c.text) for c in claims] + sections)
+        except MedicalTranslatorError as exc:
+            raise MedicalRAGGenerationError("The medical translator failed.") from exc
+        section_vi = {}
+        for heading, result in zip(sections, results[len(claims):]):
+            if result.text and len(result.text) <= 80:
+                section_vi[heading] = result.text.rstrip(".")
+        translated, english = [], {}
+        for claim, result in zip(claims, results):
+            heading = claim.section.strip() if claim.section else None
+            if has_vietnamese_diacritics(claim.text):
+                # Already Vietnamese (the generator ignored the English rule):
+                # re-translating it corrupted terms in the smoke test, so it is
+                # kept as written and checked by the guards like a v5 claim.
+                translated.append(claim)
+                continue
+            if not result.text:
+                continue
+            section = heading if heading and has_vietnamese_diacritics(heading) else section_vi.get(heading)
+            copy = claim.model_copy(update={"text": result.text, "section": section})
+            english[id(copy)] = claim.text
+            translated.append(copy)
+        return tuple(translated), english
 
 
 # Blind v4 R3 (2026-12-01): 3 of 4 unsupported claims were added "see a doctor"
@@ -491,7 +545,7 @@ def claim_quotes_verified(claim: Any, evidence_by_id: dict[str, Any], *, min_cha
     return True
 
 
-def _require_quotes_in_schema(schema: dict[str, Any]) -> dict[str, Any]:
+def _require_quotes_in_schema(schema: dict[str, Any], *, restates: bool = False) -> dict[str, Any]:
     import copy
 
     schema = copy.deepcopy(schema)
@@ -500,7 +554,9 @@ def _require_quotes_in_schema(schema: dict[str, Any]) -> dict[str, Any]:
         claim["properties"]["source_quotes"] = {
             "type": "array", "minItems": 1, "maxItems": 6,
             "items": {"type": "string", "minLength": 20},
-            "description": "Exact English sentences copied from the cited evidence that this claim translates.",
+            "description": ("Exact English sentences copied from the cited evidence that this claim restates."
+                            if restates else
+                            "Exact English sentences copied from the cited evidence that this claim translates."),
         }
         claim["required"] = list(dict.fromkeys([*claim.get("required", []), "source_quotes"]))
     return schema

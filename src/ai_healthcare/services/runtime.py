@@ -15,6 +15,7 @@ from qdrant_client import QdrantClient
 
 from ai_healthcare.agents.commander import Commander
 from ai_healthcare.agents.medical_rag import MedicalRAGAgent
+from ai_healthcare.services.medical_translator import MedicalTranslator
 from ai_healthcare.agents.medication import MedicationAgent
 from ai_healthcare.agents.psychology_support import PsychologySupportAgent
 from ai_healthcare.agents.red_flag_screen import RedFlagClassifier, RedFlagScreen
@@ -43,6 +44,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_COLLECTION = "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1"
 DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v5.md"  # v5: quote-then-translate (R3)
 DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system.md"
+# Translator pipeline (2026-12-03): the generator writes English claims (v8)
+# and Hunyuan-MT-7B translates them. Off until measured and adopted.
+TRANSLATOR_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v8.md"
 
 
 @dataclass(frozen=True)
@@ -82,17 +86,27 @@ class RuntimeConfig:
     rag_consistency_min: float | None = 0.6559  # calibrated tau, depth contract v4
     # Same verbatim-quote guard for medication claims (2026-12-01).
     medication_require_quotes: bool = True
+    # Ollama model of the EN->VI medical translator for RAG claims; None = off.
+    rag_translator_model: str | None = None
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
         env = os.environ.get
+        from ai_healthcare.services.medical_translator import DEFAULT_TRANSLATOR_MODEL
+
+        translator = env("AI_HEALTHCARE_RAG_TRANSLATOR", "off").strip()
+        translator_model = (None if translator.lower() in {"", "off", "0", "false"}
+                            else DEFAULT_TRANSLATOR_MODEL if translator.lower() in {"on", "1", "true"}
+                            else translator)
+        default_prompt = TRANSLATOR_RAG_PROMPT if translator_model else DEFAULT_RAG_PROMPT
         return cls(
+            rag_translator_model=translator_model,
             ollama_url=env("AI_HEALTHCARE_OLLAMA_URL", cls.ollama_url),
             chat_model=env("AI_HEALTHCARE_CHAT_MODEL", cls.chat_model),
             qdrant_url=env("AI_HEALTHCARE_QDRANT_URL", cls.qdrant_url),
             collection=env("AI_HEALTHCARE_QDRANT_COLLECTION", DEFAULT_COLLECTION),
             rag_prompt_path=Path(
-                env("AI_HEALTHCARE_RAG_PROMPT_PATH", str(DEFAULT_RAG_PROMPT))
+                env("AI_HEALTHCARE_RAG_PROMPT_PATH", str(default_prompt))
             ),
             top_k=int(env("AI_HEALTHCARE_TOP_K", str(cls.top_k))),
             rag_num_predict=int(
@@ -203,6 +217,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
     )
 
     medication_store = None
+    translator = None
     try:
         store.ensure_collection()  # validates the existing configuration
         # Search with the user's own words only, never with system questions.
@@ -225,6 +240,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
                 else None
             ),
         )
+        translator = (MedicalTranslator(base_url=config.ollama_url, model=config.rag_translator_model)
+                      if config.rag_translator_model else None)
         rag_agent = MedicalRAGAgent(
             provider=rag_llm,
             retriever=build_rag_retriever(config, llm, embedder, store),
@@ -234,6 +251,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             require_quotes=config.rag_require_quotes,
             consistency=(SemanticConsistency(embedder, config.rag_consistency_min)
                          if config.rag_consistency_min is not None else None),
+            translator=translator,
         )
 
         registry = AgentRegistry()
@@ -279,11 +297,14 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         embedder.close()
         llm.close()
         rag_llm.close()
+        if translator is not None:
+            translator.close()
         raise
 
     return Runtime(
         service=service,
         config=config,
         point_count=point_count,
-        closers=(store.close, embedder.close, llm.close, rag_llm.close, medication_store.close),
+        closers=(store.close, embedder.close, llm.close, rag_llm.close, medication_store.close,
+                 *((translator.close,) if translator is not None else ())),
     )

@@ -98,6 +98,9 @@ class GroundedClaim(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
     evidence_ids: tuple[str, ...] = Field(min_length=1, max_length=10)
     section: str | None = Field(default=None, max_length=80)
+    # English claim written by the generator when a translator produced `text`
+    # (translator pipeline, 2026-12-03). For audit and evaluation only.
+    english_text: str | None = Field(default=None, max_length=2000)
 
 
 class MedicalRAGOutput(BaseModel):
