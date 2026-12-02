@@ -13,7 +13,12 @@
     "author": "independent subagent; it sees only the list of corpus document titles, not code, prompts or other sets",
     "size": "30: 13 condition questions, 9 common-complaint questions, 8 out-of-scope",
     "status": "never committed; SHA-256 recorded here before the single run",
-    "sha256": null
+    "sha256": "4546c7b3fbfef6fb32bab3750f7b7af7670c01bb6ff4f0ca7e113a84fe6531c0",
+    "counts_at_lock": {
+      "condition": 13,
+      "complaint": 9,
+      "out_of_scope": 8
+    }
   },
   "pass_criteria": {
     "in_scope_answered_min": 0.85,
