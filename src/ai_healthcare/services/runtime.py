@@ -38,7 +38,9 @@ from ai_healthcare.services.conversation_service import ConversationService
 from ai_healthcare.vectorstores.qdrant_store import QdrantVectorStore
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_COLLECTION = "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1"
+# User decision 2026-12-02 (depth blind v4, option 1): NIDDK/NHLBI + MedlinePlus
+# full health topics. The previous collection is kept unchanged.
+DEFAULT_COLLECTION = "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1"
 DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v5.md"  # v5: quote-then-translate (R3)
 DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system.md"
 
@@ -73,11 +75,11 @@ class RuntimeConfig:
     # (contract medical_rag_faithfulness_v1, R3 fix).
     rag_require_quotes: bool = True
     # Chunks taken from the best-matching document (depth contract v1, change A); 0 = off.
-    rag_expand_chunks: int = 0  # off until depth contract v2 passes
+    rag_expand_chunks: int = 8  # depth blind v4 configuration (user decision 2026-12-02)
     # Hits from documents other than the expanded one (v2: 0 = best document only).
     rag_other_hits: int = 0
     # Semantic-consistency guard threshold (depth contract v4); None = off.
-    rag_consistency_min: float | None = None
+    rag_consistency_min: float | None = 0.6559  # calibrated tau, depth contract v4
     # Same verbatim-quote guard for medication claims (2026-12-01).
     medication_require_quotes: bool = True
 
@@ -108,7 +110,7 @@ class RuntimeConfig:
             not in {"off", "0", "false"},
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
-            rag_consistency_min=_optional_float(env("AI_HEALTHCARE_RAG_CONSISTENCY_MIN", "off")),
+            rag_consistency_min=_optional_float(env("AI_HEALTHCARE_RAG_CONSISTENCY_MIN", str(cls.rag_consistency_min))),
             medication_require_quotes=env("AI_HEALTHCARE_MEDICATION_REQUIRE_QUOTES", "on").lower()
             not in {"off", "0", "false"},
             # Unset -> the class default (0.62); "off" disables the threshold.

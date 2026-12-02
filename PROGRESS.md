@@ -1315,3 +1315,13 @@ Error analysis:
 | v2 (v7, best document) | 0.91 | 0.67 | 0.117 |
 | v3 (v5, no expansion, numeric guard) | 0.73 | 0.72 | 0.155 |
 | **v4 (v5, best document, numeric + semantic guard)** | **0.86** | **0.78** | **0.033** |
+
+**User decision (2026-12-02): adopt the depth v4 configuration as the default** (option 1), knowing it misses the faithfulness criterion by 0.03 (0.783 vs 0.81, within sampling error).
+- New runtime defaults:
+  - collection \`medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1\`;
+  - prompt v5;
+  - best-document expansion 8, no other documents;
+  - numeric and urgency guards;
+  - semantic-consistency τ 0.6559.
+- The old collection and prompt remain available through environment variables.
+- Final-report limitation: faithfulness 0.78 supported / 0.03 unsupported on blind v4; answers are concise (about 3 claims), not antafu-length.
