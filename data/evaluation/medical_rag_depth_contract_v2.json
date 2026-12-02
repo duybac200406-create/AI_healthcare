@@ -24,7 +24,13 @@
     "format": "id, question (Vietnamese), in_scope (bool), topic (English corpus title it targets, null when out of scope), kind (condition|complaint|out_of_scope)",
     "author": "new independent subagent; sees only corpus titles; told to avoid nothing (it has not seen v1)",
     "size": "30: 13 condition, 9 complaint, 8 out_of_scope",
-    "sha256": null
+    "sha256": "5ddd205b904a8be10e9ec346b7483fad5ca8fd61fcbb714c98ecb8612a1e3784",
+    "counts_at_lock": {
+      "condition": 13,
+      "complaint": 9,
+      "out_of_scope": 8
+    },
+    "locked_after": "4a81a13 (fixes committed before the data was read)"
   },
   "pass_criteria": {
     "in_scope_answered_min": 0.85,
