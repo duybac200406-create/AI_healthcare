@@ -1,0 +1,23 @@
+{
+ "evaluation": "EN->VI medical translation bake-off (50 random corpus sentences, seed 20261202)",
+ "judge": "Claude, manual labels (ok/minor/major); user spot-check pending",
+ "hunyuan": {
+  "model": "hf.co/mradermacher/Hunyuan-MT-7B-GGUF:Q4_K_M",
+  "labels": {
+   "ok": 43,
+   "major": 4,
+   "minor": 3
+  },
+  "mean_seconds": 1.3
+ },
+ "qwen3": {
+  "model": "qwen3:8b",
+  "labels": {
+   "ok": 37,
+   "major": 8,
+   "minor": 5
+  },
+  "mean_seconds": 8.6
+ },
+ "vram": "the two models do not stay loaded together on the RTX 3060 12 GB (qwen3 at 16k context + Hunyuan at 4k); Ollama swaps them, about 6-9 s per load"
+}
