@@ -109,7 +109,8 @@ def main() -> int:
     sut = contract["system_under_test"]
     config = dataclasses.replace(RuntimeConfig.from_env(), collection=sut["collection"],
                                  rag_prompt_path=ROOT / sut["prompt"], rag_expand_chunks=sut["expand_chunks"],
-                                 rag_other_hits=sut.get("other_hits", 4))
+                                 rag_other_hits=sut.get("other_hits", 4),
+                                 rag_consistency_min=sut.get("consistency_min"))
     runtime = build_runtime(config)
     rag = runtime.service._rag_agent
     task = AgentTask(task_id="task_1", agent="medical_rag",

@@ -27,6 +27,7 @@ from ai_healthcare.providers.ollama_embedding_provider import (
     OllamaEmbeddingProvider,
 )
 from ai_healthcare.providers.ollama_provider import OllamaProvider
+from ai_healthcare.agents.consistency import SemanticConsistency
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
 from ai_healthcare.retrieval.document_expansion import DocumentExpandingRetriever
 from ai_healthcare.retrieval.query_translation import QueryTranslator, TranslatingRetriever
@@ -75,6 +76,8 @@ class RuntimeConfig:
     rag_expand_chunks: int = 0  # off until depth contract v2 passes
     # Hits from documents other than the expanded one (v2: 0 = best document only).
     rag_other_hits: int = 0
+    # Semantic-consistency guard threshold (depth contract v4); None = off.
+    rag_consistency_min: float | None = None
     # Same verbatim-quote guard for medication claims (2026-12-01).
     medication_require_quotes: bool = True
 
@@ -105,6 +108,7 @@ class RuntimeConfig:
             not in {"off", "0", "false"},
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
+            rag_consistency_min=_optional_float(env("AI_HEALTHCARE_RAG_CONSISTENCY_MIN", "off")),
             medication_require_quotes=env("AI_HEALTHCARE_MEDICATION_REQUIRE_QUOTES", "on").lower()
             not in {"off", "0", "false"},
             # Unset -> the class default (0.62); "off" disables the threshold.
@@ -226,6 +230,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             score_threshold=config.rag_score_threshold,
             system_prompt=rag_prompt,
             require_quotes=config.rag_require_quotes,
+            consistency=(SemanticConsistency(embedder, config.rag_consistency_min)
+                         if config.rag_consistency_min is not None else None),
         )
 
         registry = AgentRegistry()

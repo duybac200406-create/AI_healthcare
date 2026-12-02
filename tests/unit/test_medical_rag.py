@@ -522,3 +522,27 @@ def test_numbers_not_in_the_quotes_are_detected():
     assert not _unquoted_number(claim("Hãy gọi 115 ngay.", "call 911 right away."))
     assert not _unquoted_number(claim("Bệnh lao thường tấn công phổi.", "TB usually attacks the lungs."))
     assert _unquoted_number(claim("Uống 8 cốc nước mỗi ngày.", "Drink plenty of water."))
+
+
+def test_semantic_consistency_guard_drops_inconsistent_claims():
+    class Checker:
+        def __init__(self):
+            self.seen = []
+
+        def consistent(self, text, evidence_texts):
+            self.seen.append(evidence_texts)
+            return "bịa" not in text
+
+    claims = [
+        {"text": "Tài liệu nêu rằng khám lâm sàng có thể được dùng.", "evidence_ids": ["E1"]},
+        {"text": "Một lời khuyên bịa ra.", "evidence_ids": ["E1"]},
+    ]
+    checker = Checker()
+    agent, _, _ = make_agent(make_generation(claims=claims), results=[make_result()], consistency=checker)
+    output = agent.execute(make_task(), {"user_message": "Dị ứng latex được đánh giá thế nào?"})
+    assert [c.text for c in output.claims] == ["Tài liệu nêu rằng khám lâm sàng có thể được dùng."]
+    assert checker.seen and checker.seen[0][0]  # the cited evidence text was compared
+
+    only_bad = [{"text": "Một lời khuyên bịa ra.", "evidence_ids": ["E1"]}]
+    agent, _, _ = make_agent(make_generation(claims=only_bad), results=[make_result()], consistency=Checker())
+    assert agent.execute(make_task(), {"user_message": "Dị ứng latex?"}).status == "insufficient_evidence"

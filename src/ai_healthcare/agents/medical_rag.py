@@ -84,6 +84,7 @@ class MedicalRAGAgent(BaseAgent):
         max_query_chars: int = 4000,
         generation_config: GenerationConfig | None = None,
         require_quotes: bool = False,
+        consistency: Any = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -111,6 +112,9 @@ class MedicalRAGAgent(BaseAgent):
         self._retriever = retriever
         self._top_k = top_k
         self._score_threshold = score_threshold
+        # Optional SemanticConsistency (depth contract v4): drops a claim whose
+        # Vietnamese text does not match any sentence of the evidence it cites.
+        self._consistency = consistency
         self._max_query_chars = max_query_chars
         self._require_quotes = require_quotes
         self._generation_schema = MedicalGeneration.model_json_schema()
@@ -345,6 +349,15 @@ class MedicalRAGAgent(BaseAgent):
                 claim for claim in kept
                 if claim_quotes_verified(claim, evidence_by_id)
             )
+        if self._consistency is not None:
+            kept = tuple(
+                claim for claim in kept
+                if self._consistency.consistent(
+                    claim.text,
+                    [evidence_by_id[eid].excerpt for eid in claim.evidence_ids if eid in evidence_by_id],
+                )
+            )
+        if self._require_quotes or self._consistency is not None:
             if not kept:
                 return MedicalRAGOutput(
                     status="insufficient_evidence",
