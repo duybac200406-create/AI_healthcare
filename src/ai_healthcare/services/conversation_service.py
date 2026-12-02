@@ -305,6 +305,16 @@ class ConversationService:
             result = result.model_copy(update={"red_flag_output": urgent_output})
         return result
 
+    @property
+    def medication_agent(self) -> Any:
+        """The MedicationAgent, or None (used by the web profile form and checks)."""
+        return self._medication_agent
+
+    def preview_medication(self, text: str) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
+        """Exact RxNorm matches and unconfirmed suggestions for a medicine name."""
+        preview = getattr(self._medication_agent, "preview_mentions", None)
+        return preview(text) if callable(preview) else ((), ())
+
     def _names_medicine(self, sentence: str) -> bool:
         preview = getattr(self._medication_agent, "preview_mentions", None)
         if not callable(preview):

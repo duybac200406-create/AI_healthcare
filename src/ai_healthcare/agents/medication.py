@@ -209,6 +209,10 @@ class MedicationAgent(BaseAgent):
     def is_interaction_question(message: str) -> bool:
         return _is_interaction_question(message)
 
+    @property
+    def data_store(self) -> Any:
+        return self._store
+
     def preview_mentions(self, message: str) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
         """Return exact matches and non-binding spelling suggestions for routing."""
         # INN names (paracetamol, salbutamol) are looked up as their RxNorm

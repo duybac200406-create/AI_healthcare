@@ -56,6 +56,7 @@ let busy = false;
 // ---------------------------------------------------------------- api
 async function api(path, options = {}) {
   const response = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+  if (response.status === 401) { window.location.href = "/login"; throw new Error("unauthorized"); }
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
@@ -172,6 +173,16 @@ function renderBlock(block) {
         paragraphs(box, block.text);
       }
       for (const notice of block.notices || []) box.append(el("div", "notice", notice));
+      break;
+    }
+    case "profile": {
+      box.classList.add("profile");
+      box.append(title("Lưu ý theo hồ sơ của bạn", "alert"));
+      for (const item of block.items) {
+        const row = el("div", `pw ${item.level || ""}`, item.text);
+        box.append(row);
+        if (item.source) box.append(el("div", "pw-src", `Nguồn: ${item.source}`));
+      }
       break;
     }
     case "questions": {
@@ -334,4 +345,20 @@ $("input").addEventListener("input", autosize);
 $("newChat").addEventListener("click", newChat);
 $("menu").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 $("scrim").addEventListener("click", closeSidebar);
+$("logout").addEventListener("click", async () => {
+  await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" } });
+  window.location.href = "/login";
+});
+$("clearHistory").addEventListener("click", async () => {
+  if (!confirm("Xóa toàn bộ lịch sử trò chuyện của tài khoản này? Không thể hoàn tác.")) return;
+  await api("/api/conversations", { method: "DELETE" });
+  newChat();
+});
+
+async function loadAccount() {
+  const me = await api("/api/me");
+  $("whoName").textContent = me.display_name;
+  $("avatarInitial").textContent = (me.display_name || me.username).trim().charAt(0).toUpperCase() || "?";
+}
+loadAccount();
 newChat();

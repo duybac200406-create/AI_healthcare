@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập · DUY BẮC · Trợ lý Y tế AI - 苏威威</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="auth-page">
+  <main class="auth-wrap">
+    <section class="auth-hero">
+      <img src="/static/logo.svg" alt="" class="auth-logo">
+      <h1><span class="gradient-text">DUY BẮC</span></h1>
+      <p class="auth-tagline">Trợ lý Y tế AI - 苏威威</p>
+      <ul class="auth-points">
+        <li>Hỏi đáp sức khỏe có trích nguồn</li>
+        <li>Tra cứu thuốc theo nhãn FDA, cảnh báo theo hồ sơ của bạn</li>
+        <li>Lắng nghe và hỗ trợ khi bạn căng thẳng</li>
+      </ul>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab" id="tabLogin" role="tab" aria-selected="true">Đăng nhập</button>
+        <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Đăng ký</button>
+      </div>
+
+      <form id="authForm" class="auth-form" novalidate>
+        <label class="field register-only" hidden>
+          <span>Tên hiển thị</span>
+          <input id="displayName" autocomplete="name" maxlength="60" placeholder="Ví dụ: Nguyễn Văn A">
+        </label>
+        <label class="field">
+          <span>Tên đăng nhập</span>
+          <input id="username" autocomplete="username" maxlength="32" required placeholder="3–32 ký tự không dấu">
+        </label>
+        <label class="field">
+          <span>Mật khẩu</span>
+          <input id="password" type="password" autocomplete="current-password" maxlength="128" required placeholder="Ít nhất 8 ký tự">
+        </label>
+        <label class="field register-only" hidden>
+          <span>Nhập lại mật khẩu</span>
+          <input id="password2" type="password" autocomplete="new-password" maxlength="128">
+        </label>
+        <p class="form-error" id="error" role="alert"></p>
+        <button class="primary-btn" id="submit" type="submit">Đăng nhập</button>
+      </form>
+      <p class="auth-note">Bản thử nghiệm nghiên cứu chạy trên máy cục bộ. Chỉ nhập <strong>dữ liệu giả lập</strong>, không nhập thông tin y tế thật.</p>
+    </section>
+  </main>
+  <script src="/static/login.js"></script>
+</body>
+</html>

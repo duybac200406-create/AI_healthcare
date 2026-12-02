@@ -1,9 +1,11 @@
 """DUY BẮC web UI (Trợ lý Y tế AI - 苏威威): a thin HTTP layer over ConversationService.
 
 All decisions stay in ConversationService (safety screens, Commander,
-agents); this module only stores conversation state per browser session and
-serves the static page. Conversations are kept in memory for the life of the
-server process: health text is never written to disk.
+agents). This module handles local accounts, per-user conversation history
+and the simulated medical profile (contract:
+docs/architecture/profile_and_auth_contract_v1.md). The profile is never
+passed to an agent; ``profile_checker`` may only add a warning block after
+the turn. Synthetic data only; the database is under data/local/ (git-ignored).
 
 Run (PowerShell, repository root; needs Ollama and Qdrant):
     $env:PYTHONPATH = "src"; .\\.venv\\Scripts\\python.exe -m ai_healthcare.web.server
@@ -13,71 +15,29 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import threading
-import time
-import uuid
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from pydantic import ValidationError
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse
+from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from ai_healthcare.schemas.conversation import ConversationState
+from ai_healthcare.schemas.profile import MedicalProfile
 from ai_healthcare.services.input_guard import MAX_USER_MESSAGE_CHARS
 from ai_healthcare.web.presenter import present
+from ai_healthcare.web.store import DEFAULT_APP_DB, SESSION_TTL, AppStore, AuthError, User
 
 logger = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 TABS = ("health", "symptom", "medication", "talk")
-MAX_CONVERSATIONS = 200
+COOKIE = "db_session"
+MSG_TURN_ERROR = "Hệ thống gặp lỗi khi xử lý yêu cầu. Vui lòng thử lại."
 
-
-@dataclass
-class Conversation:
-    id: str
-    tab: str
-    state: ConversationState
-    title: str = "Cuộc trò chuyện mới"
-    messages: list[dict[str, Any]] = field(default_factory=list)
-    updated: float = field(default_factory=time.time)
-    lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
-
-    def summary(self) -> dict[str, Any]:
-        return {"id": self.id, "tab": self.tab, "title": self.title, "updated": self.updated}
-
-
-class ConversationStore:
-    def __init__(self) -> None:
-        self._items: dict[str, Conversation] = {}
-        self._lock = threading.Lock()
-
-    def create(self, tab: str) -> Conversation:
-        conversation_id = uuid.uuid4().hex
-        conversation = Conversation(id=conversation_id, tab=tab, state=ConversationState.new(conversation_id))
-        with self._lock:
-            if len(self._items) >= MAX_CONVERSATIONS:
-                oldest = min(self._items.values(), key=lambda c: c.updated)
-                del self._items[oldest.id]
-            self._items[conversation_id] = conversation
-        return conversation
-
-    def get(self, conversation_id: str) -> Conversation | None:
-        with self._lock:
-            return self._items.get(conversation_id)
-
-    def delete(self, conversation_id: str) -> bool:
-        with self._lock:
-            return self._items.pop(conversation_id, None) is not None
-
-    def list(self) -> list[dict[str, Any]]:
-        with self._lock:
-            items = sorted(self._items.values(), key=lambda c: c.updated, reverse=True)
-        return [c.summary() for c in items if c.messages]
+ProfileChecker = Callable[[MedicalProfile, Any], list[dict[str, Any]]]
 
 
 def _title(text: str) -> str:
@@ -85,9 +45,15 @@ def _title(text: str) -> str:
     return text if len(text) <= 48 else text[:47].rstrip() + "…"
 
 
-def create_app(service_factory: Callable[[], Any]) -> Starlette:
-    """``service_factory`` returns an object with ``handle_turn(state, message)``."""
-    store = ConversationStore()
+def create_app(
+    service_factory: Callable[[], Any],
+    *,
+    store: AppStore,
+    profile_checker: Callable[[Any], ProfileChecker | None] | None = None,
+) -> Starlette:
+    """``service_factory`` returns an object with ``handle_turn(state, message)``
+    (and optionally ``preview_medication(text)``). ``profile_checker`` receives
+    that service and returns a function (profile, TurnResult) -> warning blocks."""
     holder: dict[str, Any] = {}
     # One worker thread builds the runtime and runs every turn: the medication
     # store keeps a SQLite connection that only its creating thread may use,
@@ -97,64 +63,191 @@ def create_app(service_factory: Callable[[], Any]) -> Starlette:
     def service() -> Any:
         if "service" not in holder:
             holder["service"] = service_factory()
+            holder["checker"] = profile_checker(holder["service"]) if profile_checker else None
         return holder["service"]
 
-    async def index(_: Request) -> FileResponse:
+    async def on_worker(fn: Callable[[], Any]) -> Any:
+        return await asyncio.get_running_loop().run_in_executor(worker, fn)
+
+    def current_user(request: Request) -> User | None:
+        return store.user_for_session(request.cookies.get(COOKIE))
+
+    def unauthorized() -> JSONResponse:
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
+
+    def with_session(response: Response, user: User) -> Response:
+        response.set_cookie(COOKIE, store.create_session(user.id), max_age=int(SESSION_TTL.total_seconds()),
+                            httponly=True, samesite="strict", path="/")
+        return response
+
+    # ------------------------------------------------------------ pages
+    async def index(request: Request) -> Response:
+        if current_user(request) is None:
+            return RedirectResponse("/login", status_code=303)
         return FileResponse(STATIC_DIR / "index.html")
 
-    async def list_conversations(_: Request) -> JSONResponse:
-        return JSONResponse({"conversations": store.list()})
+    async def login_page(request: Request) -> Response:
+        if current_user(request) is not None:
+            return RedirectResponse("/", status_code=303)
+        return FileResponse(STATIC_DIR / "login.html")
 
-    async def new_conversation(request: Request) -> JSONResponse:
+    async def profile_page(request: Request) -> Response:
+        if current_user(request) is None:
+            return RedirectResponse("/login", status_code=303)
+        return FileResponse(STATIC_DIR / "profile.html")
+
+    # ------------------------------------------------------------- auth
+    async def register(request: Request) -> Response:
+        body = await _json(request)
+        try:
+            user = store.register(str(body.get("username", "")), str(body.get("password", "")),
+                                  str(body.get("display_name", "")))
+        except AuthError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        return with_session(JSONResponse(_user_json(user, store)), user)
+
+    async def login(request: Request) -> Response:
+        body = await _json(request)
+        try:
+            user = store.authenticate(str(body.get("username", "")), str(body.get("password", "")))
+        except AuthError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=401)
+        return with_session(JSONResponse(_user_json(user, store)), user)
+
+    async def logout(request: Request) -> Response:
+        store.delete_session(request.cookies.get(COOKIE, ""))
+        response = JSONResponse({"ok": True})
+        response.delete_cookie(COOKIE, path="/")
+        return response
+
+    async def me(request: Request) -> Response:
+        user = current_user(request)
+        return unauthorized() if user is None else JSONResponse(_user_json(user, store))
+
+    # ---------------------------------------------------------- profile
+    async def get_profile(request: Request) -> Response:
+        user = current_user(request)
+        if user is None:
+            return unauthorized()
+        return JSONResponse(store.get_profile(user.id).model_dump(mode="json"))
+
+    async def put_profile(request: Request) -> Response:
+        user = current_user(request)
+        if user is None:
+            return unauthorized()
+        try:
+            profile = MedicalProfile.model_validate(await _json(request))
+        except ValidationError as exc:
+            return JSONResponse({"error": "invalid_profile",
+                                 "details": [".".join(map(str, e["loc"])) for e in exc.errors()]},
+                                status_code=422)
+        store.save_profile(user.id, profile)
+        return JSONResponse(profile.model_dump(mode="json"))
+
+    async def resolve_medicine(request: Request) -> Response:
+        if current_user(request) is None:
+            return unauthorized()
+        text = str((await _json(request)).get("text", "")).strip()
+        if not text or len(text) > 80:
+            return JSONResponse({"error": "invalid_text"}, status_code=400)
+
+        def run() -> dict[str, Any]:
+            preview = getattr(service(), "preview_medication", None)
+            exact, suggestions = preview(text) if callable(preview) else ((), ())
+            return {"exact": [{"term": m.term, "rxcui": m.rxcui} for m in exact],
+                    "suggestions": [{"term": s.match.term, "rxcui": s.match.rxcui} for s in suggestions]}
+
+        return JSONResponse(await on_worker(run))
+
+    # ---------------------------------------------------- conversations
+    async def list_conversations(request: Request) -> Response:
+        user = current_user(request)
+        if user is None:
+            return unauthorized()
+        return JSONResponse({"conversations": [c.summary() for c in store.list_conversations(user.id)]})
+
+    async def new_conversation(request: Request) -> Response:
+        user = current_user(request)
+        if user is None:
+            return unauthorized()
         body = await _json(request)
         tab = body.get("tab") if body.get("tab") in TABS else "health"
-        return JSONResponse(store.create(tab).summary())
+        return JSONResponse(store.create_conversation(user.id, tab).summary())
 
-    async def get_conversation(request: Request) -> JSONResponse:
-        conversation = store.get(request.path_params["cid"])
-        if conversation is None:
+    async def get_conversation(request: Request) -> Response:
+        user = current_user(request)
+        if user is None:
+            return unauthorized()
+        conv = store.get_conversation(user.id, request.path_params["cid"])
+        if conv is None:
             return JSONResponse({"error": "not_found"}, status_code=404)
-        return JSONResponse({**conversation.summary(), "messages": conversation.messages})
+        return JSONResponse({**conv.summary(), "messages": conv.messages})
 
-    async def delete_conversation(request: Request) -> JSONResponse:
-        return JSONResponse({"deleted": store.delete(request.path_params["cid"])})
+    async def delete_conversation(request: Request) -> Response:
+        user = current_user(request)
+        if user is None:
+            return unauthorized()
+        return JSONResponse({"deleted": store.delete_conversation(user.id, request.path_params["cid"])})
 
-    async def send(request: Request) -> JSONResponse:
-        conversation = store.get(request.path_params["cid"])
-        if conversation is None:
+    async def delete_all(request: Request) -> Response:
+        user = current_user(request)
+        if user is None:
+            return unauthorized()
+        return JSONResponse({"deleted": store.delete_all_conversations(user.id)})
+
+    async def send(request: Request) -> Response:
+        user = current_user(request)
+        if user is None:
+            return unauthorized()
+        cid = request.path_params["cid"]
+        if store.get_conversation(user.id, cid) is None:
             return JSONResponse({"error": "not_found"}, status_code=404)
-        body = await _json(request)
-        message = body.get("message")
+        message = (await _json(request)).get("message")
         if not isinstance(message, str) or not message.strip():
             return JSONResponse({"error": "empty_message"}, status_code=400)
         if len(message) > MAX_USER_MESSAGE_CHARS:
             return JSONResponse({"error": "too_long"}, status_code=400)
 
         def run() -> dict[str, Any]:
-            with conversation.lock:  # one turn at a time per conversation
-                try:
-                    result = service().handle_turn(conversation.state, message)
-                    reply = present(result)
-                    conversation.state = result.state
-                except Exception as exc:  # never leak internals to the page
-                    logger.warning("turn failed: %s", type(exc).__name__)
-                    reply = {"kind": "error", "meta": {"agents": [], "agent_labels": []},
-                             "blocks": [{"type": "text", "level": "warning",
-                                         "text": "Hệ thống gặp lỗi khi xử lý yêu cầu. Vui lòng thử lại."}]}
-                if not conversation.messages:
-                    conversation.title = _title(message)
-                conversation.messages.append({"role": "user", "text": message})
-                conversation.messages.append({"role": "assistant", **reply})
-                conversation.updated = time.time()
-                return reply
+            # Turns are serialised on the worker, so read-modify-write is safe.
+            conv = store.get_conversation(user.id, cid)
+            try:
+                result = service().handle_turn(conv.state, message)
+                reply = present(result)
+                checker = holder.get("checker")
+                if checker is not None:
+                    try:
+                        warnings = checker(store.get_profile(user.id), result)
+                    except Exception as exc:  # a check failure never hides the answer
+                        logger.warning("profile check failed: %s", type(exc).__name__)
+                        warnings = []
+                    _insert_profile_blocks(reply, warnings)
+                conv.state = result.state
+            except Exception as exc:  # never leak internals to the page
+                logger.warning("turn failed: %s", type(exc).__name__)
+                reply = {"kind": "error", "meta": {"agents": [], "agent_labels": []},
+                         "blocks": [{"type": "text", "level": "warning", "text": MSG_TURN_ERROR}]}
+            title = conv.title if conv.messages else _title(message)
+            messages = [*conv.messages, {"role": "user", "text": message}, {"role": "assistant", **reply}]
+            store.save_conversation(user.id, cid, state=conv.state, title=title, messages=messages)
+            return {"conversation": {"id": cid, "tab": conv.tab, "title": title}, "reply": reply}
 
-        reply = await asyncio.get_running_loop().run_in_executor(worker, run)
-        return JSONResponse({"conversation": conversation.summary(), "reply": reply})
+        return JSONResponse(await on_worker(run))
 
     routes = [
         Route("/", index),
+        Route("/login", login_page),
+        Route("/profile", profile_page),
+        Route("/api/auth/register", register, methods=["POST"]),
+        Route("/api/auth/login", login, methods=["POST"]),
+        Route("/api/auth/logout", logout, methods=["POST"]),
+        Route("/api/me", me, methods=["GET"]),
+        Route("/api/profile", get_profile, methods=["GET"]),
+        Route("/api/profile", put_profile, methods=["PUT"]),
+        Route("/api/profile/resolve", resolve_medicine, methods=["POST"]),
         Route("/api/conversations", list_conversations, methods=["GET"]),
         Route("/api/conversations", new_conversation, methods=["POST"]),
+        Route("/api/conversations", delete_all, methods=["DELETE"]),
         Route("/api/conversations/{cid}", get_conversation, methods=["GET"]),
         Route("/api/conversations/{cid}", delete_conversation, methods=["DELETE"]),
         Route("/api/conversations/{cid}/messages", send, methods=["POST"]),
@@ -165,7 +258,25 @@ def create_app(service_factory: Callable[[], Any]) -> Starlette:
     return app
 
 
+def _insert_profile_blocks(reply: dict[str, Any], warnings: list[dict[str, Any]]) -> None:
+    """Add-only: profile blocks go after any 115/urgent alert, before the answer."""
+    if not warnings:
+        return
+    blocks = reply["blocks"]
+    position = sum(1 for b in blocks if b.get("type") == "alert")
+    blocks[position:position] = warnings
+
+
+def _user_json(user: User, store: AppStore) -> dict[str, Any]:
+    return {"username": user.username, "display_name": user.display_name,
+            "profile_empty": store.get_profile(user.id).is_empty}
+
+
 async def _json(request: Request) -> dict[str, Any]:
+    # JSON bodies only: with a SameSite=Strict cookie this also blocks
+    # cross-site form posts.
+    if "application/json" not in request.headers.get("content-type", ""):
+        return {}
     try:
         body = await request.json()
     except Exception:
@@ -179,10 +290,12 @@ def main() -> None:
     import uvicorn
 
     from ai_healthcare.services.runtime import RuntimeConfig, build_runtime
+    from ai_healthcare.web.profile_checks import build_profile_checker
 
     parser = argparse.ArgumentParser(description="DUY BẮC web UI")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--db", default=str(DEFAULT_APP_DB), help="accounts/profile/history SQLite file")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     logging.getLogger("ai_healthcare").setLevel(logging.INFO)  # reason codes only, never user text
@@ -193,7 +306,8 @@ def main() -> None:
         runtimes.append(runtime)
         return runtime.service
 
-    app = create_app(build)
+    store = AppStore(args.db)
+    app = create_app(build, store=store, profile_checker=build_profile_checker)
     app.state.warm_up()  # build on the worker thread; fail fast if Ollama/Qdrant are missing
     print(f"DUY BẮC: http://{args.host}:{args.port}", flush=True)
     try:
@@ -201,6 +315,7 @@ def main() -> None:
     finally:
         for runtime in runtimes:
             runtime.close()
+        store.close()
 
 
 if __name__ == "__main__":
