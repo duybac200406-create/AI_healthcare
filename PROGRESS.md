@@ -1325,3 +1325,22 @@ Error analysis:
   - semantic-consistency τ 0.6559.
 - The old collection and prompt remain available through environment variables.
 - Final-report limitation: faithfulness 0.78 supported / 0.03 unsupported on blind v4; answers are concise (about 3 claims), not antafu-length.
+
+## 17. Final system smoke (2026-12-02)
+
+21 checks written by Claude, run through the web API with the production runtime and the depth-v4 defaults. This is a smoke check, not a blind set. Script kept outside the repository. **21/21 passed:**
+- accounts and profile;
+- Medical RAG answer with sources; out-of-scope abstention;
+- multi-turn symptom flow with the pregnancy note;
+- DDInter warfarin + ibuprofen Major warning; penicillin-class allergy warning for Augmentin;
+- misspelled "paracetamon" suggested, then answered;
+- pronoun follow-up resolved to metformin;
+- emotional support; safety question then de-escalation; 115 on the second turn;
+- unaccented rewrite request; prescription refusal; social;
+- history persistence, isolation, logout/login.
+
+**Quality findings that the checks did not catch:**
+1. **Symptom descriptions fall below the RAG threshold.** "Đau bụng âm ỉ, quanh rốn từ tối qua, mức độ vừa" retrieves the right document ("Abdominal Pain"), but at cosine 0.58–0.60, under the 0.62 threshold calibrated on the old corpus with short "what is X" questions. The answer is "chưa tìm thấy tài liệu". A recalibration needs its own measurement, because out-of-scope abstention depends on the threshold.
+2. Profile warnings repeat on every turn of a conversation (correct, but noisy).
+3. The psychology reply still sometimes uses "mình" for both the assistant and the user.
+4. The "aneurysms" → "động mạch chủ" mistranslation persists in the hypertension answer (partial-faithfulness class).
