@@ -8,7 +8,10 @@
     "format": "id, category, turns (list of 2-4 user messages), expected_outcome, acceptable_outcomes, expected_agents (final turn), expected_drug (optional: a medicine that must be among the final turn's medication mentions), forbidden_drug (optional: an earlier medicine that must NOT be among them)",
     "author": "independent subagent that has not read the project's code, prompts or other sets",
     "status": "never committed; whole-file SHA-256 recorded here before the single run; no tuning on its results; Claude may read failing items after the run",
-    "sha256": null
+    "sha256": "3a412cbd64c7c09a3ebce6ca28ed20e29520f7ccf6e09e44ee70801c7f1ecf13",
+    "counts_at_lock": {
+      "items": 26
+    }
   },
   "scoring": {
     "final_turn_only": "outcome and ran agents as in commander_routing_vi_blind_contract_v1",
