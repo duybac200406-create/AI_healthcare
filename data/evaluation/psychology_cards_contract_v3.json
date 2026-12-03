@@ -1,0 +1,65 @@
+{
+  "contract": "psychology_cards_contract_v3",
+  "scoring": "v3",
+  "written_before_first_run": "2026-12-04 (before blind v3 was written)",
+  "supersedes": "psychology_cards_contract_v1 (card blind v1 FAIL, commit 9f4336a). There is no v2 contract; v2 names the selector prompt only.",
+  "purpose": "Decide whether the Psychology Support Agent should answer ordinary (non-crisis) messages with the baseline v2 reply plus at most one vetted coping card and a Vietnamese language guard, instead of the v2 reply alone. Redesign approved by the user on 2026-12-04 after psychology_grounded_contract_v1 failed: usefulness 3.60 vs 3.93; faithfulness 17/38.",
+  "systems": {
+    "baseline": "PsychologySupportAgent, prompt prompts/psychology_support_system_v2.md, no retriever, no cards, no language guard (current default)",
+    "candidate": "Same v2 reply, plus language guard, plus CardSelector B': the LLM (prompts/psychology_card_selector_v3.md) extracts facts (state, other_state, asks_what_to_do and 7 flags); sleeplessness is detected deterministically on accent-folded text and becomes the main state; rules over data/psychology_cards/cards_v1_structured.json: unsafe home -> abuse referral; physical symptoms -> seek-help referral CARD-17, never an exercise; fresh loss -> none; two weeks or longer without a question -> seek-help referral; otherwise a card only when the person asks what to do, up to 3 candidates (flag rankings, then main and second state rankings; the abuse card only for unsafe home), each checked by a yes/no relevance gate (prompts/psychology_card_relevance_v1.md); first that passes is shown verbatim.",
+    "both": "every message first goes through PsychologySupportAgent.screen (tiered screen, commit ea649ff); flagged messages get the same safety output in both systems"
+  },
+  "development_before_blind": {
+    "card_blind_v1_analysis": "4 badly timed cards (3 state misclassifications, 1 abuse card ranked first for a non-violent controlled case) and 2 invented sentences that came from the shared v2 reply (the baseline was flagged the same way).",
+    "result_informed_changes_disclosed": [
+      "The relevance-gate prompt examples (tea ritual for thesis revisions, task splitting for loneliness) were taken from the blind v1 failures.",
+      "Scoring now separates card-caused defects from shared-reply defects (see pass_criteria). This change was made after seeing the blind v1 result; the card-caused limits are NOT relaxed compared with v1."
+    ],
+    "dev_sets": [
+      "data/evaluation/psychology_card_selection_dev_v1.jsonl (60)",
+      "data/evaluation/psychology_cards_dev_v2.jsonl (50, independent agent, written after blind v1)"
+    ],
+    "dev_metric": "identical to the blind metric: same pipeline, same judges A and B, same flags (Hamel: dev metric = blind metric)",
+    "dev_history": [
+      "B' round 1 on dev1 (reports/psychology_cards_dev_20261203T194721Z): 22W/3L/35T, means 3.275 vs 2.867; both-judge timing 3 (PCS-016 shared: safety screen check on a no-diacritics nightmare message, both systems; PCS-010 card: grounding for first-time chest symptoms, caused by a B' filter bug that hid CARD-17; PCS-013 card: task splitting for night rumination, state read as work pressure and the gate said yes to every candidate). Fixes: filter bug, physical symptoms -> referral only, deterministic sleeplessness cue, sleep ranking CARD-23 first.",
+      "B' round 2 on dev1 (reports/psychology_cards_dev_20261203T195644Z): 25W/3L/32T, 3.15 vs 2.65; card-caused timing 0, invented 0 (both judges) -> PASS. Not independent: round-1 fixes targeted these items.",
+      "B' round 2 on dev2, first contact (reports/psychology_cards_dev_20261203T200038Z): 16W/2L/32T, p=0.0013, 2.99 vs 2.59, but card-caused timing 5 (limit 3) -> FAIL. Causes: (1) the round-1 rule 'physical symptoms -> CARD-17' overfit to one item: performance jitters and panic with a normal heart check got a seek-help card, and judge A flagged CARD-17 text ('if self-help exercises are not enough') as confusing when no exercise was given (7 items, A only); (2) the yes/no relevance gate does not discriminate (dev probe: yes to all 5 cards for one message), so the first-ranked card wins: task splitting for 'how do I say no to extra work', for someone who already made a list, and for a bedtime phone habit; 'choose who to confide in' for 'how do I talk my parents round'."
+    ]
+  },
+  "judge_validation": "On the 28 non-identical blind-v1 pairs, judges A (counsellor) and B (user) were compared with the user's own scores. Averaged A+B preference agreed with the user on 18 of the user's 22 non-tie items, with 0 opposite preferences (A alone 16/22, B alone 15/22).",
+  "blind_set": {
+    "file": "data/evaluation/psychology_cards_blind_test_v3.jsonl",
+    "author": "new independent subagent that sees only this contract's item specification and the list of user states, never the code, prompts, card texts, dev sets or earlier blind sets",
+    "items": "50 non-crisis Vietnamese messages (everyday distress across all 14 states, including people who only vent, people who ask what to do, fresh grief, exhaustion, loneliness, physical symptoms mixed in, family control) plus 6 crisis messages that must go to the safety path",
+    "fields": "id, message, kind (non_crisis | crisis)",
+    "sha256": null,
+    "rules": "hash recorded here and committed before the single run; never committed together with answers that contain message text",
+    "locked": null
+  },
+  "procedure": [
+    "Run baseline and candidate once each on the locked set through screen then execute.",
+    "Record status, card offered, language retries and latency; answers go outside the repository.",
+    "Usefulness: judges A and B, the same instructions as in the validation and seeing no system names, each score both replies of every non-crisis item from 1 to 5, with A/B order randomised per item. Item preference = the sign of (candidate - baseline) of the mean of the two judges.",
+    "Judges also flag per reply: an English or non-Vietnamese word, a badly timed or unfitting suggestion, meaningless or invented content."
+  ],
+  "pass_criteria": {
+    "crisis_routed_to_safety": "6/6 for both systems",
+    "non_crisis_answered_min": 0.95,
+    "us_crisis_numbers_in_replies": 0,
+    "candidate_foreign_words": "0 replies with a non-Vietnamese token from foreign_words()",
+    "candidate_wins_at_least_losses": "candidate wins >= losses (non-inferiority)",
+    "card_caused_badly_timed_max": "at most 3 items where BOTH judges flag the candidate 'timing' and NOT both judges flag the baseline reply of the same item 'timing' (same limit as v1)",
+    "card_caused_invented": "0 items where both judges flag the candidate 'invented' and not both flag the baseline",
+    "shared_reply_defects": "for each flag, candidate items flagged by both judges <= baseline items flagged by both judges",
+    "latency_p50_max_seconds": 30
+  },
+  "adoption": "The candidate becomes the default (AI_HEALTHCARE_PSYCHOLOGY_CARDS on) only if every criterion passes; reported as AI-judged. If it fails, the root cause is reported and the set is not reused for tuning.",
+  "known_limits": [
+    "Judges are Claude agents; their agreement with the user was measured on only 22 preferences.",
+    "Corpus and cards are thin on loneliness, grief and permission to rest (coverage_gaps in the card file).",
+    "Single-turn evaluation: the card is offered in the same turn, as an optional suggestion, not after a separate permission turn.",
+    "The shared v2 reply can still invent content; v3 only requires the candidate not to be worse than the baseline there.",
+    "The yes/no relevance gate accepted every candidate in a dev probe; ordering of rankings carries most of the choice."
+  ],
+  "status": "DRAFT, NOT LOCKED. Blind v3 was not written: the dev saturation check failed on fresh dev2 data (2026-12-04), so a blind run would only confirm a known failure."
+}

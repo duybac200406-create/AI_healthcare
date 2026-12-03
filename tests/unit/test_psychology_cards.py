@@ -58,6 +58,9 @@ def facts(state, asks=False, **flags):
     return json.dumps({"state": state, "asks_what_to_do": asks, **{f: flags.get(f, False) for f in FLAGS}})
 
 
+YES, NO = json.dumps({"helps": True}), json.dumps({"helps": False})
+
+
 def run(library, outputs, message="Deadline dồn dập, mình nên làm gì?"):
     provider = ScriptedProvider(outputs)
     agent = PsychologySupportAgent(provider=provider, language_guard=True,
@@ -66,7 +69,7 @@ def run(library, outputs, message="Deadline dồn dập, mình nên làm gì?"):
 
 
 def test_card_only_when_the_person_asks_and_by_ranking(library):
-    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True)])
+    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True), YES])
     assert out.card_id == "CARD-02" and out.response_text.startswith(REPLY)
     assert "Nội dung thẻ 02." in out.response_text
     out, _ = run(library, [reply(), facts("work_study_pressure", asks=False)])
@@ -74,7 +77,7 @@ def test_card_only_when_the_person_asks_and_by_ranking(library):
 
 
 def test_flags_skip_excluded_cards(library):
-    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True, exhausted=True)])
+    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True, exhausted=True), YES])
     assert out.card_id == "CARD-01"
 
 
@@ -87,10 +90,15 @@ def test_unsafe_home_gets_referral_and_fresh_loss_gets_none(library):
 
 def test_physical_symptoms_or_long_duration_answer_a_question_with_the_seek_help_card(library):
     for flag in ("physical_symptoms", "long_duration"):
-        out, _ = run(library, [reply(), facts("work_study_pressure", asks=True, **{flag: True})])
+        out, _ = run(library, [reply(), facts("work_study_pressure", asks=True, **{flag: True}), YES])
         assert out.card_id == "CARD-17", flag
         out, _ = run(library, [reply(), facts("work_study_pressure", asks=False, **{flag: True})])
-        assert out.card_id == ("CARD-17" if flag == "long_duration" else None), flag
+        assert out.card_id == "CARD-17", flag  # physical: always, ungated (dev round 1)
+
+
+def test_physical_symptoms_never_get_an_exercise_and_skip_the_gate(library):
+    out, _ = run(library, [reply(), facts("panic_like", asks=True, physical_symptoms=True)])
+    assert out.card_id == "CARD-17"
 
 
 def test_selector_failure_or_unclear_state_gives_the_plain_reply(library):
@@ -125,3 +133,29 @@ def test_real_library_is_consistent():
     for state, ids in library.ranking.items():
         for cid in ids:
             assert state in library.by_id[cid].states, (state, cid)
+
+
+def test_relevance_gate_moves_to_the_next_candidate_or_gives_none(library):
+    out, provider = run(library, [reply(), facts("work_study_pressure", asks=True), NO, YES])
+    assert out.card_id == "CARD-01" and len(provider.calls) == 4
+    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True), NO, NO, NO])
+    assert out.card_id is None
+
+
+def test_safety_referrals_skip_the_gate(library):
+    out, provider = run(library, [reply(), facts("family_conflict", unsafe_home=True)])
+    assert out.card_id == "CARD-38" and len(provider.calls) == 2
+
+
+def test_abuse_referral_never_answers_a_non_violent_question(library):
+    cards, gated = library.candidates(
+        __import__("ai_healthcare.agents.card_selector", fromlist=["CardFacts"]).CardFacts.model_validate_json(
+            facts("family_conflict", asks=True, controlled=True)))
+    assert gated and all(c.id != "CARD-38" for c in cards)
+
+
+def test_sleeplessness_is_detected_without_the_model():
+    from ai_healthcare.agents.card_selector import mentions_sleeplessness
+    assert mentions_sleeplessness("2-3 giờ sáng vẫn chưa ngủ được. Mình nên làm gì?")
+    assert mentions_sleeplessness("dem nao cung khong ngu lai duoc")
+    assert not mentions_sleeplessness("tối qua mình ngủ ngon")

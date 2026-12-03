@@ -103,10 +103,10 @@
       "CARD-32"
     ],
     "sleep_problems": [
-      "CARD-10",
-      "CARD-12",
       "CARD-23",
-      "CARD-24"
+      "CARD-12",
+      "CARD-24",
+      "CARD-10"
     ],
     "family_conflict": [
       "CARD-18",
@@ -137,7 +137,6 @@
       "CARD-17"
     ],
     "controlled": [
-      "CARD-38",
       "CARD-30",
       "CARD-17"
     ],
@@ -1270,8 +1269,7 @@
       "avoid_when": [],
       "avoid_flags": [],
       "fits_flags": [
-        "unsafe_home",
-        "controlled"
+        "unsafe_home"
       ],
       "kind": "seek_help",
       "minutes": null,
@@ -1366,5 +1364,9 @@
       "review_verdict": "new_after_review",
       "review_resolution": "new card added after review (library-level gap)"
     }
+  ],
+  "change_log": [
+    "2026-12-04 after card blind v1: CARD-38 (abuse) only for unsafe_home; removed from flag_ranking.controlled (a non-violent career disagreement got the abuse card).",
+    "2026-12-04 after card dev round 1: sleep_problems ranking puts CARD-23 (worry keeps you awake) first - most sleepless messages describe rumination; CARD-12 is its own fallback; self-compassion CARD-10 last. Physical symptoms always get the CARD-17 seek-help referral, never an exercise (rule in card_selector)."
   ]
 }
