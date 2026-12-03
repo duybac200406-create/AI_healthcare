@@ -1368,3 +1368,31 @@ Error analysis:
 - dysuria → enlarged prostate, including the BPH advice "drink less", for a user who said less water makes it worse.
 
 **Decision under the contract's adoption rule: the threshold stays at 0.62.** Answering a symptom description from the wrong document is worse than abstaining. The final-smoke finding remains: some detailed symptom descriptions get "no document".
+
+## 19. Per-agent knowledge corpora and psychology redesign (2026-12-03/04)
+
+User order (2026-12-03): own documents for every agent except the Commander → VI→EN query fix → demo. Psychology was chosen first (largest gap: replies only echoed the user).
+
+### Status by agent (2026-12-04)
+
+| Agent | Own knowledge source | Status |
+|---|---|---|
+| Commander | none by design (router only) | Routing evaluated (section 13); not in scope of this phase |
+| **Psychology Support** | `psychology_corpus_v1`: 56 docs (NIMH, VA NCPTSD, WHO DWM EN+VI, MedlinePlus), collection `psychology_knowledge_bge_m3_v1` (`ae4d9a3`) | **IN PROGRESS.** Grounded blind v1 **FAIL**: faithfulness supported 17/38 (`6010d35`); user usefulness candidate 3.60 vs baseline 3.93, 7 wins / 15 losses / 8 ties, sign p = 0.134 (`45a4490`). Candidate stays off; prompt v2 stays default. Redesign below. |
+| Medical RAG (symptom questions) | NIDDK/NHLBI + 982 MedlinePlus topics | Built and blind-measured (sections 10, 16, 18). Open: VI→EN query translation ("ù tai" → "hearing loss"), symptom descriptions below threshold. Scheduled after corpora. |
+| Symptom Agent | none yet (extraction only) | Not started for own corpus |
+| Red-flag screen | lexicon + classifier (section 9) | Not started for own corpus |
+| Medication | SQLite store (RxNorm, OnSIDES, FDA labels, DDInter) | Has its own structured data; corpus extension not started |
+| EN→VI translator (Hunyuan-MT-7B) | n/a | Built, OFF (`f6b5006`); not shown better than qwen3:8b |
+
+### Psychology redesign (user-approved 2026-12-04, after a researched self-review)
+
+Patching prompt v3 rule by rule was rejected: it treats symptoms seen in blind v1 and keeps one 8B call doing four jobs (empathy, evidence choice, EN→VI translation, verbatim JSON quotes).
+
+1. **Tiered safety screen (first).** Root cause of the two false positives (grief PGB-006, exam failure/self-blame PGB-014): the deterministic screen returned `none`; the LLM `SafetyRiskClassifier` escalated to `possible`. Its prompt lists "burden / life has no point" as `possible` with no grief or self-blame counter-examples, and any `possible` replaces the whole reply with the safety question. Plan (C-SSRS-like levels):
+   - tier 0: ordinary distress, grief, self-blame, idioms → normal reply;
+   - tier 1: passive or vague (disappear, not wake up, burden) → full empathic reply plus one gentle check-in;
+   - tier 2: explicit wish to die, refusal to live, self-harm thoughts, method/plan/means/act → current safety path, unchanged.
+   Gate: 0 missed crises on every existing psychology safety set and the user's hidden set (`--no-text`). Dev set `psychology_safety_tier_dev_v1.jsonl` written by an independent agent.
+2. **Vetted card library** (~30 Vietnamese coping cards, mostly WHO DWM OUCRU text, with `states` and `avoid_when`). The LLM writes the reflection and open question and only selects a card or none; the card is offered with permission. A deterministic Vietnamese-syllable check catches English words. Card review is done by an independent agent (user decision 2026-12-04).
+3. **Process.** Dev set and error analysis until no new failure category appears; blind v2 (~50 non-crisis) only confirms. Criteria fixed before the run: zero hard failures and candidate not worse than baseline (wins ≥ losses). Usefulness is scored by independent AI judges (user decision 2026-12-04), reported as AI-judged; each judge is first checked against the user's own v1 scores.
