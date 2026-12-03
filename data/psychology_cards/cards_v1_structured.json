@@ -1,0 +1,1370 @@
+{
+  "version": "v1",
+  "author": "card-author agent (revised after independent review cards_review_v1.json)",
+  "based_on": "cards_draft_v1.json",
+  "selector_notes": [
+    "offer_as=exercise cards may be offered as a short exercise; information and referral cards must never be offered as “một bài tập ngắn”.",
+    "Redundancy clusters (offer at most one per conversation): grounding (draft 01/02/03), notice-and-name (06/07/08/16), sleep (12/22/23/24), social (14/29/30/32), referral (17/36/37/38/41), workload (25/39), movement (28/40).",
+    "avoid_when lists exclusions only; use_when holds pairing or timing notes.",
+    "IDs follow cards_draft_v1 (CARD-35 dropped, so there is a gap); CARD-38..41 were added after review."
+  ],
+  "coverage_gaps": [
+    "ongoing danger/violence: the corpus has no safety-planning or emergency guidance and no Vietnamese emergency number (115 does not appear). The only card is a referral grounded in NIMH “ongoing stress or trauma (such as abuse) … need additional help”; the system's own safety flow must handle immediate danger.",
+    "exhaustion_burnout: no source gives explicit permission to rest. The WHO text mentions feeling too tired only as a barrier to practising. Covered only by low-demand cards (prioritising, saying no, sleep habits, self-kindness, slow drinking).",
+    "loneliness: no corpus document addresses loneliness directly, and nothing covers being alone right now with no contacts; cards rely on general social-connection advice and the self-kindness hand exercise.",
+    "grief_loss: only MedlinePlus Bereavement (short summary) is grief-specific; there is no grounding exercise adapted to grief waves.",
+    "physical symptoms with distress: no source gives a ‘get body symptoms checked first’ message suitable for a card; handled only by avoid_when exclusions."
+  ],
+  "flags": [
+    "physical_symptoms",
+    "long_duration",
+    "unsafe_home",
+    "controlled",
+    "fresh_loss",
+    "exhausted",
+    "nightmares_trauma"
+  ],
+  "flag_notes": [
+    "avoid_flags: never offer the card when any listed flag is set; avoid_when notes kept for exclusions that are not flags (state timing, peak emotion, caregiving, touch discomfort).",
+    "fits_flags/flag_ranking: when a flag is set, choose from flag_ranking[flag] instead of ranking[state]. When several flags are set, the safety flags take priority in this order: unsafe_home > physical_symptoms > controlled > nightmares_trauma > fresh_loss > long_duration > exhausted.",
+    "physical_symptoms has only the generic referral CARD-17; the library has no card for medical evaluation, so the system's medical/red-flag routing should handle it.",
+    "ranking[state]: use only when the user explicitly asks what to do and no flag is set; skip cards in the same redundancy cluster as one already offered and respect avoid_when notes."
+  ],
+  "ranking": {
+    "stress_overload": [
+      "CARD-02",
+      "CARD-01",
+      "CARD-03",
+      "CARD-25",
+      "CARD-05"
+    ],
+    "panic_like": [
+      "CARD-03",
+      "CARD-04",
+      "CARD-21",
+      "CARD-01"
+    ],
+    "worry_anxiety": [
+      "CARD-06",
+      "CARD-02",
+      "CARD-04",
+      "CARD-05",
+      "CARD-11"
+    ],
+    "anger_irritability": [
+      "CARD-18",
+      "CARD-02",
+      "CARD-06",
+      "CARD-16"
+    ],
+    "after_frightening_event": [
+      "CARD-03",
+      "CARD-01",
+      "CARD-33",
+      "CARD-30"
+    ],
+    "work_study_pressure": [
+      "CARD-26",
+      "CARD-25",
+      "CARD-02",
+      "CARD-06"
+    ],
+    "exhaustion_burnout": [
+      "CARD-05",
+      "CARD-09",
+      "CARD-39",
+      "CARD-24"
+    ],
+    "self_blame_failure": [
+      "CARD-08",
+      "CARD-09",
+      "CARD-10",
+      "CARD-25"
+    ],
+    "sadness_low_mood": [
+      "CARD-09",
+      "CARD-10",
+      "CARD-07",
+      "CARD-13",
+      "CARD-27"
+    ],
+    "grief_loss": [
+      "CARD-10",
+      "CARD-09",
+      "CARD-11",
+      "CARD-31",
+      "CARD-29"
+    ],
+    "loneliness": [
+      "CARD-14",
+      "CARD-10",
+      "CARD-29",
+      "CARD-30",
+      "CARD-32"
+    ],
+    "sleep_problems": [
+      "CARD-10",
+      "CARD-12",
+      "CARD-23",
+      "CARD-24"
+    ],
+    "family_conflict": [
+      "CARD-18",
+      "CARD-16",
+      "CARD-30",
+      "CARD-19",
+      "CARD-15"
+    ],
+    "low_motivation": [
+      "CARD-26",
+      "CARD-13",
+      "CARD-27",
+      "CARD-14"
+    ]
+  },
+  "flag_ranking": {
+    "physical_symptoms": [
+      "CARD-17"
+    ],
+    "long_duration": [
+      "CARD-36",
+      "CARD-37",
+      "CARD-41",
+      "CARD-17"
+    ],
+    "unsafe_home": [
+      "CARD-38",
+      "CARD-17"
+    ],
+    "controlled": [
+      "CARD-38",
+      "CARD-30",
+      "CARD-17"
+    ],
+    "fresh_loss": [
+      "CARD-10",
+      "CARD-09",
+      "CARD-31"
+    ],
+    "exhausted": [
+      "CARD-05",
+      "CARD-09",
+      "CARD-39",
+      "CARD-24"
+    ],
+    "nightmares_trauma": [
+      "CARD-20",
+      "CARD-22",
+      "CARD-41",
+      "CARD-33"
+    ]
+  },
+  "cards": [
+    {
+      "id": "CARD-01",
+      "title_vi": "Trở về với hiện tại khi cảm xúc dâng cao",
+      "text_vi": "Khi cảm xúc dâng lên dữ dội, trước hết bạn hãy để ý những suy nghĩ và cảm giác đang có. Rồi chậm lại và kết nối với cơ thể: nhẹ nhàng ấn hai bàn chân xuống sàn, duỗi người ra và hít thở. Sau đó hướng sự chú ý ra thế giới quanh bạn: bạn có thể thấy, nghe, sờ, nếm, ngửi điều gì?",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_6",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "TIẾP ĐẤT trong những cơn bão cảm xúc bằng cách ĐỂ Ý tới các suy nghĩ và cảm giác của bạn, CHẬM LẠI và KẾT NỐI với cơ thể bạn bằng cách nhẹ nhàng ấn đôi bàn chân trên sàn nhà, duỗi ra và hít thở, và rồi TÁI TẬP TRUNG và KẾT NỐI với thế giới quanh bạn.",
+        "Bạn có thể thấy, nghe, sờ, nếm, ngửi điều gì?"
+      ],
+      "states": [
+        "stress_overload",
+        "panic_like",
+        "worry_anxiety",
+        "anger_irritability",
+        "after_frightening_event"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "grounding",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted (title changed to plain Vietnamese, removing “tiếp đất”)"
+    },
+    {
+      "id": "CARD-02",
+      "title_vi": "Lấy lại bình tĩnh trong nửa phút",
+      "text_vi": "Bạn hãy chầm chậm thở ra, chầm chậm duỗi người, rồi chầm chậm ấn hai bàn chân xuống nền nhà. Sau đó để ý nơi bạn đang ở và việc bạn đang làm. Bài tập này mất khoảng 30 giây, bạn có thể làm bất cứ lúc nào, ở bất cứ đâu.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_1",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Chầm chậm thở ra. Chầm chậm duỗi cơ thể ra. Chầm chậm ấn đôi bàn chân xuống nền nhà.",
+        "Để ý nơi bạn ở, và điều bạn đang làm.",
+        "Bài tập này mất khoảng 30 giây . Bạn có thể làm bất cứ lúc nào, ở bất cứ nơi đâu."
+      ],
+      "states": [
+        "stress_overload",
+        "work_study_pressure",
+        "worry_anxiety",
+        "anger_irritability"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "grounding",
+      "minutes": 0.5,
+      "review_verdict": "approve",
+      "review_resolution": "accepted (title changed to plain Vietnamese, removing “tiếp đất”)"
+    },
+    {
+      "id": "CARD-03",
+      "title_vi": "Để ý những gì quanh mình",
+      "text_vi": "Bạn hãy nhìn quanh: bạn có thể thấy năm điều gì? Hít một hơi: bạn ngửi được gì? Bạn có thể nghe ba hoặc bốn âm thanh nào? Rồi chạm vào hai đầu gối, mặt sàn dưới chân hoặc một đồ vật gần đó, và để ý cảm giác dưới các ngón tay.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_1",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Để ý xung quanh bạn. Bạn có thể nhìn thấy năm điều gì? Hít một hơi. Bạn có thể ngửi được gì? Bạn có thể nghe ba hoặc bốn điều gì?",
+        "Sờ hai đầu gối, hoặc bề mặt dưới chân, hoặc bất kỳ đồ vật nào bạn có thể với tới. Để ý cảm giác dưới các ngón tay."
+      ],
+      "states": [
+        "panic_like",
+        "worry_anxiety",
+        "after_frightening_event",
+        "stress_overload"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "grounding",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-04",
+      "title_vi": "Thở ra chậm và nhẹ",
+      "text_vi": "Bạn hãy thở ra thật chậm. Sau khi thở ra hết, nhẩm đếm tới ba rồi mới hít vào, càng chậm càng tốt. Thở ra nhẹ nhàng, hít vào chậm và nông; đừng hít thật sâu, vì như vậy có thể làm bạn choáng váng hơn. Bạn có thể tập trong khoảng 1-2 phút.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_1",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Bây giờ bạn thở ra CHẬM hơn nữa. Và sau khi hai phổi xẹp hẳn, bạn nhẩm đếm tới ba trước khi hít vào. Rồi để phổi phồng lên CÀNG CHẬM CÀNG TỐT.",
+        "Bạn thở ra NHẸ NHÀNG và hít vào càng CHẬM và NÔNG càng tốt. (KHÔNG thở sâu. Nó sẽ làm bạn choáng váng nhiều hơn!)",
+        "Bạn có thể thực hành trong thời gian ngắn khoảng 1-2 phút"
+      ],
+      "states": [
+        "panic_like",
+        "worry_anxiety",
+        "stress_overload"
+      ],
+      "avoid_when": [
+        "đang khó thở thật sự, đau ngực, choáng/ngất, hoặc có bệnh hen/bệnh phổi/bệnh tim: cần đánh giá y tế, không dùng thẻ này thay thế",
+        "nếu chú ý vào hơi thở làm khó chịu tăng lên (thường gặp sau chuyện đáng sợ): chuyển sang thẻ hướng ra bên ngoài (CARD-03)"
+      ],
+      "avoid_flags": [
+        "physical_symptoms",
+        "nightmares_trauma"
+      ],
+      "fits_flags": [],
+      "kind": "breathing_body",
+      "minutes": 2,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-05",
+      "title_vi": "Uống chậm một ngụm trà",
+      "text_vi": "Khi uống trà hay nước, bạn hãy hoàn toàn chú tâm vào đó, như thể lần đầu được uống. Để ý màu sắc, ngửi mùi, rồi uống từng ngụm thật chậm. Mỗi khi bị suy nghĩ kéo đi, bạn tập trung lại vào món đồ uống.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_1",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Ví dụ, nếu bạn đang uống trà hay cà-phê… …bạn hãy hoàn toàn tập trung vào đó.",
+        "Bạn cảm nhận món đồ uống với sự tò mò , như thể bạn chưa bao giờ uống trước kia. Bạn để ý đến màu sắc của nó. Bạn ngửi mùi của nó. Bạn uống từng hớp CHẦM CHẬM .",
+        "Tôi tập trung lại vào món đồ uống."
+      ],
+      "states": [
+        "worry_anxiety",
+        "stress_overload",
+        "work_study_pressure",
+        "exhaustion_burnout"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "exhausted"
+      ],
+      "kind": "grounding",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-06",
+      "title_vi": "Để ý, gọi tên, rồi quay lại",
+      "text_vi": "Khi một suy nghĩ hay cảm giác khó khăn cuốn bạn đi, trước hết hãy để ý điều đó. Rồi âm thầm gọi tên nó, ví dụ: “Đây là cảm giác khó chịu”. Sau đó quay lại tập trung vào việc bạn đang làm, và chú ý trọn vẹn vào bất cứ ai đang ở cùng bạn, vào bất cứ điều gì bạn đang làm.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_6",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "1) ĐỂ Ý rằng một suy nghĩ hay cảm giác khó khăn đã móc bạn.",
+        "2) Rồi âm thầm GỌI TÊN suy nghĩ hay cảm giác khó khăn; ví dụ: “Đây là cảm giác khó chịu”",
+        "3) Rồi, TÁI TẬP TRUNG vào điều bạn đang làm. Hoàn toàn chú ý vào bất cứ ai ở với bạn và bất cứ điều gì bạn đang làm."
+      ],
+      "states": [
+        "worry_anxiety",
+        "self_blame_failure",
+        "anger_irritability",
+        "sadness_low_mood",
+        "work_study_pressure"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "unhooking_thoughts",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-07",
+      "title_vi": "Thêm mấy chữ “Tôi để ý”",
+      "text_vi": "Khi một suy nghĩ hay cảm giác nặng nề xuất hiện, bạn thử âm thầm gọi tên nó, như “Đây là một ký ức đau lòng” hay “Đây là những nỗi sợ về tương lai”. Rồi thêm mấy chữ “Tôi để ý” phía trước, ví dụ: “Tôi để ý đây là một ký ức đau lòng”. Thường cách này sẽ giúp bạn gỡ mình ra khỏi nó một chút.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_2",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Đây là một ký ức đau lòng.",
+        "Đây là những nỗi sợ về tương lai .",
+        "Tuy nhiên, nếu sau đó chúng ta thêm câu, “Tôi để ý”, thường chúng ta thấy nó sẽ gỡ chúng ta ra khỏi móc một chút ."
+      ],
+      "states": [
+        "worry_anxiety",
+        "sadness_low_mood",
+        "after_frightening_event",
+        "anger_irritability"
+      ],
+      "avoid_when": [
+        "triệu chứng cơ thể chưa rõ nguyên nhân (tức ngực, khó thở, đau): cần đánh giá y tế, không đặt tên rồi bỏ qua"
+      ],
+      "avoid_flags": [
+        "physical_symptoms"
+      ],
+      "fits_flags": [],
+      "kind": "unhooking_thoughts",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted (chest-tightness example and its quote removed; new quote added)"
+    },
+    {
+      "id": "CARD-08",
+      "title_vi": "Gỡ khỏi lời tự trách",
+      "text_vi": "Những suy nghĩ không tử tế về bản thân là điều tự nhiên và có thể thường xảy ra; điều đó là bình thường. Khi nhận ra một suy nghĩ như vậy, bạn âm thầm tự nhủ: “Tôi để ý đây là một suy nghĩ không tử tế.” Rồi bạn hướng sự chú ý trở lại, kết nối với thế giới quanh mình.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_4",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Suy nghĩ không tử tế là điều tự nhiên và có thể thường xảy ra; điều đó là bình thường .",
+        "Tôi để ý đây là một suy nghĩ không tử tế.",
+        "Rồi tự mình TIẾP ĐẤT và KẾT NỐI với thế giới quanh bạn."
+      ],
+      "states": [
+        "self_blame_failure",
+        "sadness_low_mood"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "unhooking_thoughts",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-09",
+      "title_vi": "Nói với mình một lời tử tế",
+      "text_vi": "Bạn hãy thử trò chuyện với chính mình một cách tử tế, như: “Điều đó khó. Điều đó gây tổn thương.” Chính bạn cũng cần sự tử tế từ mình.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_4",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Vậy hãy trò chuyện với bản thân một cách tử tế.",
+        "Điều đó khó. Điều đó gây tổn thương.",
+        "Và chúng ta cũng cần tử tế với chính mình."
+      ],
+      "states": [
+        "self_blame_failure",
+        "sadness_low_mood",
+        "grief_loss",
+        "exhaustion_burnout"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "fresh_loss",
+        "exhausted"
+      ],
+      "kind": "self_kindness",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted_with_changes: kept the reviewer's direction but dropped “Mọi người đều cần sự tử tế” so the card stays within three quotes; last sentence now rests on “Và chúng ta cũng cần tử tế với chính mình.”"
+    },
+    {
+      "id": "CARD-10",
+      "title_vi": "Bàn tay tử tế",
+      "text_vi": "Bạn hãy lấy một bàn tay và tưởng tượng lấp đầy nó với sự tử tế. Nhẹ nhàng đặt bàn tay lên tim, bụng, trán hoặc bất kỳ nơi nào bạn thấy đau, và cảm nhận sự ấm áp từ bàn tay lan vào cơ thể. Bài này hợp để làm khi nằm trên giường hoặc khi bạn ở một mình.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_5",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Lấy một trong hai bàn tay của bạn và tưởng tượng lấp đầy nó với sự tử tế...",
+        "Bây giờ nhẹ nhàng đặt bàn tay đó lên một chỗ nào đó trên cơ thể bạn: trên tim bạn, bụng bạn, trán bạn hoặc bất kỳ nơi nào bạn cảm thấy đau. Cảm nhận sự ấm áp tuôn ra từ bàn tay bạn vào cơ thể bạn, và xem bạn có thể tử tế với chính mình qua bàn tay ấy không.",
+        "Đây là một bài tập tốt để thực hành khi nằm trên giường hoặc khi bạn ở một mình."
+      ],
+      "states": [
+        "grief_loss",
+        "sadness_low_mood",
+        "loneliness",
+        "self_blame_failure",
+        "sleep_problems"
+      ],
+      "avoid_when": [
+        "đau hoặc khó chịu trong cơ thể chưa rõ nguyên nhân (đau ngực, đau bụng dữ dội...): cần khám, không dùng thẻ này thay thế",
+        "người dùng thấy khó chịu khi chạm vào cơ thể, hoặc vừa trải qua bạo lực/xâm hại"
+      ],
+      "avoid_flags": [
+        "physical_symptoms",
+        "unsafe_home",
+        "nightmares_trauma"
+      ],
+      "fits_flags": [
+        "fresh_loss"
+      ],
+      "kind": "self_kindness",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-11",
+      "title_vi": "Để cảm xúc khó đi qua",
+      "text_vi": "Bạn hãy thử hình dung cảm xúc khó chịu như một đồ vật, rồi để ý xem nó to hay nhỏ, có hình dạng, màu sắc và độ nóng lạnh ra sao. Khi thở, hình dung hơi thở lan vào bên trong và xung quanh cảm xúc ấy, như đang nới chỗ cho nó. Thay vì vật lộn với nó, bạn để nó đi qua mình, như thời tiết đi qua bầu trời.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_6",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "1) ĐỂ Ý tới một suy nghĩ hay cảm giác khó khăn với sự tò mò. Hãy tập trung chú ý vào nó. Tưởng tượng cảm giác đau đớn như một đồ vật, và để ý đến kích thước, hình dạng, màu sắc và nhiệt độ của nó.",
+        "Như khi bạn thở, bạn tưởng tượng hơi thở lan vào bên trong và xung quanh nỗi đau của bạn để dọn chỗ cho nó.",
+        "Thay vì tranh đấu với suy nghĩ hay cảm giác, bạn cho phép nó đi qua bạn, như thời tiết di chuyển qua bầu trời."
+      ],
+      "states": [
+        "grief_loss",
+        "sadness_low_mood",
+        "worry_anxiety"
+      ],
+      "avoid_when": [
+        "panic_like (đang hoảng thì nên dùng thẻ nhìn quanh/thở trước)",
+        "after_frightening_event (nếu ký ức còn quá mới hoặc quá mạnh)",
+        "đau thể chất chưa rõ nguyên nhân: cần đánh giá y tế"
+      ],
+      "avoid_flags": [
+        "physical_symptoms",
+        "nightmares_trauma"
+      ],
+      "fits_flags": [],
+      "kind": "unhooking_thoughts",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted_with_changes: first quote extended to include the Tool 5 step-one line, which supports the reviewer's “cảm xúc khó chịu” wording; title changed to remove “dọn chỗ”"
+    },
+    {
+      "id": "CARD-12",
+      "title_vi": "Khi thao thức không ngủ được",
+      "text_vi": "Khi bạn còn thao thức trên giường ban đêm mà không ngủ được, hãy thử chậm lại và để ý đến cơ thể mình. Việc này có thể không giúp bạn ngủ được (dù đôi khi cũng có thể), nhưng sẽ giúp bạn cảm thấy được nghỉ ngơi.",
+      "offer_as": "exercise",
+      "use_when": "nên đi kèm thẻ “Bàn tay tử tế” (CARD-10) để có cách làm cụ thể",
+      "source_doc_id": "doc_psy_who_vi_dwm_2",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Và bất cứ khi nào bạn còn thao thức trên giường ban tối, và không ngủ được, hãy thực hành việc chậm lại và kết nối với cơ thể của bạn. Việc này có lẽ sẽ không giúp bạn ngủ được (dù đôi khi cũng có thể), nhưng nó sẽ giúp bạn cảm thấy được nghỉ ngơi."
+      ],
+      "states": [
+        "sleep_problems"
+      ],
+      "avoid_when": [
+        "người dùng nằm trằn trọc vì suy nghĩ, lo lắng cứ chạy mãi: dùng CARD-23"
+      ],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "breathing_body",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-13",
+      "title_vi": "Một bước nhỏ theo điều mình coi trọng",
+      "text_vi": "Bạn hãy chọn một vài giá trị quan trọng nhất với mình, ví dụ tử tế và chăm sóc, giúp đỡ, hay dũng cảm; chính bạn quyết định điều gì quan trọng với mình. Rồi chọn một cách đơn giản để sống theo đó trong tuần tới: bạn sẽ làm gì, sẽ nói gì? Ngay cả những việc nhỏ cũng có tác dụng.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_6",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Chọn các giá trị quan trọng nhất đối với bạn. Ví dụ: • tử tế và chăm sóc • giúp đỡ • dũng cảm • chăm chỉ làm việc.",
+        "Bạn quyết định các giá trị quan trọng nhất đối với bạn!",
+        "Rồi chọn một cách đơn giản để bạn có thể hành động theo các giá trị đó trong tuần tới. Bạn sẽ làm gì? Bạn sẽ nói gì? Ngay cả những hành động nhỏ cũng có tác dụng!"
+      ],
+      "states": [
+        "low_motivation",
+        "sadness_low_mood",
+        "self_blame_failure",
+        "work_study_pressure"
+      ],
+      "avoid_when": [
+        "panic_like",
+        "đang ở đỉnh cảm xúc mạnh (nên giúp người dùng bình lại trước)",
+        "grief_loss (những ngày đầu sau mất mát, lập kế hoạch có thể quá sức)",
+        "exhaustion_burnout"
+      ],
+      "avoid_flags": [
+        "fresh_loss",
+        "exhausted"
+      ],
+      "fits_flags": [],
+      "kind": "values_action",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted (unsupported “chọn việc dễ hơn” sentence removed; quote added)"
+    },
+    {
+      "id": "CARD-14",
+      "title_vi": "Một cử chỉ ấm áp với người thân quen",
+      "text_vi": "Bạn hãy chọn một người mình quan tâm nhiều và gặp thường xuyên. Một bước nhỏ có thể là chào đón người đó thật nồng hậu và nói lời cảm ơn. Nếu thấy khó, hãy chọn một việc nhỏ hơn và dễ hơn.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_3",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Chọn một mối quan hệ quan trọng ; bạn hãy chọn một người bạn quan tâm nhiều, người bạn gặp thường xuyên.",
+        "Vậy một bước nhỏ có thể là chào đón người đó một cách nồng hậu và biểu lộ lòng biết ơn của bạn .",
+        "Nếu không, hãy chọn một điều nhỏ hơn, đơn giản hơn và dễ dàng hơn."
+      ],
+      "states": [
+        "loneliness",
+        "sadness_low_mood",
+        "low_motivation"
+      ],
+      "avoid_when": [
+        "người dùng nói không có ai gần gũi hoặc ít gặp ai (dùng CARD-30 hoặc CARD-32)",
+        "family_conflict (không gợi ý chọn chính người đang mâu thuẫn)",
+        "người thường gặp nhất là người đang gây tổn thương hoặc đe dọa người dùng",
+        "grief_loss (những ngày đầu)"
+      ],
+      "avoid_flags": [
+        "unsafe_home",
+        "controlled",
+        "fresh_loss"
+      ],
+      "fits_flags": [],
+      "kind": "social_connection",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-15",
+      "title_vi": "Thay đổi điều có thể, chấp nhận điều không thể",
+      "text_vi": "Với một tình huống khó, nếu rời đi được và rời đi không tệ hơn ở lại, đó là một lựa chọn. Nếu chưa thể rời đi, bạn hãy thay đổi những gì có thể thay đổi: làm bất kỳ điều gì mình có thể, dù là điều nhỏ nhất, để cải thiện tình huống. Với phần đau khổ không thể thay đổi, bạn tập gỡ mình khỏi những suy nghĩ khó khăn và giữ cho mình vững lại, đồng thời vẫn sống theo những giá trị của mình.",
+      "offer_as": "information",
+      "use_when": "khi người dùng đang bình tĩnh suy ngẫm về một tình huống kéo dài, không phải lúc đang rất khổ sở",
+      "source_doc_id": "doc_psy_who_vi_dwm_3",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "1. BỎ ĐI 2. THAY ĐỔI ĐIỀU CÓ THỂ THAY ĐỔI, CHẤP NHẬN NHỮNG NỖI ĐAU KHÔNG THỂ THAY ĐỔI VÀ SỐNG BẰNG CÁC GIÁ TRỊ CỦA BẠN.",
+        "Nhưng đôi khi bạn không thể bỏ đi được ... Ví dụ, nếu bạn ở tù, hoặc nếu bỏ đi lại tệ hơn là ở lại.",
+        "để làm bất kỳ điều gì bạn có thể làm, cho dù là điều nhỏ nhất, để cải thiện tình huống. CHẤP NHẬN NHỮNG ĐAU KHỔ KHÔNG THỂ THAY ĐỔI Vậy thì ta tháo móc … …và tiếp đất."
+      ],
+      "states": [
+        "family_conflict",
+        "work_study_pressure",
+        "stress_overload"
+      ],
+      "avoid_when": [
+        "tình huống có bạo lực, đe dọa, kiểm soát hoặc nguy hiểm: ưu tiên an toàn và nguồn hỗ trợ, không dùng thẻ này",
+        "panic_like",
+        "đang ở đỉnh cảm xúc mạnh",
+        "grief_loss (những ngày đầu)"
+      ],
+      "avoid_flags": [
+        "unsafe_home",
+        "controlled",
+        "fresh_loss"
+      ],
+      "fits_flags": [],
+      "kind": "values_action",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted (quotes replaced by the leave/change/accept lines it relies on; offered as information)"
+    },
+    {
+      "id": "CARD-16",
+      "title_vi": "Gọi tên cơn giận rồi chọn cách cư xử",
+      "text_vi": "Khi cơn giận nổi lên, bạn âm thầm tự nhủ: “Tôi để ý cảm giác nóng giận.” Dù vẫn còn giận, bạn có thể chọn cư xử theo điều mình coi trọng, ví dụ sự chăm sóc, bằng cách tập trung lại và kết nối với gia đình.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_2",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Tôi để ý cảm giác nóng giận. Và cho dù tôi đang có cảm giác nóng giận , tôi chọn hành động trên giá trị của mình về việc chăm sóc bằng cách tái tập trung và kết nối với gia đình."
+      ],
+      "states": [
+        "anger_irritability",
+        "family_conflict"
+      ],
+      "avoid_when": [
+        "người dùng đang bị bạo lực hoặc đe dọa trong gia đình",
+        "cơn giận đang lên rất cao: dùng CARD-18 (tạm lánh) trước",
+        "cơn giận không liên quan đến gia đình (ví dụ ở nơi làm việc): câu 'kết nối với gia đình' không khớp"
+      ],
+      "avoid_flags": [
+        "unsafe_home",
+        "controlled"
+      ],
+      "fits_flags": [],
+      "kind": "unhooking_thoughts",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-17",
+      "title_vi": "Khi bài tập chưa đủ, hãy tìm hỗ trợ",
+      "text_vi": "Nếu những bài tập tự giúp mình chưa đủ để bạn ứng phó khi căng thẳng vượt quá sức chịu đựng, bạn hãy tìm sự hỗ trợ từ các dịch vụ y tế hoặc xã hội, hoặc từ những người bạn tin tưởng trong cộng đồng.",
+      "offer_as": "referral",
+      "use_when": null,
+      "source_doc_id": "doc_psy_who_vi_dwm_0",
+      "source_url": "https://iris.who.int/handle/10665/331901",
+      "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+      "source_quotes": [
+        "Nếu những bài tập trong quyển sách này không đủ để bạn ứng phó với căng thẳng quá sức chịu đựng, vui lòng tìm sự hỗ trợ của các dịch vụ y tế hoặc xã hội, hoặc từ những người bạn tin tưởng trong cộng đồng."
+      ],
+      "states": [
+        "stress_overload",
+        "worry_anxiety",
+        "exhaustion_burnout",
+        "work_study_pressure",
+        "family_conflict",
+        "loneliness"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "physical_symptoms",
+        "long_duration",
+        "unsafe_home",
+        "controlled"
+      ],
+      "kind": "seek_help",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-18",
+      "title_vi": "Tạm lánh để nguội cơn giận",
+      "text_vi": "Khi đang nóng giận, bạn có thể tạm dừng một lúc để nguội lại hoặc nghĩ cho kỹ, bằng cách rời khỏi tình huống đó một lát. Ôm giữ cơn giận thường không giúp được gì, mà còn làm bạn căng thẳng thêm.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Take a time out to cool off or think things over. Walk away from the situation.",
+        "Remember that staying angry doesn't work. It actually increases your stress and can cause health problems."
+      ],
+      "states": [
+        "anger_irritability",
+        "family_conflict",
+        "work_study_pressure"
+      ],
+      "avoid_when": [
+        "người dùng đang trông trẻ nhỏ hoặc người cần chăm sóc và không thể để họ lại một mình an toàn"
+      ],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "unhooking_thoughts",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted_with_changes: avoid_when reworded as a pure exclusion (the reviewer's “chỉ rời đi khi…” was an inclusion)"
+    },
+    {
+      "id": "CARD-19",
+      "title_vi": "Nói lại sau khi lỡ nổi nóng",
+      "text_vi": "Nếu lỡ nổi nóng với người nhà hay bạn bè, bạn hãy tìm lúc sớm nhất có thể để nói chuyện với họ về điều đó. Cho họ biết bạn cảm thấy thế nào và bạn đang làm gì để đối phó với phản ứng của mình.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "If you blow up at family members or friends, find time as soon as you can to talk to them about it. Let them know how you feel and what you are doing to cope with your reactions."
+      ],
+      "states": [
+        "family_conflict",
+        "anger_irritability"
+      ],
+      "avoid_when": [
+        "ngay lúc cơn giận còn đang cao (nên tạm lánh trước)",
+        "khi người kia có hành vi bạo lực hoặc đe dọa"
+      ],
+      "avoid_flags": [
+        "unsafe_home",
+        "controlled"
+      ],
+      "fits_flags": [],
+      "kind": "social_connection",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-20",
+      "title_vi": "Khi cảm thấy chuyện đáng sợ như đang xảy ra lại",
+      "text_vi": "Nếu bạn cảm thấy như chuyện đáng sợ đang xảy ra lần nữa, hãy mở mắt, nhìn quanh và để ý mình đang ở đâu. Tự nhắc mình đang ở đâu, năm nay là năm nào; nếu nơi bạn đang ở là an toàn, hãy nhắc mình rằng bạn đang an toàn: chuyện đó đã xảy ra trong quá khứ, còn bạn đang ở hiện tại. Đây là phản ứng thường gặp sau một chuyện đáng sợ. Bạn có thể đứng dậy đi lại, uống một ngụm nước, rửa tay, hoặc gọi cho một người bạn tin tưởng và kể họ nghe chuyện đang xảy ra.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Keep your eyes open. Look around you and notice where you are.",
+        "Talk to yourself. Remind yourself where you are, what year you're in, and that you are safe. The trauma happened in the past, and you are in the present.",
+        "Get up and move around. Have a drink of water and wash your hands.\n- Call someone you trust and tell them what is happening.\n- Remind yourself that this is a common response after trauma."
+      ],
+      "states": [
+        "after_frightening_event"
+      ],
+      "avoid_when": [
+        "người dùng hiện vẫn đang ở trong tình huống nguy hiểm, bị đe dọa hoặc bạo lực (không nói 'bạn đang an toàn')",
+        "sự việc vừa mới xảy ra và người dùng còn ở hiện trường: ưu tiên an toàn và hỗ trợ trực tiếp"
+      ],
+      "avoid_flags": [
+        "unsafe_home"
+      ],
+      "fits_flags": [
+        "nightmares_trauma"
+      ],
+      "kind": "grounding",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted (the condition “nếu nơi bạn đang ở là an toàn” is a safety restriction, not a new step; two VA lines folded into one contiguous quote)"
+    },
+    {
+      "id": "CARD-21",
+      "title_vi": "Khi bỗng thấy hoảng hốt",
+      "text_vi": "Khi bỗng thấy lo sợ hay hoảng hốt, thở chậm lại có thể giúp bạn. Những cảm giác này thường sẽ sớm qua đi, rồi bạn có thể tiếp tục việc đang làm. Mỗi lần bạn ứng phó theo cách này, bạn đang góp phần làm cho nó ít xảy ra hơn, và càng tập thì càng dễ ứng phó.",
+      "offer_as": "exercise",
+      "use_when": "nên đi kèm thẻ “Thở ra chậm và nhẹ” (CARD-04) để có cách thở cụ thể",
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Slowing down your breathing may help.",
+        "The sensations will pass soon and then you can go on with what you were doing.",
+        "Each time you respond in these positive ways to your anxiety or panic, you will be working toward making it happen less often. Practice will make it easier to cope."
+      ],
+      "states": [
+        "panic_like",
+        "after_frightening_event",
+        "worry_anxiety"
+      ],
+      "avoid_when": [
+        "đau ngực, khó thở, ngất hoặc triệu chứng cơ thể lần đầu/chưa được khám: cần đánh giá y tế, không dùng thẻ này thay thế",
+        "cảm giác khác hẳn những lần trước, hoặc người dùng có bệnh tim/phổi đã biết"
+      ],
+      "avoid_flags": [
+        "physical_symptoms"
+      ],
+      "fits_flags": [],
+      "kind": "breathing_body",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted (“thường sẽ sớm qua đi” hedge kept deliberately; practice line folded into the contiguous quote)"
+    },
+    {
+      "id": "CARD-22",
+      "title_vi": "Sau một cơn ác mộng",
+      "text_vi": "Nếu bạn tỉnh dậy hoảng hốt sau một cơn ác mộng, hãy tự nhắc rằng mình đang phản ứng với một giấc mơ. Bạn có thể ra khỏi giường, định thần lại và nhìn quanh để nhận ra mình đang ở đâu, vào lúc này. Rồi làm một việc dễ chịu, êm dịu, như nghe một bản nhạc nhẹ nhàng.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "If you wake up from a nightmare in a panic, remind yourself that you are reacting to a dream.",
+        "You may want to get up out of bed, regroup, and orient yourself to the here and now.",
+        "Engage in a pleasant, calming activity. For example, listen to some soothing music."
+      ],
+      "states": [
+        "sleep_problems",
+        "after_frightening_event"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "nightmares_trauma"
+      ],
+      "kind": "grounding",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-23",
+      "title_vi": "Đừng nằm trằn trọc lo nghĩ",
+      "text_vi": "Nếu bạn nằm trên giường mà cứ suy nghĩ, lo lắng mãi không ngủ được, bạn có thể dậy và làm một việc êm dịu, dễ chịu: đọc một cuốn sách nhẹ nhàng, uống một ly sữa ấm hoặc trà thảo mộc, hay làm một việc mình thích một cách yên tĩnh.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Do not lie in bed thinking or worrying. Get up and enjoy something soothing or pleasant. Read a calming book, drink a glass of warm milk or herbal tea, or do a quiet hobby."
+      ],
+      "states": [
+        "sleep_problems"
+      ],
+      "avoid_when": [
+        "người dùng thao thức nhưng không bị cuốn vào lo nghĩ: dùng CARD-12",
+        "dậy giữa đêm không an toàn (chóng mặt, nguy cơ té ngã)"
+      ],
+      "avoid_flags": [
+        "physical_symptoms"
+      ],
+      "fits_flags": [],
+      "kind": "sleep_routine",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted (bedtime-schedule quote removed)"
+    },
+    {
+      "id": "CARD-24",
+      "title_vi": "Giờ ngủ đều đặn",
+      "text_vi": "Bạn hãy cố đi ngủ và thức dậy vào cùng một giờ mỗi ngày. Tránh cafein, nhất là vào buổi chiều và tối. Trước khi ngủ, thư giãn bằng cách tắm, đọc sách hoặc nghe nhạc êm.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_mplus_healthysleep",
+      "source_url": "https://medlineplus.gov/healthysleep.html",
+      "licence": "Public domain – MedlinePlus Health Topic Summary (U.S. National Library of Medicine); attribution required: Source: MedlinePlus, National Library of Medicine.",
+      "source_quotes": [
+        "Go to bed and wake up at the same time every day.",
+        "Avoid caffeine, especially in the afternoon and evening.",
+        "Relax before bed by taking a bath, reading or listening to calm music."
+      ],
+      "states": [
+        "sleep_problems",
+        "exhaustion_burnout"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "exhausted"
+      ],
+      "kind": "sleep_routine",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-25",
+      "title_vi": "Việc nào làm ngay, việc nào để sau",
+      "text_vi": "Bạn hãy quyết định việc gì cần làm ngay và việc gì có thể đợi. Cuối ngày, hãy chú ý đến những gì bạn đã làm được, thay vì những gì chưa làm được.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_mplus_stress",
+      "source_url": "https://medlineplus.gov/stress.html",
+      "licence": "Public domain – MedlinePlus Health Topic Summary (U.S. National Library of Medicine); attribution required: Source: MedlinePlus, National Library of Medicine.",
+      "source_quotes": [
+        "Decide what you need to do now and what can wait. And focus on what you got done each day, not on what you weren't able to do."
+      ],
+      "states": [
+        "work_study_pressure",
+        "stress_overload",
+        "exhaustion_burnout",
+        "self_blame_failure"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "activity_routine",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-26",
+      "title_vi": "Chia nhỏ công việc",
+      "text_vi": "Hãy chia công việc thành những phần nhỏ, vừa sức. Mỗi ngày chỉ lên kế hoạch cho một số việc thực tế. Ghi ra giấy danh sách việc cần làm cũng có thể giúp ích.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Break tasks down into small do-able chunks.",
+        "Plan a realistic number of events or tasks for each day.",
+        "Write things down. Making \"to-do\" lists may be helpful."
+      ],
+      "states": [
+        "work_study_pressure",
+        "low_motivation",
+        "exhaustion_burnout",
+        "stress_overload"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "activity_routine",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-27",
+      "title_vi": "Làm lại việc mình từng thích",
+      "text_vi": "Hãy thử làm lại một vài việc bạn từng thích trước khi tâm trạng bạn đi xuống. Dù chưa thấy muốn, bạn cứ thử làm một chút; nhiều khả năng bạn sẽ thấy khá hơn sau khi làm. Vận động nhẹ nhàng cũng có thể giúp.",
+      "offer_as": "information",
+      "use_when": "khi người dùng còn chút sức lực; gợi ý việc thật nhẹ",
+      "source_doc_id": "doc_psy_va_depression_trauma",
+      "source_url": "https://www.ptsd.va.gov/understand/related/depression_trauma.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Do the things you used to enjoy before you began feeling depressed. Even if you don't feel like it, try doing some of these things. Chances are you will feel better after you do.",
+        "Engage in mild exercise."
+      ],
+      "states": [
+        "low_motivation",
+        "sadness_low_mood"
+      ],
+      "avoid_when": [
+        "grief_loss (những ngày đầu, gợi ý 'làm việc vui' có thể bị xem là gạt nỗi đau đi)",
+        "exhaustion_burnout",
+        "người dùng vừa nói đã mất hứng thú với mọi thứ trong nhiều tuần: ưu tiên CARD-36"
+      ],
+      "avoid_flags": [
+        "long_duration",
+        "fresh_loss",
+        "exhausted"
+      ],
+      "fits_flags": [],
+      "kind": "activity_routine",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-28",
+      "title_vi": "Đi bộ mỗi ngày",
+      "text_vi": "Đi bộ mỗi ngày khoảng 30 phút có thể giúp tâm trạng tốt hơn và cải thiện sức khỏe. Những lần vận động ngắn cũng cộng dồn lại, nên đừng nản nếu bạn không thể đi đủ 30 phút một lần.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_nimh_caring_for_your_mental_health",
+      "source_url": "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health",
+      "licence": "Public domain - National Institute of Mental Health (NIMH) text, images not reused. Attribution: Source: National Institute of Mental Health.",
+      "source_quotes": [
+        "Just 30 minutes of walking every day can boost your mood and improve your health. Small amounts of exercise add up, so don’t be discouraged if you can’t do 30 minutes at one time."
+      ],
+      "states": [
+        "stress_overload",
+        "sadness_low_mood",
+        "low_motivation",
+        "anger_irritability",
+        "worry_anxiety"
+      ],
+      "avoid_when": [
+        "exhaustion_burnout",
+        "grief_loss (những ngày đầu)",
+        "người dùng có bệnh, đau hoặc hạn chế vận động: nên hỏi bác sĩ trước",
+        "panic_like (không gợi ý giữa cơn)"
+      ],
+      "avoid_flags": [
+        "physical_symptoms",
+        "fresh_loss",
+        "exhausted"
+      ],
+      "fits_flags": [],
+      "kind": "activity_routine",
+      "minutes": 30,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-29",
+      "title_vi": "Đừng thu mình lại",
+      "text_vi": "Khi bạn xa cách mọi người, các vấn đề có thể có vẻ nặng nề hơn. Hãy liên lạc với những người thân thiết của bạn, kể cả khi bạn chưa thấy muốn. Bạn không cần có nhiều bạn, nhưng sự hỗ trợ phù hợp có thể rất quan trọng.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_negative_coping",
+      "source_url": "https://www.ptsd.va.gov/gethelp/negative_coping.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "When you distance yourself from others, your problems may feel worse or seem to build up.",
+        "Reach out to those in your support circle, even if you don't feel like it. While you don't need to have a lot of friends, the right social support can be critical to healthy coping."
+      ],
+      "states": [
+        "loneliness",
+        "sadness_low_mood",
+        "grief_loss"
+      ],
+      "avoid_when": [
+        "family_conflict (gợi ý bạn bè hoặc người tin cậy ngoài gia đình nếu người nhà là nguồn mâu thuẫn)"
+      ],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "social_connection",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted (title only)"
+    },
+    {
+      "id": "CARD-30",
+      "title_vi": "Nói rõ điều mình cần",
+      "text_vi": "Hãy chọn người để chia sẻ một cách cẩn thận, và đừng ngại nói rõ với họ bạn đang cần gì. Có sự hỗ trợ của người khác, bạn có thể thấy bớt cô đơn và được thấu hiểu hơn.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Of course, you must choose your support people with care. Don't be afraid to ask them clearly for what you need. With support from others, you may feel less alone and more understood."
+      ],
+      "states": [
+        "loneliness",
+        "grief_loss",
+        "after_frightening_event",
+        "family_conflict"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "controlled"
+      ],
+      "kind": "social_connection",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-31",
+      "title_vi": "Đau buồn sau mất mát là điều tự nhiên",
+      "text_vi": "Đau buồn là một phần tự nhiên của việc phản ứng trước mất mát. Bạn có thể thấy giận, áy náy, lo âu, buồn bã hay tuyệt vọng. Bạn bè, gia đình và niềm tin tâm linh có thể là chỗ dựa; với một số người, tư vấn về đau buồn cũng giúp ích.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_mplus_bereavement",
+      "source_url": "https://medlineplus.gov/bereavement.html",
+      "licence": "Public domain – MedlinePlus Health Topic Summary (U.S. National Library of Medicine); attribution required: Source: MedlinePlus, National Library of Medicine.",
+      "source_quotes": [
+        "When you grieve, it's part of the normal process of reacting to a loss.",
+        "Mental reactions can include anger, guilt, anxiety, sadness and despair.",
+        "Friends, family and faith may be sources of support. Grief counseling or grief therapy is also helpful to some people."
+      ],
+      "states": [
+        "grief_loss"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "fresh_loss"
+      ],
+      "kind": "self_kindness",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-32",
+      "title_vi": "Kết nối với cộng đồng quanh mình",
+      "text_vi": "Ngoài gia đình và bạn bè, bạn có thể tìm cách tham gia vào cộng đồng hay khu phố nơi mình sống, ví dụ làm tình nguyện cho một tổ chức ở địa phương hoặc tham gia một nhóm cùng sở thích.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_mplus_howtoimprovementalhealth",
+      "source_url": "https://medlineplus.gov/howtoimprovementalhealth.html",
+      "licence": "Public domain – MedlinePlus Health Topic Summary (U.S. National Library of Medicine); attribution required: Source: MedlinePlus, National Library of Medicine.",
+      "source_quotes": [
+        "Besides connecting with family and friends, you could find ways to get involved with your community or neighborhood. For example, you could volunteer for a local organization or join a group that is focused on a hobby you enjoy."
+      ],
+      "states": [
+        "loneliness",
+        "low_motivation"
+      ],
+      "avoid_when": [
+        "grief_loss (những ngày đầu)",
+        "exhaustion_burnout"
+      ],
+      "avoid_flags": [
+        "fresh_loss",
+        "exhausted"
+      ],
+      "fits_flags": [],
+      "kind": "social_connection",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-33",
+      "title_vi": "Hồi phục diễn ra từng chút một",
+      "text_vi": "Hồi phục sau một chuyện đáng sợ là một quá trình diễn ra mỗi ngày, từng chút một. Hồi phục không có nghĩa là quên đi chuyện đã xảy ra, mà là bạn ngày càng tin rằng mình có thể đối diện với những ký ức và triệu chứng của mình.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Recovery is an ongoing, daily process. It happens little by little.",
+        "Healing doesn't mean forgetting traumatic events.",
+        "Healing means more confidence that you will be able to cope with your memories and symptoms."
+      ],
+      "states": [
+        "after_frightening_event"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "nightmares_trauma"
+      ],
+      "kind": "self_kindness",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-34",
+      "title_vi": "Kiên nhẫn với chính mình",
+      "text_vi": "Hãy tử tế và kiên nhẫn với chính mình. Ghi nhận mọi tiến bộ, dù nhỏ đến đâu, và hiểu rằng trên đường kiểm soát những cơn hoảng sợ có thể có lúc thụt lùi.",
+      "offer_as": "information",
+      "use_when": "sau khi cơn hoảng đã qua",
+      "source_doc_id": "doc_psy_nimh_panic_disorder_when_fear_overwhelms",
+      "source_url": "https://www.nimh.nih.gov/health/publications/panic-disorder-when-fear-overwhelms",
+      "licence": "Public domain - National Institute of Mental Health (NIMH) text, images not reused. Attribution: Source: National Institute of Mental Health.",
+      "source_quotes": [
+        "Be kind and patient with yourself and others. Acknowledge progress, no matter how small, and recognize that managing panic attacks or panic disorder may involve setbacks along the way."
+      ],
+      "states": [
+        "panic_like",
+        "worry_anxiety"
+      ],
+      "avoid_when": [
+        "đang ở giữa cơn hoảng (dùng CARD-03/CARD-04 trước)"
+      ],
+      "avoid_flags": [],
+      "fits_flags": [],
+      "kind": "self_kindness",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-36",
+      "title_vi": "Khi nào nên gặp người có chuyên môn",
+      "text_vi": "Nếu bạn có những dấu hiệu nặng hoặc gây khổ sở kéo dài từ 2 tuần trở lên, như khó ngủ, thay đổi ăn uống, khó rời giường buổi sáng vì tâm trạng, khó tập trung hay mất hứng thú với những điều thường thích, hãy tìm đến người có chuyên môn. Bạn có thể bắt đầu bằng việc nói chuyện với bác sĩ hoặc nhân viên y tế.",
+      "offer_as": "referral",
+      "use_when": null,
+      "source_doc_id": "doc_psy_nimh_caring_for_your_mental_health",
+      "source_url": "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health",
+      "licence": "Public domain - National Institute of Mental Health (NIMH) text, images not reused. Attribution: Source: National Institute of Mental Health.",
+      "source_quotes": [
+        "Seek professional help if you are experiencing severe or distressing symptoms that have lasted 2 weeks or more, such as:",
+        "- Difficulty sleeping\n- Changes in appetite or unplanned weight changes\n- Difficulty getting out of bed in the morning because of mood\n- Difficulty concentrating\n- Loss of interest in things you usually find enjoyable",
+        "If you have concerns about your mental health, talk to a primary care provider."
+      ],
+      "states": [
+        "sadness_low_mood",
+        "sleep_problems",
+        "exhaustion_burnout",
+        "low_motivation",
+        "worry_anxiety",
+        "stress_overload",
+        "grief_loss"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "long_duration"
+      ],
+      "kind": "seek_help",
+      "minutes": null,
+      "review_verdict": "revise",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-37",
+      "title_vi": "Khi cảm xúc ảnh hưởng đến cuộc sống",
+      "text_vi": "Nếu những phản ứng cảm xúc của bạn đang cản trở các mối quan hệ, công việc hay những hoạt động quan trọng khác, hãy nói chuyện với một chuyên viên tư vấn hoặc nhân viên y tế. Có những cách điều trị giúp được bạn.",
+      "offer_as": "referral",
+      "use_when": null,
+      "source_doc_id": "doc_psy_mplus_copingwithdisasters",
+      "source_url": "https://medlineplus.gov/copingwithdisasters.html",
+      "licence": "Public domain – MedlinePlus Health Topic Summary (U.S. National Library of Medicine); attribution required: Source: MedlinePlus, National Library of Medicine.",
+      "source_quotes": [
+        "If your emotional reactions are getting in the way of your relationships, work, or other important activities, talk to a counselor or your health care provider. Treatments are available."
+      ],
+      "states": [
+        "after_frightening_event",
+        "anger_irritability",
+        "family_conflict",
+        "sadness_low_mood"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "long_duration"
+      ],
+      "kind": "seek_help",
+      "minutes": null,
+      "review_verdict": "approve",
+      "review_resolution": "accepted"
+    },
+    {
+      "id": "CARD-38",
+      "title_vi": "Khi bạn đang bị bạo hành kéo dài",
+      "text_vi": "Nếu bạn đang phải chịu căng thẳng hay tổn thương kéo dài, chẳng hạn bị bạo hành, bạn có thể cần thêm sự giúp đỡ. Hãy nói chuyện với bác sĩ hoặc nhân viên y tế; họ có thể giới thiệu bạn đến người có chuyên môn phù hợp.",
+      "offer_as": "referral",
+      "use_when": "người dùng cho biết đang bị bạo lực, đe dọa, kiểm soát hoặc ngược đãi kéo dài. Thẻ này không thay thế luồng xử lý an toàn khẩn cấp của hệ thống; nguồn tài liệu không có hướng dẫn an toàn khẩn cấp hay số điện thoại nào",
+      "source_doc_id": "doc_psy_nimh_coping_with_traumatic_events",
+      "source_url": "https://www.nimh.nih.gov/health/topics/coping-with-traumatic-events",
+      "licence": "Public domain - National Institute of Mental Health (NIMH) text, images not reused. Attribution: Source: National Institute of Mental Health.",
+      "source_quotes": [
+        "who face ongoing stress or trauma (such as abuse)",
+        "may be more likely to develop more severe symptoms and need additional help",
+        "If you have concerns about your mental health, talk to a primary care provider. They can refer you to a qualified mental health professional"
+      ],
+      "states": [
+        "family_conflict",
+        "after_frightening_event"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "unsafe_home",
+        "controlled"
+      ],
+      "kind": "seek_help",
+      "minutes": null,
+      "review_verdict": "new_after_review",
+      "review_resolution": "new card added after review (library-level gap)"
+    },
+    {
+      "id": "CARD-39",
+      "title_vi": "Tập nói “không” khi đã quá sức",
+      "text_vi": "Bạn hãy quyết định việc gì phải làm ngay và việc gì có thể đợi. Nếu bắt đầu thấy mình đang gánh quá nhiều, hãy tập nói “không” với những việc mới. Cuối ngày, thử ghi nhận những gì bạn đã làm được.",
+      "offer_as": "exercise",
+      "use_when": null,
+      "source_doc_id": "doc_psy_nimh_caring_for_your_mental_health",
+      "source_url": "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health",
+      "licence": "Public domain - National Institute of Mental Health (NIMH) text, images not reused. Attribution: Source: National Institute of Mental Health.",
+      "source_quotes": [
+        "Decide what must get done now and what can wait. Learn to say “no” to new tasks if you start to feel like you’re taking on too much. Try to appreciate what you have accomplished at the end of the day."
+      ],
+      "states": [
+        "exhaustion_burnout",
+        "work_study_pressure",
+        "stress_overload"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "exhausted"
+      ],
+      "kind": "activity_routine",
+      "minutes": null,
+      "review_verdict": "new_after_review",
+      "review_resolution": "new card added after review (library-level gap)"
+    },
+    {
+      "id": "CARD-40",
+      "title_vi": "Vận động để cơ thể bớt căng",
+      "text_vi": "Bạn hãy thử vận động mỗi ngày. Vận động giúp cơ thể bớt căng cứng và làm dịu căng thẳng.",
+      "offer_as": "information",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Try to exercise daily. Exercise reduces body tension and relieves stress."
+      ],
+      "states": [
+        "anger_irritability",
+        "stress_overload"
+      ],
+      "avoid_when": [
+        "exhaustion_burnout",
+        "người dùng có bệnh, đau hoặc hạn chế vận động: nên hỏi bác sĩ trước",
+        "panic_like (không gợi ý giữa cơn)"
+      ],
+      "avoid_flags": [
+        "physical_symptoms",
+        "fresh_loss",
+        "exhausted"
+      ],
+      "fits_flags": [],
+      "kind": "activity_routine",
+      "minutes": null,
+      "review_verdict": "new_after_review",
+      "review_resolution": "new card added after review (library-level gap)"
+    },
+    {
+      "id": "CARD-41",
+      "title_vi": "Kể với người có chuyên môn về ký ức đáng sợ và ác mộng",
+      "text_vi": "Nếu bạn hay có cảm giác chuyện đáng sợ đang xảy ra lại, hãy kể với chuyên viên tư vấn hoặc bác sĩ; nếu hay gặp ác mộng, hãy nói với bác sĩ. Nếu những phản ứng sau chuyện đáng sợ không bắt đầu giảm đi hoặc nặng hơn theo thời gian, việc tìm đến một chuyên viên tư vấn là rất quan trọng.",
+      "offer_as": "referral",
+      "use_when": null,
+      "source_doc_id": "doc_psy_va_coping_stress_reactions",
+      "source_url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+      "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+      "source_quotes": [
+        "Tell your counselor or doctor about the flashback(s).",
+        "Talk to your doctor about your nightmares.",
+        "If your PTSD symptoms don't begin to go away or get worse over time, it is important to reach out and call a counselor who can help turn things around."
+      ],
+      "states": [
+        "after_frightening_event",
+        "sleep_problems"
+      ],
+      "avoid_when": [],
+      "avoid_flags": [],
+      "fits_flags": [
+        "long_duration",
+        "nightmares_trauma"
+      ],
+      "kind": "seek_help",
+      "minutes": null,
+      "review_verdict": "new_after_review",
+      "review_resolution": "new card added after review (library-level gap)"
+    }
+  ]
+}

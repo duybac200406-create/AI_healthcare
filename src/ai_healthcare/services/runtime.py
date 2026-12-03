@@ -93,6 +93,9 @@ class RuntimeConfig:
     # Psychology Support's own corpus (contract psychology_grounded_contract_v1);
     # None = prompt-only replies (v2). Off until measured and adopted.
     psychology_collection: str | None = None
+    # Vetted coping-card library (psychology redesign 2026-12-04); None = off.
+    # Enables the card selector and the Vietnamese language guard.
+    psychology_cards: str | None = None
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -105,7 +108,11 @@ class RuntimeConfig:
                             else translator)
         default_prompt = TRANSLATOR_RAG_PROMPT if translator_model else DEFAULT_RAG_PROMPT
         psychology = env("AI_HEALTHCARE_PSYCHOLOGY_COLLECTION", "off").strip()
+        cards = env("AI_HEALTHCARE_PSYCHOLOGY_CARDS", "off").strip()
+        from ai_healthcare.agents.card_selector import DEFAULT_CARDS_PATH
         return cls(
+            psychology_cards=(None if cards.lower() in {"", "off", "0", "false"}
+                              else str(DEFAULT_CARDS_PATH) if cards.lower() in {"on", "1", "true"} else cards),
             psychology_collection=None if psychology.lower() in {"", "off", "0", "false"} else psychology,
             rag_translator_model=translator_model,
             ollama_url=env("AI_HEALTHCARE_OLLAMA_URL", cls.ollama_url),
@@ -176,6 +183,9 @@ def build_rag_retriever(config: RuntimeConfig, llm, embedder, store) -> UserText
             mode=config.rag_query_mode,  # type: ignore[arg-type]
         )
     )
+
+
+from ai_healthcare.agents.card_selector import CardLibrary, CardSelector  # noqa: E402
 
 
 def build_psychology_retriever(config: RuntimeConfig, llm, embedder) -> tuple[CopingRetriever, QdrantVectorStore]:
@@ -265,6 +275,9 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
                 else None
             ),
             retriever=psychology_retriever,
+            card_selector=(CardSelector(provider=llm, library=CardLibrary.load(Path(config.psychology_cards)))
+                           if config.psychology_cards else None),
+            language_guard=bool(config.psychology_cards),
             # Quotes make the grounded JSON longer than the 512-token default.
             generation_config=GenerationConfig(num_predict=1536) if psychology_retriever else None,
             consistency=(SemanticConsistency(embedder, config.rag_consistency_min)

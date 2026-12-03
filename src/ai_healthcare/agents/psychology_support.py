@@ -236,6 +236,8 @@ class PsychologySupportAgent(BaseAgent):
         top_k: int = 6,
         score_threshold: float | None = 0.50,
         consistency: Any = None,
+        card_selector: Any = None,
+        language_guard: bool = False,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -259,6 +261,9 @@ class PsychologySupportAgent(BaseAgent):
         # Own documents (user decision 2026-12-03): with a retriever the reply
         # carries coping suggestions whose quotes are checked against the corpus.
         self._retriever = retriever
+        # Vetted card library (2026-12-04); takes precedence over the retriever.
+        self._card_selector = card_selector
+        self._language_guard = language_guard
         self._top_k = top_k
         self._score_threshold = score_threshold
         self._consistency = consistency
@@ -544,13 +549,48 @@ class PsychologySupportAgent(BaseAgent):
         )
         if screened is not None:
             return screened
+        if self._card_selector is not None:
+            return self._card_reply(message)
         if self._retriever is not None:
             return self._grounded_reply(message)
         return self._plain_reply(message)
 
+    def _card_reply(self, message: str) -> PsychologySupportOutput:
+        """Baseline v2 reply + at most one vetted card, checked deterministically."""
+        from ai_healthcare.agents.card_selector import render_offer
+
+        reply = self._plain_reply(message)
+        choice = self._card_selector.select(message)
+        if choice is None or choice.card is None:
+            return reply.model_copy(update={"card_state": choice.state if choice else None})
+        text = f"{reply.response_text.strip()}\n\n{render_offer(choice.card)}"
+        if len(text) > 2400:  # never cut a card; keep the reply alone instead
+            return reply.model_copy(update={"card_state": choice.state})
+        return reply.model_copy(update={"response_text": text, "card_id": choice.card.id,
+                                        "card_state": choice.state})
+
     def _plain_reply(self, message: str) -> PsychologySupportOutput:
+        out = self._plain_reply_once(message)
+        if not self._language_guard:
+            return out
+        from ai_healthcare.agents.card_selector import foreign_words
+
+        if not foreign_words(out.response_text, user_text=message):
+            return out
+        # Expert feedback on blind v1: English words inside Vietnamese replies.
+        # Regenerate once with an explicit reminder; then drop offending sentences.
+        retry = self._plain_reply_once(message, reminder=True)
+        text = retry.response_text
+        if foreign_words(text, user_text=message):
+            sentences = re.split(r"(?<=[.!?…])\s+", text)
+            kept = [s for s in sentences if not foreign_words(s, user_text=message)]
+            text = " ".join(kept).strip() or text
+        return retry.model_copy(update={"response_text": text, "language_retries": 1})
+
+    def _plain_reply_once(self, message: str, *, reminder: bool = False) -> PsychologySupportOutput:
         user_prompt = json.dumps(
-            {"user_message": message},
+            {"user_message": message,
+             **({"reminder": "Write only Vietnamese words. Do not use any English word."} if reminder else {})},
             ensure_ascii=False,
             separators=(",", ":"),
         )

@@ -84,6 +84,11 @@ class PsychologySupportOutput(BaseModel):
     citations: tuple[EvidenceReference, ...] = ()
     suggestions_kept: int = 0
     suggestions_dropped: int = 0
+    # Card library path (2026-12-04): the vetted card offered, if any, and the
+    # state the selector chose; language_retries = 1 when the language guard regenerated.
+    card_id: str | None = None
+    card_state: str | None = None
+    language_retries: int = 0
 
     @model_validator(mode="after")
     def validate_status_matches_risk(self) -> "PsychologySupportOutput":
