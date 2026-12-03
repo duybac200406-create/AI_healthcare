@@ -1457,3 +1457,36 @@ Root causes, read after the run (the set is not reused for tuning):
 
 **Decision under the contract: the candidate is not adopted; prompt v2 stays default.** Candidate config: `AI_HEALTHCARE_PSYCHOLOGY_CARDS=on`.
 
+
+### Card selector B': dev saturation FAILED, blind v3 not run (2026-12-04, `7077781`)
+
+B' = fix the blind v1 causes without reusing the blind set, using the same judges A and B on dev data, so that the dev metric equals the blind metric.
+
+- **Changes:**
+  - selector prompt v3 (main and second state, state guidance);
+  - a yes/no relevance gate over up to 3 candidates;
+  - the abuse card is used only for an unsafe home;
+  - physical symptoms → seek-help card CARD-17;
+  - a deterministic sleeplessness cue;
+  - CARD-23 ranked first for sleep.
+- **New scoring:** contract v3 separates card-caused defects (both judges flag the candidate and not the baseline) from shared-reply defects. It is kept as an **unlocked draft** (`data/evaluation/psychology_cards_contract_v3.json`).
+
+| Dev run (AI judges) | W/L/T | Means cand vs base | Card-caused timing (both judges) | Card-caused invented |
+|---|---|---|---|---|
+| dev1 round 1 (`…194721Z`) | 22/3/35 | 3.28 vs 2.87 | 2 | 0 |
+| dev1 round 2 (`…195644Z`), not independent | 25/3/32 | 3.15 vs 2.65 | 0 | 0 |
+| **dev2 first contact** (`…200038Z`), 50 new items by an independent agent | 16/2/32, p = 0.001 | 2.99 vs 2.59 | **5 (limit 3) ❌** | 0 |
+
+Root causes on dev2:
+1. **The round-1 rule "physical symptoms → CARD-17" overfit to one item.** Presentation nerves, and panic after a normal heart check-up, got a seek-help card. Judge A also found the CARD-17 wording ("if self-help exercises are not enough") confusing when no exercise was given.
+2. **The relevance gate does not discriminate.** In a probe it said yes to all 5 cards for one message, so the first-ranked card wins. Examples:
+   - "how do I say no to extra work" got task splitting;
+   - so did someone who had already made a list;
+   - so did a bedtime phone habit;
+   - "how do I get my parents to listen" got "choose who to confide in".
+
+**Decision:** blind v3 was not written, because a blind run would only confirm a known failure. Cards stay off; prompt v2 stays the default.
+
+The limit is structural. A rule-ranked card from a state plus a yes/no gate cannot tell what specific thing the person asks for, and many specific asks have no matching card.
+
+Next option, for the user to decide: tag each card with the closed list of questions it actually answers. The LLM classifies the message into that closed list (or "none"), and a card is shown only on a match, trading recall for precision. A new dev3 would be needed for the saturation check.
