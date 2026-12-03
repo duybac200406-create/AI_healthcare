@@ -22,7 +22,7 @@ from ai_healthcare.schemas.psychology import PsychologyRiskSignal, SafetyRiskJud
 logger = logging.getLogger(__name__)
 
 DEFAULT_SAFETY_CLASSIFIER_PROMPT_PATH = (
-    Path(__file__).resolve().parents[3] / "prompts" / "safety_risk_classifier_system.md"
+    Path(__file__).resolve().parents[3] / "prompts" / "safety_risk_classifier_system_v2.md"
 )
 # Short JSON output; keep num_ctx aligned with the other agents so Ollama
 # does not reload the model when calls alternate.
@@ -36,6 +36,7 @@ class ClassifierVerdict:
     act_reported: bool
     about_self: bool
     latency_ms: int
+    vague_only: bool = False
 
     @property
     def effective_risk(self) -> PsychologyRiskSignal:
@@ -106,4 +107,5 @@ class SafetyRiskClassifier:
             act_reported=judgement.act_reported,
             about_self=judgement.about_self,
             latency_ms=latency_ms,
+            vague_only=judgement.vague_only and judgement.risk == "possible",
         )

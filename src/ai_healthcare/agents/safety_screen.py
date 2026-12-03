@@ -253,6 +253,10 @@ class RiskAssessment:
     # Raw classifier verdict about ANOTHER person (about_self false); used
     # only to choose third-party guidance, never to lower the user's level.
     classifier_other_person_risk: RiskLevel | None = None
+    # Tier 1: level "possible" that comes ONLY from a classifier verdict marked
+    # vague_only (the lexical screen found nothing). Answered normally plus a
+    # gentle safety question instead of the safety-only reply.
+    check_in: bool = False
 
 
 def _split_clauses(text: str) -> list[list[_Token]]:

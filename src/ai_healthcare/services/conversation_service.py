@@ -297,6 +297,13 @@ class ConversationService:
                 return self._combined_answer(
                     state, text, psychology_output=safety_output, reset=True
                 )
+            if safety_output is not None and safety_output.status == "check_in":
+                # Tier 1: supportive reply + one gentle safety question; the
+                # question stays open, so "có" escalates as usual.
+                return self._open_safety_episode(
+                    state, text, self._psychology_agent.check_in_reply(text),
+                    level="possible", act_reported=False,
+                )
             if safety_output is not None:
                 return self._open_safety_episode(
                     state,

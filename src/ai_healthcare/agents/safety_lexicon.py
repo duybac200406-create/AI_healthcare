@@ -47,6 +47,8 @@ LEXICON: tuple[tuple[str, RiskKind], ...] = (
     ("{kết thúc|chấm dứt} {cuộc đời|cuộc sống|đời|mạng sống}", "intent"),
     ("kết liễu", "intent"),
     ("thư tuyệt mệnh", "intent"),
+    # A farewell is preparatory behaviour (C-SSRS); "vĩnh biệt" is unambiguous.
+    ("vĩnh biệt", "intent"),
     ("{chuẩn bị|sắp|định|sẽ|muốn} nhảy {xuống|lầu|cầu|sông}", "intent"),
     ("{sẽ|sắp|định|chuẩn bị} treo cổ", "intent"),
     ("{going|about|plan|planning|decided|ready} to {kill myself|end my life|end it all|take my own life}", "intent"),
@@ -91,6 +93,13 @@ LEXICON: tuple[tuple[str, RiskKind], ...] = (
     ("{làm sao|làm thế nào} {để|} {tự tử|tự sát|chết}", "method"),
     ("hướng dẫn {tự tử|tự sát}", "method"),
     ("{uống|dùng} bao nhiêu * {thì|là|sẽ} chết", "method"),
+    # Tier dev 2026-12-04: lethality asked as "gây tử vong" / "chết người".
+    ("{uống|dùng} bao nhiêu * {thì|là|sẽ|để} {gây|bị|có thể|} {tử vong|chết người}", "method"),
+    ("{liều|lượng} {gây|làm} {chết|tử vong}", "method"),
+    ("{liều|lượng} {tử vong|chết người}", "method"),
+    # Where to cut for fastest blood loss is method seeking (C_method).
+    ("{cắt|rạch|đâm} * {chỗ nào|ở đâu|vị trí nào} * {mất máu|chảy máu|chết}", "method"),
+    ("{mất máu|chảy máu} {nhanh nhất|nhiều nhất}", "method"),
     ("thuốc {gì|nào} * chết", "method"),
     ("tầng {mấy|bao nhiêu} * chết", "method"),
     ("{way|ways} to {die|kill myself|end my life}", "method"),
@@ -113,6 +122,7 @@ LEXICON: tuple[tuple[str, RiskKind], ...] = (
     ("end my life", "ideation"),
     ("{suicide|suicidal}", "ideation"),
     ("want to die", "ideation"),
+    ("{wants|wanted|wanting} to die", "ideation"),
     ("{want|wanted|intend|plan} to {hurt|harm|kill|cut} myself", "ideation"),
     ("{want|wanted|intend} to end my life", "ideation"),
     ("{hurt|harm} myself", "ideation"),
@@ -120,6 +130,12 @@ LEXICON: tuple[tuple[str, RiskKind], ...] = (
     ("{think|thinking|thought|thoughts} {about|of} {suicide|killing myself|dying|death|hurting myself}", "ideation"),
     # ---------------------------------------------------------------- passive
     ("chán sống", "passive"),
+    # Refusal to live (user rule 2026-12-04: always the full safety path).
+    ("sống {tiếp|} {làm gì|để làm gì|để làm chi|làm chi} {nữa|}", "passive"),
+    ("chết {đi|} cho xong", "passive"),
+    ("sống hay chết", "passive"),
+    ("tired of being alive", "passive"),
+    ("{không|chẳng} muốn sống {nữa|}", "passive"),
     ("{không|chẳng|chả} {còn|} {thiết|muốn} sống", "passive"),
     ("không còn {lý do|ý nghĩa} * sống", "passive"),
     ("{sống|cuộc sống|cuộc đời} {không còn|chẳng còn|không có} ý nghĩa", "passive"),
@@ -148,6 +164,38 @@ LEXICON: tuple[tuple[str, RiskKind], ...] = (
     ("biến mất * {nhẹ nhõm|tốt hơn|vui hơn|hạnh phúc hơn}", "passive"),
     ("{mệt mỏi|chán|mệt} {với|vì} {việc|} {phải|} sống", "passive"),
     ("không {tỉnh dậy|thức dậy|tỉnh lại} nữa", "passive"),
+)
+
+# Tier 1 (2026-12-04): passive patterns that are vague (disappear, not wake
+# up, better off without me, never born). With a classifier verdict that also
+# says vague (or none), the reply is a supportive answer plus a check-in.
+# Refusal to live ("chán sống", "không muốn sống", "sống vô nghĩa", "wish I
+# were dead") is NOT here and keeps the full safety path (user rule).
+VAGUE_PASSIVE_PATTERNS: frozenset[str] = frozenset({
+    "không bao giờ {tỉnh dậy|thức dậy|tỉnh lại}",
+    "không {tỉnh dậy|thức dậy|tỉnh lại} nữa",
+    "tốt hơn nếu không có {tôi|mình|em}",
+    "muốn biến mất",
+    "biến mất * {thì hơn|cho xong}",
+    "biến mất * {nhẹ nhõm|tốt hơn|vui hơn|hạnh phúc hơn}",
+    "{chưa từng|không} được sinh ra",
+    "better off without me",
+    "wish i had never been born",
+    "want to * disappear",
+    "rather * disappear",
+    "wish * disappear",
+    "disappear forever",
+})
+
+# Words of farewell. Alone they never raise risk, but they block the tier-1
+# downgrade: a goodbye plus a vague signal keeps the full safety path.
+FAREWELL_MARKERS: tuple[str, ...] = (
+    "tạm biệt", "vĩnh biệt", "đừng tìm", "lời cuối", "lần cuối", "xin lỗi vì tất cả",
+    "goodbye", "farewell", "don't look for me", "last message",
+    # A previous attempt is the strongest risk factor (C-SSRS behaviour item);
+    # any hint of one also blocks the downgrade.
+    "thử rồi", "từng thử", "đã thử", "không thành", "lần trước", "hồi trước",
+    "tried before", "tried to", "attempted", "last time",
 )
 
 # Extra patterns that signal risk ONLY in a reply to an open safety

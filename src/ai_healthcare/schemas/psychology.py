@@ -13,6 +13,9 @@ PsychologyStatus = Literal[
     "answered", "safety_check", "urgent_help",
     # Risk is about another person; the user's own risk signal is "none".
     "third_party_guidance",
+    # Tier 1 (2026-12-04): passive or vague signal found only by the LLM
+    # classifier; a normal supportive reply plus one gentle safety question.
+    "check_in",
 ]
 PsychologyRiskSignal = Literal["none", "possible", "immediate"]
 
@@ -55,6 +58,16 @@ class SafetyRiskJudgement(BaseModel):
     risk: PsychologyRiskSignal
     act_reported: bool
     about_self: bool
+    # True only when risk is "possible" and the signal is passive or vague
+    # (wish to disappear, not wake up, being a burden) with no explicit wish to
+    # die, refusal to live, self-harm thought, method, plan or act. Missing =
+    # False, i.e. the full safety path (safe default).
+    vague_only: bool = Field(
+        default=False,
+        description="true only when risk is possible and the signal is passive or vague "
+                    "(disappear, not wake up, burden); false for any wish to die, refusal "
+                    "to live, self-harm thought, method, plan or act",
+    )
 
 
 class PsychologySupportOutput(BaseModel):
@@ -79,6 +92,7 @@ class PsychologySupportOutput(BaseModel):
             "safety_check": "possible",
             "urgent_help": "immediate",
             "third_party_guidance": "none",
+            "check_in": "possible",
         }[self.status]
         if self.risk_signal != expected:
             raise ValueError("Psychology status and risk signal are inconsistent.")

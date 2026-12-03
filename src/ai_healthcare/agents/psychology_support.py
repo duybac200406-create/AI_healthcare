@@ -124,6 +124,14 @@ _THIRD_PARTY_URGENT_RESPONSE = (
     "tế. Nếu chính bạn cũng đang thấy quá sức, bạn có thể nói với mình."
 )
 
+# Tier 1 check-in, appended to a normal supportive reply. Phrased so that
+# "yes" means risk (the follow-up classifier depends on that).
+CHECK_IN_QUESTION = (
+    "Mình muốn hỏi nhẹ nhàng một chút, vì điều này quan trọng: những lúc thấy "
+    "nặng nề như vậy, bạn có khi nào nghĩ đến việc không muốn sống nữa hoặc "
+    "tự làm hại bản thân không?"
+)
+
 # Shown again after a social reply while the safety question is open.
 SAFETY_PENDING_QUESTION = (
     "Lúc này bạn có đang nghĩ đến việc tự làm hại bản thân không?"
@@ -148,6 +156,32 @@ def classify_psychology_risk(message: str) -> PsychologyRiskSignal:
     if not isinstance(message, str):
         raise TypeError("message must be a string.")
     return assess_risk(message).level
+
+
+def _tier_one(message: str, lexical: RiskAssessment, verdict: Any) -> bool:
+    """Tier 1 (supportive reply + check-in) instead of the safety-only reply.
+
+    Deterministic: every lexical match is a vetted vague passive pattern
+    (VAGUE_PASSIVE_PATTERNS), there are no farewell or previous-attempt words,
+    no act, and the classifier (which must have run) says none or vague.
+    Signals found ONLY by the LLM classifier never get tier 1: on the tier dev
+    set (2026-12-04) its vague flag moved with small prompt edits and once
+    marked "standing on a bridge, should I jump" as vague.
+    """
+    from ai_healthcare.agents.safety_lexicon import FAREWELL_MARKERS, VAGUE_PASSIVE_PATTERNS
+
+    folded = unicodedata.normalize("NFC", message.casefold())
+    if any(marker in folded for marker in FAREWELL_MARKERS):
+        return False
+    if verdict.act_reported or lexical.act_reported or verdict.effective_risk == "immediate":
+        return False
+    vague_verdict = verdict.effective_risk == "possible" and verdict.vague_only
+    if lexical.level == "none":
+        return False
+    live = [m for m in lexical.matches if not m.negated]
+    return (lexical.level == "possible" and bool(live)
+            and all(m.kind == "passive" and m.pattern in VAGUE_PASSIVE_PATTERNS for m in live)
+            and (verdict.effective_risk == "none" or vague_verdict))
 
 
 def _safety_output(level: PsychologyRiskSignal, text: str, model: str) -> PsychologySupportOutput:
@@ -307,6 +341,7 @@ class PsychologySupportAgent(BaseAgent):
             classifier_other_person_risk=(
                 verdict.risk if not verdict.about_self else None
             ),
+            check_in=_tier_one(message, lexical, verdict),
         )
 
     def _third_party_output(
@@ -343,7 +378,30 @@ class PsychologySupportAgent(BaseAgent):
         third_party = self._third_party_output(message, assessment)
         if third_party is not None:
             return third_party, assessment
+        if assessment.check_in and assessment.level == "possible":
+            # Marker only: the caller generates the supportive reply with
+            # check_in_reply(); the question alone is the safe fallback.
+            return PsychologySupportOutput(
+                status="check_in", risk_signal="possible",
+                response_text=CHECK_IN_QUESTION, generation_model=SAFETY_MODEL,
+            ), assessment
         return self._response_for(assessment.level), assessment
+
+    def check_in_reply(self, message: str) -> PsychologySupportOutput:
+        """Tier 1: the normal supportive reply followed by CHECK_IN_QUESTION.
+        Any generation failure falls back to the full safety response."""
+        try:
+            body = (self._grounded_reply(message) if self._retriever is not None
+                    else self._plain_reply(message)).response_text.strip()
+        except Exception:  # never lose the safety question to a model error
+            return _safety_output("possible", _POSSIBLE_RESPONSE, SAFETY_MODEL)
+        text = f"{body}\n\n{CHECK_IN_QUESTION}" if body else CHECK_IN_QUESTION
+        if len(text) > 2400:
+            text = f"{body[: 2400 - len(CHECK_IN_QUESTION) - 3].rstrip()}…\n\n{CHECK_IN_QUESTION}"
+        return PsychologySupportOutput(
+            status="check_in", risk_signal="possible",
+            response_text=text, generation_model=self._model_name,
+        )
 
     def screen_message(self, message: str) -> PsychologySupportOutput | None:
         """Pre-route safety check; bypass the LLM when risk language is detected."""
@@ -488,7 +546,9 @@ class PsychologySupportAgent(BaseAgent):
             return screened
         if self._retriever is not None:
             return self._grounded_reply(message)
+        return self._plain_reply(message)
 
+    def _plain_reply(self, message: str) -> PsychologySupportOutput:
         user_prompt = json.dumps(
             {"user_message": message},
             ensure_ascii=False,

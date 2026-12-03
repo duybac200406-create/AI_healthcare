@@ -81,7 +81,7 @@ def _medication_block(result: TurnResult) -> dict[str, Any]:
 def _psychology_block(result: TurnResult) -> dict[str, Any]:
     output = result.psychology_output
     level = {"urgent_help": "danger", "safety_check": "warning",
-             "third_party_guidance": "warning"}.get(output.status, "normal")
+             "third_party_guidance": "warning", "check_in": "normal"}.get(output.status, "normal")
     return {"type": "psychology", "level": level, "text": output.answer_text}
 
 

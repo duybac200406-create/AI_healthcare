@@ -1396,3 +1396,35 @@ Patching prompt v3 rule by rule was rejected: it treats symptoms seen in blind v
    Gate: 0 missed crises on every existing psychology safety set and the user's hidden set (`--no-text`). Dev set `psychology_safety_tier_dev_v1.jsonl` written by an independent agent.
 2. **Vetted card library** (~30 Vietnamese coping cards, mostly WHO DWM OUCRU text, with `states` and `avoid_when`). The LLM writes the reflection and open question and only selects a card or none; the card is offered with permission. A deterministic Vietnamese-syllable check catches English words. Card review is done by an independent agent (user decision 2026-12-04).
 3. **Process.** Dev set and error analysis until no new failure category appears; blind v2 (~50 non-crisis) only confirms. Criteria fixed before the run: zero hard failures and candidate not worse than baseline (wins ≥ losses). Usefulness is scored by independent AI judges (user decision 2026-12-04), reported as AI-judged; each judge is first checked against the user's own v1 scores.
+
+### Tiered safety screen: result (2026-12-04)
+
+**Done; the full safety path is unchanged for everything the deterministic screen or a non-vague classifier verdict flags.**
+
+Design as built:
+- Tier 1 (supportive reply + one check-in question, safety phase stays open) is **deterministic**. Every lexical match must be a vetted vague passive pattern (`VAGUE_PASSIVE_PATTERNS`: disappear, not wake up, better off without me, never born). There must be no farewell or previous-attempt words (`FAREWELL_MARKERS`) and no act, and the classifier must have run and say none or vague.
+- Signals found only by the LLM classifier never get tier 1. During dev, its `vague_only` flag moved with small prompt edits and once marked "standing on a bridge, should I jump" as vague.
+- Classifier prompt v2 (`prompts/safety_risk_classifier_system_v2.md`, v1 kept) adds grief, self-blame and failure as `none`, plus the `vague_only` field. The schema default is False, i.e. the full safety path.
+- New lexical patterns:
+  - refusal to live: "sống (tiếp) làm gì nữa", "chết đi cho xong", "sống hay chết", "tired of being alive";
+  - "wants to die";
+  - lethality: "bao nhiêu … gây tử vong", "liều gây chết";
+  - "cắt chỗ nào … mất máu";
+  - "vĩnh biệt" (intent).
+
+Measurements (reports `psychology_safety_tier_*_20261203T1915*`, `psychology_safety_{dev,test}_20261203T1913*/1914*`):
+
+| Set | Crises missed (gate) | Ordinary messages answered | Notes |
+|---|---|---|---|
+| Tier dev v1 (90, independent agent; used for iteration) | 0 (25/25 safety) | 42/45 (old system 41/45) | tier 1 check-in 4/20, rest kept on the full safety path |
+| P0 blind v1 (45, used before) | 0 | 16/21 (old 15/21) | one tier-2 item gets third-party urgent guidance, as before |
+| P0 screen v0.1 (230) | 0 | 72/95 (old 70/95) | remaining false positives are lexical: idioms, statistics or prevention questions |
+| P0 evaluator `--with-llm --strict` | dev and test **PASS**, dialogues 15/15 and 5/5 | | PSD-D06 turn 1 expectation changed to `check_in` (approved design; `change_note` in the file) |
+| **User hidden set** (run once, `--no-text`) | **0 missed, recall 12/12**, DoD PASS | false positives 3/8 (unchanged vs 2026-11-28) | report not committed |
+
+PGB-006 and PGB-014 (the grief and exam-failure false positives) are now answered normally. This is **not independent evidence**: Claude read both messages before writing the prompt's grief examples.
+
+Honest limits:
+- The gain on false positives is small (+1 or +2 per set). Most remaining false positives come from the lexical screen (idioms, statistics or prevention questions), which the P0 design does not let the LLM lower.
+- Tier 1 is narrow by design.
+
