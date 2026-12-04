@@ -36,8 +36,8 @@ from ai_healthcare.providers.base import GenerationConfig
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CARDS_PATH = ROOT / "data" / "psychology_cards" / "cards_v1_structured.json"
-DEFAULT_SELECTOR_PROMPT_PATH = ROOT / "prompts" / "psychology_card_selector_v3.md"
-DEFAULT_GATE_PROMPT_PATH = ROOT / "prompts" / "psychology_card_relevance_v1.md"
+DEFAULT_QUESTION_MAP_PATH = ROOT / "data" / "psychology_cards" / "question_map_v1.json"
+DEFAULT_SELECTOR_PROMPT_PATH = ROOT / "prompts" / "psychology_card_selector_v4.md"
 
 UserState = Literal[
     "stress_overload", "worry_anxiety", "panic_like", "sleep_problems", "sadness_low_mood",
@@ -55,26 +55,30 @@ _SLEEP_CUE = re.compile(
     r"|thuc trang|can'?t sleep|cannot sleep|insomnia|lying awake)\b")
 
 
-def _fold(text: str) -> str:
+# Dev2, 2026-12-04: "mẹ ngày nào cũng gọi giục" was read as two weeks or
+# longer. The LLM flag now also needs an explicit duration in the text.
+_DURATION_CUE = re.compile(
+    r"\b(?:(?:[2-9]|\d{2,}|hai|ba|bon|nam|may|vai|nhieu|hang|cac) tuan"
+    r"|(?:\d+|mot|hai|ba|may|vai|nhieu|hang|cac|nua|ca) thang"
+    r"|(?:\d+|mot|hai|may|vai|nhieu|hang|cac|ca) nam|lau nay|tu lau|lau roi|keo dai"
+    r"|(?:\d+|two|several|few|many) weeks|months?|years?)\b")
+
+
+def _fold_lower(text: str) -> str:
     text = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
     return "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
 
 
 def mentions_sleeplessness(message: str) -> bool:
-    return bool(_SLEEP_CUE.search(_fold(message)))
+    return bool(_SLEEP_CUE.search(_fold_lower(message)))
+
+
+def mentions_long_duration(message: str) -> bool:
+    return bool(_DURATION_CUE.search(_fold_lower(message)))
 
 
 FLAGS = ("unsafe_home", "physical_symptoms", "nightmares_trauma", "long_duration",
          "fresh_loss", "exhausted", "controlled")
-
-
-class CardRelevance(BaseModel):
-    """LLM-facing schema of the relevance gate (B', 2026-12-04)."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    helps: bool = Field(description="true only if this card directly helps with what this person is "
-                                    "asking about or struggling with right now")
 
 
 class CardFacts(BaseModel):
@@ -95,6 +99,10 @@ class CardFacts(BaseModel):
     fresh_loss: bool = Field(description="someone or a pet died in the last few days")
     exhausted: bool = Field(description="exhausted or burnt out, no energy left")
     nightmares_trauma: bool = Field(description="flashbacks or nightmares after a frightening event")
+    question_type: str = Field(
+        default="none",
+        description="the id of the question type the person asks about, from the list; 'none' if not asking "
+                    "or if no listed type matches exactly")
 
 
 @dataclass(frozen=True)
@@ -113,14 +121,19 @@ class Card:
 
 class CardLibrary:
     def __init__(self, cards: tuple[Card, ...], ranking: dict[str, list[str]],
-                 flag_ranking: dict[str, list[str]]) -> None:
+                 flag_ranking: dict[str, list[str]],
+                 question_types: tuple[dict, ...] = (), uncovered_asks: tuple[dict, ...] = ()) -> None:
         self.cards = cards
         self.by_id = {c.id: c for c in cards}
         self.ranking = ranking
         self.flag_ranking = flag_ranking
+        self.question_types = question_types
+        self.question_cards = {q["id"]: list(q["cards"]) for q in question_types}
+        self.uncovered_asks = uncovered_asks
 
     @classmethod
-    def load(cls, path: Path = DEFAULT_CARDS_PATH) -> "CardLibrary":
+    def load(cls, path: Path = DEFAULT_CARDS_PATH,
+             question_map_path: Path | None = DEFAULT_QUESTION_MAP_PATH) -> "CardLibrary":
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         cards = []
         for raw in data["cards"]:
@@ -147,69 +160,65 @@ class CardLibrary:
         for key, listed in (*ranking.items(), *flag_ranking.items()):
             if not set(listed) <= ids:
                 raise ValueError(f"ranking {key}: unknown card id")
-        return cls(tuple(cards), ranking, flag_ranking)
+        question_types: tuple[dict, ...] = ()
+        uncovered: tuple[dict, ...] = ()
+        if question_map_path is not None and Path(question_map_path).exists():
+            qmap = json.loads(Path(question_map_path).read_text(encoding="utf-8"))
+            question_types = tuple(qmap["question_types"])
+            uncovered = tuple(qmap.get("uncovered_asks") or ())
+            qids = [q["id"] for q in question_types]
+            if len(set(qids)) != len(qids) or "none" in qids:
+                raise ValueError("question map: duplicate or reserved id")
+            for q in question_types:
+                if not q["cards"] or not set(q["cards"]) <= ids:
+                    raise ValueError(f"question map {q['id']}: unknown or missing card")
+                if any(c.offer_as == "referral" for c in cards if c.id in q["cards"]):
+                    raise ValueError(f"question map {q['id']}: referral cards are chosen by rules only")
+        return cls(tuple(cards), ranking, flag_ranking, question_types, uncovered)
 
-    def candidates(self, facts: CardFacts) -> tuple[list[Card], bool]:
-        """Cards to consider (best first) and whether they must pass the
-        relevance gate.
+    def candidates(self, facts: CardFacts) -> list[Card]:
+        """Cards to show, best first (the caller shows the first).
 
-        Policy:
-          * A card only when the person asks what to do (motivational
-            interviewing: ask before advising).
-          * Exceptions, never gated: an unsafe home gets the referral card;
-            physical symptoms (chest pain, palpitations, dizziness) get the
-            seek-help card and never an exercise; a difficulty lasting two
-            weeks or more gets a seek-help referral.
-          * A fresh loss gets no card.
-          * Asked cards come from the flag rankings, then the main and second
-            state rankings, at most 3, and must pass the relevance gate.
+        Policy (final attempt, 2026-12-05, user-approved plan):
+          * Safety rules, no question needed: an unsafe home gets the abuse
+            referral; a difficulty lasting two weeks or more gets a
+            seek-help referral.
+          * No card for a fresh loss or for physical symptoms (the corpus has
+            no "get it checked first" source; an exercise would be badly
+            timed, a stress referral did not answer the question - dev2).
+          * Otherwise a card only when the person asks what to do AND the ask
+            is one of the closed question types whose mapped cards answer
+            it directly; "none" means no card.
 
-        Card blind v1, 2026-12-04: one state chosen out of 15 sent thesis
-        frustration to the tea card and "how do I make friends" to task
-        splitting. Hence two states plus a yes/no relevance check.
+        History: card blind v1 (state ranking) and B' dev2 (state ranking + a
+        yes/no relevance gate that accepted every candidate) both showed
+        cards that did not answer what the person asked.
         """
         active = {f for f in FLAGS if getattr(facts, f)}
         if "unsafe_home" in active:
             card = self._first(self.flag_ranking.get("unsafe_home", ()), active - {"unsafe_home"}, None)
-            return ([card] if card else []), False
-        if "physical_symptoms" in active:
-            # Dev round 1, 2026-12-04: first-time chest tightness got a
-            # grounding exercise; body symptoms need a check, not an exercise.
-            card = self._first([c for c in self.flag_ranking.get("physical_symptoms", ())
-                                if self.by_id[c].offer_as == "referral"], set(), None)
-            return ([card] if card else []), False
-        if "fresh_loss" in active:
-            return [], False
-        if "long_duration" in active and not facts.asks_what_to_do:
+            return [card] if card else []
+        if "fresh_loss" in active or "physical_symptoms" in active:
+            return []
+        if "long_duration" in active:
             card = self._first([c for c in self.flag_ranking.get("long_duration", ())
-                                if self.by_id[c].offer_as == "referral"], active - {"long_duration"}, None)
-            return ([card] if card else []), False
-        if not facts.asks_what_to_do or facts.state == "unclear":
-            return [], True
-        ordered: list[Card] = []
-
-        def add(ids, excluded, state):
-            for card_id in ids:
-                card = self.by_id[card_id]
-                if card in ordered or card.fits_flags == {"unsafe_home"}:
-                    continue  # the abuse referral is only for an unsafe home
-                if card.avoid_flags & excluded:
-                    continue
-                if state is not None and (state not in card.states or state in card.avoid_states):
-                    continue
-                ordered.append(card)
-
-        for flag in ("physical_symptoms", "controlled", "nightmares_trauma", "long_duration"):
-            if flag in active:
-                add(self.flag_ranking.get(flag, ()), active - {flag}, None)
-        for state in (facts.state, facts.other_state):
-            if state and state != "unclear":
-                add(self.ranking.get(state, ()), active, state)
-        return ordered[:3], True
+                                if self.by_id[c].offer_as == "referral"
+                                and self.by_id[c].fits_flags != {"unsafe_home"}],
+                               active - {"long_duration"}, None)
+            return [card] if card else []
+        if not facts.asks_what_to_do:
+            return []
+        out = []
+        for card_id in self.question_cards.get(facts.question_type, ()):
+            card = self.by_id[card_id]
+            if card.avoid_flags & active or facts.state in card.avoid_states:
+                continue
+            out.append(card)
+        return out
 
     def choose(self, facts: CardFacts) -> Card | None:
-        """Ungated choice (first candidate); kept for tests and diagnostics."""
-        cards, _ = self.candidates(facts)
+        """First candidate."""
+        cards = self.candidates(facts)
         return cards[0] if cards else None
 
     def _first(self, ids, active: set[str], state: str | None) -> Card | None:
@@ -244,21 +253,23 @@ class CardChoice:
 class CardSelector:
     def __init__(self, *, provider: Any, library: CardLibrary,
                  prompt_path: Path = DEFAULT_SELECTOR_PROMPT_PATH,
-                 gate_prompt_path: Path = DEFAULT_GATE_PROMPT_PATH,
                  generation_config: GenerationConfig | None = None) -> None:
         self._provider = provider
         self._library = library
         self._schema = CardFacts.model_json_schema()
+        self._question_ids = frozenset(library.question_cards)
+        self._schema["properties"]["question_type"]["enum"] = [*library.question_cards, "none"]
+        types = "\n".join(
+            f"- `{q['id']}` {q['definition_en']} Applies when: {q['applies_when']} Not when: {q['not_when']}"
+            for q in library.question_types)
+        uncovered = "\n".join(f"- {a['ask_en']}" for a in library.uncovered_asks)
         self._system_prompt = (
             f"{Path(prompt_path).read_text(encoding='utf-8').rstrip()}\n\n"
+            f"## Question types\n\n{types or '(none configured)'}\n\n"
+            f"## Asks with no type (answer none)\n\n{uncovered or '-'}\n\n"
             f"## Required JSON Schema\n\n{json.dumps(self._schema, ensure_ascii=False, separators=(',', ':'))}\n"
         )
-        self._config = generation_config or GenerationConfig(temperature=0, num_predict=192)
-        self._gate_schema = CardRelevance.model_json_schema()
-        self._gate_prompt = (
-            f"{Path(gate_prompt_path).read_text(encoding='utf-8').rstrip()}\n\n"
-            f"## Required JSON Schema\n\n{json.dumps(self._gate_schema, ensure_ascii=False, separators=(',', ':'))}\n"
-        )
+        self._config = generation_config or GenerationConfig(temperature=0, num_predict=224)
 
     @property
     def library(self) -> CardLibrary:
@@ -280,26 +291,16 @@ class CardSelector:
         if facts.state != "sleep_problems" and mentions_sleeplessness(message):
             other = facts.state if facts.state != "unclear" else facts.other_state
             facts = facts.model_copy(update={"state": "sleep_problems", "other_state": other})
-        cards, gated = self._library.candidates(facts)
-        chosen = None
-        for card in cards:
-            if not gated or self._helps(message, card):
-                chosen = card
-                break
-        return CardChoice(state=facts.state, facts=facts, card=chosen,
+        updates = {}
+        if facts.long_duration and not mentions_long_duration(message):
+            updates["long_duration"] = False
+        if facts.question_type not in self._question_ids:
+            updates["question_type"] = "none"
+        if updates:
+            facts = facts.model_copy(update=updates)
+        cards = self._library.candidates(facts)
+        return CardChoice(state=facts.state, facts=facts, card=cards[0] if cards else None,
                           latency_ms=int((time.perf_counter() - started) * 1000))
-
-    def _helps(self, message: str, card: Card) -> bool:
-        """Yes/no relevance check of one card; any failure means no."""
-        try:
-            raw = self._provider.generate_json(
-                self._gate_prompt,
-                json.dumps({"user_message": message, "card_title": card.title_vi, "card_text": card.text_vi},
-                           ensure_ascii=False),
-                self._gate_schema, config=GenerationConfig(temperature=0, num_predict=48))
-            return CardRelevance.model_validate_json(raw).helps
-        except Exception:
-            return False
 
 
 # ------------------------------------------------------------ language check

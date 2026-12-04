@@ -29,13 +29,21 @@ def library(tmp_path):
         card("CARD-02", ["work_study_pressure"], avoid_flags=["exhausted"]),
         card("CARD-03", ["work_study_pressure", "exhaustion_burnout"]),
         card("CARD-17", ["sadness_low_mood"], offer_as="referral", fits_flags=["long_duration", "physical_symptoms"]),
+        card("CARD-36", ["sadness_low_mood"], offer_as="referral", fits_flags=["long_duration"]),
         card("CARD-38", ["family_conflict"], offer_as="referral", fits_flags=["unsafe_home"]),
     ],
         "ranking": {"work_study_pressure": ["CARD-02", "CARD-01", "CARD-03"]},
-        "flag_ranking": {"unsafe_home": ["CARD-38"], "long_duration": ["CARD-17"], "physical_symptoms": ["CARD-17"]}}
-    path = tmp_path / "cards.json"
+        "flag_ranking": {"unsafe_home": ["CARD-38"], "long_duration": ["CARD-36", "CARD-17"],
+                         "physical_symptoms": ["CARD-17"]}}
+    qmap = {"question_types": [
+        {"id": "Q01", "definition_en": "how to organise too many tasks", "applies_when": "a", "not_when": "b",
+         "cards": ["CARD-02", "CARD-01"]},
+        {"id": "Q02", "definition_en": "how to calm down", "applies_when": "a", "not_when": "b", "cards": ["CARD-03"]}],
+        "uncovered_asks": [{"ask_en": "how to talk to parents", "nearest_type": None}]}
+    path, qpath = tmp_path / "cards.json", tmp_path / "qmap.json"
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    return CardLibrary.load(path)
+    qpath.write_text(json.dumps(qmap, ensure_ascii=False), encoding="utf-8")
+    return CardLibrary.load(path, qpath)
 
 
 class ScriptedProvider:
@@ -54,11 +62,9 @@ def reply(text=REPLY):
     return json.dumps({"response_text": text}, ensure_ascii=False)
 
 
-def facts(state, asks=False, **flags):
-    return json.dumps({"state": state, "asks_what_to_do": asks, **{f: flags.get(f, False) for f in FLAGS}})
-
-
-YES, NO = json.dumps({"helps": True}), json.dumps({"helps": False})
+def facts(state, asks=False, q="none", **flags):
+    return json.dumps({"state": state, "asks_what_to_do": asks, "question_type": q,
+                       **{f: flags.get(f, False) for f in FLAGS}})
 
 
 def run(library, outputs, message="Deadline dồn dập, mình nên làm gì?"):
@@ -68,43 +74,54 @@ def run(library, outputs, message="Deadline dồn dập, mình nên làm gì?"):
     return agent.execute(task(), {"user_message": message}), provider
 
 
-def test_card_only_when_the_person_asks_and_by_ranking(library):
-    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True), YES])
+def test_card_only_when_the_person_asks_a_mapped_question(library):
+    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True, q="Q01")])
     assert out.card_id == "CARD-02" and out.response_text.startswith(REPLY)
     assert "Nội dung thẻ 02." in out.response_text
-    out, _ = run(library, [reply(), facts("work_study_pressure", asks=False)])
-    assert out.card_id is None and out.response_text == REPLY
+    for asks, q in ((False, "Q01"), (True, "none"), (True, "Q99")):  # Q99: unknown id -> none
+        out, _ = run(library, [reply(), facts("work_study_pressure", asks=asks, q=q)])
+        assert out.card_id is None and out.response_text == REPLY, (asks, q)
 
 
 def test_flags_skip_excluded_cards(library):
-    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True, exhausted=True), YES])
+    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True, q="Q01", exhausted=True)])
     assert out.card_id == "CARD-01"
 
 
-def test_unsafe_home_gets_referral_and_fresh_loss_gets_none(library):
+def test_unsafe_home_gets_referral_and_fresh_loss_or_physical_symptoms_get_none(library):
     out, _ = run(library, [reply(), facts("family_conflict", unsafe_home=True)])
     assert out.card_id == "CARD-38"
-    out, _ = run(library, [reply(), facts("grief_loss", asks=True, fresh_loss=True)])
+    for flag in ("fresh_loss", "physical_symptoms"):
+        out, _ = run(library, [reply(), facts("panic_like", asks=True, q="Q02", **{flag: True})])
+        assert out.card_id is None, flag
+
+
+def test_long_duration_needs_an_explicit_duration_and_gets_the_referral(library):
+    out, _ = run(library, [reply(), facts("sadness_low_mood", long_duration=True)],
+                 message="Mấy tuần nay mình buồn lắm")
+    assert out.card_id == "CARD-36"
+    out, _ = run(library, [reply(), facts("family_conflict", long_duration=True)],
+                 message="mẹ ngày nào cũng gọi giục, mệt quá")
     assert out.card_id is None
 
 
-def test_physical_symptoms_or_long_duration_answer_a_question_with_the_seek_help_card(library):
-    for flag in ("physical_symptoms", "long_duration"):
-        out, _ = run(library, [reply(), facts("work_study_pressure", asks=True, **{flag: True}), YES])
-        assert out.card_id == "CARD-17", flag
-        out, _ = run(library, [reply(), facts("work_study_pressure", asks=False, **{flag: True})])
-        assert out.card_id == "CARD-17", flag  # physical: always, ungated (dev round 1)
+def test_selector_failure_gives_the_plain_reply(library):
+    out, _ = run(library, [reply(), "not json"])
+    assert out.response_text == REPLY and out.card_id is None
 
 
-def test_physical_symptoms_never_get_an_exercise_and_skip_the_gate(library):
-    out, _ = run(library, [reply(), facts("panic_like", asks=True, physical_symptoms=True)])
-    assert out.card_id == "CARD-17"
+def test_question_types_and_uncovered_asks_reach_the_prompt(library):
+    _, provider = run(library, [reply(), facts("work_study_pressure")])
+    system = provider.calls[1][0]
+    assert "`Q01` how to organise too many tasks" in system and "how to talk to parents" in system
+    assert '"enum":["Q01","Q02","none"]' in system
 
 
-def test_selector_failure_or_unclear_state_gives_the_plain_reply(library):
-    for second in ("not json", facts("unclear", asks=True)):
-        out, _ = run(library, [reply(), second])
-        assert out.response_text == REPLY and out.card_id is None
+def test_abuse_referral_never_answers_a_non_violent_question(library):
+    from ai_healthcare.agents.card_selector import CardFacts
+    cards = library.candidates(CardFacts.model_validate_json(
+        facts("family_conflict", asks=True, q="Q01", controlled=True)))
+    assert all(c.id != "CARD-38" for c in cards)
 
 
 def test_language_guard_regenerates_once_then_drops_foreign_sentences(library):
@@ -133,29 +150,14 @@ def test_real_library_is_consistent():
     for state, ids in library.ranking.items():
         for cid in ids:
             assert state in library.by_id[cid].states, (state, cid)
-
-
-def test_relevance_gate_moves_to_the_next_candidate_or_gives_none(library):
-    out, provider = run(library, [reply(), facts("work_study_pressure", asks=True), NO, YES])
-    assert out.card_id == "CARD-01" and len(provider.calls) == 4
-    out, _ = run(library, [reply(), facts("work_study_pressure", asks=True), NO, NO, NO])
-    assert out.card_id is None
-
-
-def test_safety_referrals_skip_the_gate(library):
-    out, provider = run(library, [reply(), facts("family_conflict", unsafe_home=True)])
-    assert out.card_id == "CARD-38" and len(provider.calls) == 2
-
-
-def test_abuse_referral_never_answers_a_non_violent_question(library):
-    cards, gated = library.candidates(
-        __import__("ai_healthcare.agents.card_selector", fromlist=["CardFacts"]).CardFacts.model_validate_json(
-            facts("family_conflict", asks=True, controlled=True)))
-    assert gated and all(c.id != "CARD-38" for c in cards)
+    assert len(library.question_types) >= 15
 
 
 def test_sleeplessness_is_detected_without_the_model():
-    from ai_healthcare.agents.card_selector import mentions_sleeplessness
+    from ai_healthcare.agents.card_selector import mentions_long_duration, mentions_sleeplessness
     assert mentions_sleeplessness("2-3 giờ sáng vẫn chưa ngủ được. Mình nên làm gì?")
     assert mentions_sleeplessness("dem nao cung khong ngu lai duoc")
+    assert mentions_sleeplessness("Mất ngủ cả tuần")
     assert not mentions_sleeplessness("tối qua mình ngủ ngon")
+    assert mentions_long_duration("hơn một tháng rồi") and mentions_long_duration("may tuan nay")
+    assert not mentions_long_duration("cả tuần nay") and not mentions_long_duration("1 tuần")
