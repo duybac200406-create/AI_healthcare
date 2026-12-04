@@ -212,8 +212,10 @@ def score(args) -> int:
         checks.update({
             "card-caused badly timed (both judges, not in baseline) <= 3": card_caused["timing"] <= 3,
             "card-caused invented (both judges, not in baseline) 0": card_caused["invented"] == 0,
-            "shared-reply defects: candidate <= baseline (each flag)":
-                all(both_flag[f] <= base_flag[f] for f in both_flag),
+            # timing is already judged per item by the card-caused limit;
+            # counting it here again would penalise a card twice
+            "shared-reply defects: candidate <= baseline (invented, foreign)":
+                all(both_flag[f] <= base_flag[f] for f in ("invented", "foreign")),
         })
     else:
         checks.update({

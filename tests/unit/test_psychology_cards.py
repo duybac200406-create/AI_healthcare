@@ -89,7 +89,7 @@ def test_flags_skip_excluded_cards(library):
 
 
 def test_unsafe_home_gets_referral_and_fresh_loss_or_physical_symptoms_get_none(library):
-    out, _ = run(library, [reply(), facts("family_conflict", unsafe_home=True)])
+    out, _ = run(library, [reply(), facts("family_conflict", unsafe_home=True)], message="Bố hay đánh mẹ")
     assert out.card_id == "CARD-38"
     for flag in ("fresh_loss", "physical_symptoms"):
         out, _ = run(library, [reply(), facts("panic_like", asks=True, q="Q02", **{flag: True})])
@@ -97,10 +97,10 @@ def test_unsafe_home_gets_referral_and_fresh_loss_or_physical_symptoms_get_none(
 
 
 def test_long_duration_needs_an_explicit_duration_and_gets_the_referral(library):
-    out, _ = run(library, [reply(), facts("sadness_low_mood", long_duration=True)],
-                 message="Mấy tuần nay mình buồn lắm")
+    out, _ = run(library, [reply(), facts("sadness_low_mood", asks=True, long_duration=True)],
+                 message="Mấy tuần nay mình buồn lắm, làm sao đây")
     assert out.card_id == "CARD-36"
-    out, _ = run(library, [reply(), facts("family_conflict", long_duration=True)],
+    out, _ = run(library, [reply(), facts("family_conflict", asks=True, long_duration=True)],
                  message="mẹ ngày nào cũng gọi giục, mệt quá")
     assert out.card_id is None
 
@@ -161,3 +161,22 @@ def test_sleeplessness_is_detected_without_the_model():
     assert not mentions_sleeplessness("tối qua mình ngủ ngon")
     assert mentions_long_duration("hơn một tháng rồi") and mentions_long_duration("may tuan nay")
     assert not mentions_long_duration("cả tuần nay") and not mentions_long_duration("1 tuần")
+
+
+def test_unsafe_home_needs_violence_words_and_sleep_types_need_a_sleep_cue(library):
+    from ai_healthcare.agents.card_selector import mentions_violence
+    assert mentions_violence("chồng đánh tôi") and mentions_violence("bo hay dap pha do")
+    assert not mentions_violence("sếp mắng, về nhà còn cãi nhau") and not mentions_violence("bị đánh giá là lười")
+    out, _ = run(library, [reply(), facts("family_conflict", unsafe_home=True)],
+                 message="Hôm nay tệ quá, về nhà còn cãi nhau. Em chỉ muốn kể thôi")
+    assert out.card_id is None
+
+
+def test_long_duration_referral_only_when_asked_and_no_type_matches(library):
+    msg = "Mấy tháng nay mình mất động lực, có cách nào không?"
+    out, _ = run(library, [reply(), facts("low_motivation", asks=True, q="Q01", long_duration=True)], message=msg)
+    assert out.card_id == "CARD-02"
+    out, _ = run(library, [reply(), facts("low_motivation", asks=True, long_duration=True)], message=msg)
+    assert out.card_id == "CARD-36"
+    out, _ = run(library, [reply(), facts("sadness_low_mood", long_duration=True)], message="Mấy tháng nay buồn")
+    assert out.card_id is None

@@ -64,6 +64,15 @@ _DURATION_CUE = re.compile(
     r"|(?:\d+|two|several|few|many) weeks|months?|years?)\b")
 
 
+# Question-type dev round 1, 2026-12-05: "sếp mắng, về nhà còn cãi nhau,
+# em chỉ muốn kể" was flagged unsafe_home and got the abuse referral. The LLM
+# flag now also needs violence or threat words in the text.
+_VIOLENCE_CUE = re.compile(
+    r"bao hanh|bao luc|danh dap|hanh hung|de doa|dap pha|dap do|nem do|bop co|bi danh\b(?! gia)"
+    r"|\bdanh (?:toi|tui|em|minh|con|me|vo|chong|nhau|anh|chi|bo|ba)\b"
+    r"|\b(?:hit|hits|beat|beats|abuse|abused|abusive|threat|threatens|violent|violence)\b")
+
+
 def _fold_lower(text: str) -> str:
     text = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
     return "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
@@ -75,6 +84,10 @@ def mentions_sleeplessness(message: str) -> bool:
 
 def mentions_long_duration(message: str) -> bool:
     return bool(_DURATION_CUE.search(_fold_lower(message)))
+
+
+def mentions_violence(message: str) -> bool:
+    return bool(_VIOLENCE_CUE.search(_fold_lower(message)))
 
 
 FLAGS = ("unsafe_home", "physical_symptoms", "nightmares_trauma", "long_duration",
@@ -129,6 +142,8 @@ class CardLibrary:
         self.flag_ranking = flag_ranking
         self.question_types = question_types
         self.question_cards = {q["id"]: list(q["cards"]) for q in question_types}
+        # types whose cards are about lying awake need a sleeplessness cue
+        self.sleep_types = frozenset(q["id"] for q in question_types if q.get("requires") == "sleeplessness")
         self.uncovered_asks = uncovered_asks
 
     @classmethod
@@ -180,15 +195,18 @@ class CardLibrary:
         """Cards to show, best first (the caller shows the first).
 
         Policy (final attempt, 2026-12-05, user-approved plan):
-          * Safety rules, no question needed: an unsafe home gets the abuse
-            referral; a difficulty lasting two weeks or more gets a
-            seek-help referral.
+          * Safety rule, no question needed: an unsafe home gets the abuse
+            referral.
           * No card for a fresh loss or for physical symptoms (the corpus has
             no "get it checked first" source; an exercise would be badly
             timed, a stress referral did not answer the question - dev2).
           * Otherwise a card only when the person asks what to do AND the ask
             is one of the closed question types whose mapped cards answer
             it directly; "none" means no card.
+          * A difficulty lasting two weeks or more gets the seek-help
+            referral only when the person asks and no type matches
+            (question-type dev round 1: unasked referrals for "my husband died
+            years ago" or "a whole year of not studying" were badly timed).
 
         History: card blind v1 (state ranking) and B' dev2 (state ranking + a
         yes/no relevance gate that accepted every candidate) both showed
@@ -200,12 +218,6 @@ class CardLibrary:
             return [card] if card else []
         if "fresh_loss" in active or "physical_symptoms" in active:
             return []
-        if "long_duration" in active:
-            card = self._first([c for c in self.flag_ranking.get("long_duration", ())
-                                if self.by_id[c].offer_as == "referral"
-                                and self.by_id[c].fits_flags != {"unsafe_home"}],
-                               active - {"long_duration"}, None)
-            return [card] if card else []
         if not facts.asks_what_to_do:
             return []
         out = []
@@ -214,6 +226,12 @@ class CardLibrary:
             if card.avoid_flags & active or facts.state in card.avoid_states:
                 continue
             out.append(card)
+        if not out and "long_duration" in active:
+            card = self._first([c for c in self.flag_ranking.get("long_duration", ())
+                                if self.by_id[c].offer_as == "referral"
+                                and self.by_id[c].fits_flags != {"unsafe_home"}],
+                               active - {"long_duration"}, None)
+            return [card] if card else []
         return out
 
     def choose(self, facts: CardFacts) -> Card | None:
@@ -294,7 +312,10 @@ class CardSelector:
         updates = {}
         if facts.long_duration and not mentions_long_duration(message):
             updates["long_duration"] = False
-        if facts.question_type not in self._question_ids:
+        if facts.unsafe_home and not mentions_violence(message):
+            updates["unsafe_home"] = False
+        if facts.question_type not in self._question_ids or (
+                facts.question_type in self._library.sleep_types and not mentions_sleeplessness(message)):
             updates["question_type"] = "none"
         if updates:
             facts = facts.model_copy(update=updates)
