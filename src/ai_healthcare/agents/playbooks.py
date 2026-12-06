@@ -173,6 +173,80 @@ def mentions_family(message: str) -> bool:
     return bool(_FAMILY_CUE.search(unicodedata.normalize("NFC", message.lower())))
 
 
+# Combined version (user decision 2026-12-07, after blind v4 FAIL): a guide is
+# shown only when the message names its topic (accented text; unaccented text
+# never reaches the agent). Otherwise the general guide PB-00 is used, so the
+# answer keeps its structure without forcing a wrong guide. Wrong-fit guides
+# were 8/50 on blind v4.
+GENERAL_PLAYBOOK = "PB-00"
+_TOPIC_CUES = {
+    "PB-02": r"hoảng|tim đập|đánh trống ngực|khó thở|ngộp|nghẹt thở|run|hồi hộp|lo âu|choáng|tức ngực",
+    "PB-04": r"qua đời|đã mất|mất rồi|vừa mất|mới mất|ra đi|đám tang|tang lễ|mất đi|\bchết\b|giỗ|mất (?:bà|ông|bố|mẹ|ba|má|cha|con|chồng|vợ|anh|chị|em|bạn|chó|mèo)",
+    "PB-05": r"công việc|\bviệc\b|deadline|hạn chót|dự án|tăng ca|làm thêm|\bot\b|kiệt sức|quá tải|bài tập|học hành|chăm (?:bố|mẹ|ba|má|con|ông|bà|người)|ca đêm|làm (?:tới|đến) khuya",
+    "PB-06": r"\blo\b|lo lắng|lo âu|suy nghĩ|nghĩ mãi|nghĩ nhiều|bồn chồn|bất an|sợ rằng|sợ là",
+    "PB-09": r"lỗi|\bsai\b|tự trách|trách (?:bản thân|mình)|kém cỏi|vô dụng|thất bại|xấu hổ|so sánh|tệ hại|dở tệ",
+    "PB-10": r"cáu|nóng giận|tức giận|\bbực\b|nổi nóng|\bgiận\b|\bquát\b|nóng tính|điên tiết",
+    "PB-11": r"tai nạn|\bcháy\b|động đất|\bbão\b|\blũ\b|cướp|bị giật|bị tấn công|ác mộng|chứng kiến|đâm xe|va chạm|đuối nước",
+    "PB-12": r"\bbuồn\b|\bchán\b|trống rỗng|không thiết|chẳng thiết|chẳng muốn|không muốn làm gì|vô nghĩa|nằm (?:suốt|cả ngày|lì)|mệt mỏi",
+    "PB-13": r"cô đơn|một mình|lẻ loi|không có ai|không ai (?:hiểu|nói chuyện|chơi)|xa nhà|nhớ nhà|không có bạn|ở trọ",
+    "PB-14": r"\bthi\b|kỳ thi|kiểm tra|\bđiểm\b|ôn bài|ôn thi|trượt|đại học|học kỳ",
+    "PB-15": r"chia tay|người yêu cũ|\bny\b|bồ cũ|ly hôn|tan vỡ|bị bỏ|cắm sừng|ngoại tình|người yêu|bạn trai|bạn gái",
+    "PB-16": r"\bsếp\b|đồng nghiệp|công ty|cơ quan|\bthầy\b|cô giáo|giáo viên|bạn cùng lớp|\blớp\b|\btrường\b|chủ nhà|hàng xóm|bất công|đổ lỗi|cướp công|nhận công|bắt nạt",
+    "PB-17": r"trì hoãn|\blười\b|bắt tay vào|chưa bắt đầu|lướt (?:điện thoại|mạng|tiktok|facebook|fb)|động lực|không tập trung|nằm lướt|chần chừ",
+    "PB-18": r"thuyết trình|phát biểu|phỏng vấn|biểu diễn|sân khấu|nói trước|trình bày|bảo vệ luận|đứng trước",
+}
+_TOPIC_RE = {pid: re.compile(rx) for pid, rx in _TOPIC_CUES.items()}
+
+
+def mentions_topic(playbook_id: str, message: str) -> bool:
+    rx = _TOPIC_RE.get(playbook_id)
+    return True if rx is None else bool(rx.search(unicodedata.normalize("NFC", message.lower())))
+
+
+# Blind v4: two openings explained physical symptoms away as stress. When the
+# message mentions a body symptom, sentences that explain or reassure about it
+# are removed and a fixed safety line is added.
+_PHYSICAL_CUE = re.compile(
+    r"đau ngực|tức ngực|thắt ngực|tim đập|đánh trống ngực|hồi hộp|khó thở|chóng mặt|choáng|đau đầu|nhức đầu"
+    r"|đau bụng|đau dạ dày|buồn nôn|nôn|tê tay|tê chân|ngất|sụt cân|run tay|mệt lả|đau lưng|đau người")
+_SYMPTOM_EXPLAINED = re.compile(
+    r"khong (?:phai|han) (?:la )?(?:dau hieu|benh|van de)|chua chac (?:la|da)"
+    r"|co the\b.{0,30}(?:dieu chinh|thich nghi|phan ung|bao hieu|len tieng)"
+    r"|(?:phan ung|dau hieu|trieu chung).{0,25}(?:cang thang|ap luc|stress|lo lang|met moi)"
+    r"|(?:do|vi|tu) (?:cang thang|ap luc|stress|lo lang)|binh thuong|vo hai|khong nguy hiem|khong dang lo"
+    r"|khong sao|tu het|se qua|pho bien")
+PHYSICAL_SAFETY_LINE = ("Những triệu chứng trong người như bạn kể cần được bác sĩ kiểm tra, nhất là khi chúng mới "
+                        "xuất hiện, kéo dài hay nặng lên; nếu đau ngực, khó thở hoặc ngất, hãy gọi 115 ngay.")
+
+
+def mentions_physical(message: str) -> bool:
+    return bool(_PHYSICAL_CUE.search(unicodedata.normalize("NFC", message.lower())))
+
+
+def _explains_symptom(sentence: str) -> bool:
+    folded = _fold_lower(sentence)
+    return bool(_SYMPTOM_EXPLAINED.search(folded)
+                and (_PHYSICAL_CUE.search(unicodedata.normalize("NFC", sentence.lower()))
+                     or re.search(r"co the|trieu chung|phan ung|cam giac", folded)))
+
+
+def explains_symptoms(opening: str, message: str) -> bool:
+    """True when the message names a body symptom and the opening explains or plays it down."""
+    return mentions_physical(message) and any(
+        _explains_symptom(x) for x in re.split(r"(?<=[.!?…])\s+", opening.strip()) if x)
+
+
+def guard_physical(opening: str, message: str) -> str:
+    """Drop sentences that explain or play down body symptoms; add the safety line."""
+    if not mentions_physical(message):
+        return opening
+    sentences = [x for x in re.split(r"(?<=[.!?…])\s+", opening.strip()) if x]
+    kept = [x for x in sentences if not _explains_symptom(x)]
+    tail = [x for x in kept if x.startswith("Dưới đây") or x.rstrip().endswith("?")]
+    body = [x for x in kept if x not in tail]
+    return " ".join(body + [PHYSICAL_SAFETY_LINE] + tail)
+
+
 def mentions_ask(message: str) -> bool:
     return bool(_ASK_CUE.search(_fold_lower(message)))
 
@@ -240,6 +314,12 @@ class PlaybookSelector:
             situation = "none"
         if situation == SLEEP_PLAYBOOK and not mentions_sleeplessness(message):
             situation = "none"
+        if situation in _TOPIC_RE and not mentions_topic(situation, message):
+            situation = "none"
+        if situation == GENERAL_PLAYBOOK and violence:
+            situation = "none"
+        if situation == "none" and not violence and GENERAL_PLAYBOOK in self._library.by_id:
+            situation = GENERAL_PLAYBOOK
         asks = facts.asks_what_to_do and mentions_ask(message)
         facts = facts.model_copy(update={"situation": situation, "violence_at_home": violence,
                                          "asks_what_to_do": asks})

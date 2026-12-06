@@ -564,7 +564,8 @@ class PsychologySupportAgent(BaseAgent):
 
     def _playbook_reply(self, message: str) -> PsychologySupportOutput:
         """Short LLM opening + a vetted playbook (expanded, or offered collapsed)."""
-        from ai_healthcare.agents.playbooks import drop_problem_sentences, offer_line, opening_problems
+        from ai_healthcare.agents.playbooks import (drop_problem_sentences, explains_symptoms, guard_physical,
+                                                    offer_line, opening_problems)
         from ai_healthcare.schemas.psychology import PlaybookSectionOut, PlaybookSourceOut
 
         choice = self._playbook_selector.select(message)
@@ -573,12 +574,18 @@ class PsychologySupportAgent(BaseAgent):
                  "asks_what_to_do": bool(choice is not None and choice.facts.asks_what_to_do)}
         opening = self._plain_reply(message, hints=hints)
         problems = opening_problems(opening.response_text, guide_follows=hints["guide_follows"])
+        if explains_symptoms(opening.response_text, message):  # blind v4: 2 unsafe openings
+            problems.append("Do not explain the cause of the body symptoms and do not say they are normal, "
+                            "common or not serious; only acknowledge how unpleasant they are.")
         if problems:
             retry = self._plain_reply(message, hints={**hints, "fix_these": problems})
-            if len(opening_problems(retry.response_text, guide_follows=hints["guide_follows"])) < len(problems):
+            retry_problems = opening_problems(retry.response_text, guide_follows=hints["guide_follows"])
+            retry_problems += ["symptoms"] if explains_symptoms(retry.response_text, message) else []
+            if len(retry_problems) < len(problems):
                 opening = retry
             text = drop_problem_sentences(opening.response_text, guide_follows=hints["guide_follows"])
             opening = opening.model_copy(update={"response_text": text})
+        opening = opening.model_copy(update={"response_text": guard_physical(opening.response_text, message)})
         if book is None:
             return opening
         text = opening.response_text.strip()

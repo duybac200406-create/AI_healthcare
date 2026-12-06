@@ -3,10 +3,11 @@
   "built_from": [
     "data/local/psychology_playbooks/playbooks_reviewed_v1.json",
     "data/local/psychology_playbooks/playbooks_reviewed_v1_add.json",
-    "data/local/psychology_playbooks/playbooks_reviewed_v1_add2.json"
+    "data/local/psychology_playbooks/playbooks_reviewed_v1_add2.json",
+    "data/local/psychology_playbooks/playbooks_reviewed_v1_add3.json"
   ],
   "author": "independent author agent; playbook-author agent",
-  "reviewer": "independent reviewer agent",
+  "reviewer": "independent reviewer agent; same agent, second pass (disclosed)",
   "review_changes": [
     {
       "id": "PB-02",
@@ -162,6 +163,31 @@
       "id": "PB-16,PB-18",
       "change": "Classifier fields narrowed after dev3 wrong-fit guides (2026-12-07).",
       "why": "dev3: family guide for a controlling boyfriend and a landlord, worry guide for debt and social comparison, speaking guide for being scolded, unfairness guide for saying no to work."
+    },
+    {
+      "id": "PB-00",
+      "change": "'Khi nào nên tìm gặp chuyên gia': dropped 'lo lắng' and the NIMH 'Feeling sad, stressed, or worried' quote; 'buồn bã nặng nề' now cites the severe-symptom list ('Feeling sad, tearful, or hopeless').",
+      "why": "The dropped quote belongs to the NIMH mild, under-two-weeks list, so it could not support a reason to seek help."
+    },
+    {
+      "id": "PB-00",
+      "change": "Alcohol advice reworded from a general 'drink less' to 'notice how it affects your mood and cut down if needed'.",
+      "why": "The NIMH source says reducing alcohol helps 'for some', not everyone."
+    },
+    {
+      "id": "PB-00",
+      "change": "Removed the 'wanting the feelings gone is natural / pushing them away rarely works' sentences, the 'even small actions work' line and the 'everyone needs kindness, including you' line, with their quotes; shortened the grounding and self-care steps.",
+      "why": "Draft was 2,197 characters, over the 1,800 limit; these were the least essential claims."
+    },
+    {
+      "id": "PB-00",
+      "change": "Removed 'Bạn không cần giải quyết mọi thứ cùng lúc' from the opening section.",
+      "why": "No source quote states it directly; the sourced 'change what can be changed, step by step' sentence carries the idea."
+    },
+    {
+      "id": "PB-00",
+      "change": "115 line limited to self-harm thoughts or a need for emergency care, cited to the NIMH immediate-help quote and the 115 emergency-number source.",
+      "why": "Keep 115 for emergencies only."
     }
   ],
   "playbooks": [
@@ -2409,6 +2435,144 @@
           "url": "https://tphcm.chinhphu.vn/trien-khai-thu-nghiem-cap-cuu-tram-cam-101220724155945324.htm",
           "licence": "Vietnamese government public information (quoted for the hotline number only)",
           "quote": "gọi ngay đến số 115 - số trực cấp cứu của Trung tâm Cấp cứu 115"
+        }
+      ]
+    },
+    {
+      "id": "PB-00",
+      "title_vi": "Vài điều có thể giúp bạn khi đang trải qua chuyện khó",
+      "situation_en": "A hard or painful life situation that none of the specific playbooks covers, for example infertility, miscarriage, coming out, being scammed, retirement, a friend cutting contact, or debt from migrant work.",
+      "applies_when_en": "A hard situation not covered by PB-01..PB-18: the user describes distress about something difficult in their life and no specific playbook fits.",
+      "not_when_en": "Violence, abuse or threats at home or by a partner -> PB-01; panic or a sudden surge of anxiety now -> PB-02; cannot sleep -> PB-03; death of a loved one or pet -> PB-04; work or study overload, burnout -> PB-05; constant worry and overthinking -> PB-06; family conflict without violence -> PB-08; self-blame and harsh self-criticism -> PB-09; anger and irritability -> PB-10; after a frightening event (accident, assault, disaster) -> PB-11; low mood most days -> PB-12; loneliness -> PB-13; exam anxiety -> PB-14; breakup or divorce -> PB-15; unfair treatment at work or school -> PB-16; procrastination -> PB-17; nerves before speaking or performing -> PB-18. Any mention of self-harm, suicide or wanting to die -> handled by the safety screen, never this playbook.",
+      "sections": [
+        {
+          "heading_vi": "Điều bạn đang trải qua",
+          "text_vi": "Khi gặp chuyện khó khăn, nhiều người thấy buồn, lo lắng, dễ nổi giận, mệt mỏi, khó ngủ hay thấy mình có lỗi. Nếu bạn đang như vậy, bạn không đơn độc: những suy nghĩ và cảm giác nặng nề là một phần tự nhiên của căng thẳng. Hãy thay đổi điều có thể thay đổi, dù là việc nhỏ nhất, chấp nhận những nỗi đau chưa thể thay đổi, và đi từng bước một.",
+          "refs": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "heading_vi": "Ngay lúc này",
+          "text_vi": "1. Âm thầm gọi tên điều đang có trong bạn, ví dụ: \"Tôi để ý đây là suy nghĩ khó khăn\" hoặc \"Đây là cảm giác khó chịu\".\n2. Thở chậm và nhẹ: thở ra thật chậm đến khi hết hơi, đếm thầm đến ba, rồi hít vào càng chậm càng tốt. Đừng cố thở sâu hay thật mạnh; nếu thấy choáng váng, hãy thở chậm và nông hơn nữa.\n3. Chầm chậm ấn hai bàn chân xuống sàn, duỗi tay ra. Nhìn quanh tìm năm thứ bạn thấy, lắng nghe ba bốn âm thanh, sờ vào đầu gối. Bài tập này mất khoảng nửa phút, bạn có thể làm bất cứ lúc nào.\n4. Cách này không xua được cảm xúc khó khăn, nhưng giúp bạn đứng vững đến khi cơn bão cảm xúc qua đi.",
+          "refs": [
+            3,
+            1
+          ]
+        },
+        {
+          "heading_vi": "Trong những ngày tới",
+          "text_vi": "- Cố ăn đúng bữa, uống đủ nước, ngủ đủ; vận động nhẹ khi thấy đủ sức.\n- Tìm đến người thân hoặc bạn bè bạn tin cậy để chia sẻ, và đừng ngại nói rõ điều bạn cần.\n- Để ý rượu bia ảnh hưởng đến tâm trạng thế nào và bớt uống nếu cần. Tự cô lập, nằm lì trên giường hay uống để quên thường làm mọi việc tệ hơn.\n- Chọn một việc nhỏ, thực tế mà bạn tin mình làm được trong tuần tới; nếu thấy khó quá, hãy chọn việc nhỏ hơn.\n- Hãy trò chuyện với bản thân một cách tử tế.",
+          "refs": [
+            5,
+            6,
+            7,
+            4,
+            8
+          ]
+        },
+        {
+          "heading_vi": "Khi nào nên tìm gặp chuyên gia",
+          "text_vi": "Hãy tìm gặp bác sĩ hoặc chuyên gia tâm lý nếu từ hai tuần trở lên bạn buồn bã nặng nề, khó ngủ, khó tập trung, mất hứng thú với việc từng thích hoặc không làm nổi việc thường ngày; hãy tìm giúp đỡ ngay nếu bạn thấy không thể chịu đựng nổi hay dùng rượu bia, chất kích thích nhiều hơn để đối phó. Nếu có ý nghĩ làm hại bản thân hoặc cần cấp cứu, hãy gọi 115 hoặc đến cơ sở y tế gần nhất ngay.",
+          "refs": [
+            5,
+            9,
+            10,
+            11
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "n": 1,
+          "doc_id": "doc_psy_who_vi_dwm_1",
+          "title": "Những việc cần làm khi căng thẳng - Phần 1: Tiếp đất – World Health Organization (Vietnamese translation: OUCRU Vietnam)",
+          "url": "https://iris.who.int/handle/10665/331901",
+          "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+          "quote": "Khi bị căng thẳng, nhiều người … …dễ nổi giận …khó ngủ …lo lắng …khóc …cảm thấy rất mệt … …cảm thấy buồn hay tội lỗi … Những suy nghĩ và cảm giác nặng nề là một phần tự nhiên của căng thẳng. … Và sau khi hai phổi xẹp hẳn, bạn nhẩm đếm tới ba trước khi hít vào. Rồi để phổi phồng lên CÀNG CHẬM CÀNG TỐT. … Thở quá mạnh hoặc quá nhanh có thể làm bạn cảm thấy hốt hoảng, lo âu, choáng váng hoặc hụt hơi. … Bạn thở ra NHẸ NHÀNG và hít vào càng CHẬM và NÔNG càng tốt. (KHÔNG thở sâu. Nó sẽ làm bạn choáng váng nhiều hơn!) … Chầm chậm ấn đôi bàn chân trên nền nhà. Chầm chậm duỗi hai cánh tay ra … Bạn có thể nhìn thấy năm điều gì? Hít một hơi. Bạn có thể ngửi được gì? Bạn có thể nghe ba hoặc bốn điều gì? Để ý nơi bạn ở và điều bạn đang làm . Sờ hai đầu gối, hoặc bề mặt dưới chân, hoặc bất kỳ đồ vật nào bạn có thể với tới. … Bài tập này mất khoảng 30 giây . Bạn có thể làm bất cứ lúc nào, ở bất cứ nơi đâu. … Việc ‘tiếp đất’ không làm cho các cơn bão cảm xúc của bạn biến mất. Nó chỉ giữ bạn an toàn, cho đến khi cơn bão đi qua."
+        },
+        {
+          "n": 2,
+          "doc_id": "doc_psy_who_vi_dwm_0",
+          "title": "Những việc cần làm khi căng thẳng - Giới thiệu – World Health Organization (Vietnamese translation: OUCRU Vietnam)",
+          "url": "https://iris.who.int/handle/10665/331901",
+          "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+          "quote": "Nếu bạn đang cảm thấy căng thẳng, bạn không đơn độc."
+        },
+        {
+          "n": 3,
+          "doc_id": "doc_psy_who_vi_dwm_6",
+          "title": "Những việc cần làm khi căng thẳng - Tóm tắt năm công cụ – World Health Organization (Vietnamese translation: OUCRU Vietnam)",
+          "url": "https://iris.who.int/handle/10665/331901",
+          "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+          "quote": "THAY ĐỔI ĐIỀU CÓ THỂ THAY ĐỔI, CHẤP NHẬN NHỮNG NỖI ĐAU KHÔNG THỂ THAY ĐỔI, VÀ SỐNG CÁC GIÁ TRỊ CỦA BẠN … Tôi để ý đây là suy nghĩ khó khăn … Đây là cảm giác khó chịu"
+        },
+        {
+          "n": 4,
+          "doc_id": "doc_psy_who_vi_dwm_3",
+          "title": "Những việc cần làm khi căng thẳng - Phần 3: Hành động theo giá trị – World Health Organization (Vietnamese translation: OUCRU Vietnam)",
+          "url": "https://iris.who.int/handle/10665/331901",
+          "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+          "quote": "để làm bất kỳ điều gì bạn có thể làm, cho dù là điều nhỏ nhất, để cải thiện tình huống. … Hành trình vạn dặm bắt đằu bằng bước đầu tiên … Chọn một điều có vẻ thực tế đối với bạn. Bạn có tin rằng bạn có thể làm điều đó không? … Nếu kế hoạch của bạn có vẻ khó quá, nếu bạn không tin rằng mình làm được- hãy chọn một điều đơn giản hơn và dễ hơn."
+        },
+        {
+          "n": 5,
+          "doc_id": "doc_psy_nimh_caring_for_your_mental_health",
+          "title": "Caring for Your Mental Health – National Institute of Mental Health (NIMH)",
+          "url": "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health",
+          "licence": "Public domain - National Institute of Mental Health (NIMH) text, images not reused. Attribution: Source: National Institute of Mental Health.",
+          "quote": "Eat healthy, regular meals and stay hydrated. … Make sleep a priority. … Small amounts of exercise add up … Reach out to friends or family members who can provide emotional support and practical help. … Pay attention to your intake of caffeine and alcohol and how they affect your mood and well-being—for some, decreasing caffeine and alcohol consumption can be helpful. … Seek professional help if you are experiencing severe or distressing symptoms that have lasted 2 weeks or more … Difficulty sleeping … Difficulty concentrating … Loss of interest in things you usually find enjoyable … Inability to complete usual tasks and activities"
+        },
+        {
+          "n": 6,
+          "doc_id": "doc_psy_va_coping_stress_reactions",
+          "title": "Coping with Traumatic Stress Reactions – National Center for PTSD, U.S. Department of Veterans Affairs",
+          "url": "https://www.ptsd.va.gov/gethelp/coping_stress_reactions.asp",
+          "licence": "Public domain - U.S. Department of Veterans Affairs, National Center for PTSD (VA copyright policy 2023). Attribution: Source: National Center for PTSD.",
+          "quote": "Don't be afraid to ask them clearly for what you need."
+        },
+        {
+          "n": 7,
+          "doc_id": "doc_psy_who_vi_dwm_2",
+          "title": "Những việc cần làm khi căng thẳng - Phần 2: Tháo móc – World Health Organization (Vietnamese translation: OUCRU Vietnam)",
+          "url": "https://iris.who.int/handle/10665/331901",
+          "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+          "quote": "Nằm trên giường Tự cô lập Từ bỏ Rượu bia … Vì thế khi chúng ta cố gắng thoát khỏi những suy nghĩ và cảm giác …cuộc sống chúng ta thường trở nên tệ hơn !"
+        },
+        {
+          "n": 8,
+          "doc_id": "doc_psy_who_vi_dwm_4",
+          "title": "Những việc cần làm khi căng thẳng - Phần 4: Hãy tử tế – World Health Organization (Vietnamese translation: OUCRU Vietnam)",
+          "url": "https://iris.who.int/handle/10665/331901",
+          "licence": "CC BY-NC-SA 3.0 - Vietnamese translation by OUCRU Vietnam 2021, not created by WHO. Original: WHO 2020, CC BY-NC-SA 3.0 IGO.",
+          "quote": "Vậy hãy trò chuyện với bản thân một cách tử tế."
+        },
+        {
+          "n": 9,
+          "doc_id": "doc_psy_nimh_my_mental_health_do_i_need_help",
+          "title": "My Mental Health: Do I Need Help? – National Institute of Mental Health (NIMH)",
+          "url": "https://www.nimh.nih.gov/health/publications/my-mental-health-do-i-need-help",
+          "licence": "Public domain - National Institute of Mental Health (NIMH) text, images not reused. Attribution: Source: National Institute of Mental Health.",
+          "quote": "Feeling sad, tearful, or hopeless … If you are having thoughts of suicide or urges to hurt yourself, get immediate help."
+        },
+        {
+          "n": 10,
+          "doc_id": "doc_psy_mplus_stress",
+          "title": "Stress – MedlinePlus, National Library of Medicine",
+          "url": "https://medlineplus.gov/stress.html",
+          "licence": "Public domain – MedlinePlus Health Topic Summary (U.S. National Library of Medicine); attribution required: Source: MedlinePlus, National Library of Medicine.",
+          "quote": "Always get help right away if stress is causing you to: … Feel you can't cope … Use drugs or alcohol more often than usual"
+        },
+        {
+          "n": 11,
+          "doc_id": "doc_psy2_vn_hotline_115",
+          "title": "Cấp cứu y tế 115 – Ngành y tế (Trung tâm Cấp cứu 115 các địa phương)",
+          "url": "https://tphcm.chinhphu.vn/trien-khai-thu-nghiem-cap-cuu-tram-cam-101220724155945324.htm",
+          "licence": "Vietnamese government public information (quoted for the hotline number only)",
+          "quote": "Cấp cứu y tế 115 … gọi ngay đến số 115 - số trực cấp cứu của Trung tâm Cấp cứu 115"
         }
       ]
     }

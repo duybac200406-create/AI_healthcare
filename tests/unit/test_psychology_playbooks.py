@@ -76,7 +76,7 @@ def test_venting_gets_the_playbook_collapsed_with_an_offer(library):
 def test_model_ask_without_an_asking_cue_stays_collapsed(library):
     out, _ = run(library, [facts("PB-05", asks=True), opening()], "Dạo này việc dồn quá, chán bản thân ghê.")
     assert out.playbook_id == "PB-05" and not out.playbook_expanded
-    out, _ = run(library, [facts("PB-05", asks=True), opening()], "Viec don qua, co cach nao do cang thang khong")
+    out, _ = run(library, [facts("PB-05", asks=True), opening()], "Việc dồn quá, có cách nào đỡ căng thẳng không")
     assert out.playbook_expanded
 
 
@@ -162,3 +162,22 @@ def test_family_guide_needs_a_family_member(tmp_path):
     assert out.playbook_id is None  # dev3: a boyfriend is not family; "đi" must not read as "dì"
     out, _ = run(lib, [facts("PB-08", asks=True), opening()], "Mẹ chồng hay chê tôi, làm sao đây?")
     assert out.playbook_id == "PB-08"
+
+
+def test_guide_without_its_topic_falls_back_to_the_general_guide(tmp_path):
+    path = tmp_path / "pb.json"
+    path.write_text(json.dumps({"playbooks": [book("PB-15", "Khi chia tay"), book("PB-00", "Vài điều chung")]},
+                               ensure_ascii=False), encoding="utf-8")
+    lib = PlaybookLibrary.load(path)
+    out, _ = run(lib, [facts("PB-15", asks=True), opening()], "Bạn thân tự nhiên cắt liên lạc với mình, làm sao đây?")
+    assert out.playbook_id == "PB-00"  # combined version: no wrong-fit guide, structure kept
+    out, _ = run(lib, [facts("PB-15", asks=True), opening()], "Người yêu cũ vừa có bồ mới, làm sao để quên?")
+    assert out.playbook_id == "PB-15"
+
+
+def test_body_symptoms_are_never_explained_away(library):
+    from ai_healthcare.agents.playbooks import PHYSICAL_SAFETY_LINE
+    bad = opening("Ca đêm làm cơ thể phản ứng với áp lực. Tức ngực là dấu hiệu cơ thể đang điều chỉnh lại.")
+    out, provider = run(library, [facts("PB-05"), bad, bad], "Làm ca đêm ba tháng, hay tức ngực, mệt lắm.")
+    assert "điều chỉnh" not in out.response_text and PHYSICAL_SAFETY_LINE in out.response_text
+    assert "body symptoms" in provider.calls[2][1]  # one retry with the reason
