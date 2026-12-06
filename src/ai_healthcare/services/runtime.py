@@ -98,7 +98,7 @@ class RuntimeConfig:
     # Enables the card selector and the Vietnamese language guard.
     psychology_cards: str | None = None
     # Psychology v3 (2026-12-06): opening prompt v4 + vetted situation
-    # playbooks + language guard. None = off (v2) until measured and adopted.
+    # playbooks + language guard. from_env turns it on by default (2026-12-07); off = v2.
     psychology_playbooks: str | None = None
 
     @classmethod
@@ -113,7 +113,8 @@ class RuntimeConfig:
         default_prompt = TRANSLATOR_RAG_PROMPT if translator_model else DEFAULT_RAG_PROMPT
         psychology = env("AI_HEALTHCARE_PSYCHOLOGY_COLLECTION", "off").strip()
         cards = env("AI_HEALTHCARE_PSYCHOLOGY_CARDS", "off").strip()
-        playbooks = env("AI_HEALTHCARE_PSYCHOLOGY_PLAYBOOKS", "off").strip()
+        # default on since 2026-12-07 (user decision: v3 stays after the final round, pass or fail)
+        playbooks = env("AI_HEALTHCARE_PSYCHOLOGY_PLAYBOOKS", "on").strip()
         from ai_healthcare.agents.card_selector import DEFAULT_CARDS_PATH
         from ai_healthcare.agents.playbooks import DEFAULT_PLAYBOOKS_PATH
         return cls(

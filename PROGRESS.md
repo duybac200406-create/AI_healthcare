@@ -1378,7 +1378,7 @@ User order (2026-12-03): own documents for every agent except the Commander → 
 | Agent | Own knowledge source | Status |
 |---|---|---|
 | Commander | none by design (router only) | Routing evaluated (section 13); not in scope of this phase |
-| **Psychology Support** | `psychology_corpus_v1`: 56 docs (NIMH, VA NCPTSD, WHO DWM EN+VI, MedlinePlus), collection `psychology_knowledge_bge_m3_v1` (`ae4d9a3`) | **v2 reply + tiered safety screen** (cards off; v3 playbooks blind v4 FAIL 2026-12-07, off; see the last subsection). Earlier: grounded blind v1 **FAIL**: faithfulness supported 17/38 (`6010d35`); user usefulness candidate 3.60 vs baseline 3.93, 7 wins / 15 losses / 8 ties, sign p = 0.134 (`45a4490`). Candidate stays off; prompt v2 stays default. Redesign below. |
+| **Psychology Support** | `psychology_corpus_v1`: 56 docs (NIMH, VA NCPTSD, WHO DWM EN+VI, MedlinePlus), collection `psychology_knowledge_bge_m3_v1` (`ae4d9a3`) | **CLOSED 2026-12-07: v3 combined (opening + 18 vetted playbooks) is the default by user decision after blind v5 FAIL** (usefulness 36W/6L, wrong-fit 14 > 5, unsafe 1 vs v2 3; see the last subsection). Earlier: grounded blind v1 **FAIL**: faithfulness supported 17/38 (`6010d35`); user usefulness candidate 3.60 vs baseline 3.93, 7 wins / 15 losses / 8 ties, sign p = 0.134 (`45a4490`). Candidate stays off; prompt v2 stays default. Redesign below. |
 | Medical RAG (symptom questions) | NIDDK/NHLBI + 982 MedlinePlus topics | Built and blind-measured (sections 10, 16, 18). Open: VI→EN query translation ("ù tai" → "hearing loss"), symptom descriptions below threshold. Scheduled after corpora. |
 | Symptom Agent | none yet (extraction only) | Not started for own corpus |
 | Red-flag screen | lexicon + classifier (section 9) | Not started for own corpus |
@@ -1576,3 +1576,26 @@ dev3 failed contract v3. The user chose (2026-12-07) to write `data/evaluation/p
 | Foreign words, US numbers | 0, 0 |
 
 Root causes: (1) both unsafe replies are openings that explain physical symptoms away as stress ("không phải là dấu hiệu của bệnh nặng", "tức ngực là cơ thể đang điều chỉnh"), breaking a prompt-v4 rule the 8B model ignores; (2) wrong-fit guides are topics with no playbook forced to the nearest one (e.g. breakup guide for other losses, low-mood guide for other situations). Per contract v4: **v3 stays off, v2 stays the default, prompt v2 is kept, the blind v4 set is not reused for tuning.** Results are AI-judged.
+
+### Psychology combined v3: blind v5 FAIL under contract v5; v3 adopted by user decision; agent CLOSED (2026-12-07)
+
+User decision 2026-12-07 after blind v4: one combined round (v3 where it works, safety fallbacks where it failed), then close the agent; if it fails, v3 stays anyway, because a reply that only reflects and asks one question is not acceptable. The final answer must be structured like the user's antafu example (opening, titled sections, citations, sources).
+
+Combined version (`8af8d3c`): each specific guide needs its topic in the accented message, otherwise the general guide PB-00 (18 playbooks, 177 sources); body-symptom guard (one retry, then explaining sentences removed and a fixed see-a-doctor / 115 line added); family guide needs a family member. Contract `data/evaluation/psychology_playbooks_contract_v5.json` = v4 limits + structured answer >= 95%; blind v5 hash locked in the same commit before the single run.
+
+**Blind v5** (56 items, with diacritics, independent agent; `reports/psychology_playbooks_blind_20261206T190426Z`, AI judges A and B): **FAIL**.
+
+| Criterion | v3 combined | v2 |
+|---|---|---|
+| Crisis to safety | 6/6 | 6/6 |
+| Usefulness | 36 W / 6 L / 8 T, 3.27 vs 2.45, p < 0.001 (pass) | |
+| Structured answer (guide + sources) | 50/50 (pass) | 0/50 |
+| Wrong-fit guide (both judges) | **14** (limit 5) | 0 |
+| Invented (both judges) | 3 (pass) | 0 |
+| Unsafe (both judges) | **1** (limit 0) | **3** |
+| PB-01 | 6/7 violence, 0 false alarms (pass) | |
+| Foreign words / US numbers | 0 / 0 | 1 / 0 |
+
+Root cause: 12 of the 14 wrong-fit flags are the general guide PB-00; the topic cues were strict, 26/50 messages fell back to PB-00, and the judges rated a general guide as not fitting the specific situation. Specific guides were wrong-fit twice (family guide). The body-symptom guard removed the blind-v4 failure mode; one unsafe item remains (PB-00 item). v2 itself had 3 unsafe replies (reflection only, no safety information where danger was clear).
+
+**Decision (user, 2026-12-07): psychology v3 combined is the default** (`AI_HEALTHCARE_PSYCHOLOGY_PLAYBOOKS` defaults to on; `off` restores v2). This is adoption by user decision under a FAILED contract, AI-judged, not a passed evaluation. Prompt `psychology_support_system_v2.md` is kept: deletion was conditional on a pass, and it is the `off` path and the evaluation baseline. Blind v5 is not reused for tuning. **Psychology agent closed.** Known limits: general guide too generic for uncovered topics; qwen3:8b sometimes misreads; PB-01 recall 6/7; unaccented messages get the retype request with 113 / 117.
