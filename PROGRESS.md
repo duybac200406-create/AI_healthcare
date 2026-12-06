@@ -1373,12 +1373,12 @@ Error analysis:
 
 User order (2026-12-03): own documents for every agent except the Commander → VI→EN query fix → demo. Psychology was chosen first (largest gap: replies only echoed the user).
 
-### Status by agent (2026-12-04)
+### Status by agent (updated 2026-12-06)
 
 | Agent | Own knowledge source | Status |
 |---|---|---|
 | Commander | none by design (router only) | Routing evaluated (section 13); not in scope of this phase |
-| **Psychology Support** | `psychology_corpus_v1`: 56 docs (NIMH, VA NCPTSD, WHO DWM EN+VI, MedlinePlus), collection `psychology_knowledge_bge_m3_v1` (`ae4d9a3`) | **IN PROGRESS.** Grounded blind v1 **FAIL**: faithfulness supported 17/38 (`6010d35`); user usefulness candidate 3.60 vs baseline 3.93, 7 wins / 15 losses / 8 ties, sign p = 0.134 (`45a4490`). Candidate stays off; prompt v2 stays default. Redesign below. |
+| **Psychology Support** | `psychology_corpus_v1`: 56 docs (NIMH, VA NCPTSD, WHO DWM EN+VI, MedlinePlus), collection `psychology_knowledge_bge_m3_v1` (`ae4d9a3`) | **CLOSED 2026-12-05 as v2 reply + tiered safety screen** (cards off; see the final card attempt below). Earlier: grounded blind v1 **FAIL**: faithfulness supported 17/38 (`6010d35`); user usefulness candidate 3.60 vs baseline 3.93, 7 wins / 15 losses / 8 ties, sign p = 0.134 (`45a4490`). Candidate stays off; prompt v2 stays default. Redesign below. |
 | Medical RAG (symptom questions) | NIDDK/NHLBI + 982 MedlinePlus topics | Built and blind-measured (sections 10, 16, 18). Open: VI→EN query translation ("ù tai" → "hearing loss"), symptom descriptions below threshold. Scheduled after corpora. |
 | Symptom Agent | none yet (extraction only) | Not started for own corpus |
 | Red-flag screen | lexicon + classifier (section 9) | Not started for own corpus |
