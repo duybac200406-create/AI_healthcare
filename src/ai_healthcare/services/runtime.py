@@ -17,7 +17,8 @@ from ai_healthcare.agents.commander import Commander
 from ai_healthcare.agents.medical_rag import MedicalRAGAgent
 from ai_healthcare.services.medical_translator import MedicalTranslator
 from ai_healthcare.agents.medication import MedicationAgent
-from ai_healthcare.agents.psychology_support import PsychologySupportAgent
+from ai_healthcare.agents.playbooks import PlaybookLibrary, PlaybookSelector
+from ai_healthcare.agents.psychology_support import PSYCHOLOGY_V4_PROMPT_PATH, PsychologySupportAgent
 from ai_healthcare.agents.red_flag_screen import RedFlagClassifier, RedFlagScreen
 from ai_healthcare.agents.safety_classifier import SafetyRiskClassifier
 from ai_healthcare.agents.symptom import SymptomAgent
@@ -96,6 +97,9 @@ class RuntimeConfig:
     # Vetted coping-card library (psychology redesign 2026-12-04); None = off.
     # Enables the card selector and the Vietnamese language guard.
     psychology_cards: str | None = None
+    # Psychology v3 (2026-12-06): opening prompt v4 + vetted situation
+    # playbooks + language guard. None = off (v2) until measured and adopted.
+    psychology_playbooks: str | None = None
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -109,8 +113,13 @@ class RuntimeConfig:
         default_prompt = TRANSLATOR_RAG_PROMPT if translator_model else DEFAULT_RAG_PROMPT
         psychology = env("AI_HEALTHCARE_PSYCHOLOGY_COLLECTION", "off").strip()
         cards = env("AI_HEALTHCARE_PSYCHOLOGY_CARDS", "off").strip()
+        playbooks = env("AI_HEALTHCARE_PSYCHOLOGY_PLAYBOOKS", "off").strip()
         from ai_healthcare.agents.card_selector import DEFAULT_CARDS_PATH
+        from ai_healthcare.agents.playbooks import DEFAULT_PLAYBOOKS_PATH
         return cls(
+            psychology_playbooks=(None if playbooks.lower() in {"", "off", "0", "false"}
+                                  else str(DEFAULT_PLAYBOOKS_PATH) if playbooks.lower() in {"on", "1", "true"}
+                                  else playbooks),
             psychology_cards=(None if cards.lower() in {"", "off", "0", "false"}
                               else str(DEFAULT_CARDS_PATH) if cards.lower() in {"on", "1", "true"} else cards),
             psychology_collection=None if psychology.lower() in {"", "off", "0", "false"} else psychology,
@@ -267,8 +276,13 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         psychology_retriever = None
         if config.psychology_collection:
             psychology_retriever, psychology_store = build_psychology_retriever(config, llm, embedder)
+        playbook_selector = (
+            PlaybookSelector(provider=llm, library=PlaybookLibrary.load(Path(config.psychology_playbooks)))
+            if config.psychology_playbooks else None)
         psychology_agent = PsychologySupportAgent(
             provider=llm,
+            **({"prompt_path": PSYCHOLOGY_V4_PROMPT_PATH} if playbook_selector else {}),
+            playbook_selector=playbook_selector,
             risk_classifier=(
                 SafetyRiskClassifier(provider=llm)
                 if config.safety_classifier_enabled
@@ -277,7 +291,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             retriever=psychology_retriever,
             card_selector=(CardSelector(provider=llm, library=CardLibrary.load(Path(config.psychology_cards)))
                            if config.psychology_cards else None),
-            language_guard=bool(config.psychology_cards),
+            language_guard=bool(config.psychology_cards or config.psychology_playbooks),
             # Quotes make the grounded JSON longer than the 512-token default.
             generation_config=GenerationConfig(num_predict=1536) if psychology_retriever else None,
             consistency=(SemanticConsistency(embedder, config.rag_consistency_min)

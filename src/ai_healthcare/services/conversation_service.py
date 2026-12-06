@@ -93,8 +93,13 @@ MSG_DIACRITICS = (
     "Tin nhắn của bạn đang viết không dấu, nên hệ thống dễ hiểu nhầm ý "
     "(ví dụ nhầm tên bệnh, tên thuốc hoặc triệu chứng). Bạn vui lòng gõ lại "
     "bằng tiếng Việt có dấu để mình trả lời chính xác nhé. Nếu đang có dấu hiệu "
-    "nguy hiểm, hãy gọi 115 ngay."
+    "nguy hiểm, hãy gọi 115 ngay. Nếu bạn hoặc người trong nhà đang bị bạo lực, "
+    "hãy gọi 113 (Công an); Tổng đài quốc gia về phòng, chống bạo lực gia đình 117 "
+    "hoạt động 24/7."
 )
+# 113/117 line added by user decision 2026-12-06 (DV gate v3: unaccented abuse
+# victims never reach the playbook); numbers verified in
+# data/external/psychology_v2_additions/hotlines_vn.json.
 MSG_LANGUAGE = (
     "Tài liệu nguồn bằng tiếng Anh; một phần câu trả lời có thể hiển thị "
     "bằng tiếng Anh."

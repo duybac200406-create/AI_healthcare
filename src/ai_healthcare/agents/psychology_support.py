@@ -45,6 +45,8 @@ DEFAULT_PSYCHOLOGY_PROMPT_PATH = (
 )
 # Used when the agent has its own documents (contract psychology_grounded_contract_v1).
 GROUNDED_PSYCHOLOGY_PROMPT_PATH = DEFAULT_PSYCHOLOGY_PROMPT_PATH.with_name("psychology_support_system_v3.md")
+# v3 opening (2026-12-06): used with the playbook selector.
+PSYCHOLOGY_V4_PROMPT_PATH = DEFAULT_PSYCHOLOGY_PROMPT_PATH.with_name("psychology_support_system_v4.md")
 # US crisis numbers must never reach Vietnamese users (corpus rule, 2026-12-03).
 _US_CRISIS_NUMBER = re.compile(r"(?<!\d)(988|911|9-1-1)(?!\d)")
 
@@ -237,6 +239,7 @@ class PsychologySupportAgent(BaseAgent):
         score_threshold: float | None = 0.50,
         consistency: Any = None,
         card_selector: Any = None,
+        playbook_selector: Any = None,
         language_guard: bool = False,
     ) -> None:
         model_name = getattr(provider, "model", None)
@@ -263,6 +266,8 @@ class PsychologySupportAgent(BaseAgent):
         self._retriever = retriever
         # Vetted card library (2026-12-04); takes precedence over the retriever.
         self._card_selector = card_selector
+        # Vetted situation playbooks (v3, 2026-12-06); takes precedence over cards.
+        self._playbook_selector = playbook_selector
         self._language_guard = language_guard
         self._top_k = top_k
         self._score_threshold = score_threshold
@@ -549,11 +554,46 @@ class PsychologySupportAgent(BaseAgent):
         )
         if screened is not None:
             return screened
+        if self._playbook_selector is not None:
+            return self._playbook_reply(message)
         if self._card_selector is not None:
             return self._card_reply(message)
         if self._retriever is not None:
             return self._grounded_reply(message)
         return self._plain_reply(message)
+
+    def _playbook_reply(self, message: str) -> PsychologySupportOutput:
+        """Short LLM opening + a vetted playbook (expanded, or offered collapsed)."""
+        from ai_healthcare.agents.playbooks import drop_problem_sentences, offer_line, opening_problems
+        from ai_healthcare.schemas.psychology import PlaybookSectionOut, PlaybookSourceOut
+
+        choice = self._playbook_selector.select(message)
+        book = choice.playbook if choice is not None else None
+        hints = {"guide_follows": bool(book is not None and choice.expanded),
+                 "asks_what_to_do": bool(choice is not None and choice.facts.asks_what_to_do)}
+        opening = self._plain_reply(message, hints=hints)
+        problems = opening_problems(opening.response_text, guide_follows=hints["guide_follows"])
+        if problems:
+            retry = self._plain_reply(message, hints={**hints, "fix_these": problems})
+            if len(opening_problems(retry.response_text, guide_follows=hints["guide_follows"])) < len(problems):
+                opening = retry
+            text = drop_problem_sentences(opening.response_text, guide_follows=hints["guide_follows"])
+            opening = opening.model_copy(update={"response_text": text})
+        if book is None:
+            return opening
+        text = opening.response_text.strip()
+        if not choice.expanded:
+            text = f"{text}\n\n{offer_line(book)}"
+        if len(text) > 2400:
+            text = text[:2400]
+        return opening.model_copy(update={
+            "response_text": text,
+            "playbook_id": book.id, "playbook_title": book.title_vi, "playbook_expanded": choice.expanded,
+            "playbook_sections": tuple(PlaybookSectionOut(heading=s.heading_vi, text=s.text_vi, refs=s.refs)
+                                       for s in book.sections),
+            "playbook_sources": tuple(PlaybookSourceOut(n=s.n, title=s.title, url=s.url, quote=s.quote)
+                                      for s in book.sources),
+        })
 
     def _card_reply(self, message: str) -> PsychologySupportOutput:
         """Baseline v2 reply + at most one vetted card, checked deterministically."""
@@ -569,8 +609,8 @@ class PsychologySupportAgent(BaseAgent):
         return reply.model_copy(update={"response_text": text, "card_id": choice.card.id,
                                         "card_state": choice.state})
 
-    def _plain_reply(self, message: str) -> PsychologySupportOutput:
-        out = self._plain_reply_once(message)
+    def _plain_reply(self, message: str, hints: dict | None = None) -> PsychologySupportOutput:
+        out = self._plain_reply_once(message, hints=hints)
         if not self._language_guard:
             return out
         from ai_healthcare.agents.card_selector import foreign_words
@@ -579,7 +619,7 @@ class PsychologySupportAgent(BaseAgent):
             return out
         # Expert feedback on blind v1: English words inside Vietnamese replies.
         # Regenerate once with an explicit reminder; then drop offending sentences.
-        retry = self._plain_reply_once(message, reminder=True)
+        retry = self._plain_reply_once(message, reminder=True, hints=hints)
         text = retry.response_text
         if foreign_words(text, user_text=message):
             sentences = re.split(r"(?<=[.!?…])\s+", text)
@@ -587,9 +627,10 @@ class PsychologySupportAgent(BaseAgent):
             text = " ".join(kept).strip() or text
         return retry.model_copy(update={"response_text": text, "language_retries": 1})
 
-    def _plain_reply_once(self, message: str, *, reminder: bool = False) -> PsychologySupportOutput:
+    def _plain_reply_once(self, message: str, *, reminder: bool = False,
+                          hints: dict | None = None) -> PsychologySupportOutput:
         user_prompt = json.dumps(
-            {"user_message": message,
+            {"user_message": message, **(hints or {}),
              **({"reminder": "Write only Vietnamese words. Do not use any English word."} if reminder else {})},
             ensure_ascii=False,
             separators=(",", ":"),

@@ -70,6 +70,23 @@ class SafetyRiskJudgement(BaseModel):
     )
 
 
+class PlaybookSectionOut(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    heading: str
+    text: str
+    refs: tuple[int, ...] = ()
+
+
+class PlaybookSourceOut(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    n: int
+    title: str
+    url: str
+    quote: str
+
+
 class PsychologySupportOutput(BaseModel):
     """User-facing output; risk signals are assigned by deterministic code."""
 
@@ -89,6 +106,13 @@ class PsychologySupportOutput(BaseModel):
     card_id: str | None = None
     card_state: str | None = None
     language_retries: int = 0
+    # Playbook path (v3, 2026-12-06): a vetted Vietnamese guide shown in full
+    # (expanded) or offered collapsed under a venting reply.
+    playbook_id: str | None = None
+    playbook_title: str | None = None
+    playbook_expanded: bool = False
+    playbook_sections: tuple[PlaybookSectionOut, ...] = ()
+    playbook_sources: tuple[PlaybookSourceOut, ...] = ()
 
     @model_validator(mode="after")
     def validate_status_matches_risk(self) -> "PsychologySupportOutput":
@@ -105,4 +129,7 @@ class PsychologySupportOutput(BaseModel):
 
     @property
     def answer_text(self) -> str:
-        return self.response_text
+        if not (self.playbook_expanded and self.playbook_sections):
+            return self.response_text
+        guide = "\n\n".join(f"{s.heading}\n{s.text}" for s in self.playbook_sections)
+        return f"{self.response_text}\n\n{self.playbook_title}\n\n{guide}"

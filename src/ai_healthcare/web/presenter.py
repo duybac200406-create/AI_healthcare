@@ -82,7 +82,18 @@ def _psychology_block(result: TurnResult) -> dict[str, Any]:
     output = result.psychology_output
     level = {"urgent_help": "danger", "safety_check": "warning",
              "third_party_guidance": "warning", "check_in": "normal"}.get(output.status, "normal")
-    return {"type": "psychology", "level": level, "text": output.answer_text}
+    block = {"type": "psychology", "level": level, "text": output.response_text}
+    if output.playbook_id and output.playbook_sections:
+        # v3: the vetted guide is rendered as sections with source references;
+        # collapsed (opened by the user) when the person was only venting.
+        block["playbook"] = {
+            "title": output.playbook_title, "expanded": output.playbook_expanded,
+            "sections": [{"heading": s.heading, "text": s.text, "refs": list(s.refs)}
+                         for s in output.playbook_sections],
+            "sources": [{"n": s.n, "title": s.title, "url": s.url, "quote": s.quote}
+                        for s in output.playbook_sources],
+        }
+    return block
 
 
 def agents_ran(result: TurnResult) -> list[str]:

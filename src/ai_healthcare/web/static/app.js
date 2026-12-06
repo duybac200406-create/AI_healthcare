@@ -178,6 +178,49 @@ function claimsList(claims, sources = [], label = "") {
   return box;
 }
 
+function playbookView(pb) {
+  // v3 psychology guide: vetted sections with source references (textContent only).
+  const label = "Nguồn của cẩm nang";
+  const sources = (pb.sources || []).map(s => {
+    let host = "";
+    try { host = new URL(s.url).hostname; } catch (e) { host = ""; }
+    return { n: s.n, title: s.title, source: host, excerpt: s.quote, url: s.url };
+  });
+  const body = el("div", "playbook");
+  if (sources.length) body.append(researchBar({ retrieved: sources.length, sources }, label));
+  for (const sec of pb.sections || []) {
+    body.append(el("h4", "claim-section", sec.heading));
+    let list = null, last = null;
+    for (const raw of String(sec.text).split(/\n+/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (/^[-•*]\s+/.test(line)) {
+        if (!list) { list = el("ul"); body.append(list); }
+        last = el("li", null, line.replace(/^[-•*]\s+/, ""));
+        list.append(last);
+      } else {
+        list = null;
+        last = el("p", null, line);
+        body.append(last);
+      }
+    }
+    if (last) for (const n of sec.refs || []) {
+      const ref = el("button", "ref", String(n));
+      ref.type = "button"; ref.title = "Xem nguồn";
+      ref.addEventListener("click", () => openRefs(sources, label, n));
+      last.append(ref);
+    }
+  }
+  if (pb.expanded) {
+    const wrap = el("div", "playbook-open");
+    wrap.append(el("div", "playbook-title", pb.title), body);
+    return wrap;
+  }
+  const details = el("details", "playbook-collapsed");
+  details.append(el("summary", null, `Gợi ý cụ thể: ${pb.title}`), body);
+  return details;
+}
+
 function renderBlock(block) {
   const box = el("div", "block");
   switch (block.type) {
@@ -190,6 +233,7 @@ function renderBlock(block) {
       box.classList.add(`level-${block.level}`);
       box.append(title(...BLOCK_TITLES.psychology));
       paragraphs(box, block.text);
+      if (block.playbook) box.append(playbookView(block.playbook));
       break;
     case "medication":
     case "medical": {
