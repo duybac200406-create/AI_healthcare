@@ -125,7 +125,7 @@ _MISSED_DOSE_RE = r"quen (uong|dung|lieu)|bo lo (lieu|cu)|quen mat|missed dose"
 _TIMING_RE = (
     r"(truoc|sau) (khi |bua )?an|truoc hay sau|luc (doi|no)|bung (doi|no)|khi (doi|no)|bua an"
     r"|luc nao|khi nao|gio nao|thoi diem|buoi (sang|toi) hay|(uong|dung) (the|nhu the) nao"
-    r"|nhai|nuot|be (doi|nho)|nghien|with food|empty stomach"
+    r"|nhai|nuot|be (doi|nho)|with food|empty stomach"
 )
 _WHAT_IS_RE = r"la thuoc gi|thuoc gi|la gi|nhom (thuoc )?gi|thuoc (nhom|loai) nao|tri (benh )?gi|chua (benh )?gi"
 
@@ -138,6 +138,16 @@ _FOCUS = {
 }
 SECTION_CHAR_LIMIT = 3000
 LABEL_CANDIDATES = 40
+# num_ctx 16384 tokens = system prompt (~3k) + evidence + answer (3072).
+MAX_PROMPT_CHARS = 30000
+
+
+def _first_items(value: Any, keep: int = 3) -> str:
+    """'a, b, c, d, e' -> 'a, b, c (+2 more)'; provenance only, never shown as evidence text."""
+    parts = [p.strip() for p in str(value).split(",") if p.strip()]
+    if len(parts) <= keep:
+        return ", ".join(parts)
+    return ", ".join(parts[:keep]) + f" (+{len(parts) - keep} more)"
 LABEL_CHAR_BUDGET = 9000
 
 
@@ -145,12 +155,52 @@ def _matches(pattern: str, question: str) -> bool:
     return re.search(rf"(?<!\w)(?:{pattern})(?!\w)", _fold(question)) is not None
 
 
-def _section_plan(question: str) -> tuple[list[str], str | None]:
-    """Label sections to show for a question, most useful first, and a focus pattern."""
+_DEPENDENCE_RE = r"gay nghien|nghien thuoc|bi nghien|le thuoc|phu thuoc (vao )?thuoc|cai thuoc|addict\w*"
+_DEPENDENCE_PLAN = ["boxed_warning", "drug_abuse_and_dependence", "warnings_and_cautions", "warnings"]
+
+
+def _section_plan(question: str, interaction: bool = False) -> tuple[list[str], str | None]:
+    """Label sections for every topic the question asks about, most useful first.
+
+    A question can ask two things ("Seduxen là thuốc gì, uống có gây nghiện
+    không?"); before 2026-12-07 only the first matching topic was routed. The
+    plans of all asked topics are merged round-robin; the first focus wins.
+    """
+    plans = []
+    if interaction:
+        # execute() also detects "uống A cùng B", which the term list misses.
+        plans.append(_INTERACTION_PLAN)
+    clauses = [c for c in re.split(r"[,;?.!]|\bva\b|\bvà\b", question) if c.strip()] or [question]
+    for clause in clauses:
+        plan = _single_section_plan(clause, default=None)
+        if plan is not None and plan not in plans:
+            plans.append(plan)
+    if _matches(_DEPENDENCE_RE, question):
+        plans.append((_DEPENDENCE_PLAN, None))
+    whole = _single_section_plan(question, default=None)
+    if whole is not None and whole not in plans:
+        plans.insert(0, whole)
+    if not plans:
+        return _single_section_plan(question)
+    merged: list[str] = []
+    for index in range(max(len(p) for p, _ in plans)):
+        for priorities, _ in plans:
+            if index < len(priorities) and priorities[index] not in merged:
+                merged.append(priorities[index])
+    focus = next((f for _, f in plans if f), None)
+    return merged, focus
+
+
+_INTERACTION_PLAN = (["drug_interactions", "boxed_warning", "contraindications", "do_not_use",
+                      "ask_doctor_or_pharmacist", "warnings", "warnings_and_cautions"], None)
+_DEFAULT_PLAN = (["boxed_warning", "purpose", "indications_and_usage", "adverse_reactions",
+                  "contraindications", "warnings_and_cautions", "warnings"], None)
+
+
+def _single_section_plan(question: str, default=_DEFAULT_PLAN):
     q = _fold(question)
     if any(_fold(term) in q for term in _INTERACTION_TERMS):
-        return ["boxed_warning", "contraindications", "drug_interactions", "do_not_use",
-                "ask_doctor_or_pharmacist", "warnings", "warnings_and_cautions"], None
+        return _INTERACTION_PLAN
     if any(term in question.casefold() for term in LABEL_FOOD_TERMS):
         # Foods the FDA labels do cover (grapefruit, milk, alcohol, ...).
         return ["drug_interactions", "dosage_and_administration", "information_for_patients",
@@ -170,7 +220,8 @@ def _section_plan(question: str) -> tuple[list[str], str | None]:
     if _matches(_MISSED_DOSE_RE, question):
         return ["information_for_patients", "spl_patient_package_insert", "spl_medguide",
                 "dosage_and_administration"], _FOCUS["missed_dose"]
-    if _matches(_TIMING_RE, question):
+    # "nghiền" (crush) and "nghiện" (addiction) fold to the same word.
+    if _matches(_TIMING_RE, question) or "nghiền" in question.casefold():
         return ["dosage_and_administration", "information_for_patients",
                 "spl_patient_package_insert", "spl_medguide", "clinical_pharmacology"], _FOCUS["timing"]
     if any(_fold(term) in q for term in _LONG_TERM_TERMS):
@@ -184,8 +235,7 @@ def _section_plan(question: str) -> tuple[list[str], str | None]:
     if _matches(_WHAT_IS_RE, question) or any(_fold(term) in q for term in _INDICATION_TERMS):
         return ["purpose", "indications_and_usage", "mechanism_of_action", "boxed_warning",
                 "contraindications"], None
-    return ["boxed_warning", "purpose", "indications_and_usage", "adverse_reactions",
-            "contraindications", "warnings_and_cautions", "warnings"], None
+    return default
 
 
 def _focused_excerpt(text: str, focus: str | None, limit: int) -> str:
@@ -249,6 +299,7 @@ class MedicationAgent(BaseAgent):
         require_quotes: bool = False,
         label_sections: Any | None = None,
         consistency: Any | None = None,
+        interaction_label_claims: bool = False,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -285,6 +336,9 @@ class MedicationAgent(BaseAgent):
         self._label_sections = label_sections
         # bge-m3 claim-vs-own-quotes check (agents/consistency.py), optional.
         self._consistency = consistency
+        # Interaction answers also cite label text that names both medicines
+        # (2026-12-07 candidate); off keeps the DDInter-only answer.
+        self._interaction_labels = interaction_label_claims
         self._schema = MedicationGeneration.model_json_schema()
         if require_quotes:
             self._schema = _require_medication_quotes(self._schema)
@@ -500,18 +554,32 @@ class MedicationAgent(BaseAgent):
                             },
                         )
 
-            if not evidence:
+            ddinter_evidence = tuple(evidence)
+
+            def ddinter_only() -> MedicationAgentOutput:
+                if not ddinter_evidence:
+                    return MedicationAgentOutput(
+                        status="insufficient_evidence",
+                        medication_mentions=mentions,
+                        generation_model=self._provider.model,
+                        abstention_reason=(
+                            "DDInter 2.0 không có bản ghi tương ứng trong dữ liệu được truy xuất. "
+                            "Điều này không chứng minh hai thuốc không tương tác."
+                        ),
+                        abstention_for_user=True,
+                    )
                 return MedicationAgentOutput(
-                    status="insufficient_evidence",
+                    status="answered",
                     medication_mentions=mentions,
+                    claims=(ddinter_claim,),
+                    citations=ddinter_evidence,
+                    retrieved_evidence=ddinter_evidence,
                     generation_model=self._provider.model,
-                    abstention_reason=(
-                        "DDInter 2.0 không có bản ghi tương ứng trong dữ liệu được truy xuất. "
-                        "Điều này không chứng minh hai thuốc không tương tác."
-                    ),
-                    abstention_for_user=True,
+                    opening=_opening(mentions, ddinter_evidence),
+                    closing_note=INTERACTION_CLOSING_NOTE,
                 )
 
+            ddinter_claim = None
             pair_texts = []
             for item in evidence:
                 drug_a = str(item.content.get("drug_a") or "thuốc thứ nhất")
@@ -530,26 +598,23 @@ class MedicationAgent(BaseAgent):
                 "Nếu hai thuốc đang được kê cùng nhau, hãy xác nhận với bác sĩ hoặc dược sĩ "
                 "đang theo dõi điều trị; không tự ý ngừng hoặc thay đổi thuốc."
             )
-            interaction_ids = tuple(item.evidence_id for item in evidence)
-            return MedicationAgentOutput(
-                status="answered",
-                medication_mentions=mentions,
-                claims=(MedicationClaim(
+            if ddinter_evidence:
+                ddinter_claim = MedicationClaim(
                     text=explanation,
-                    evidence_ids=interaction_ids,
+                    evidence_ids=tuple(item.evidence_id for item in ddinter_evidence),
                     section="Tương tác thuốc",
-                ),),
-                citations=tuple(evidence),
-                retrieved_evidence=tuple(evidence),
-                generation_model=self._provider.model,
-                opening=_opening(mentions, tuple(evidence)),
-                closing_note=INTERACTION_CLOSING_NOTE,
-            )
+                )
+            if not self._interaction_labels:
+                return ddinter_only()
+            fallback = ddinter_only
+        else:
+            fallback = None
+            ddinter_claim = None
 
         for mention in mentions:
-            for label in self._labels_for(mention, message):
+            for label in self._labels_for(mention, message, interaction_requested):
                 sections = label.get("sections") or {}
-                compact_sections = self._compact_label_sections(sections, message)
+                compact_sections = self._compact_label_sections(sections, message, interaction_requested)
                 if compact_sections:
                     add(
                         "openFDA Drug Label",
@@ -584,7 +649,11 @@ class MedicationAgent(BaseAgent):
                 section = str(item.get("label_section") or "").upper()
                 if section not in {"AR", "ADVERSE_REACTIONS"}:
                     continue
-                label_ids = item.get("source_label_ids") or item.get("label_id") or "unknown"
+                # Provenance lists can hold hundreds of products (metformin: 9,000
+                # characters of names per term), which pushed the prompt past
+                # the 16k-token context so the model saw only the tail of the
+                # evidence and abstained (2026-12-07). Keep the first three.
+                label_ids = _first_items(item.get("source_label_ids") or item.get("label_id") or "unknown")
                 label_urls = str(item.get("source_label_urls") or item.get("source_label_url") or "")
                 source_url = next((u for u in label_urls.split(",") if u.startswith("http")), None)
                 effect_id = str(item.get("effect_meddra_id") or "unknown")
@@ -598,7 +667,8 @@ class MedicationAgent(BaseAgent):
                         "adverse_effect_term": item.get("meddra_name"),
                         "meddra_term_type": item.get("meddra_term_type"),
                         "label_section": "AR",
-                        "source_product_names": item.get("source_product_names") or item.get("source_product_name"),
+                        "source_product_names": _first_items(
+                            item.get("source_product_names") or item.get("source_product_name") or ""),
                         "source_label_ids": label_ids,
                         "match_methods": item.get("match_methods") or item.get("match_method"),
                         "source_note": (
@@ -630,6 +700,8 @@ class MedicationAgent(BaseAgent):
                             },
                         )
 
+        if fallback is not None and len(evidence) == len(ddinter_evidence):
+            return fallback()  # no label text to add
         if not evidence:
             return MedicationAgentOutput(
                 status="insufficient_evidence",
@@ -651,6 +723,12 @@ class MedicationAgent(BaseAgent):
         # chứa ...") until the budget ends, giving invalid JSON; the same request
         # usually succeeds when repeated (dev MDEV-07, 2026-12-01). One retry.
         user_prompt = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        # Never send more than the context can hold: a cut prompt silently
+        # loses the system rules or the first evidence. Drop the last items.
+        while len(user_prompt) > MAX_PROMPT_CHARS and len(evidence) > 1:
+            evidence.pop()
+            payload["retrieved_evidence"] = [item.to_prompt_payload() for item in evidence]
+            user_prompt = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         generated = None
         for attempt in range(1 + GENERATION_RETRIES):
             raw = self._provider.generate_json(
@@ -661,10 +739,14 @@ class MedicationAgent(BaseAgent):
                 break
             except (ValidationError, ValueError, TypeError) as exc:
                 if attempt == GENERATION_RETRIES:
+                    if fallback is not None:
+                        return fallback()
                     raise MedicationAgentGenerationError(
                         "Model output did not satisfy the MedicationGeneration contract."
                     ) from exc
 
+        if generated.status == "insufficient_evidence" and fallback is not None:
+            return fallback()
         if generated.status == "insufficient_evidence":
             return MedicationAgentOutput(
                 status="insufficient_evidence",
@@ -676,6 +758,8 @@ class MedicationAgent(BaseAgent):
 
         evidence_by_id = {item.evidence_id: item for item in evidence}
         used_ids = {eid for claim in generated.claims for eid in claim.evidence_ids}
+        if not used_ids.issubset(evidence_by_id) and fallback is not None:
+            return fallback()
         if not used_ids.issubset(evidence_by_id):
             return MedicationAgentOutput(
                 status="generation_rejected",
@@ -689,17 +773,29 @@ class MedicationAgent(BaseAgent):
         if self._require_quotes:
             # Keep only claims whose quotes occur verbatim in the evidence they
             # cite, and drop "see a doctor" advice that no quote supports.
+            question_items = self._question_items(message, mentions)  # once, not per claim
             verified = tuple(
                 claim for claim in generated.claims
                 if _medication_quotes_verified(claim, evidence_by_id)
                 and not _unsupported_advice(claim)
-                and _named_items_grounded(claim, evidence_by_id, self._question_items(message, mentions))
+                and _named_items_grounded(claim, evidence_by_id, question_items)
                 # A real quote is not enough: the claim must say what its quotes
                 # say (2026-12-07: "uống trước khi ăn" cited the Uses section;
                 # "no clear evidence of harm" cited "may lead to sensitization").
                 and (self._consistency is None
                      or self._consistency.consistent(claim.text, list(claim.source_quotes)))
             )
+            if fallback is not None:
+                # Label text joins an interaction answer only when it names at
+                # least two of the medicines asked about; DDInter levels stay
+                # the deterministic claim.
+                verified = tuple(
+                    claim for claim in verified
+                    if not any(evidence_by_id[e].source_name.startswith("DDInter") for e in claim.evidence_ids)
+                    and _names_mentioned(claim.text, question_items[:len(mentions)]) >= 2
+                )
+                if not verified:
+                    return fallback()
             if not verified:
                 return MedicationAgentOutput(
                     status="insufficient_evidence",
@@ -712,6 +808,7 @@ class MedicationAgent(BaseAgent):
                     ),
                     abstention_for_user=True,
                 )
+        verified = _drop_repeated_quotes(verified)
         claims = self._deduplicate_claims(verified, evidence_by_id)
         if not claims:
             return MedicationAgentOutput(
@@ -721,7 +818,9 @@ class MedicationAgent(BaseAgent):
                 generation_model=self._provider.model,
                 abstention_reason="duplicate_or_unusable_claims",
             )
-        claims = _with_sections(claims, verified, evidence_by_id, message)
+        claims = _with_sections(claims, verified, evidence_by_id, message, interaction_requested)
+        if ddinter_claim is not None:
+            claims = (ddinter_claim, *claims)[:8]
         used_ids = {eid for claim in claims for eid in claim.evidence_ids}
         citations = tuple(item for item in evidence if item.evidence_id in used_ids)
         return MedicationAgentOutput(
@@ -732,7 +831,7 @@ class MedicationAgent(BaseAgent):
             retrieved_evidence=tuple(evidence),
             generation_model=self._provider.model,
             opening=_opening(mentions, citations),
-            closing_note=LABEL_CLOSING_NOTE,
+            closing_note=LABEL_INTERACTION_CLOSING_NOTE if fallback is not None else LABEL_CLOSING_NOTE,
         )
 
     def _question_items(self, message: str, mentions) -> list[tuple[set[str], set[str]]]:
@@ -807,7 +906,8 @@ class MedicationAgent(BaseAgent):
             seen_adverse_signatures.update(adverse_signatures)
         return tuple(kept)
 
-    def _labels_for(self, mention: MedicationMention, message: str) -> list[dict[str, Any]]:
+    def _labels_for(self, mention: MedicationMention, message: str,
+                    interaction: bool = False) -> list[dict[str, Any]]:
         """Labels to cite for one medicine, best first.
 
         Before 2026-12-07 the newest labels were used, so "amoxicillin" was
@@ -819,7 +919,7 @@ class MedicationAgent(BaseAgent):
         candidates = self._store.fda_labels_for_rxcui(
             mention.rxcui, limit=LABEL_CANDIDATES, term=mention.term
         )
-        priorities, _ = _section_plan(message)
+        priorities, _ = _section_plan(message, interaction)
         ingredient = mention.term_type in {"IN", "PIN"}
         ranked = []
         for order, label in enumerate(candidates):
@@ -840,7 +940,8 @@ class MedicationAgent(BaseAgent):
         for _, label in ranked:
             signature = (
                 tuple(sorted(str(n).casefold() for n in label.get("generic_names") or [])),
-                json.dumps(self._compact_label_sections(label["sections"], message), sort_keys=True)[:400],
+                json.dumps(self._compact_label_sections(label["sections"], message, interaction),
+                           sort_keys=True)[:400],
             )
             if signature in seen:
                 continue
@@ -852,11 +953,11 @@ class MedicationAgent(BaseAgent):
 
     @staticmethod
     def _compact_label_sections(
-        sections: dict[str, Any], question: str
+        sections: dict[str, Any], question: str, interaction: bool = False
     ) -> dict[str, list[str]]:
         if not isinstance(sections, dict):
             return {}
-        priorities, focus = _section_plan(question)
+        priorities, focus = _section_plan(question, interaction)
         result: dict[str, list[str]] = {}
         total_chars = 0
         for key in priorities:
@@ -904,6 +1005,32 @@ LABEL_CLOSING_NOTE = (
     "về hàm lượng và cách dùng, nên hãy đối chiếu với tờ hướng dẫn trong hộp thuốc và hỏi dược sĩ "
     "hoặc bác sĩ cho trường hợp của bạn."
 )
+LABEL_INTERACTION_CLOSING_NOTE = (
+    "Mức tương tác lấy từ DDInter 2.0, các ý còn lại từ nhãn thuốc FDA của sản phẩm bán ở Mỹ. "
+    "Không có bản ghi không có nghĩa là an toàn; hãy hỏi dược sĩ hoặc bác sĩ trước khi dùng chung."
+)
+
+
+def _drop_repeated_quotes(claims):
+    """A claim with exactly the quotes of an earlier claim repeats that claim
+    (amoxicillin 2026-12-07: two claims on one 'sensitization of infants' quote).
+    A claim using only part of an earlier claim's quotes may say something new."""
+    kept, seen = [], set()
+    for claim in claims:
+        keys = frozenset(_quote_key(q) for q in getattr(claim, "source_quotes", ()) if q)
+        if keys and keys in seen:
+            continue
+        seen.add(keys)
+        kept.append(claim)
+    return tuple(kept)
+
+
+def _names_mentioned(text: str, items) -> int:
+    """How many of the asked medicines the claim names (any accepted surface form)."""
+    folded = f" {normalize_drug_name(text)} "
+    return sum(1 for surfaces, _ in items if any(f" {n} " in folded for n in surfaces if n))
+
+
 INTERACTION_CLOSING_NOTE = (
     "Mức tương tác lấy từ bộ dữ liệu DDInter 2.0. Không có bản ghi cho một cặp thuốc khác không có "
     "nghĩa là cặp đó an toàn."
@@ -927,16 +1054,41 @@ def _claim_section_key(claim: Any, evidence_by_id: dict[str, Any]) -> str | None
     return None
 
 
-def _with_sections(claims, generated, evidence_by_id, message: str):
+# A dose on one label is that product's dose (paracetamol 325 mg: 3,250 mg a
+# day; 500 mg products differ), so these claims name the product (2026-12-07).
+_PRODUCT_SPECIFIC_SECTIONS = {"dosage_and_administration", "directions", "overdosage"}
+_DOSE_NUMBER = re.compile(r"\d[\d.,]*\s*(mg|mcg|µg|g|ml|viên|gói|ống|liều|lần)(?!\w)", re.IGNORECASE)
+
+
+def _with_product(claim, evidence_by_id) -> str:
+    brands = []
+    for eid in claim.evidence_ids:
+        item = evidence_by_id.get(eid)
+        names = (item.content.get("brand_names") or []) if item is not None else []
+        if names and str(names[0]).strip() and str(names[0]) not in brands:
+            brands.append(str(names[0]).strip())
+    if not brands:
+        return claim.text
+    label = "nhãn " + brands[0] if len(brands) == 1 else "các nhãn " + ", ".join(brands[:3])
+    text = claim.text.strip()
+    if text[:1].isupper() and not text.split()[0].isupper():
+        text = text[0].lower() + text[1:]
+    return f"Theo {label}: {text}"
+
+
+def _with_sections(claims, generated, evidence_by_id, message: str, interaction: bool = False):
     """Attach a heading to each claim and put the asked topic first (stable)."""
     by_text = {c.text: c for c in generated}
-    priorities, _ = _section_plan(message)
+    priorities, _ = _section_plan(message, interaction)
     rank = {_SECTION_HEADINGS.get(key): i for i, key in reversed(list(enumerate(priorities)))}
     out = []
     for order, claim in enumerate(claims):
         key = _claim_section_key(by_text.get(claim.text, claim), evidence_by_id)
         heading = _SECTION_HEADINGS.get(key) if key else None
-        out.append((rank.get(heading, 50), order, claim.model_copy(update={"section": heading or "Thông tin khác"})))
+        update = {"section": heading or "Thông tin khác"}
+        if key in _PRODUCT_SPECIFIC_SECTIONS or _DOSE_NUMBER.search(claim.text):
+            update["text"] = _with_product(claim, evidence_by_id)
+        out.append((rank.get(heading, 50), order, claim.model_copy(update=update)))
     # group equal headings together, keeping the first position of each heading
     first = {}
     for r, order, claim in sorted(out, key=lambda t: (t[0], t[1])):

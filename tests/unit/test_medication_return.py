@@ -147,3 +147,67 @@ def test_fixed_abstention_messages_reach_the_user():
     out = MedicationAgent(provider=FakeProvider({}), data_store=FakeStore(), system_prompt="t").execute(
         task(), {"user_message": "Berberin dùng để làm gì?"})
     assert out.answer_text == out.abstention_reason and "berberine" in out.answer_text
+
+
+def test_two_part_question_routes_both_parts():
+    plan, _ = _section_plan("Seduxen là thuốc gì, uống có gây nghiện không?")
+    assert {"purpose", "drug_abuse_and_dependence"} <= set(plan[:4])
+
+
+def test_onsides_provenance_is_compacted_and_prompt_is_bounded():
+    from ai_healthcare.agents.medication import MAX_PROMPT_CHARS, _first_items
+    assert _first_items("a, b, c, d, e") == "a, b, c (+2 more)"
+    names = ", ".join(f"PRODUCT {i}" for i in range(400))
+    adverse = tuple({"label_section": "AR", "effect_meddra_id": str(i), "meddra_name": f"Term{i}",
+                     "source_product_names": names, "source_label_ids": names} for i in range(12))
+    single = lab("MET", ["METFORMIN"], {"adverse_reactions": ["x" * 2900]}, generic=["metformin"])
+    store = FakeStore(mentions=(Match("6809", "metformin"),), labels={"6809": (single,)}, adverse={"6809": adverse})
+    provider = FakeProvider({"status": "insufficient_evidence", "claims": [], "reason": "x"})
+    MedicationAgent(provider=provider, data_store=store, system_prompt="t").execute(
+        task(), {"user_message": "Metformin có tác dụng phụ gì?"})
+    prompt = json.dumps(provider.calls[0][1], ensure_ascii=False)
+    assert len(prompt) <= MAX_PROMPT_CHARS + 2000 and "(+397 more)" in prompt
+
+
+def test_dose_claims_name_their_product_and_repeated_quotes_are_dropped():
+    single = lab("ACE", ["ACETAMINOPHEN"], {"dosage_and_administration": [
+        "do not take more than 10 tablets in 24 hours. children under 6 years ask a doctor"]},
+        generic=["acetaminophen"])
+    single["brand_names"] = ["Acetaminophen Regular strength"]
+    store = FakeStore(mentions=(Match("161", "acetaminophen"),), labels={"161": (single,)})
+    quote = ["do not take more than 10 tablets in 24 hours"]
+    payload = {"status": "answered", "reason": None, "claims": [
+        {"text": "Người lớn không uống quá 10 viên trong 24 giờ.", "evidence_ids": ["M1"], "source_quotes": quote},
+        {"text": "Không được dùng quá 10 viên mỗi 24 giờ.", "evidence_ids": ["M1"], "source_quotes": quote}]}
+    out = MedicationAgent(provider=FakeProvider(payload), data_store=store, system_prompt="t",
+                          require_quotes=True).execute(task(), {"user_message": "Paracetamol uống tối đa bao nhiêu?"})
+    assert [c.text for c in out.claims] == [
+        "Theo nhãn Acetaminophen Regular strength: người lớn không uống quá 10 viên trong 24 giờ."]
+
+
+def _interaction_setup(payload):
+    ibu = lab("IBU", ["IBUPROFEN"], {"drug_interactions": [
+        "Ibuprofen may interfere with the heart benefit of aspirin. Take with food if stomach upset occurs."]},
+        generic=["ibuprofen"])
+    store = FakeStore(mentions=(Match("5640", "ibuprofen"), Match("1191", "aspirin")), labels={"5640": (ibu,)},
+                      interactions={("aspirin", "ibuprofen"): ({"drug_a_id": "A", "drug_b_id": "B", "drug_a": "Aspirin",
+                                                               "drug_b": "Ibuprofen", "level": "Major",
+                                                               "source_file": "f"},)})
+    return MedicationAgent(provider=FakeProvider(payload), data_store=store, system_prompt="t",
+                           require_quotes=True, interaction_label_claims=True)
+
+
+def test_interaction_answer_adds_label_text_that_names_both_drugs():
+    payload = {"status": "answered", "reason": None, "claims": [
+        {"text": "Ibuprofen có thể cản trở lợi ích tim mạch của aspirin.", "evidence_ids": ["M2"],
+         "source_quotes": ["Ibuprofen may interfere with the heart benefit of aspirin."]},
+        {"text": "Nên uống ibuprofen cùng thức ăn nếu đau dạ dày.", "evidence_ids": ["M2"],
+         "source_quotes": ["Take with food if stomach upset occurs."]}]}
+    out = _interaction_setup(payload).execute(task(), {"user_message": "Uống ibuprofen cùng aspirin được không?"})
+    assert out.claims[0].section == "Tương tác thuốc" and "Major" in out.claims[0].text
+    assert [c.text for c in out.claims[1:]] == ["Ibuprofen có thể cản trở lợi ích tim mạch của aspirin."]
+
+
+def test_interaction_falls_back_to_ddinter_when_the_model_fails():
+    out = _interaction_setup({"status": "answered"}).execute(task(), {"user_message": "Uống ibuprofen cùng aspirin được không?"})
+    assert out.status == "answered" and len(out.claims) == 1 and "Major" in out.claims[0].text

@@ -73,6 +73,7 @@ class RuntimeConfig:
     medication_label_sections: Path | None = None
     medication_consistency_min: float | None = None  # candidate: 0.6559 (RAG tau)
     medication_prompt_path: Path = Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system_v2.md"
+    medication_interaction_labels: bool = False
     # Escalate-only LLM layer after the deterministic self-harm screen.
     safety_classifier_enabled: bool = True
     red_flag_classifier_enabled: bool = True
@@ -151,6 +152,7 @@ class RuntimeConfig:
                 "AI_HEALTHCARE_MEDICATION_LABEL_SECTIONS", "on" if medication_return else "off")),
             medication_consistency_min=_optional_float(env(
                 "AI_HEALTHCARE_MEDICATION_CONSISTENCY_MIN", "0.6559" if medication_return else "off")),
+            medication_interaction_labels=medication_return,
             medication_prompt_path=Path(env(
                 "AI_HEALTHCARE_MEDICATION_PROMPT_PATH",
                 str(_PROMPTS / ("medication_agent_system_v3.md" if medication_return
@@ -308,6 +310,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             consistency=(SemanticConsistency(embedder, config.medication_consistency_min)
                          if config.medication_consistency_min is not None else None),
             prompt_path=config.medication_prompt_path,
+            interaction_label_claims=config.medication_interaction_labels,
         )
         psychology_retriever = None
         if config.psychology_collection:
