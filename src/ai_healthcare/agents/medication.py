@@ -400,6 +400,7 @@ class MedicationAgent(BaseAgent):
                 medication_mentions=mentions,
                 generation_model=self._provider.model,
                 abstention_reason=FOOD_HERB_ABSTENTION.format(terms=", ".join(unsupported)),
+                abstention_for_user=True,
             )
 
         # Drugs sold in Vietnam but absent from RxNorm and FDA labels
@@ -412,6 +413,7 @@ class MedicationAgent(BaseAgent):
                 medication_mentions=mentions,
                 generation_model=self._provider.model,
                 abstention_reason=NON_US_ABSTENTION.format(names=", ".join(non_us)),
+                abstention_for_user=True,
             )
 
         # Do not silently autocorrect. Confirm one likely spelling candidate,
@@ -507,6 +509,7 @@ class MedicationAgent(BaseAgent):
                         "DDInter 2.0 không có bản ghi tương ứng trong dữ liệu được truy xuất. "
                         "Điều này không chứng minh hai thuốc không tương tác."
                     ),
+                    abstention_for_user=True,
                 )
 
             pair_texts = []
@@ -534,10 +537,13 @@ class MedicationAgent(BaseAgent):
                 claims=(MedicationClaim(
                     text=explanation,
                     evidence_ids=interaction_ids,
+                    section="Tương tác thuốc",
                 ),),
                 citations=tuple(evidence),
                 retrieved_evidence=tuple(evidence),
                 generation_model=self._provider.model,
+                opening=_opening(mentions, tuple(evidence)),
+                closing_note=INTERACTION_CLOSING_NOTE,
             )
 
         for mention in mentions:
@@ -704,6 +710,7 @@ class MedicationAgent(BaseAgent):
                         "Nguồn dữ liệu thuốc được truy xuất không chứa đoạn nào xác nhận được câu trả lời. "
                         "Không có dữ liệu không có nghĩa là an toàn: hãy hỏi bác sĩ hoặc dược sĩ."
                     ),
+                    abstention_for_user=True,
                 )
         claims = self._deduplicate_claims(verified, evidence_by_id)
         if not claims:
@@ -714,6 +721,7 @@ class MedicationAgent(BaseAgent):
                 generation_model=self._provider.model,
                 abstention_reason="duplicate_or_unusable_claims",
             )
+        claims = _with_sections(claims, verified, evidence_by_id, message)
         used_ids = {eid for claim in claims for eid in claim.evidence_ids}
         citations = tuple(item for item in evidence if item.evidence_id in used_ids)
         return MedicationAgentOutput(
@@ -723,6 +731,8 @@ class MedicationAgent(BaseAgent):
             citations=citations,
             retrieved_evidence=tuple(evidence),
             generation_model=self._provider.model,
+            opening=_opening(mentions, citations),
+            closing_note=LABEL_CLOSING_NOTE,
         )
 
     def _question_items(self, message: str, mentions) -> list[tuple[set[str], set[str]]]:
@@ -864,6 +874,83 @@ class MedicationAgent(BaseAgent):
             if total_chars >= LABEL_CHAR_BUDGET:
                 break
         return result
+
+
+# Structured answers (2026-12-07, contract medication_vi_blind_v5): headings
+# come from the label section that holds a claim's quotes; the asked topic
+# comes first. Opening and closing are fixed text, never model output.
+_SECTION_HEADINGS = {
+    "purpose": "Công dụng", "indications_and_usage": "Công dụng", "mechanism_of_action": "Công dụng",
+    "dosage_and_administration": "Cách dùng và liều", "directions": "Cách dùng và liều",
+    "information_for_patients": "Điều cần biết khi dùng", "spl_medguide": "Điều cần biết khi dùng",
+    "spl_patient_package_insert": "Điều cần biết khi dùng",
+    "boxed_warning": "Cảnh báo quan trọng",
+    "warnings": "Cảnh báo và thận trọng", "warnings_and_cautions": "Cảnh báo và thận trọng",
+    "precautions": "Cảnh báo và thận trọng", "general_precautions": "Cảnh báo và thận trọng",
+    "when_using": "Cảnh báo và thận trọng",
+    "contraindications": "Khi nào không được dùng", "do_not_use": "Khi nào không được dùng",
+    "ask_doctor": "Khi nào cần hỏi bác sĩ, dược sĩ", "ask_doctor_or_pharmacist": "Khi nào cần hỏi bác sĩ, dược sĩ",
+    "stop_use": "Khi nào cần ngừng thuốc và hỏi bác sĩ",
+    "pregnancy": "Thai kỳ và cho con bú", "nursing_mothers": "Thai kỳ và cho con bú",
+    "lactation": "Thai kỳ và cho con bú", "pregnancy_or_breast_feeding": "Thai kỳ và cho con bú",
+    "use_in_specific_populations": "Nhóm người cần lưu ý", "pediatric_use": "Nhóm người cần lưu ý",
+    "geriatric_use": "Nhóm người cần lưu ý",
+    "adverse_reactions": "Tác dụng phụ", "overdosage": "Quá liều",
+    "drug_interactions": "Tương tác thuốc", "drug_abuse_and_dependence": "Lạm dụng và lệ thuộc thuốc",
+    "clinical_pharmacology": "Thông tin dược lý",
+}
+LABEL_CLOSING_NOTE = (
+    "Thông tin trên lấy từ nhãn thuốc FDA của sản phẩm bán ở Mỹ. Sản phẩm bạn đang dùng có thể khác "
+    "về hàm lượng và cách dùng, nên hãy đối chiếu với tờ hướng dẫn trong hộp thuốc và hỏi dược sĩ "
+    "hoặc bác sĩ cho trường hợp của bạn."
+)
+INTERACTION_CLOSING_NOTE = (
+    "Mức tương tác lấy từ bộ dữ liệu DDInter 2.0. Không có bản ghi cho một cặp thuốc khác không có "
+    "nghĩa là cặp đó an toàn."
+)
+
+
+def _claim_section_key(claim: Any, evidence_by_id: dict[str, Any]) -> str | None:
+    quotes = [_quote_key(q) for q in getattr(claim, "source_quotes", ()) if q]
+    for eid in claim.evidence_ids:
+        item = evidence_by_id.get(eid)
+        if item is None:
+            continue
+        if item.source_name.startswith("OnSIDES"):
+            return "adverse_reactions"
+        if item.source_name.startswith("DDInter"):
+            return "drug_interactions"
+        for key, texts in (item.content.get("sections") or {}).items():
+            joined = _quote_key(" ".join(texts if isinstance(texts, list) else [str(texts)]))
+            if quotes and any(q and q in joined for q in quotes):
+                return key
+    return None
+
+
+def _with_sections(claims, generated, evidence_by_id, message: str):
+    """Attach a heading to each claim and put the asked topic first (stable)."""
+    by_text = {c.text: c for c in generated}
+    priorities, _ = _section_plan(message)
+    rank = {_SECTION_HEADINGS.get(key): i for i, key in reversed(list(enumerate(priorities)))}
+    out = []
+    for order, claim in enumerate(claims):
+        key = _claim_section_key(by_text.get(claim.text, claim), evidence_by_id)
+        heading = _SECTION_HEADINGS.get(key) if key else None
+        out.append((rank.get(heading, 50), order, claim.model_copy(update={"section": heading or "Thông tin khác"})))
+    # group equal headings together, keeping the first position of each heading
+    first = {}
+    for r, order, claim in sorted(out, key=lambda t: (t[0], t[1])):
+        first.setdefault(claim.section, (r, order))
+    return tuple(c for _, _, c in sorted(out, key=lambda t: (first[t[2].section], t[1])))
+
+
+def _opening(mentions, citations) -> str:
+    names = ", ".join(dict.fromkeys(m.term for m in mentions)) or "thuốc bạn hỏi"
+    sources = {item.source_name for item in citations}
+    if sources == {"DDInter 2.0"}:
+        return f"Mình đã kiểm tra cặp {names} trong bộ dữ liệu tương tác thuốc DDInter."
+    return (f"Về {names}, đây là những gì nhãn thuốc ghi, phần liên quan trực tiếp đến câu hỏi "
+            "của bạn được đặt lên đầu.")
 
 
 def _evidence_strings(value: Any) -> list[str]:

@@ -117,3 +117,33 @@ def test_non_us_drug_is_recognised_and_explained_not_respelled():
         task(), {"user_message": "Smecta uống thế nào cho đúng?"})
     assert out.status == "insufficient_evidence" and "diosmectite" in out.abstention_reason
     assert "nhãn thuốc FDA" in out.abstention_reason and not provider.calls
+
+
+def test_answer_is_structured_with_the_asked_topic_first():
+    single = lab("OME", ["OMEPRAZOLE"], {
+        "information_for_patients": ["Do not use if you are allergic to omeprazole."],
+        "dosage_and_administration": ["swallow 1 tablet with a glass of water before eating in the morning"],
+    }, generic=["omeprazole"])
+    store = FakeStore(mentions=(Match("7646", "omeprazole"),), labels={"7646": (single,)})
+    payload = {"status": "answered", "reason": None, "claims": [
+        {"text": "Không dùng omeprazole nếu bạn dị ứng với thuốc này.", "evidence_ids": ["M1"],
+         "source_quotes": ["Do not use if you are allergic to omeprazole."]},
+        {"text": "Nhãn ghi uống omeprazole trước khi ăn sáng.", "evidence_ids": ["M1"],
+         "source_quotes": ["swallow 1 tablet with a glass of water before eating in the morning"]},
+    ]}
+    out = MedicationAgent(provider=FakeProvider(payload), data_store=store, system_prompt="t",
+                          require_quotes=True).execute(task(), {"user_message": "Omeprazole nên uống trước hay sau ăn?"})
+    assert [c.section for c in out.claims] == ["Cách dùng và liều", "Điều cần biết khi dùng"]
+    assert out.opening and out.closing_note and out.answer_text.index("**Cách dùng và liều**") > 0
+
+    from ai_healthcare.schemas.conversation import ConversationState, TurnResult
+    from ai_healthcare.web.presenter import present
+    block = present(TurnResult(kind="answer", state=ConversationState.new("c"), medication_output=out))["blocks"][0]
+    assert block["text"] == out.opening and block["claims"][0]["section"] == "Cách dùng và liều"
+    assert block["notices"] == [out.closing_note] and block["sources"][0]["n"] == 1
+
+
+def test_fixed_abstention_messages_reach_the_user():
+    out = MedicationAgent(provider=FakeProvider({}), data_store=FakeStore(), system_prompt="t").execute(
+        task(), {"user_message": "Berberin dùng để làm gì?"})
+    assert out.answer_text == out.abstention_reason and "berberine" in out.answer_text

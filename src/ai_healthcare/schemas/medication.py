@@ -95,6 +95,9 @@ class MedicationClaim(BaseModel):
 
     text: str = Field(min_length=1, max_length=2400)
     evidence_ids: tuple[str, ...] = Field(min_length=1, max_length=10)
+    # Heading of the label section the claim's quotes come from (set by code,
+    # never by the model; 2026-12-07 structured answers).
+    section: str | None = Field(default=None, max_length=80)
 
 
 class MedicationAgentOutput(BaseModel):
@@ -108,6 +111,12 @@ class MedicationAgentOutput(BaseModel):
     generation_model: str = Field(min_length=1)
     abstention_reason: str | None = Field(default=None, max_length=600)
     clarification_question: str | None = Field(default=None, max_length=500)
+    # Deterministic text around the claims (2026-12-07); never model-written.
+    opening: str | None = Field(default=None, max_length=400)
+    closing_note: str | None = Field(default=None, max_length=400)
+    # True when abstention_reason is a fixed Vietnamese message written for the
+    # user (food/herb, non-US drug, no DDInter record ...), not a model reason.
+    abstention_for_user: bool = False
 
     @model_validator(mode="after")
     def validate_output(self) -> "MedicationAgentOutput":
@@ -149,7 +158,18 @@ class MedicationAgentOutput(BaseModel):
     @property
     def answer_text(self) -> str:
         if self.status == "answered":
-            return "\n\n".join(claim.text for claim in self.claims)
+            parts = [self.opening] if self.opening else []
+            current = None
+            for claim in self.claims:
+                if claim.section and claim.section != current:
+                    parts.append(f"**{claim.section}**")
+                    current = claim.section
+                parts.append(claim.text)
+            if self.closing_note:
+                parts.append(self.closing_note)
+            return "\n\n".join(parts)
+        if self.abstention_for_user and self.abstention_reason:
+            return self.abstention_reason
         if self.status == "needs_clarification":
             return self.clarification_question or "Bạn cho mình biết rõ tên thuốc nhé."
         if self.status == "no_medication_identified":

@@ -72,6 +72,7 @@ class RuntimeConfig:
     # sections; off until the blind run passes.
     medication_label_sections: Path | None = None
     medication_consistency_min: float | None = None  # candidate: 0.6559 (RAG tau)
+    medication_prompt_path: Path = Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system_v2.md"
     # Escalate-only LLM layer after the deterministic self-harm screen.
     safety_classifier_enabled: bool = True
     red_flag_classifier_enabled: bool = True
@@ -111,6 +112,7 @@ class RuntimeConfig:
         from ai_healthcare.services.medical_translator import DEFAULT_TRANSLATOR_MODEL
 
         translator = env("AI_HEALTHCARE_RAG_TRANSLATOR", "off").strip()
+        medication_return = env("AI_HEALTHCARE_MEDICATION_RETURN", "off").strip().lower() in {"on", "1", "true"}
         translator_model = (None if translator.lower() in {"", "off", "0", "false"}
                             else DEFAULT_TRANSLATOR_MODEL if translator.lower() in {"on", "1", "true"}
                             else translator)
@@ -143,8 +145,16 @@ class RuntimeConfig:
             clarifier_enabled=env("AI_HEALTHCARE_CLARIFIER", "on").lower()
             not in {"off", "0", "false"},
             medication_db_path=Path(env("AI_HEALTHCARE_MEDICATION_DB", "data/local/medication_sources/medication_store.sqlite3")),
-            medication_label_sections=_optional_path(env("AI_HEALTHCARE_MEDICATION_LABEL_SECTIONS", "off")),
-            medication_consistency_min=_optional_float(env("AI_HEALTHCARE_MEDICATION_CONSISTENCY_MIN", "off")),
+            # One switch for the whole candidate (contract medication_vi_blind_v5);
+            # the single variables still override it.
+            medication_label_sections=_optional_path(env(
+                "AI_HEALTHCARE_MEDICATION_LABEL_SECTIONS", "on" if medication_return else "off")),
+            medication_consistency_min=_optional_float(env(
+                "AI_HEALTHCARE_MEDICATION_CONSISTENCY_MIN", "0.6559" if medication_return else "off")),
+            medication_prompt_path=Path(env(
+                "AI_HEALTHCARE_MEDICATION_PROMPT_PATH",
+                str(_PROMPTS / ("medication_agent_system_v3.md" if medication_return
+                                else "medication_agent_system_v2.md")))),
             safety_classifier_enabled=env("AI_HEALTHCARE_SAFETY_CLASSIFIER", "on").lower()
             not in {"off", "0", "false"},
             red_flag_classifier_enabled=env("AI_HEALTHCARE_RED_FLAG_CLASSIFIER", "on").lower()
@@ -162,6 +172,9 @@ class RuntimeConfig:
                 env("AI_HEALTHCARE_RAG_SCORE_THRESHOLD", str(cls.rag_score_threshold))
             ),
         )
+
+
+_PROMPTS = Path(__file__).resolve().parents[3] / "prompts"
 
 
 def _optional_path(value: str | None) -> Path | None:
@@ -294,6 +307,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             label_sections=label_sections,
             consistency=(SemanticConsistency(embedder, config.medication_consistency_min)
                          if config.medication_consistency_min is not None else None),
+            prompt_path=config.medication_prompt_path,
         )
         psychology_retriever = None
         if config.psychology_collection:

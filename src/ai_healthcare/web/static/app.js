@@ -240,6 +240,7 @@ function renderBlock(block) {
       box.append(title(...BLOCK_TITLES[block.type]));
       if (block.claims.length) {
         const label = block.type === "medical" ? "Tài liệu tham khảo" : "Nguồn dữ liệu thuốc";
+        if (block.text) paragraphs(box, block.text);  // medication opening (fixed text)
         if (block.sources.length) box.append(researchBar(block, label));
         box.append(claimsList(block.claims, block.sources, label));
       } else if (block.text) {

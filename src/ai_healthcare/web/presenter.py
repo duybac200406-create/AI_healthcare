@@ -72,10 +72,10 @@ def _medication_block(result: TurnResult) -> dict[str, Any]:
                                 "source": item.source_name, "url": item.source_url,
                                 "excerpt": None})
             refs.append(numbers[evidence_id])
-        claims.append({"text": _plain(claim.text), "refs": refs})
-    return {"type": "medication", "status": "answered", "text": None, "claims": claims,
+        claims.append({"text": _plain(claim.text), "refs": refs, "section": claim.section})
+    return {"type": "medication", "status": "answered", "text": output.opening, "claims": claims,
             "retrieved": len(output.retrieved_evidence),
-            "sources": sources}
+            "sources": sources, "notices": [output.closing_note] if output.closing_note else []}
 
 
 def _psychology_block(result: TurnResult) -> dict[str, Any]:
