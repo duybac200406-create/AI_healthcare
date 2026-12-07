@@ -811,6 +811,26 @@ class MedicationDataStore:
             best.values(), key=lambda item: (-item.similarity, item.match.term.casefold())
         )[:max_suggestions])
 
+    def fda_single_ingredient_labels(self, term: str, *, limit: int = 10) -> tuple[dict[str, Any], ...]:
+        """Single-substance labels whose substance is the ingredient or one of its salts.
+
+        Blind v5 (2026-12-08): every label linked to the levothyroxine ingredient
+        RxCUI was a combination (desiccated thyroid); the single-ingredient
+        products are linked to the salt ("LEVOTHYROXINE SODIUM").
+        """
+        term = term.strip().lower()
+        if not term:
+            return ()
+        rows = self._connection.execute(
+            """SELECT l.* FROM fda_labels l
+               WHERE json_array_length(l.substance_names_json) = 1
+                 AND (lower(json_extract(l.substance_names_json, '$[0]')) = ?
+                      OR lower(json_extract(l.substance_names_json, '$[0]')) LIKE ? || ' %')
+               ORDER BY l.effective_time DESC LIMIT ?""",
+            (term, term, limit),
+        ).fetchall()
+        return tuple(self._label_row(row) for row in rows)
+
     def fda_labels_for_rxcui(
         self, rxcui: str, *, limit: int = 5, term: str | None = None
     ) -> tuple[dict[str, Any], ...]:
@@ -843,17 +863,18 @@ class MedicationDataStore:
                    ORDER BY l.effective_time DESC LIMIT ?""",
                 (term, term, term, limit),
             ).fetchall()
-        output = []
-        for row in rows:
-            item = dict(row)
-            item["sections"] = json.loads(item.pop("sections_json"))
-            for field in (
-                "brand_names", "generic_names", "manufacturer_names", "product_ndcs",
-                "rxcuis", "dosage_forms", "routes", "substance_names",
-            ):
-                item[field] = json.loads(item.pop(f"{field}_json"))
-            output.append(item)
-        return tuple(output)
+        return tuple(self._label_row(row) for row in rows)
+
+    @staticmethod
+    def _label_row(row: Any) -> dict[str, Any]:
+        item = dict(row)
+        item["sections"] = json.loads(item.pop("sections_json"))
+        for field in (
+            "brand_names", "generic_names", "manufacturer_names", "product_ndcs",
+            "rxcuis", "dosage_forms", "routes", "substance_names",
+        ):
+            item[field] = json.loads(item.pop(f"{field}_json"))
+        return item
 
     def adverse_effects_for_rxcui(
         self, rxcui: str, *, limit: int = 30

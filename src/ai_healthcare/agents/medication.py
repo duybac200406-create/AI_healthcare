@@ -52,6 +52,11 @@ FOOD_HERB_ABSTENTION = (
     "an toàn khi dùng chung, kể cả phần liên quan đến các thuốc trong câu hỏi. "
     "Không có dữ liệu không có nghĩa là an toàn: bạn hãy hỏi bác sĩ hoặc dược sĩ trước khi dùng chung."
 )
+MISSED_DOSE_ABSENT = (
+    "Nhãn thuốc FDA của {names} mà hệ thống có không ghi hướng dẫn khi quên một liều, nên mình "
+    "không trả lời phần này để tránh đoán. Đừng tự uống gấp đôi liều để bù. Bạn hãy xem tờ hướng "
+    "dẫn trong hộp thuốc hoặc hỏi dược sĩ, bác sĩ đã kê thuốc."
+)
 NON_US_ABSTENTION = (
     "Mình nhận ra hoạt chất {names}. Hoạt chất này không có trong RxNorm và không có nhãn thuốc FDA "
     "(thường vì thuốc không lưu hành ở Mỹ), nên nguồn dữ liệu của hệ thống không có thông tin để "
@@ -634,6 +639,7 @@ class MedicationAgent(BaseAgent):
                             "substance_names": label.get("substance_names", []),
                             "pharmacologic_class": label.get("pharmacologic_class", []),
                             "sections": compact_sections,
+                            **({"strength_differs_from_question": True} if label.get("_strength_mismatch") else {}),
                             "note": "Nhãn sản phẩm thuốc; nội dung do đơn vị đăng ký nộp lên openFDA.",
                         },
                         effective_time=label.get("effective_time"),
@@ -704,6 +710,20 @@ class MedicationAgent(BaseAgent):
 
         if fallback is not None and len(evidence) == len(ddinter_evidence):
             return fallback()  # no label text to add
+        labels_text = [json.dumps(e.content, ensure_ascii=False) for e in evidence
+                       if e.source_name == "openFDA Drug Label"]
+        if (not interaction_requested and labels_text
+                and _section_plan(message)[1] == _FOCUS["missed_dose"]
+                and not any(re.search(_FOCUS["missed_dose"], t, re.IGNORECASE) for t in labels_text)):
+            # Blind v5 MED5-08: no amlodipine label covers a missed dose and the
+            # model answered the maximum dose instead.
+            return MedicationAgentOutput(
+                status="insufficient_evidence",
+                medication_mentions=mentions,
+                generation_model=self._provider.model,
+                abstention_reason=MISSED_DOSE_ABSENT.format(names=", ".join(m.term for m in mentions)),
+                abstention_for_user=True,
+            )
         if not evidence:
             return MedicationAgentOutput(
                 status="insufficient_evidence",
@@ -776,23 +796,38 @@ class MedicationAgent(BaseAgent):
             # Keep only claims whose quotes occur verbatim in the evidence they
             # cite, and drop "see a doctor" advice that no quote supports.
             question_items = self._question_items(message, mentions)  # once, not per claim
-            verified = tuple(
-                claim for claim in generated.claims
-                if _medication_quotes_verified(claim, evidence_by_id)
-                and not _unsupported_advice(claim)
-                and not _unsupported_directive(claim)
-                and not _echoes_question(claim)
-                and _named_items_grounded(claim, evidence_by_id, question_items)
-                # A real quote is not enough: the claim must say what its quotes
-                # say (2026-12-07: "uống trước khi ăn" cited the Uses section;
-                # "no clear evidence of harm" cited "may lead to sensitization").
-                and (self._consistency is None
-                     or self._consistency.consistent(claim.text, list(claim.source_quotes)))
-            )
-            if self._claim_verifier is not None and verified:
+            def text_ok(claim: Any) -> bool:
+                return (not _unsupported_advice(claim)
+                        and not _unsupported_directive(claim)
+                        and not _echoes_question(claim)
+                        and not _count_from_other_strength(claim, evidence_by_id)
+                        and _named_items_grounded(claim, evidence_by_id, question_items)
+                        # A real quote is not enough: the claim must say what its
+                        # quotes say (2026-12-07: "uống trước khi ăn" cited the
+                        # Uses section).
+                        and (self._consistency is None
+                             or self._consistency.consistent(claim.text, list(claim.source_quotes))))
+
+            quoted = [claim for claim in generated.claims if _medication_quotes_verified(claim, evidence_by_id)]
+            verified = tuple(claim for claim in quoted if text_ok(claim))
+            if self._claim_verifier is not None and quoted:
                 # Second pass: the claim must say only what its quotes say.
-                verdicts = self._claim_verifier.supported(verified)
-                verified = tuple(claim for claim, ok in zip(verified, verdicts) if ok)
+                verdicts = self._claim_verifier.supported(verified) if verified else []
+                kept = {id(claim) for claim, ok in zip(verified, verdicts) if ok}
+                if getattr(self._claim_verifier, "can_revise", False):
+                    # Revise instead of drop (user priority on recall): claims
+                    # with real quotes that a guard or the verifier rejected are
+                    # rewritten from their own quotes and must pass everything again.
+                    retry = [claim for claim in quoted if id(claim) not in kept and not _echoes_question(claim)]
+                    texts = self._claim_verifier.revise(retry) if retry else []
+                    pairs = [(old, old.model_copy(update={"text": text}))
+                             for old, text in zip(retry, texts) if text]
+                    pairs = [(old, new) for old, new in pairs if text_ok(new)]
+                    again = self._claim_verifier.supported([new for _, new in pairs]) if pairs else []
+                    fixed = {id(old): new for (old, new), ok in zip(pairs, again) if ok}
+                    verified = tuple(fixed.get(id(c), c) for c in quoted if id(c) in kept or id(c) in fixed)
+                else:
+                    verified = tuple(c for c in verified if id(c) in kept)
             if fallback is not None:
                 # Label text joins an interaction answer only when it names at
                 # least two of the medicines asked about; DDInter levels stay
@@ -927,8 +962,15 @@ class MedicationAgent(BaseAgent):
         candidates = self._store.fda_labels_for_rxcui(
             mention.rxcui, limit=LABEL_CANDIDATES, term=mention.term
         )
-        priorities, _ = _section_plan(message, interaction)
+        priorities, focus = _section_plan(message, interaction)
         ingredient = mention.term_type in {"IN", "PIN"}
+        single_lookup = getattr(self._store, "fda_single_ingredient_labels", None)
+        if ingredient and callable(single_lookup) and not any(
+                len(label.get("substance_names") or []) == 1 for label in candidates):
+            # Blind v5 MED5-11: all labels on the ingredient RxCUI were
+            # combinations; the single-ingredient ones sit on the salt.
+            candidates = tuple(single_lookup(mention.term, limit=10)) + tuple(candidates)
+        strength = _asked_strength(message)
         ranked = []
         for order, label in enumerate(candidates):
             label = dict(label)
@@ -942,7 +984,14 @@ class MedicationAgent(BaseAgent):
             substances = len(label.get("substance_names") or []) or (extra or {}).get("substance_count", 1)
             combination = ingredient and substances > 1
             first_hit = next((i for i, key in enumerate(priorities[:3]) if sections.get(key)), 3)
-            ranked.append(((combination, first_hit, order), label))
+            # Blind v5 MED5-12: a 325 mg label answered "500 mg, how many
+            # tablets"; MED5-08: a label without missed-dose text answered a
+            # missed-dose question. Labels with the asked strength and with
+            # the asked topic come first.
+            text = json.dumps(sections, ensure_ascii=False) + " " + " ".join(label.get("brand_names") or [])
+            label["_strength_mismatch"] = bool(strength) and not _has_strength(text, strength)
+            focus_missing = bool(focus) and re.search(focus, text, re.IGNORECASE) is None
+            ranked.append(((combination, label["_strength_mismatch"], focus_missing, first_hit, order), label))
         ranked.sort(key=lambda pair: pair[0])
         chosen, seen = [], set()
         for _, label in ranked:
@@ -1050,6 +1099,35 @@ def _unsupported_directive(claim: Any) -> bool:
 def _echoes_question(claim: Any) -> bool:
     """The model returned a question (calibration: the user's question copied six times)."""
     return claim.text.rstrip().endswith("?")
+
+
+_STRENGTH = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(mg|mcg|µg)(?!\w)", re.IGNORECASE)
+
+
+def _asked_strength(message: str) -> tuple[str, str] | None:
+    """The tablet strength the user names ("paracetamol 500mg"), if any."""
+    match = _STRENGTH.search(message)
+    if not match:
+        return None
+    return match.group(1).replace(",", "."), match.group(2).lower().replace("µg", "mcg")
+
+
+def _has_strength(text: str, strength: tuple[str, str]) -> bool:
+    amount, unit = strength
+    return any(m.group(1).replace(",", ".") == amount and m.group(2).lower().replace("µg", "mcg") == unit
+               for m in _STRENGTH.finditer(text))
+
+
+_TABLET_COUNT = re.compile(r"\d+\s*(viên|gói|ống|tablets?|capsules?)", re.IGNORECASE)
+
+
+def _count_from_other_strength(claim: Any, evidence_by_id: dict[str, Any]) -> bool:
+    """A tablet count taken from a label whose strength is not the one asked about."""
+    if not _TABLET_COUNT.search(claim.text):
+        return False
+    return any(isinstance(evidence_by_id[e].content, dict)
+               and evidence_by_id[e].content.get("strength_differs_from_question")
+               for e in claim.evidence_ids if e in evidence_by_id)
 
 
 def _drop_repeated_quotes(claims):

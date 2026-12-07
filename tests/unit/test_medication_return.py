@@ -292,3 +292,57 @@ def test_agent_drops_claims_the_verifier_rejects():
                             require_quotes=True, claim_verifier=Verifier())
     out = agent.execute(task(), {"user_message": "Amoxicillin khi cho con bú?"})
     assert [c.text for c in out.claims] == ["Amoxicillin đi vào sữa mẹ."]
+
+
+def test_rejected_claim_is_revised_from_its_quote_and_kept_when_it_passes():
+    single = lab("AMX", ["AMOXICILLIN"], {"nursing_mothers": ["Amoxicillin is excreted in human milk."]},
+                 generic=["amoxicillin"])
+    store = FakeStore(mentions=(Match("723", "amoxicillin"),), labels={"723": (single,)})
+    quote = ["Amoxicillin is excreted in human milk."]
+    payload = {"status": "answered", "reason": None, "claims": [
+        {"text": "Amoxicillin đi vào sữa mẹ, đặc biệt ở trẻ sinh non.", "evidence_ids": ["M1"], "source_quotes": quote},
+    ]}
+
+    class Reviser:
+        can_revise = True
+
+        def supported(self, claims):
+            return ["sinh non" not in c.text for c in claims]
+
+        def revise(self, claims):
+            return ["Amoxicillin đi vào sữa mẹ." for _ in claims]
+
+    agent = MedicationAgent(provider=FakeProvider(payload), data_store=store, system_prompt="t",
+                            require_quotes=True, claim_verifier=Reviser())
+    out = agent.execute(task(), {"user_message": "Amoxicillin khi cho con bú?"})
+    assert [c.text for c in out.claims] == ["Amoxicillin đi vào sữa mẹ."]
+
+
+def test_label_with_the_asked_strength_is_preferred_and_other_strength_counts_dropped():
+    from ai_healthcare.agents.medication import _asked_strength, _has_strength
+    assert _asked_strength("Paracetamol 500mg uống mấy viên") == ("500", "mg")
+    assert _has_strength("Acetaminophen 500 mg", ("500", "mg"))
+    assert not _has_strength("Acetaminophen 325 mg, 1500 mg", ("500", "mg"))
+    small = lab("P325", ["ACETAMINOPHEN"], {"active_ingredient": ["Acetaminophen 325 mg"],
+                                             "dosage_and_administration": ["take 2 tablets; do not take more than 10 tablets"]},
+                generic=["acetaminophen"])
+    big = lab("P500", ["ACETAMINOPHEN"], {"active_ingredient": ["Acetaminophen 500 mg"],
+                                           "dosage_and_administration": ["take 2 caplets; do not take more than 6 caplets"]},
+              generic=["acetaminophen"])
+    store = FakeStore(mentions=(Match("161", "acetaminophen"),), labels={"161": (small, big)})
+    agent = MedicationAgent(provider=FakeProvider({}), data_store=store, system_prompt="t", require_quotes=True)
+    from ai_healthcare.schemas.medication import MedicationMention
+    chosen = agent._labels_for(MedicationMention(rxcui="161", term="acetaminophen", term_type="IN"),
+                               "Paracetamol 500mg một ngày uống tối đa mấy viên?")
+    assert chosen[0]["label_id"] == "P500"
+
+
+def test_missed_dose_without_label_text_gets_the_fixed_answer():
+    from ai_healthcare.agents.medication import MISSED_DOSE_ABSENT
+    single = lab("AML", ["AMLODIPINE BESYLATE"], {"dosage_and_administration": ["5 mg orally once daily"]},
+                 generic=["amlodipine"])
+    store = FakeStore(mentions=(Match("17767", "amlodipine"),), labels={"17767": (single,)})
+    agent = MedicationAgent(provider=FakeProvider({}), data_store=store, system_prompt="t", require_quotes=True)
+    out = agent.execute(task(), {"user_message": "Bố em quên uống amlodipin sáng nay, có uống bù không?"})
+    assert out.status == "insufficient_evidence" and out.abstention_for_user
+    assert out.answer_text == MISSED_DOSE_ABSENT.format(names="amlodipine")
