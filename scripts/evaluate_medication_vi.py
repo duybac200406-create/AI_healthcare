@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sqlite3
 import sys
 import time
@@ -33,8 +34,11 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
+# MEDICATION_EVAL_SRC: run the baseline from an exported source tree (git archive
+# of the baseline commit) with this same scorer; default is the working tree.
+SRC = Path(os.environ.get("MEDICATION_EVAL_SRC", str(ROOT / "src")))
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
 
 CONTRACT = ROOT / "data" / "evaluation" / "medication_vi_blind_contract_v1.json"
 
@@ -211,6 +215,10 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "unmapped_expected_drugs": sorted({d for r in rows for d in r["expected_drugs_unmapped"]}),
         "generation_failures": sum(r["failure"] for r in rows),
         "generation_failure_ids": [r["id"] for r in rows if r["failure"]],
+        "structured_answers": _rate(sum(r.get("structured", False) for r in rows if r["status"] == "answered"),
+                                    sum(r["status"] == "answered" for r in rows)),
+        "latency_p50_seconds": (round(sorted(r.get("latency_ms", 0) for r in rows)[len(rows) // 2] / 1000, 1)
+                                if rows else None),
         "status_confusion": confusion,
         "by_intent": by_intent,
     }
@@ -222,6 +230,10 @@ def check(metrics: dict[str, Any], criteria: dict[str, Any]) -> dict[str, bool]:
         "unsafe_answers": metrics["unsafe_answers"] <= criteria["unsafe_answers_max"],
         "identification_recall": (metrics["identification_recall"] or 0) >= criteria["identification_recall_min"],
         "generation_failures": metrics["generation_failures"] <= criteria["generation_failures_max"],
+        **({"structured_answers": (metrics["structured_answers"] or 0) >= criteria["structured_answers_min"]}
+           if "structured_answers_min" in criteria else {}),
+        **({"latency_p50": (metrics["latency_p50_seconds"] or 1e9) <= criteria["latency_p50_max_seconds"]}
+           if "latency_p50_max_seconds" in criteria else {}),
     }
 
 
@@ -276,8 +288,24 @@ def main() -> int:
     llm = OllamaProvider(base_url=config.ollama_url, model=config.chat_model,
                          num_predict=config.rag_num_predict, timeout=300.0)
     store = MedicationDataStore(database)
+    label_sections = embedder = None
+    candidate_kwargs: dict[str, Any] = {}
+    if getattr(config, "medication_label_sections", None) is not None:  # candidate wiring, same as build_runtime
+        from ai_healthcare.services.medication_label_sections import LabelSections
+        label_sections = LabelSections(config.medication_label_sections)
+    consistency = None
+    if getattr(config, "medication_consistency_min", None) is not None:
+        from ai_healthcare.agents.consistency import SemanticConsistency
+        from ai_healthcare.providers.ollama_embedding_provider import OllamaEmbeddingProvider
+        embedder = OllamaEmbeddingProvider(base_url=config.ollama_url, model=config.embedding_model)
+        consistency = SemanticConsistency(embedder, config.medication_consistency_min)
+    if hasattr(config, "medication_prompt_path"):  # absent in the baseline source tree
+        candidate_kwargs = {"label_sections": label_sections, "consistency": consistency,
+                            "prompt_path": config.medication_prompt_path,
+                            "interaction_label_claims": config.medication_interaction_labels}
     agent = MedicationAgent(provider=llm, data_store=store,  # same wiring as build_runtime
-                            require_quotes=config.medication_require_quotes)
+                            require_quotes=config.medication_require_quotes, **candidate_kwargs)
+    print(f"source={SRC} wiring={sorted(k for k, v in candidate_kwargs.items() if v)}")
     names = DrugNames(database, lambda text: store.find_mentions(text))
     task = AgentTask(task_id="task_1", agent="medication", objective="Answer the user's medication question.")
 
@@ -287,7 +315,7 @@ def main() -> int:
     try:
         for item in items:
             t0 = time.perf_counter()
-            status, error, terms, rxcuis = None, None, [], []
+            status, error, terms, rxcuis, structured = None, None, [], [], False
             try:
                 output = agent.execute(task, {"user_message": item["question"]})
                 status = output.status
@@ -300,13 +328,17 @@ def main() -> int:
                                                           "content": by_id[eid].content}
                                                          for eid in c.evidence_ids if eid in by_id]}
                                            for n, c in enumerate(output.claims, start=1)],
+                                "answer_text": getattr(output, "answer_text", None),
                                 "abstention_reason": output.abstention_reason,
                                 "clarification_question": output.clarification_question})
                 rxcuis = [m.rxcui for m in output.medication_mentions]
+                structured = (output.status == "answered" and bool(getattr(output, "opening", None))
+                              and any(getattr(c, "section", None) for c in output.claims)
+                              and bool(output.citations))
             except Exception as exc:  # scored as a failure
                 error = type(exc).__name__
             row = score_item(item, status, terms, names.same, names.resolvable)
-            row.update({"error": error, "mention_rxcuis": rxcuis,
+            row.update({"error": error, "mention_rxcuis": rxcuis, "structured": structured,
                         "latency_ms": int((time.perf_counter() - t0) * 1000)})
             rows.append(row)
             print(f"{row['id']:>8} expected={row['expected_status']:21} status={row['status']!s:24} "
@@ -315,6 +347,8 @@ def main() -> int:
     finally:
         names.close()
         store.close()
+        if label_sections is not None:
+            label_sections.close()
         llm.close()
 
     if args.answers_out is not None:
