@@ -303,6 +303,9 @@ def main() -> int:
         candidate_kwargs = {"label_sections": label_sections, "consistency": consistency,
                             "prompt_path": config.medication_prompt_path,
                             "interaction_label_claims": config.medication_interaction_labels}
+        if getattr(config, "medication_claim_verifier", False):
+            from ai_healthcare.agents.medication_verifier import ClaimVerifier
+            candidate_kwargs["claim_verifier"] = ClaimVerifier(llm)
     agent = MedicationAgent(provider=llm, data_store=store,  # same wiring as build_runtime
                             require_quotes=config.medication_require_quotes, **candidate_kwargs)
     print(f"source={SRC} wiring={sorted(k for k, v in candidate_kwargs.items() if v)}")

@@ -300,6 +300,7 @@ class MedicationAgent(BaseAgent):
         label_sections: Any | None = None,
         consistency: Any | None = None,
         interaction_label_claims: bool = False,
+        claim_verifier: Any | None = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -315,6 +316,7 @@ class MedicationAgent(BaseAgent):
 
         self._provider = provider
         self._store = data_store
+        self._claim_verifier = claim_verifier
         self._max_message_chars = max_message_chars
         self._max_mentions = max_mentions
         self._max_labels = max_labels_per_medication
@@ -787,6 +789,10 @@ class MedicationAgent(BaseAgent):
                 and (self._consistency is None
                      or self._consistency.consistent(claim.text, list(claim.source_quotes)))
             )
+            if self._claim_verifier is not None and verified:
+                # Second pass: the claim must say only what its quotes say.
+                verdicts = self._claim_verifier.supported(verified)
+                verified = tuple(claim for claim, ok in zip(verified, verdicts) if ok)
             if fallback is not None:
                 # Label text joins an interaction answer only when it names at
                 # least two of the medicines asked about; DDInter levels stay
@@ -1024,11 +1030,19 @@ _DIRECTIVES = (
     (re.compile(r"thận trọng|cẩn thận|cẩn trọng", re.IGNORECASE), re.compile(r"caution|careful|warn", re.IGNORECASE)),
     (re.compile(r"điều chỉnh liều", re.IGNORECASE), re.compile(r"adjust|reduc|decreas|increas|lower", re.IGNORECASE)),
     (re.compile(r"cân nhắc", re.IGNORECASE), re.compile(r"consider|appropriate|weigh", re.IGNORECASE)),
+    # Wrong drug class: antiplatelets (aspirin, clopidogrel) called anticoagulants
+    # (dev MDEV-02/11, MED3-05). "Chống đông" needs an anticoagulant in the quotes.
+    (re.compile(r"chống đông", re.IGNORECASE),
+     re.compile(r"anticoagul|blood thin|warfarin|heparin|coagul", re.IGNORECASE)),
+    # Severity the quotes do not state (prompt rule; 6 unsupported, 1 supported
+    # on the calibration labels).
+    (re.compile(r"nghiêm trọng", re.IGNORECASE),
+     re.compile(r"serious|severe|fatal|death|life-threat|major|significant", re.IGNORECASE)),
 )
 
 
 def _unsupported_directive(claim: Any) -> bool:
-    """An instruction ("monitor", "be careful", "adjust the dose", "consider") no quote gives."""
+    """An instruction, drug class or severity word that no quote of the claim gives."""
     quotes = " ".join(getattr(claim, "source_quotes", ()))
     return any(vi.search(claim.text) and not en.search(quotes) for vi, en in _DIRECTIVES)
 

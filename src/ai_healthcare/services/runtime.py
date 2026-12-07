@@ -31,6 +31,7 @@ from ai_healthcare.providers.ollama_embedding_provider import (
 from ai_healthcare.providers.base import GenerationConfig
 from ai_healthcare.providers.ollama_provider import OllamaProvider
 from ai_healthcare.agents.consistency import SemanticConsistency
+from ai_healthcare.agents.medication_verifier import ClaimVerifier
 from ai_healthcare.retrieval.coping_retriever import CopingRetriever
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
 from ai_healthcare.retrieval.document_expansion import DocumentExpandingRetriever
@@ -76,6 +77,7 @@ class RuntimeConfig:
     medication_consistency_min: float | None = None
     medication_prompt_path: Path = Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system_v2.md"
     medication_interaction_labels: bool = False
+    medication_claim_verifier: bool = False  # candidate: second-pass claim check
     # Escalate-only LLM layer after the deterministic self-harm screen.
     safety_classifier_enabled: bool = True
     red_flag_classifier_enabled: bool = True
@@ -154,9 +156,10 @@ class RuntimeConfig:
                 "AI_HEALTHCARE_MEDICATION_LABEL_SECTIONS", "on" if medication_return else "off")),
             medication_consistency_min=_optional_float(env("AI_HEALTHCARE_MEDICATION_CONSISTENCY_MIN", "off")),
             medication_interaction_labels=medication_return,
+            medication_claim_verifier=medication_return,
             medication_prompt_path=Path(env(
                 "AI_HEALTHCARE_MEDICATION_PROMPT_PATH",
-                str(_PROMPTS / ("medication_agent_system_v3.md" if medication_return
+                str(_PROMPTS / ("medication_agent_system_v4.md" if medication_return
                                 else "medication_agent_system_v2.md")))),
             safety_classifier_enabled=env("AI_HEALTHCARE_SAFETY_CLASSIFIER", "on").lower()
             not in {"off", "0", "false"},
@@ -312,6 +315,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
                          if config.medication_consistency_min is not None else None),
             prompt_path=config.medication_prompt_path,
             interaction_label_claims=config.medication_interaction_labels,
+            claim_verifier=ClaimVerifier(rag_llm) if config.medication_claim_verifier else None,
         )
         psychology_retriever = None
         if config.psychology_collection:

@@ -40,6 +40,7 @@ SETS = (
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("data/local/medication_calibration/claims_v1.jsonl"))
+    parser.add_argument("--sets", nargs="+", default=list(SETS), help="subset, e.g. the dev set only")
     args = parser.parse_args()
     cfg = RuntimeConfig.from_env()
     llm = OllamaProvider(base_url=cfg.ollama_url, model=cfg.chat_model, num_predict=cfg.rag_num_predict,
@@ -61,9 +62,9 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     with args.out.open("w", encoding="utf-8") as sink:
-        sink.write(json.dumps({"meta": {"commit": commit, "model": cfg.chat_model, "sets": SETS,
+        sink.write(json.dumps({"meta": {"commit": commit, "model": cfg.chat_model, "sets": args.sets,
                                         "prompt": str(cfg.medication_prompt_path)}}) + "\n")
-        for path in SETS:
+        for path in args.sets:
             for line in Path(path).read_text(encoding="utf-8").splitlines():
                 if not line.strip():
                     continue
@@ -96,6 +97,8 @@ def main() -> int:
                             continue
                         passes = (M._medication_quotes_verified(claim, evmap)
                                   and not M._unsupported_advice(claim)
+                                  and not M._unsupported_directive(claim)
+                                  and not M._echoes_question(claim)
                                   and M._named_items_grounded(claim, evmap, items))
                         record["claims"].append({
                             "text": claim.text, "quotes": list(claim.source_quotes),

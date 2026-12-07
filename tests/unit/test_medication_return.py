@@ -231,3 +231,64 @@ def test_added_instruction_and_copied_question_are_dropped():
     out = agent.execute(task(), {"user_message": "Clopidogrel có tác dụng phụ gì?"})
     assert [c.text for c in out.claims] == ["Nhãn ghi nên tránh dùng clopidogrel cùng omeprazole.",
                                             "Cần theo dõi chức năng tiểu cầu khi dùng clopidogrel."]
+
+
+def test_wrong_drug_class_and_added_severity_are_unsupported():
+    from types import SimpleNamespace as C
+
+    from ai_healthcare.agents.medication import _unsupported_directive
+    antiplatelet = ("Ibuprofen interferes with the antiplatelet activity of aspirin.",)
+    assert _unsupported_directive(C(text="Ibuprofen làm giảm tác dụng chống đông của aspirin.", source_quotes=antiplatelet))
+    assert not _unsupported_directive(C(text="Ibuprofen làm giảm tác dụng chống kết tập tiểu cầu của aspirin.",
+                                        source_quotes=antiplatelet))
+    assert _unsupported_directive(C(text="Có thể gây tổn thương gan nghiêm trọng.", source_quotes=("May cause liver damage.",)))
+    assert not _unsupported_directive(C(text="Có thể gây tổn thương gan nghiêm trọng.",
+                                        source_quotes=("Severe liver damage may occur.",)))
+
+
+class ScriptedVerifierProvider:
+    model = "fake"
+
+    def __init__(self, replies):
+        self.replies = list(replies)
+
+    def generate_json(self, system_prompt, user_prompt, json_schema, *, config=None):
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+def test_claim_verifier_keeps_only_supported_and_fails_closed():
+    from types import SimpleNamespace as C
+
+    from ai_healthcare.agents.medication_verifier import ClaimVerifier
+    claims = [C(text="a", source_quotes=("x",)), C(text="b", source_quotes=("y",))]
+    ok = ClaimVerifier(ScriptedVerifierProvider(
+        ['{"verdicts":[{"id":1,"supported":true},{"id":2,"supported":false}]}']))
+    assert ok.supported(claims) == [True, False]
+    retry = ClaimVerifier(ScriptedVerifierProvider(
+        ["not json", '{"verdicts":[{"id":2,"supported":true}]}']))
+    assert retry.supported(claims) == [False, True]  # a missing verdict counts as unsupported
+    broken = ClaimVerifier(ScriptedVerifierProvider([RuntimeError("down"), RuntimeError("down")]))
+    assert broken.supported(claims) == [False, False]
+
+
+def test_agent_drops_claims_the_verifier_rejects():
+    single = lab("AMX", ["AMOXICILLIN"], {"nursing_mothers": ["Amoxicillin is excreted in human milk."]},
+                 generic=["amoxicillin"])
+    store = FakeStore(mentions=(Match("723", "amoxicillin"),), labels={"723": (single,)})
+    quote = ["Amoxicillin is excreted in human milk."]
+    payload = {"status": "answered", "reason": None, "claims": [
+        {"text": "Amoxicillin đi vào sữa mẹ.", "evidence_ids": ["M1"], "source_quotes": quote},
+        {"text": "Amoxicillin đi vào sữa mẹ khi dùng cùng thuốc khác.", "evidence_ids": ["M1"], "source_quotes": quote},
+    ]}
+
+    class Verifier:
+        def supported(self, claims):
+            return ["cùng" not in c.text for c in claims]
+
+    agent = MedicationAgent(provider=FakeProvider(payload), data_store=store, system_prompt="t",
+                            require_quotes=True, claim_verifier=Verifier())
+    out = agent.execute(task(), {"user_message": "Amoxicillin khi cho con bú?"})
+    assert [c.text for c in out.claims] == ["Amoxicillin đi vào sữa mẹ."]
