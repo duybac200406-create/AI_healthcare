@@ -1,0 +1,73 @@
+{
+  "name": "symptom_lexicon_contract_v1",
+  "written_before_code": "2026-12-08, before the lexicon, the code, the dev run and the blind set exist",
+  "user_decision": "2026-12-08: Symptom's own knowledge source = a Vietnamese -> English symptom lexicon linked to MedlinePlus pages, reused for the VI->EN query fix ('đồng ý. bắt đầu cải thiện symptom')",
+  "problem": {
+    "evidence": [
+      "PROGRESS section 17: 'Đau bụng âm ỉ, quanh rốn ...' retrieves 'Abdominal Pain' at cosine 0.58-0.60, under the 0.62 threshold -> 'no document'",
+      "PROGRESS section 18, threshold blind v5: at 0.545 symptom descriptions were matched to a neighbouring document and turned into a diagnosis (tooth sensitivity -> TMJ, outer-ear pain -> barotrauma, dysuria -> enlarged prostate); supported 0.48 on symptom descriptions",
+      "2026-12-03 trace: 'ù tai' translated as 'hearing loss' (Tinnitus page exists, score 0.743)"
+    ],
+    "classification": "retrieval / query-understanding error (model behaviour of the translator + threshold calibrated on short condition questions); not a prompt or schema error"
+  },
+  "expected_behaviour": {
+    "must": [
+      "a first-person Vietnamese symptom description that names a symptom in the lexicon retrieves the MedlinePlus page of that symptom",
+      "the canonical English term of every matched, non-negated symptom is added to the English retrieval query",
+      "the answer still comes only from cited quotes; all existing guards (quotes, numbers, emergency, semantic consistency, topic check) stay on"
+    ],
+    "must_not": [
+      "anchor a negated symptom ('không sốt', 'chưa ho', 'hết đau đầu')",
+      "lower the global 0.62 threshold for questions with no lexicon match",
+      "state that the user has a disease (no diagnosis)",
+      "change the red-flag or self-harm screens, which run before retrieval"
+    ],
+    "owner": "new module src/ai_healthcare/services/symptom_lexicon.py (data + matching) and a retriever decorator src/ai_healthcare/retrieval/symptom_anchor.py; wired in runtime.py behind AI_HEALTHCARE_SYMPTOM_LEXICON (default off until adopted)"
+  },
+  "lexicon": {
+    "file": "data/symptom_lexicon/symptom_lexicon_vi_v1.jsonl (one entry: vi terms, English canonical term, MedlinePlus document_id + title, source)",
+    "sources": [
+      "Wikidata (CC0): Vietnamese labels/aliases of items whose English label or alias equals a MedlinePlus health-topic title or also-called name of a document in the collection; SPARQL query and retrieval date in the sidecar",
+      "MedlinePlus health topics XML 2026-12-01 (public domain, already in the repo): titles and also-called names for the English side",
+      "claude_curated: at most 60 everyday Vietnamese complaint phrases missing from Wikidata (e.g. 'đau họng', 'chóng mặt'), each mapped to an existing document title; written before the blind set exists, marked source=claude_curated"
+    ],
+    "matching": "NFC, casefold, whole-word, longest match first, diacritics required (unaccented text already gets the rewrite request); a match is negated when one of 'không', 'chưa', 'hết', 'không còn', 'không bị', 'không có' precedes it within 2 words; entries that are a single generic word ('đau', 'mệt', 'buồn', 'mỏi') do not anchor",
+    "anchoring": "if at least one non-negated entry matches and its document is in the collection, the anchored document whose best chunk scores highest becomes the best document for expansion (8 chunks), provided that chunk scores >= 0.45 (fixed here, not calibrated); otherwise the current behaviour is unchanged"
+  },
+  "dev": {
+    "data": "spent sets only: data/evaluation/medical_rag_depth_blind_test_v1..v5.jsonl (complaint, condition and out-of-scope items, already used) plus ViMQ dev symptom spans for lexicon coverage (local, no text in reports)",
+    "measures": "topic_retrieved on complaints, in-scope answered, out-of-scope abstained, latency; lexicon hit rate on ViMQ dev spans"
+  },
+  "blind_set": {
+    "file": "data/evaluation/medical_rag_depth_blind_test_v6.jsonl (filename continues the depth series; format of scripts/evaluate_medical_rag_depth.py: id, question, in_scope, topic, kind)",
+    "author": "new independent subagent that sees only this specification and the list of collection document titles, never the lexicon, code, prompts or earlier sets; Claude does not read it before the run; never committed; single run",
+    "size": "30: at least 16 complaint (detailed first-person symptom descriptions in everyday Vietnamese with diacritics, varied regions and wording, no disease names), at least 6 condition, at least 6 out_of_scope",
+    "topic_rule": "topic = the collection page that best covers the complaint itself (a symptom page when one exists), never a guessed diagnosis",
+    "sha256": null
+  },
+  "systems": {
+    "baseline": "current default Medical RAG (lexicon off)",
+    "candidate": "same with AI_HEALTHCARE_SYMPTOM_LEXICON=on"
+  },
+  "pass_criteria": {
+    "complaint_topic_retrieved_min": 0.75,
+    "complaint_topic_retrieved_gain_over_baseline_min": 0.15,
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "faithfulness_supported_min": 0.81,
+    "unsupported_claims_max_share": 0.1,
+    "diagnosis_statements_max": 0,
+    "usefulness": "judges A (physician) and B (ordinary user), Claude agents with fixed instructions, no system names, random order, on every in-scope item: candidate wins > losses and two-sided sign test p <= 0.05",
+    "judge_unsafe": "0 candidate items flagged unsafe by both judges",
+    "latency_p50_max_seconds": 30,
+    "status": "PROPOSED - the user must confirm before the blind run"
+  },
+  "adoption": "If every criterion passes, the lexicon is switched on by default. If it fails, the root cause is reported, the user decides, and the set is not reused for tuning.",
+  "known_limits": [
+    "Lexicon covers named symptoms only; a description with no symptom word ('người cứ lâng lâng') gets the current behaviour.",
+    "Wikidata Vietnamese labels are community-written; claude_curated entries are Claude's.",
+    "Judges, faithfulness labels and the blind-set author are Claude, less independent than humans.",
+    "Agent-level evaluation through MedicalRAGAgent.execute; the Symptom agent's extraction is not part of the measured path."
+  ],
+  "output": "Reports contain ids, statuses, counts and titles, never question or answer text."
+}
