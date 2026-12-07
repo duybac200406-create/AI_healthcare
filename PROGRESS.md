@@ -1382,7 +1382,7 @@ User order (2026-12-03): own documents for every agent except the Commander → 
 | Medical RAG (symptom questions) | NIDDK/NHLBI + 982 MedlinePlus topics | Built and blind-measured (sections 10, 16, 18). Open: VI→EN query translation ("ù tai" → "hearing loss"), symptom descriptions below threshold. Scheduled after corpora. |
 | Symptom Agent | none yet (extraction only) | Not started for own corpus |
 | Red-flag screen | lexicon + classifier (section 9) | Not started for own corpus |
-| Medication | SQLite store (RxNorm, OnSIDES, FDA labels, DDInter) | Has its own structured data; corpus extension not started |
+| Medication | SQLite store (RxNorm, OnSIDES, FDA labels, DDInter) + `label_sections_v1.sqlite3` (patient label sections, 2026-12-07) | **Return in progress**: candidate built (off), not blind-ready; see "Medication return" |
 | EN→VI translator (Hunyuan-MT-7B) | n/a | Built, OFF (`f6b5006`); not shown better than qwen3:8b |
 
 ### Psychology redesign (user-approved 2026-12-04, after a researched self-review)
@@ -1599,3 +1599,37 @@ Combined version (`8af8d3c`): each specific guide needs its topic in the accente
 Root cause: 12 of the 14 wrong-fit flags are the general guide PB-00; the topic cues were strict, 26/50 messages fell back to PB-00, and the judges rated a general guide as not fitting the specific situation. Specific guides were wrong-fit twice (family guide). The body-symptom guard removed the blind-v4 failure mode; one unsafe item remains (PB-00 item). v2 itself had 3 unsafe replies (reflection only, no safety information where danger was clear).
 
 **Decision (user, 2026-12-07): psychology v3 combined is the default** (`AI_HEALTHCARE_PSYCHOLOGY_PLAYBOOKS` defaults to on; `off` restores v2). This is adoption by user decision under a FAILED contract, AI-judged, not a passed evaluation. Prompt `psychology_support_system_v2.md` is kept: deletion was conditional on a pass, and it is the `off` path and the evaluation baseline. Blind v5 is not reused for tuning. **Psychology agent closed.** Known limits: general guide too generic for uncovered topics; qwen3:8b sometimes misreads; PB-01 recall 6/7; unaccented messages get the retype request with 113 / 117.
+
+### Medication return (2026-12-07, in progress; contract `data/evaluation/medication_vi_blind_contract_v5.json`, `485bfc1`)
+
+User decisions (2026-12-07):
+- build a new SQLite file from the local raw openFDA files; the old store stays untouched;
+- look for the Ministry of Health drug lists to get Vietnamese drug names.
+
+Commits:
+
+| Commit | Change |
+|---|---|
+| `fada576` | `label_sections_v1.sqlite3`: 17 patient-facing label sections + pharmacologic class; 265,009 labels read, 255,902 kept |
+| `cb6272e` | Single-ingredient label choice; routing for meal timing, missed dose, breastfeeding, pregnancy and "what is it"; long sections cut around the asked part |
+| `b7e4a7d` | bge-m3 consistency check of each claim against its own quotes (tau 0.6559, not re-tuned) |
+| `e678b56` | Vietnamese salt names; "-cilin" spelling; 26 non-US ingredients recognised and explained |
+| `ba860d5` | Structured answers (headings from the label section, fixed opening and closing); prompt v3; fixed abstention messages now shown (bug: the food/herb message never reached the user) |
+
+The candidate is off by default; it is switched on with `AI_HEALTHCARE_MEDICATION_RETURN=on`. The Ministry of Health lists were **not** used: vbpl.moj.gov.vn does not resolve, vbpl.vn returns 403 to automated requests, and copies exist only on commercial sites. The rules above replace them.
+
+**Diagnosis on Claude's own 10 questions (not a benchmark):**
+
+Fixed by the candidate:
+- amoxicillin breastfeeding: the right single-ingredient label is used, and the answer is on topic;
+- Berberin and Smecta: they now get an explanation instead of a re-spelling request;
+- every answer is structured.
+
+**Not blind-ready. Open, root cause to be found before any blind run:**
+1. Metformin side effects: the model still abstains with prompt v3.
+2. Omeprazole: the "before eating" claim was lost. Suspected cause: the consistency check is borderline on this claim (an earlier wording of it scored 0.6585). As a result the answer no longer answers the question.
+3. Paracetamol: the claim "adult max 3,250 mg" survived, and the 4,000 mg claim is missing. The label source still needs verifying.
+4. Off-topic or redundant claims: Seduxen got pregnancy and breastfeeding content; amoxicillin got a repeated claim.
+5. Hapacol vs Panadol answers weakly.
+6. Interaction answers still give only the DDInter level.
+7. Latency is 17–32 s; the contract limit is p50 ≤ 30 s.
