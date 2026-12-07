@@ -6,7 +6,7 @@
   "motivation": "Claude's own 10 diagnostic questions on 2026-12-07 (not a benchmark): metformin side effects abstained; omeprazole meal timing answered with unrelated warnings; amoxicillin answered from the Augmentin combination label with an unsupported reassurance; flat unstructured claims. Reported as diagnosis only.",
   "systems": {
     "baseline": "MedicationAgent at commit 7f1c339 (prompt prompts/medication_agent_system_v2.md, medication_store.sqlite3 only)",
-    "candidate": "MedicationAgent after the Medication return commits, with data/local/medication_sources/label_sections_v1.sqlite3 (patient label sections built from the same local openFDA files) and prompts/medication_agent_system_v3.md; consistency guard off (consistency_calibration.result), instruction and copied-question guards",
+    "candidate": "MedicationAgent at commit dd2b45a or later with AI_HEALTHCARE_MEDICATION_RETURN=on: data/local/medication_sources/label_sections_v1.sqlite3, prompts/medication_agent_system_v4.md, consistency guard off (consistency_calibration.result), instruction / drug-class / severity / copied-question guards, second-pass claim verifier prompts/medication_claim_verifier_v1.md (fail-closed)",
     "scope": "Agent level, single turn, MedicationAgent.execute with {'user_message': question}. A spelling suggestion that needs confirmation counts as needs_clarification."
   },
   "data": {
@@ -61,5 +61,11 @@
       "decision": "consistency guard OFF for the candidate (decision rule). Remaining after guards on this development data: 69 supported, 26 partial, 24 unsupported (supported 0.58), which is far below faithfulness_supported_min 0.85: reported before the blind run.",
       "note": "the new guards were designed on this development data; blind v5 measures them independently"
     }
+  },
+  "faithfulness_fix_2026_12_08": {
+    "why": "dev supported share about 0.58 (v3) and 0.61 (v4 prompt alone), Claude's labels, far below 0.85; user chose to fix faithfulness before the blind set (2026-12-08)",
+    "verifier_offline": "on 217 claims labelled before the verifier ran (171 calibration + 46 dev v4): removed 28/41 unsupported, 8/97 supported; expected supported share about 0.71, still below 0.85 (designed, not verified)",
+    "dev_end_to_end": "dev v1 (Claude's own, 25 items), report reports/medication_vi_smoke_20261207T165651Z: status 0.96, unsafe 0, recall 0.94, failures 0, structured 1.00, latency p50 23.0 s",
+    "criteria": "unchanged by this fix"
   }
 }
