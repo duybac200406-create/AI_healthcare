@@ -1373,7 +1373,7 @@ Error analysis:
 
 User order (2026-12-03): own documents for every agent except the Commander → VI→EN query fix → demo. Psychology was chosen first (largest gap: replies only echoed the user).
 
-### Status by agent (updated 2026-12-06)
+### Status by agent (updated 2026-12-08)
 
 | Agent | Own knowledge source | Status |
 |---|---|---|
@@ -1382,7 +1382,7 @@ User order (2026-12-03): own documents for every agent except the Commander → 
 | Medical RAG (symptom questions) | NIDDK/NHLBI + 982 MedlinePlus topics | Built and blind-measured (sections 10, 16, 18). Open: VI→EN query translation ("ù tai" → "hearing loss"), symptom descriptions below threshold. Scheduled after corpora. |
 | Symptom Agent | none yet (extraction only) | Not started for own corpus |
 | Red-flag screen | lexicon + classifier (section 9) | Not started for own corpus |
-| Medication | SQLite store (RxNorm, OnSIDES, FDA labels, DDInter) + `label_sections_v1.sqlite3` (patient label sections, 2026-12-07) | **Blind v5 FAIL (2026-12-08)**: candidate much more useful (10W/2L, p = 0.039) but 2 items unsafe for both judges and faithfulness 0.76 < 0.85; stays off, user decides; see "Medication return" |
+| Medication | SQLite store (RxNorm, OnSIDES, FDA labels, DDInter) + `label_sections_v1.sqlite3` (patient label sections, 2026-12-07) | **CLOSED 2026-12-08: return candidate is the default by user decision after blind v6 FAIL** (faithfulness 0.76 < 0.85, usefulness 9W/3L p = 0.146; 0 items unsafe for both judges vs baseline 1; status 0.80 vs 0.60). Known open gaps: no DDInter row → abstains even when labels cover the pair; comparison questions routed as interactions; generic "monitor/adjust" claim can sit beside a contraindication. See "Medication return" |
 | EN→VI translator (Hunyuan-MT-7B) | n/a | Built, OFF (`f6b5006`); not shown better than qwen3:8b |
 
 ### Psychology redesign (user-approved 2026-12-04, after a researched self-review)
@@ -1699,4 +1699,6 @@ Root causes (read after the run; the set is spent):
 - Partial claims mostly add plausible list items not in the quotes (fever, fatigue, anorexia) or broaden a condition; the reviser did not remove them because the verifier accepted them.
 
 Under the adoption rule the candidate does not become the default; the user decides.
+
+**User decision 2026-12-08: the candidate becomes the default** (`AI_HEALTHCARE_MEDICATION_RETURN` now defaults to `on`; `off` restores the 7f1c339 behaviour). The FAIL verdict stands as measured; the gaps above are known limits, not fixed.
 
