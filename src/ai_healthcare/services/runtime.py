@@ -71,7 +71,9 @@ class RuntimeConfig:
     # Medication return candidate (contract medication_vi_blind_v5): patient label
     # sections; off until the blind run passes.
     medication_label_sections: Path | None = None
-    medication_consistency_min: float | None = None  # candidate: 0.6559 (RAG tau)
+    # Off for the candidate too: calibration (contract v5 consistency_calibration,
+    # 2026-12-07) gave tau 0.5889 removing 5/24 unsupported claims (< 25%).
+    medication_consistency_min: float | None = None
     medication_prompt_path: Path = Path(__file__).resolve().parents[3] / "prompts" / "medication_agent_system_v2.md"
     medication_interaction_labels: bool = False
     # Escalate-only LLM layer after the deterministic self-harm screen.
@@ -150,8 +152,7 @@ class RuntimeConfig:
             # the single variables still override it.
             medication_label_sections=_optional_path(env(
                 "AI_HEALTHCARE_MEDICATION_LABEL_SECTIONS", "on" if medication_return else "off")),
-            medication_consistency_min=_optional_float(env(
-                "AI_HEALTHCARE_MEDICATION_CONSISTENCY_MIN", "0.6559" if medication_return else "off")),
+            medication_consistency_min=_optional_float(env("AI_HEALTHCARE_MEDICATION_CONSISTENCY_MIN", "off")),
             medication_interaction_labels=medication_return,
             medication_prompt_path=Path(env(
                 "AI_HEALTHCARE_MEDICATION_PROMPT_PATH",

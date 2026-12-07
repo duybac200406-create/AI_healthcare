@@ -778,6 +778,8 @@ class MedicationAgent(BaseAgent):
                 claim for claim in generated.claims
                 if _medication_quotes_verified(claim, evidence_by_id)
                 and not _unsupported_advice(claim)
+                and not _unsupported_directive(claim)
+                and not _echoes_question(claim)
                 and _named_items_grounded(claim, evidence_by_id, question_items)
                 # A real quote is not enough: the claim must say what its quotes
                 # say (2026-12-07: "uống trước khi ăn" cited the Uses section;
@@ -1009,6 +1011,31 @@ LABEL_INTERACTION_CLOSING_NOTE = (
     "Mức tương tác lấy từ DDInter 2.0, các ý còn lại từ nhãn thuốc FDA của sản phẩm bán ở Mỹ. "
     "Không có bản ghi không có nghĩa là an toàn; hãy hỏi dược sĩ hoặc bác sĩ trước khi dùng chung."
 )
+
+
+# Consistency calibration (2026-12-07, dev + spent blind v2-v4): most unsupported
+# claims that passed every guard added an instruction the quotes never give
+# ("cần theo dõi chặt chẽ", "cần thận trọng", "cân nhắc thay thuốc khác"). An
+# instruction word in the claim needs a matching word in its own quotes. Only
+# unambiguous instruction words are used ("ngừng" also occurs in "ngừng tim",
+# "tránh" in "để tránh nguy cơ").
+_DIRECTIVES = (
+    (re.compile(r"theo dõi", re.IGNORECASE), re.compile(r"monitor|observ|watch|check|measure|follow", re.IGNORECASE)),
+    (re.compile(r"thận trọng|cẩn thận|cẩn trọng", re.IGNORECASE), re.compile(r"caution|careful|warn", re.IGNORECASE)),
+    (re.compile(r"điều chỉnh liều", re.IGNORECASE), re.compile(r"adjust|reduc|decreas|increas|lower", re.IGNORECASE)),
+    (re.compile(r"cân nhắc", re.IGNORECASE), re.compile(r"consider|appropriate|weigh", re.IGNORECASE)),
+)
+
+
+def _unsupported_directive(claim: Any) -> bool:
+    """An instruction ("monitor", "be careful", "adjust the dose", "consider") no quote gives."""
+    quotes = " ".join(getattr(claim, "source_quotes", ()))
+    return any(vi.search(claim.text) and not en.search(quotes) for vi, en in _DIRECTIVES)
+
+
+def _echoes_question(claim: Any) -> bool:
+    """The model returned a question (calibration: the user's question copied six times)."""
+    return claim.text.rstrip().endswith("?")
 
 
 def _drop_repeated_quotes(claims):

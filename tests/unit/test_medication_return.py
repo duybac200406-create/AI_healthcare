@@ -211,3 +211,23 @@ def test_interaction_answer_adds_label_text_that_names_both_drugs():
 def test_interaction_falls_back_to_ddinter_when_the_model_fails():
     out = _interaction_setup({"status": "answered"}).execute(task(), {"user_message": "Uống ibuprofen cùng aspirin được không?"})
     assert out.status == "answered" and len(out.claims) == 1 and "Major" in out.claims[0].text
+
+
+def test_added_instruction_and_copied_question_are_dropped():
+    single = lab("CLP", ["CLOPIDOGREL"], {"warnings": [
+        "Avoid concomitant use of omeprazole with clopidogrel. "
+        "Monitor platelet function in patients taking clopidogrel."]}, generic=["clopidogrel"])
+    store = FakeStore(mentions=(Match("32968", "clopidogrel"),), labels={"32968": (single,)})
+    avoid = ["Avoid concomitant use of omeprazole with clopidogrel."]
+    monitor = ["Monitor platelet function in patients taking clopidogrel."]
+    payload = {"status": "answered", "reason": None, "claims": [
+        {"text": "Nhãn ghi nên tránh dùng clopidogrel cùng omeprazole.", "evidence_ids": ["M1"], "source_quotes": avoid},
+        {"text": "Nếu phải dùng clopidogrel, cần theo dõi sát và cân nhắc thuốc khác.",
+         "evidence_ids": ["M1"], "source_quotes": avoid},
+        {"text": "Cần theo dõi chức năng tiểu cầu khi dùng clopidogrel.", "evidence_ids": ["M1"], "source_quotes": monitor},
+        {"text": "Clopidogrel uống cùng omeprazole được không?", "evidence_ids": ["M1"], "source_quotes": monitor},
+    ]}
+    agent = MedicationAgent(provider=FakeProvider(payload), data_store=store, system_prompt="t", require_quotes=True)
+    out = agent.execute(task(), {"user_message": "Clopidogrel có tác dụng phụ gì?"})
+    assert [c.text for c in out.claims] == ["Nhãn ghi nên tránh dùng clopidogrel cùng omeprazole.",
+                                            "Cần theo dõi chức năng tiểu cầu khi dùng clopidogrel."]

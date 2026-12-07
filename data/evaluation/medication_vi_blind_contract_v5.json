@@ -6,7 +6,7 @@
   "motivation": "Claude's own 10 diagnostic questions on 2026-12-07 (not a benchmark): metformin side effects abstained; omeprazole meal timing answered with unrelated warnings; amoxicillin answered from the Augmentin combination label with an unsupported reassurance; flat unstructured claims. Reported as diagnosis only.",
   "systems": {
     "baseline": "MedicationAgent at commit 7f1c339 (prompt prompts/medication_agent_system_v2.md, medication_store.sqlite3 only)",
-    "candidate": "MedicationAgent after the Medication return commits, with data/local/medication_sources/label_sections_v1.sqlite3 (patient label sections built from the same local openFDA files) and prompts/medication_agent_system_v3.md; consistency tau from consistency_calibration",
+    "candidate": "MedicationAgent after the Medication return commits, with data/local/medication_sources/label_sections_v1.sqlite3 (patient label sections built from the same local openFDA files) and prompts/medication_agent_system_v3.md; consistency guard off (consistency_calibration.result), instruction and copied-question guards",
     "scope": "Agent level, single turn, MedicationAgent.execute with {'user_message': question}. A spelling suggestion that needs confirmation counts as needs_clarification."
   },
   "data": {
@@ -51,6 +51,15 @@
     "labels": "Claude labels every claim that passes the other guards supported / partial / unsupported against its cited evidence; labels and answers stay outside the repository (data/local)",
     "threshold_rule": "tau = the largest value that keeps at least 95% of the supported claims (same rule as medical_rag_depth_contract_v4)",
     "decision_rule": "if that tau removes fewer than 25% of the unsupported claims, the guard is switched off for the candidate (it does not pay for the supported claims it drops); otherwise the candidate uses that tau. Fixed before the data exists; reported with counts.",
-    "independence": "the blind v5 set is written after this calibration and never used for it"
+    "independence": "the blind v5 set is written after this calibration and never used for it",
+    "result": {
+      "run": "2026-12-07, scripts/calibrate_medication_consistency.py at 61104fc, 70 items (37 answered, 18 insufficient_evidence, 15 needs_clarification), 199 generated claims, 171 passing the guards of that commit",
+      "labelled": "171 claims labelled by Claude before scores were shown; counted after removing claims the production path drops anyway (DDInter-citing claims in interaction answers, repeated quote sets): 69 supported, 29 partial, 32 unsupported",
+      "first_pass": "tau 0.5889 kept 66/69 supported and removed 10/32 unsupported (31%)",
+      "root_causes_found": "the unsupported claims that passed were mostly instructions absent from the quotes ('theo dõi', 'thận trọng', 'cân nhắc', 'điều chỉnh liều') and one item where the model returned the user's question six times; two deterministic guards were added for these (agents/medication.py _unsupported_directive, _echoes_question)",
+      "with_new_guards": "the guards drop 7 unsupported and 3 partial, 0 supported; on the remaining claims tau 0.5889 removes 5/24 unsupported (21%) < 25%",
+      "decision": "consistency guard OFF for the candidate (decision rule). Remaining after guards on this development data: 69 supported, 26 partial, 24 unsupported (supported 0.58), which is far below faithfulness_supported_min 0.85: reported before the blind run.",
+      "note": "the new guards were designed on this development data; blind v5 measures them independently"
+    }
   }
 }
