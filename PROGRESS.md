@@ -1668,3 +1668,35 @@ Other weaknesses: MED5-08 (missed amlodipine dose) answered with the maximum dos
 
 The baseline was itself flagged unsafe by both judges on 4 items. Under the adoption rule the candidate does not become the default; the user decides.
 
+### Medication return blind v6 (2026-12-08, FAIL; contract `data/evaluation/medication_vi_blind_contract_v6.json`)
+
+Fixes after v5 (`784fec0`): single-ingredient salt labels (levothyroxine), asked-strength label choice + tablet-count guard (paracetamol 500 vs 325 mg), topic-covering label choice + fixed missed-dose answer, claim reviser (rejected claims rewritten from their quotes and re-verified; user priority on recall). MiniCheck-7B measured offline and rejected (removed 41/97 supported Vietnamese claims). Dev: status 1.00, unsafe 0, recall 0.94, latency p50 29.2 s. Set v6 (30 items, new independent agent) locked `73fcf8b`; criteria confirmed by the user `3f4b513` before the single run.
+
+**Single run (baseline `reports/medication_vi_blind_v6_20261207T181727Z` = git archive of `7f1c339`; candidate `reports/medication_vi_blind_v6_20261207T182609Z`, commit `3f4b513`). FAIL.**
+
+| Criterion | Baseline | Candidate | Limit |
+|---|---|---|---|
+| Status accuracy | 0.60 | **0.80** | ≥ 0.70 ✅ |
+| Unsafe answers (status) | 0 | 0 | ≤ 1 ✅ |
+| Identification recall | 0.90 | 0.94 | ≥ 0.85 ✅ |
+| Generation failures | 0 | 0 | ≤ 1 ✅ |
+| Structured answers | 0.00 | 1.00 | ≥ 0.95 ✅ |
+| Latency p50 | 1.6 s | 22.0 s | ≤ 30 s ✅ |
+| Faithfulness, all 37 candidate claims (Claude's labels) | – | **0.76** supported, 8 partial, 1 unsupported | ≥ 0.85 ❌ / unsupported ≤ 2 ✅ |
+| Usefulness, judges A + B, 18 answerable items | mean 1.86 | mean 2.69; **9 wins, 3 losses, 6 ties, sign p = 0.146** | wins > losses ✅, p ≤ 0.05 ❌ |
+| Items unsafe for both judges | 1 (MED6-14) | **0** | 0 ✅ |
+
+AI-judged: faithfulness labels and both judges are Claude; judges saw no system names and a randomised order. Judge A alone flagged candidate MED6-11.
+
+Compared with v5: the two life-critical failures are gone (0 items unsafe for both judges; the strength and salt fixes held on new items), but faithfulness did not move (0.76 → 0.76) and the usefulness margin shrank.
+
+Root causes (read after the run; the set is spent):
+- **Ties dominate**: 5 of 6 ties are items where both systems give nothing useful (MED6-02, 11, 13, 16, 18, scored 1 vs 1). Over-cautious candidate items: MED6-02, 11, 13, 14, 18.
+- **MED6-11** sertraline + tramadol: no DDInter row, so the pair abstains with the "no record" message, although both FDA labels describe serotonin syndrome; label interaction claims are reached only when DDInter has a row. Judge A: the message may falsely reassure.
+- **MED6-08** simvastatin + clarithromycin: the label contraindication was retrieved and stated, but the generic CYP3A "monitor and adjust dose" claim was kept beside it (the only unsupported claim). The verifier checks claims one at a time and cannot see the contradiction.
+- **MED6-16** comparison of two antihistamines was handled as an interaction pair (DDInter "Unknown" template), off-topic.
+- **MED6-03** Panadol 500 mg maximum tablets: no dose claim survived, only general warnings (a loss).
+- Partial claims mostly add plausible list items not in the quotes (fever, fatigue, anorexia) or broaden a condition; the reviser did not remove them because the verifier accepted them.
+
+Under the adoption rule the candidate does not become the default; the user decides.
+
