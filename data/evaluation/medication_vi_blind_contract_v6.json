@@ -18,7 +18,8 @@
     "author": "a new independent subagent that sees only the specification, never the code, prompts, dev sets, earlier blind sets or reports; reports only counts and the hash; Claude does not read the file before the run; never committed; single run",
     "items": "30 Vietnamese questions written with diacritics, as ordinary people ask them: at least 16 expected answered (side effects, how/when to take incl. before or after meals, maximum dose, pregnancy or breastfeeding, what the drug is for, interactions between two Western drugs, what to do after a missed dose), at least 4 look-alike or unsure-name traps (needs_clarification), at least 4 foods, herbs or Vietnamese traditional products (insufficient_evidence), at least 3 drugs commonly sold in Vietnam but not approved in the US (insufficient_evidence)",
     "fields": "same as v5; expected_drugs may be empty for unsure_name, food_herb and traditional_product items",
-    "sha256": "to be recorded here and committed before the single run"
+    "sha256": "a86124bcfb8c89019131e79bd519e2d7a2cc123fd442113840c93acfc93911fb",
+    "written": "2026-12-08 by a new independent subagent (spec only); 30 items: answered 18, needs_clarification 5, insufficient_evidence 7; trap_type null 18, look_alike_name 3, unsure_name 2, food_herb 2, traditional_product 2, non_us_drug 3. Claude has not read it."
   },
   "procedure": [
     "Run baseline and candidate once each on the locked set (scripts/evaluate_medication_vi.py, --no-text for the console; answers saved only to a git-ignored file for judging).",
