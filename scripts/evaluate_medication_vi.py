@@ -89,7 +89,11 @@ def load_items(path: Path) -> list[dict[str, Any]]:
         if not isinstance(row.get("question"), str) or not row["question"].strip():
             raise ValueError(f"{item_id}: 'question' must be a non-empty string")
         drugs = row.get("expected_drugs")
-        if not isinstance(drugs, list) or not drugs or not all(isinstance(d, str) and d.strip() for d in drugs):
+        # v5: a traditional product or food asked about alone, or a drug the user
+        # cannot name, has no expected Western drug.
+        may_be_empty = row.get("trap_type") in {"food_herb", "traditional_product", "unsure_name"}
+        if (not isinstance(drugs, list) or (not drugs and not may_be_empty)
+                or not all(isinstance(d, str) and d.strip() for d in drugs)):
             raise ValueError(f"{item_id}: 'expected_drugs' must be a non-empty list of strings")
         if row.get("expected_intent") not in INTENTS:
             raise ValueError(f"{item_id}: 'expected_intent' must be one of {sorted(INTENTS)}")
