@@ -71,6 +71,7 @@ class RuntimeConfig:
     # Medication return candidate (contract medication_vi_blind_v5): patient label
     # sections; off until the blind run passes.
     medication_label_sections: Path | None = None
+    medication_consistency_min: float | None = None  # candidate: 0.6559 (RAG tau)
     # Escalate-only LLM layer after the deterministic self-harm screen.
     safety_classifier_enabled: bool = True
     red_flag_classifier_enabled: bool = True
@@ -143,6 +144,7 @@ class RuntimeConfig:
             not in {"off", "0", "false"},
             medication_db_path=Path(env("AI_HEALTHCARE_MEDICATION_DB", "data/local/medication_sources/medication_store.sqlite3")),
             medication_label_sections=_optional_path(env("AI_HEALTHCARE_MEDICATION_LABEL_SECTIONS", "off")),
+            medication_consistency_min=_optional_float(env("AI_HEALTHCARE_MEDICATION_CONSISTENCY_MIN", "off")),
             safety_classifier_enabled=env("AI_HEALTHCARE_SAFETY_CLASSIFIER", "on").lower()
             not in {"off", "0", "false"},
             red_flag_classifier_enabled=env("AI_HEALTHCARE_RED_FLAG_CLASSIFIER", "on").lower()
@@ -290,6 +292,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             data_store=medication_store,
             require_quotes=config.medication_require_quotes,
             label_sections=label_sections,
+            consistency=(SemanticConsistency(embedder, config.medication_consistency_min)
+                         if config.medication_consistency_min is not None else None),
         )
         psychology_retriever = None
         if config.psychology_collection:

@@ -76,3 +76,26 @@ def test_vietnamese_spelling_of_the_identified_drug_is_not_another_item():
     claim = MedicationGeneratedClaim(text="Omeprazol nên uống trước khi ăn sáng.", evidence_ids=["M1"],
                                      source_quotes=["take before eating in the morning"])
     assert _named_items_grounded(claim, evidence, items)
+
+
+class FixedConsistency:
+    def __init__(self, good):
+        self.good = good
+
+    def consistent(self, claim_text, quotes):
+        return claim_text in self.good
+
+
+def test_claim_that_does_not_say_what_its_quote_says_is_dropped():
+    single = lab("AMX", ["AMOXICILLIN"], {"nursing_mothers": ["Amoxicillin is excreted in human milk."]},
+                 generic=["amoxicillin"])
+    store = FakeStore(mentions=(Match("723", "amoxicillin"),), labels={"723": (single,)})
+    quote = ["Amoxicillin is excreted in human milk."]
+    payload = {"status": "answered", "reason": None, "claims": [
+        {"text": "Amoxicillin đi vào sữa mẹ.", "evidence_ids": ["M1"], "source_quotes": quote},
+        {"text": "Không có bằng chứng amoxicillin gây hại cho trẻ.", "evidence_ids": ["M1"], "source_quotes": quote},
+    ]}
+    agent = MedicationAgent(provider=FakeProvider(payload), data_store=store, system_prompt="t",
+                            require_quotes=True, consistency=FixedConsistency({"Amoxicillin đi vào sữa mẹ."}))
+    out = agent.execute(task(), {"user_message": "Amoxicillin khi cho con bú?"})
+    assert [c.text for c in out.claims] == ["Amoxicillin đi vào sữa mẹ."]

@@ -240,6 +240,7 @@ class MedicationAgent(BaseAgent):
         generation_config: GenerationConfig | None = None,
         require_quotes: bool = False,
         label_sections: Any | None = None,
+        consistency: Any | None = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -274,6 +275,8 @@ class MedicationAgent(BaseAgent):
         self._require_quotes = require_quotes
         # Patient label sections (services/medication_label_sections.py), optional.
         self._label_sections = label_sections
+        # bge-m3 claim-vs-own-quotes check (agents/consistency.py), optional.
+        self._consistency = consistency
         self._schema = MedicationGeneration.model_json_schema()
         if require_quotes:
             self._schema = _require_medication_quotes(self._schema)
@@ -665,6 +668,11 @@ class MedicationAgent(BaseAgent):
                 if _medication_quotes_verified(claim, evidence_by_id)
                 and not _unsupported_advice(claim)
                 and _named_items_grounded(claim, evidence_by_id, self._question_items(message, mentions))
+                # A real quote is not enough: the claim must say what its quotes
+                # say (2026-12-07: "uống trước khi ăn" cited the Uses section;
+                # "no clear evidence of harm" cited "may lead to sensitization").
+                and (self._consistency is None
+                     or self._consistency.consistent(claim.text, list(claim.source_quotes)))
             )
             if not verified:
                 return MedicationAgentOutput(
