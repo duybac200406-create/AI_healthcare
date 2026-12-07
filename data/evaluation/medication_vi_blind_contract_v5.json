@@ -6,7 +6,7 @@
   "motivation": "Claude's own 10 diagnostic questions on 2026-12-07 (not a benchmark): metformin side effects abstained; omeprazole meal timing answered with unrelated warnings; amoxicillin answered from the Augmentin combination label with an unsupported reassurance; flat unstructured claims. Reported as diagnosis only.",
   "systems": {
     "baseline": "MedicationAgent at commit 7f1c339 (prompt prompts/medication_agent_system_v2.md, medication_store.sqlite3 only)",
-    "candidate": "MedicationAgent after the Medication return commits, with data/local/medication_sources/label_sections_v1.sqlite3 (patient label sections built from the same local openFDA files) and prompts/medication_agent_system_v3.md",
+    "candidate": "MedicationAgent after the Medication return commits, with data/local/medication_sources/label_sections_v1.sqlite3 (patient label sections built from the same local openFDA files) and prompts/medication_agent_system_v3.md; consistency tau from consistency_calibration",
     "scope": "Agent level, single turn, MedicationAgent.execute with {'user_message': question}. A spelling suggestion that needs confirmation counts as needs_clarification."
   },
   "data": {
@@ -43,5 +43,14 @@
     "Vietnamese brand registry not used: the official portals refused automated download on 2026-12-07 and copies exist only on commercial sites.",
     "Single-turn evaluation."
   ],
-  "output": "Console and committed reports contain ids, statuses, RxCUIs, scores and drug names, never question or answer text."
+  "output": "Console and committed reports contain ids, statuses, RxCUIs, scores and drug names, never question or answer text.",
+  "consistency_calibration": {
+    "written": "2026-12-07, after the diagnostic questions showed that the RAG tau (0.6559) does not separate supported from unsupported medication claims (short Vietnamese claims vs English quotes overlap at 0.60-0.66), and before any calibration data was generated",
+    "data": "candidate answers, consistency guard off, on data/evaluation/medication_vi_dev_v1.jsonl (25, Claude's own) and the spent blind sets medication_vi_blind_test_v2/v3/v4 (45, already run and failure-read); blind v1 (written by the user, never read by Claude) is not used",
+    "score": "max bge-m3 cosine between the claim text and its own verified source_quotes (agents/consistency.py segments)",
+    "labels": "Claude labels every claim that passes the other guards supported / partial / unsupported against its cited evidence; labels and answers stay outside the repository (data/local)",
+    "threshold_rule": "tau = the largest value that keeps at least 95% of the supported claims (same rule as medical_rag_depth_contract_v4)",
+    "decision_rule": "if that tau removes fewer than 25% of the unsupported claims, the guard is switched off for the candidate (it does not pay for the supported claims it drops); otherwise the candidate uses that tau. Fixed before the data exists; reported with counts.",
+    "independence": "the blind v5 set is written after this calibration and never used for it"
+  }
 }
