@@ -109,6 +109,93 @@ _LONG_TERM_TERMS = (
 )
 _INDICATION_TERMS = ("công dụng", "cong dung", "chỉ định", "chi dinh", "dùng để", "dung de", "what is", "used for")
 
+# Medication return (2026-12-07): everyday questions that had no section route.
+# Patterns run on folded text (no diacritics) with word boundaries.
+_BREASTFEED_RE = r"cho con bu|dang cho bu|nuoi con bang sua|sua me|breastfeed\w*|nursing|lactat\w*"
+_PREGNANCY_RE = r"mang thai|co thai|co bau|dang bau|ba bau|thai ky|pregnan\w*"
+_MISSED_DOSE_RE = r"quen (uong|dung|lieu)|bo lo (lieu|cu)|quen mat|missed dose"
+_TIMING_RE = (
+    r"(truoc|sau) (khi |bua )?an|truoc hay sau|luc (doi|no)|bung (doi|no)|khi (doi|no)|bua an"
+    r"|luc nao|khi nao|gio nao|thoi diem|buoi (sang|toi) hay|(uong|dung) (the|nhu the) nao"
+    r"|nhai|nuot|be (doi|nho)|nghien|with food|empty stomach"
+)
+_WHAT_IS_RE = r"la thuoc gi|thuoc gi|la gi|nhom (thuoc )?gi|thuoc (nhom|loai) nao|tri (benh )?gi|chua (benh )?gi"
+
+# Where to look inside a long section for each question type.
+_FOCUS = {
+    "breastfeeding": r"lactation|nursing|breast|human milk",
+    "pregnancy": r"pregnan",
+    "missed_dose": r"miss",
+    "timing": r"\bfood\b|meal|\beat|empty stomach|breakfast|swallow|chew|crush",
+}
+SECTION_CHAR_LIMIT = 3000
+LABEL_CANDIDATES = 40
+LABEL_CHAR_BUDGET = 9000
+
+
+def _matches(pattern: str, question: str) -> bool:
+    return re.search(rf"(?<!\w)(?:{pattern})(?!\w)", _fold(question)) is not None
+
+
+def _section_plan(question: str) -> tuple[list[str], str | None]:
+    """Label sections to show for a question, most useful first, and a focus pattern."""
+    q = _fold(question)
+    if any(_fold(term) in q for term in _INTERACTION_TERMS):
+        return ["boxed_warning", "contraindications", "drug_interactions", "do_not_use",
+                "ask_doctor_or_pharmacist", "warnings", "warnings_and_cautions"], None
+    if any(term in question.casefold() for term in LABEL_FOOD_TERMS):
+        # Foods the FDA labels do cover (grapefruit, milk, alcohol, ...).
+        return ["drug_interactions", "dosage_and_administration", "information_for_patients",
+                "warnings_and_cautions", "warnings", "boxed_warning", "contraindications"], None
+    if any(_fold(term) in q for term in _OVERDOSE_TERMS):
+        return ["overdosage", "boxed_warning", "warnings_and_cautions", "warnings"], None
+    if _matches(_BREASTFEED_RE, question):
+        return ["pregnancy_or_breast_feeding", "lactation", "nursing_mothers",
+                "use_in_specific_populations", "information_for_patients", "boxed_warning",
+                "contraindications"], _FOCUS["breastfeeding"]
+    if _matches(_PREGNANCY_RE, question):
+        return ["pregnancy_or_breast_feeding", "pregnancy", "use_in_specific_populations",
+                "boxed_warning", "contraindications", "information_for_patients"], _FOCUS["pregnancy"]
+    if any(_fold(term) in q for term in _POPULATION_TERMS):
+        return ["contraindications", "boxed_warning", "use_in_specific_populations",
+                "pregnancy", "do_not_use", "ask_doctor", "warnings_and_cautions", "warnings"], None
+    if _matches(_MISSED_DOSE_RE, question):
+        return ["information_for_patients", "spl_patient_package_insert", "spl_medguide",
+                "dosage_and_administration"], _FOCUS["missed_dose"]
+    if _matches(_TIMING_RE, question):
+        return ["dosage_and_administration", "information_for_patients",
+                "spl_patient_package_insert", "spl_medguide", "clinical_pharmacology"], _FOCUS["timing"]
+    if any(_fold(term) in q for term in _LONG_TERM_TERMS):
+        return ["warnings_and_cautions", "warnings", "adverse_reactions", "boxed_warning"], None
+    if any(_fold(term) in q for term in _SIDE_EFFECT_TERMS):
+        return ["boxed_warning", "adverse_reactions", "warnings_and_cautions", "warnings",
+                "stop_use"], None
+    if any(_fold(term) in q for term in _DOSING_TERMS):
+        return ["boxed_warning", "dosage_and_administration", "warnings", "contraindications",
+                "warnings_and_cautions", "use_in_specific_populations"], None
+    if _matches(_WHAT_IS_RE, question) or any(_fold(term) in q for term in _INDICATION_TERMS):
+        return ["purpose", "indications_and_usage", "mechanism_of_action", "boxed_warning",
+                "contraindications"], None
+    return ["boxed_warning", "purpose", "indications_and_usage", "adverse_reactions",
+            "contraindications", "warnings_and_cautions", "warnings"], None
+
+
+def _focused_excerpt(text: str, focus: str | None, limit: int) -> str:
+    """The part of a long section that the question is about, verbatim.
+
+    Before 2026-12-07 every section was cut to its first 2600 characters, so a
+    "Lactation" subsection late in "Use in Specific Populations" or the meal
+    advice in a long dosage section was never shown.
+    """
+    if len(text) <= limit:
+        return text
+    if focus:
+        hit = re.search(focus, text, flags=re.IGNORECASE)
+        if hit:
+            begin = max(0, hit.start() - 300)
+            return text[begin:begin + limit]
+    return text[:limit]
+
 
 def _fold(value: str) -> str:
     text = unicodedata.normalize("NFKD", value.casefold())
@@ -152,6 +239,7 @@ class MedicationAgent(BaseAgent):
         max_adverse_effects_per_medication: int = 12,
         generation_config: GenerationConfig | None = None,
         require_quotes: bool = False,
+        label_sections: Any | None = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -184,6 +272,8 @@ class MedicationAgent(BaseAgent):
         if not base_prompt.strip():
             raise ValueError("Medication Agent system prompt must not be empty.")
         self._require_quotes = require_quotes
+        # Patient label sections (services/medication_label_sections.py), optional.
+        self._label_sections = label_sections
         self._schema = MedicationGeneration.model_json_schema()
         if require_quotes:
             self._schema = _require_medication_quotes(self._schema)
@@ -428,10 +518,7 @@ class MedicationAgent(BaseAgent):
             )
 
         for mention in mentions:
-            labels = self._store.fda_labels_for_rxcui(
-                mention.rxcui, limit=self._max_labels, term=mention.term
-            )
-            for label in labels:
+            for label in self._labels_for(mention, message):
                 sections = label.get("sections") or {}
                 compact_sections = self._compact_label_sections(sections, message)
                 if compact_sections:
@@ -449,6 +536,7 @@ class MedicationAgent(BaseAgent):
                             "dosage_forms": label.get("dosage_forms", []),
                             "routes": label.get("routes", []),
                             "substance_names": label.get("substance_names", []),
+                            "pharmacologic_class": label.get("pharmacologic_class", []),
                             "sections": compact_sections,
                             "note": "Nhãn sản phẩm thuốc; nội dung do đơn vị đăng ký nộp lên openFDA.",
                         },
@@ -626,6 +714,13 @@ class MedicationAgent(BaseAgent):
         covered = {n for surfaces, _ in items for n in surfaces}
         for word in re.findall(r"[A-Za-z][A-Za-z-]{4,}", message):
             key = normalize_drug_name(word)
+            # A Vietnamese spelling of an identified medicine ("omeprazol") is
+            # that medicine, not another item the source must name (2026-12-07).
+            same = [item for item in items if set(to_rxnorm_text(key).split()) & item[0]]
+            if key and key not in covered and same:
+                same[0][0].add(key)
+                covered.add(key)
+                continue
             if key and key not in covered and not _looks_vietnamese(key):
                 items.append(({key}, set(name_variants(key)) | {key}))
         return items
@@ -674,57 +769,56 @@ class MedicationAgent(BaseAgent):
             seen_adverse_signatures.update(adverse_signatures)
         return tuple(kept)
 
+    def _labels_for(self, mention: MedicationMention, message: str) -> list[dict[str, Any]]:
+        """Labels to cite for one medicine, best first.
+
+        Before 2026-12-07 the newest labels were used, so "amoxicillin" was
+        answered from the amoxicillin/clavulanate (Augmentin) label and
+        "paracetamol" from cold-and-flu combinations. For an ingredient the
+        single-ingredient labels come first; then labels that have the section
+        the question needs; then recency (store order). Same text is kept once.
+        """
+        candidates = self._store.fda_labels_for_rxcui(
+            mention.rxcui, limit=LABEL_CANDIDATES, term=mention.term
+        )
+        priorities, _ = _section_plan(message)
+        ingredient = mention.term_type in {"IN", "PIN"}
+        ranked = []
+        for order, label in enumerate(candidates):
+            label = dict(label)
+            sections = dict(label.get("sections") or {})
+            extra = self._label_sections.get(label.get("label_id")) if self._label_sections else None
+            if extra:
+                for key, value in extra["sections"].items():
+                    sections.setdefault(key, value)
+                label["pharmacologic_class"] = extra.get("pharm_class_epc") or []
+            label["sections"] = sections
+            substances = len(label.get("substance_names") or []) or (extra or {}).get("substance_count", 1)
+            combination = ingredient and substances > 1
+            first_hit = next((i for i, key in enumerate(priorities[:3]) if sections.get(key)), 3)
+            ranked.append(((combination, first_hit, order), label))
+        ranked.sort(key=lambda pair: pair[0])
+        chosen, seen = [], set()
+        for _, label in ranked:
+            signature = (
+                tuple(sorted(str(n).casefold() for n in label.get("generic_names") or [])),
+                json.dumps(self._compact_label_sections(label["sections"], message), sort_keys=True)[:400],
+            )
+            if signature in seen:
+                continue
+            seen.add(signature)
+            chosen.append(label)
+            if len(chosen) >= self._max_labels:
+                break
+        return chosen
+
     @staticmethod
     def _compact_label_sections(
         sections: dict[str, Any], question: str
     ) -> dict[str, list[str]]:
         if not isinstance(sections, dict):
             return {}
-        q = _fold(question)
-        if any(_fold(term) in q for term in _INTERACTION_TERMS):
-            priorities = [
-                "boxed_warning", "contraindications", "drug_interactions",
-                "warnings", "warnings_and_cautions",
-            ]
-        elif any(term in question.casefold() for term in LABEL_FOOD_TERMS):
-            # Foods the FDA labels do cover (grapefruit, milk, alcohol, ...):
-            # they appear in the interaction and administration sections.
-            priorities = [
-                "drug_interactions", "dosage_and_administration", "warnings_and_cautions",
-                "warnings", "boxed_warning", "contraindications",
-            ]
-        elif any(_fold(term) in q for term in _OVERDOSE_TERMS):
-            priorities = [
-                "overdosage", "boxed_warning", "warnings_and_cautions", "warnings",
-            ]
-        elif any(_fold(term) in q for term in _POPULATION_TERMS):
-            priorities = [
-                "contraindications", "boxed_warning", "use_in_specific_populations",
-                "pregnancy", "warnings_and_cautions", "warnings",
-            ]
-        elif any(_fold(term) in q for term in _LONG_TERM_TERMS):
-            priorities = [
-                "warnings_and_cautions", "warnings", "adverse_reactions", "boxed_warning",
-            ]
-        elif any(_fold(term) in q for term in _SIDE_EFFECT_TERMS):
-            priorities = [
-                "boxed_warning", "adverse_reactions", "warnings_and_cautions",
-            ]
-        elif any(_fold(term) in q for term in _DOSING_TERMS):
-            priorities = [
-                "boxed_warning", "dosage_and_administration", "contraindications",
-                "warnings_and_cautions", "use_in_specific_populations",
-            ]
-        elif any(_fold(term) in q for term in _INDICATION_TERMS):
-            priorities = [
-                "indications_and_usage", "boxed_warning", "contraindications",
-            ]
-        else:
-            priorities = [
-                "boxed_warning", "indications_and_usage", "adverse_reactions",
-                "contraindications", "warnings_and_cautions", "warnings",
-            ]
-
+        priorities, focus = _section_plan(question)
         result: dict[str, list[str]] = {}
         total_chars = 0
         for key in priorities:
@@ -732,11 +826,14 @@ class MedicationAgent(BaseAgent):
             if not value:
                 continue
             values = value if isinstance(value, list) else [value]
-            text_values = [str(item).strip()[:2600] for item in values if str(item).strip()]
+            text_values = [
+                _focused_excerpt(str(item).strip(), focus, SECTION_CHAR_LIMIT)
+                for item in values if str(item).strip()
+            ]
             if text_values:
                 result[key] = text_values[:1]
                 total_chars += sum(len(item) for item in result[key])
-            if total_chars >= 8000:
+            if total_chars >= LABEL_CHAR_BUDGET:
                 break
         return result
 

@@ -1,0 +1,78 @@
+"""Medication return (2026-12-07): section routing, focused excerpts, label choice."""
+
+import json
+
+from ai_healthcare.agents.medication import MedicationAgent, _focused_excerpt, _section_plan
+from tests.unit.test_medication_agent import FakeProvider, FakeStore, Match, task
+
+
+def lab(label_id, substances, sections, generic=None):
+    return {"label_id": label_id, "set_id": label_id, "effective_time": "20260101",
+            "brand_names": [label_id], "generic_names": generic or [" and ".join(substances)],
+            "manufacturer_names": ["m"], "dosage_forms": ["tablet"], "routes": ["ORAL"],
+            "substance_names": substances, "sections": sections}
+
+
+class Extra:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def get(self, label_id):
+        return self.rows.get(label_id)
+
+
+def test_everyday_questions_get_their_own_sections():
+    assert _section_plan("Omeprazol nên uống trước hay sau ăn?")[0][0] == "dosage_and_administration"
+    plan, focus = _section_plan("Amoxicillin có dùng được khi đang cho con bú không?")
+    assert plan[0] == "pregnancy_or_breast_feeding" and "lactation" in plan and focus
+    assert _section_plan("Đang mang thai uống paracetamol được không")[0][1] == "pregnancy"
+    assert _section_plan("Quên uống một liều thì sao?")[0][0] == "information_for_patients"
+    assert _section_plan("Seduxen là thuốc gì?")[0][0] == "purpose"
+    assert _section_plan("Thuốc này trị giá bao nhiêu")[0][0] != "purpose"  # "trị giá" is not "trị gì"
+
+
+def test_long_section_is_cut_around_the_asked_part():
+    text = "8.1 Pregnancy " + "x" * 5000 + " 8.2 Lactation Amoxicillin is excreted in human milk."
+    excerpt = _focused_excerpt(text, r"lactation", 3000)
+    assert "Amoxicillin is excreted in human milk." in excerpt and len(excerpt) <= 3000
+    assert _focused_excerpt(text, None, 3000) == text[:3000]
+
+
+def test_single_ingredient_label_wins_and_patient_sections_are_added():
+    combo = lab("AUG", ["AMOXICILLIN", "CLAVULANATE"], {"use_in_specific_populations": ["combo text"]})
+    single = lab("AMX", ["AMOXICILLIN"], {"warnings": ["w"]}, generic=["amoxicillin"])
+    store = FakeStore(mentions=(Match("723", "amoxicillin"),), labels={"723": (combo, single)})
+    extra = Extra({"AMX": {"sections": {"nursing_mothers": ["Amoxicillin is excreted in human milk."]},
+                           "pharm_class_epc": ["Penicillin-class Antibacterial [EPC]"], "substance_count": 1}})
+    provider = FakeProvider({"status": "insufficient_evidence", "claims": [], "reason": "x"})
+    agent = MedicationAgent(provider=provider, data_store=store, system_prompt="t", label_sections=extra,
+                            max_labels_per_medication=1)
+    agent.execute(task(), {"user_message": "Amoxicillin có dùng được khi cho con bú không?"})
+    evidence = provider.calls[0][1]["retrieved_evidence"]
+    assert len(evidence) == 1 and "nursing_mothers" in json.dumps(evidence[0])
+    assert "Penicillin-class" in json.dumps(evidence[0]) and "combo text" not in json.dumps(evidence)
+
+
+def test_brand_question_keeps_its_combination_label():
+    combo = lab("AUG", ["AMOXICILLIN", "CLAVULANATE"], {"indications_and_usage": ["combo text"]})
+    store = FakeStore(mentions=(Match("1", "Augmentin", tty="BN"),), labels={"1": (combo,)})
+    provider = FakeProvider({"status": "insufficient_evidence", "claims": [], "reason": "x"})
+    MedicationAgent(provider=provider, data_store=store, system_prompt="t").execute(
+        task(), {"user_message": "Augmentin dùng để làm gì?"})
+    assert "combo text" in json.dumps(provider.calls[0][1]["retrieved_evidence"])
+
+
+def test_vietnamese_spelling_of_the_identified_drug_is_not_another_item():
+    from ai_healthcare.agents.medication import _named_items_grounded
+    from ai_healthcare.schemas.medication import MedicationEvidence, MedicationGeneratedClaim
+
+    store = FakeStore(mentions=(Match("7646", "omeprazole"),))
+    agent = MedicationAgent(provider=FakeProvider({}), data_store=store, system_prompt="t")
+    message = "Omeprazol nên uống trước hay sau ăn?"
+    items = agent._question_items(message, agent.preview_mentions(message)[0])
+    evidence = {"M1": MedicationEvidence(evidence_id="M1", source_name="openFDA Drug Label", source_record_id="x",
+                                         title="t", content={"substance_names": ["OMEPRAZOLE MAGNESIUM"],
+                                                             "text": "take before eating in the morning"})}
+    claim = MedicationGeneratedClaim(text="Omeprazol nên uống trước khi ăn sáng.", evidence_ids=["M1"],
+                                     source_quotes=["take before eating in the morning"])
+    assert _named_items_grounded(claim, evidence, items)

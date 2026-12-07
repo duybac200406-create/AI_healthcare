@@ -68,6 +68,9 @@ class RuntimeConfig:
     rag_num_predict: int = 3072
     clarifier_enabled: bool = True
     medication_db_path: Path = Path("data/local/medication_sources/medication_store.sqlite3")
+    # Medication return candidate (contract medication_vi_blind_v5): patient label
+    # sections; off until the blind run passes.
+    medication_label_sections: Path | None = None
     # Escalate-only LLM layer after the deterministic self-harm screen.
     safety_classifier_enabled: bool = True
     red_flag_classifier_enabled: bool = True
@@ -139,6 +142,7 @@ class RuntimeConfig:
             clarifier_enabled=env("AI_HEALTHCARE_CLARIFIER", "on").lower()
             not in {"off", "0", "false"},
             medication_db_path=Path(env("AI_HEALTHCARE_MEDICATION_DB", "data/local/medication_sources/medication_store.sqlite3")),
+            medication_label_sections=_optional_path(env("AI_HEALTHCARE_MEDICATION_LABEL_SECTIONS", "off")),
             safety_classifier_enabled=env("AI_HEALTHCARE_SAFETY_CLASSIFIER", "on").lower()
             not in {"off", "0", "false"},
             red_flag_classifier_enabled=env("AI_HEALTHCARE_RED_FLAG_CLASSIFIER", "on").lower()
@@ -156,6 +160,14 @@ class RuntimeConfig:
                 env("AI_HEALTHCARE_RAG_SCORE_THRESHOLD", str(cls.rag_score_threshold))
             ),
         )
+
+
+def _optional_path(value: str | None) -> Path | None:
+    if value is None or value.strip().lower() in {"", "off", "0", "false", "none"}:
+        return None
+    if value.strip().lower() == "on":
+        return Path("data/local/medication_sources/label_sections_v1.sqlite3")
+    return Path(value.strip())
 
 
 def _optional_float(value: str | None) -> float | None:
@@ -258,6 +270,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
     )
 
     medication_store = None
+    label_sections = None
     translator = None
     psychology_store = None
     try:
@@ -269,10 +282,14 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
 
         symptom_agent = SymptomAgent(provider=llm)
         medication_store = MedicationDataStore(config.medication_db_path)
+        if config.medication_label_sections is not None:
+            from ai_healthcare.services.medication_label_sections import LabelSections
+            label_sections = LabelSections(config.medication_label_sections)
         medication_agent = MedicationAgent(
             provider=rag_llm,
             data_store=medication_store,
             require_quotes=config.medication_require_quotes,
+            label_sections=label_sections,
         )
         psychology_retriever = None
         if config.psychology_collection:
@@ -351,6 +368,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
     except Exception:
         if medication_store is not None:
             medication_store.close()
+        if label_sections is not None:
+            label_sections.close()
         store.close()
         embedder.close()
         llm.close()
@@ -367,5 +386,6 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         point_count=point_count,
         closers=(store.close, embedder.close, llm.close, rag_llm.close, medication_store.close,
                  *((translator.close,) if translator is not None else ()),
+                 *((label_sections.close,) if label_sections is not None else ()),
                  *((psychology_store.close,) if psychology_store is not None else ())),
     )
