@@ -17,6 +17,7 @@ from ai_healthcare.services.medication_names import (
     food_herb_terms,
     look_alike_names,
     mentions_wrong_drug,
+    non_us_ingredients,
     to_rxnorm_text,
     alias_spelling_candidates,
 )
@@ -50,6 +51,13 @@ FOOD_HERB_ABSTENTION = (
     "không có thông tin về thực phẩm, thảo dược hay thuốc nam, nên mình không thể đánh giá "
     "an toàn khi dùng chung, kể cả phần liên quan đến các thuốc trong câu hỏi. "
     "Không có dữ liệu không có nghĩa là an toàn: bạn hãy hỏi bác sĩ hoặc dược sĩ trước khi dùng chung."
+)
+NON_US_ABSTENTION = (
+    "Mình nhận ra hoạt chất {names}. Hoạt chất này không có trong RxNorm và không có nhãn thuốc FDA "
+    "(thường vì thuốc không lưu hành ở Mỹ), nên nguồn dữ liệu của hệ thống không có thông tin để "
+    "trả lời câu hỏi này, kể cả phần liên quan đến các thuốc khác trong câu hỏi. Bạn hãy đọc tờ "
+    "hướng dẫn sử dụng trong hộp thuốc và hỏi dược sĩ hoặc bác sĩ. Không có dữ liệu không có "
+    "nghĩa là an toàn."
 )
 
 
@@ -392,6 +400,18 @@ class MedicationAgent(BaseAgent):
                 medication_mentions=mentions,
                 generation_model=self._provider.model,
                 abstention_reason=FOOD_HERB_ABSTENTION.format(terms=", ".join(unsupported)),
+            )
+
+        # Drugs sold in Vietnam but absent from RxNorm and FDA labels
+        # (domperidone, diosmectite, berberine...): say why there is no data
+        # instead of asking to re-spell a correct name (2026-12-07).
+        non_us = [n for n in non_us_ingredients(message) if n not in resolved]
+        if non_us:
+            return MedicationAgentOutput(
+                status="insufficient_evidence",
+                medication_mentions=mentions,
+                generation_model=self._provider.model,
+                abstention_reason=NON_US_ABSTENTION.format(names=", ".join(non_us)),
             )
 
         # Do not silently autocorrect. Confirm one likely spelling candidate,

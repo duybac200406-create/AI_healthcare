@@ -99,3 +99,21 @@ def test_claim_that_does_not_say_what_its_quote_says_is_dropped():
                             require_quotes=True, consistency=FixedConsistency({"Amoxicillin đi vào sữa mẹ."}))
     out = agent.execute(task(), {"user_message": "Amoxicillin khi cho con bú?"})
     assert [c.text for c in out.claims] == ["Amoxicillin đi vào sữa mẹ."]
+
+
+def test_vietnamese_salt_names_and_cilin_spelling():
+    from ai_healthcare.services.medication_names import to_rxnorm_text
+    assert "zinc gluconate" in to_rxnorm_text("Kẽm gluconat uống lúc nào")
+    assert "ferrous sulfate" in to_rxnorm_text("Sắt sulfat")
+    assert "potassium chloride" in to_rxnorm_text("kali clorid")
+    assert "amoxicillin" in to_rxnorm_text("Amoxicilin 500").split()
+    assert "zinc" not in to_rxnorm_text("kem bôi da")  # "kem" alone is cream
+
+
+def test_non_us_drug_is_recognised_and_explained_not_respelled():
+    store = FakeStore(mentions=())
+    provider = FakeProvider({})
+    out = MedicationAgent(provider=provider, data_store=store, system_prompt="t").execute(
+        task(), {"user_message": "Smecta uống thế nào cho đúng?"})
+    assert out.status == "insufficient_evidence" and "diosmectite" in out.abstention_reason
+    assert "nhãn thuốc FDA" in out.abstention_reason and not provider.calls

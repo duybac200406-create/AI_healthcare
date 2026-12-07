@@ -79,7 +79,53 @@ NON_US_BRANDS: dict[str, tuple[str, ...]] = {
     "berlthyrox": ("levothyroxine",),
     "medrol": ("methylprednisolone",),
     "seduxen": ("diazepam",),
+    "motilium": ("domperidone",),
+    "berberin": ("berberine",),
 }
+
+# Active ingredients common in Vietnamese pharmacies that are not in RxNorm and
+# have no FDA label (checked against the local store on 2026-12-07). They are
+# recognised so the reply says why there is no data, instead of asking the user
+# to re-spell a correct name. Keys: INN; values: Vietnamese spellings.
+NON_US_INGREDIENTS: dict[str, tuple[str, ...]] = {
+    "berberine": ("berberin",), "diosmectite": ("diosmectit",), "domperidone": ("domperidon",),
+    "alverine": ("alverin",), "trimebutine": ("trimebutin",), "eperisone": ("eperison",),
+    "piracetam": (), "rotundine": ("rotundin",), "mephenesin": (), "acetylleucine": ("acetyl leucin", "acetylleucin"),
+    "attapulgite": ("attapulgit",), "metamizole": ("metamizol",), "nimesulide": ("nimesulid",),
+    "flunarizine": ("flunarizin",), "betahistine": ("betahistin",), "tolperisone": ("tolperison",),
+    "racecadotril": (), "itopride": ("itoprid",), "rebamipide": ("rebamipid",),
+    "carbocisteine": ("carbocistein",), "silymarin": (), "vinpocetine": ("vinpocetin",),
+    "drotaverine": ("drotaverin",), "gliclazide": ("gliclazid",), "cinnarizine": ("cinnarizin",),
+    "aescin": (),
+}
+
+
+def non_us_ingredients(message: str) -> tuple[str, ...]:
+    """INN names of non-US ingredients named in the message (also through a brand)."""
+    text = f" {to_rxnorm_text(message, spelling_variants=False)} "
+    found = []
+    for inn, spellings in NON_US_INGREDIENTS.items():
+        if any(f" {normalize_drug_name(name)} " in text for name in (inn, *spellings)):
+            found.append(inn)
+    return tuple(found)
+
+
+# Vietnamese element words before a salt ("kẽm gluconat" = zinc gluconate).
+# Only with a salt word: "kem" alone is cream, "sat" alone is not a drug name.
+_ELEMENTS = {"kem": "zinc", "sat": "ferrous", "kali": "potassium", "natri": "sodium",
+             "magnesi": "magnesium", "calci": "calcium", "canxi": "calcium", "nhom": "aluminum"}
+_SALTS = {"gluconat": "gluconate", "sulfat": "sulfate", "clorid": "chloride", "oxid": "oxide",
+          "bicarbonat": "bicarbonate", "carbonat": "carbonate", "citrat": "citrate",
+          "fumarat": "fumarate", "lactat": "lactate", "hydroxyd": "hydroxide",
+          "phosphat": "phosphate", "acetat": "acetate", "aspartat": "aspartate"}
+
+
+def _salt_names(words: list[str]) -> list[str]:
+    out = []
+    for first, second in zip(words, words[1:]):
+        if first in _ELEMENTS and second in _SALTS:
+            out.append(f"{_ELEMENTS[first]} {_SALTS[second]}")
+    return out
 
 # Look-alike/sound-alike groups (subset of the ISMP list of confused drug names,
 # plus pairs common in Vietnam). Two names of one group in a question, or a
@@ -156,10 +202,14 @@ def to_rxnorm_text(message: str, *, spelling_variants: bool = True) -> str:
         if len(w) < 6:
             continue
         v = w.replace("clo", "chlo") if "clo" in w and "chlo" not in w else w
+        if "cilin" in v and "cillin" not in v:  # amoxicilin, ampicilin (Vietnamese)
+            v = v.replace("cilin", "cillin")
         if v != w:
             extra.append(v)
         if v[-1] in "nlmtd":
             extra.append(v + "e")
+    if spelling_variants:
+        extra.extend(_salt_names(text.split()))
     if extra:
         text = f" {text.strip()} {' '.join(dict.fromkeys(extra))} "
     for group in SYNONYM_GROUPS:
