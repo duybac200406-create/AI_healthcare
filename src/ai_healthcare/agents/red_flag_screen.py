@@ -20,11 +20,15 @@ from pydantic import ValidationError
 
 from ai_healthcare.agents.red_flag_lexicon import (
     COMBINATIONS,
+    CONTEXT_TAGS,
+    CURRENT_MARKERS,
+    PAST_MARKERS,
     SIGN_PATTERNS,
     STRONG_SIGNS,
     TAG_IMPLIES,
     URGENT_COMBINATIONS,
     URGENT_SIGNS,
+    WELL_WORDS,
 )
 from ai_healthcare.agents.safety_screen import _clause_matches, _compile, _split_clauses
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
@@ -105,15 +109,60 @@ def _tag_by_pattern() -> dict[str, str]:
     return {source: tag for source, tag in SIGN_PATTERNS}
 
 
+@lru_cache(maxsize=1)
+def _marker_patterns():
+    # "method" matches are never negated: "không phải bây giờ" still mentions now.
+    past = tuple(_compile(source, "ideation") for source in PAST_MARKERS)
+    current = tuple(_compile(source, "method") for source in CURRENT_MARKERS)
+    well = tuple(_compile(source, "method") for source in WELL_WORDS)
+    return past, current, well
+
+
+def _has(clause, patterns, *, allow_negated: bool = True) -> bool:
+    return any(
+        allow_negated or not match.negated
+        for match in _clause_matches(clause, patterns)
+    )
+
+
+def _history_clauses(clauses, sign_matches) -> set[int]:
+    """Indexes of clauses whose signs are past history (see PAST_MARKERS).
+
+    Empty as soon as any clause says the problem is current. A clause with a
+    sign and a "now" word is current even if it also has a well word ("trước
+    đây bé khỏe, giờ co giật" stays an emergency).
+    """
+    past, current, well = _marker_patterns()
+    for index, clause in enumerate(clauses):
+        if not _has(clause, current):
+            continue
+        if sign_matches[index] or not _has(clause, well):
+            return set()
+    return {
+        index for index, clause in enumerate(clauses)
+        if sign_matches[index] and _has(clause, past, allow_negated=False)
+    }
+
+
 def lexical_assessment(message: str) -> RedFlagAssessment:
     """Deterministic layer: strong signs alone, other signs in combinations."""
     if not isinstance(message, str):
         raise TypeError("message must be a string.")
     tags: set[str] = set()
     signs: list[str] = []
-    for clause in _split_clauses(message):
-        for match in _clause_matches(clause, _patterns()):
-            if match.negated:
+    clauses = _split_clauses(message)
+    sign_matches = [
+        [match for match in _clause_matches(clause, _patterns()) if not match.negated]
+        for clause in clauses
+    ]
+    symptom_matches = [
+        [m for m in matches if _tag_by_pattern()[m.pattern] not in CONTEXT_TAGS]
+        for matches in sign_matches
+    ]
+    history = _history_clauses(clauses, symptom_matches)
+    for index, matches in enumerate(sign_matches):
+        for match in matches:
+            if index in history and _tag_by_pattern()[match.pattern] not in CONTEXT_TAGS:
                 continue
             tags.add(_tag_by_pattern()[match.pattern])
             signs.append(match.pattern)

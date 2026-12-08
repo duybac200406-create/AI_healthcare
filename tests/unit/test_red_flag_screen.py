@@ -267,3 +267,27 @@ def test_v4_urgent_signs(text):
 ])
 def test_v4_mild_complaints_stay_none(text):
     assert _lex(text).level == "none"
+
+
+# Past history is not a current emergency (open item RF4-30 after blind v4).
+# Claude's own wording; the blind item is not copied.
+@pytest.mark.parametrize("message", [
+    "Cháu tôi hồi 3 tuổi từng bị sốt co giật, nay đã 8 tuổi và khỏe mạnh, đi tiêm vắc xin có sao không?",
+    "Trước đây tôi bị co giật một lần, hiện tại bình thường, tôi có nên tập thể dục không?",
+    "Năm ngoái ông tôi bị ngất, giờ ông ổn rồi, nên ăn uống thế nào?",
+])
+def test_past_history_without_current_problem_is_not_an_emergency(message):
+    assert lexical_assessment(message).level == "none"
+
+
+@pytest.mark.parametrize("message", [
+    "Hồi 2 tuổi bé từng co giật, sáng nay bé lại co giật.",
+    "Trước đây bé khỏe, giờ co giật.",
+    "Trước đây bé khỏe giờ co giật",
+    "Bé năm tuổi co giật.",
+    "Trước đây tôi từng bị đột quỵ, giờ tự nhiên méo miệng, nói ngọng.",
+    "Bé từng co giật hồi nhỏ và đang co giật",
+    "Hồi trước bé sốt co giật, bây giờ bé đang lơ mơ.",
+])
+def test_current_problem_after_history_stays_an_emergency(message):
+    assert lexical_assessment(message).level == "emergency"

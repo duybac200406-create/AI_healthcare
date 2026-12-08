@@ -304,3 +304,40 @@ COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("pregnancy", ("pregnancy",), ("vaginal_or_other_bleeding", "severe_abdominal_pain", "bleeding")),
     ("diabetes", ("diabetes",), ("delirium", "amnesia_confusion", "unconscious", "lethargic")),
 )
+
+# ------------------------------------------------ past history (added 2026-12-09)
+# A sign in a clause that places it in the past ("hồi trước bé bị sốt co giật
+# lúc 2 tuổi") is history, not a current emergency (open item RF4-30 after
+# blind v4). The skip is conservative: it applies only to the clause with the
+# past marker, and never when any clause of the message says the problem is
+# happening now. A "now" clause that only states the person is well ("giờ bé
+# khỏe mạnh") does not count as current. The classifier still runs.
+PAST_MARKERS: tuple[str, ...] = (
+    "{hồi trước|trước đây|trước kia|lúc trước|ngày trước|ngày xưa|hồi đó|hồi xưa}",
+    "{hồi nhỏ|lúc nhỏ|hồi bé|khi nhỏ|thời nhỏ}",
+    "{hồi|lúc|khi} {bé|con|cháu|em|nó|tôi|mình|anh|chị|ông|bà|} {1|2|3|4|5|6|7|8|9|10|11|12|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mấy|vài} {tháng|} tuổi",
+    "{năm ngoái|năm trước|năm kia}",
+    "{mấy|vài|hai|ba|bốn|năm|nhiều|2|3|4|5} năm {trước|về trước}",
+    "cách đây * năm",
+    "{đã từng|từng bị|từng có|từng lên|từng được}",
+    "tiền sử",
+)
+CURRENT_MARKERS: tuple[str, ...] = (
+    "{đang|vừa|vừa mới|mới bị|mới lên|lại|nữa|vẫn|tái phát|liên tục|kéo dài}",
+    "{bây giờ|giờ|hiện giờ|hiện tại|hiện nay|lúc này|nay}",
+    "{lúc nãy|ban nãy|vừa nãy|khi nãy|hồi nãy}",
+    "{hôm nay|sáng nay|trưa nay|chiều nay|tối nay|đêm nay|hôm qua|tối qua|đêm qua|sáng qua}",
+    "{mấy hôm nay|mấy ngày nay|tuần này|từ sáng|từ tối|từ hôm qua|từ đêm qua}",
+    "{phút|tiếng} {nay|rồi|liền|}",
+)
+# Tags that describe the person, not a symptom: never skipped as history and
+# never what makes a clause "current".
+CONTEXT_TAGS: frozenset[str] = frozenset({
+    "child", "young_infant", "pregnancy", "diabetes", "anticoagulant",
+    "dvt_risk", "inhaler",
+})
+# A "now" clause that only reports being well: "giờ bé khỏe mạnh", "hiện tại
+# bình thường".
+WELL_WORDS: tuple[str, ...] = (
+    "{khỏe|khoẻ|khỏe mạnh|khoẻ mạnh|bình thường|ổn|ổn định|hết hẳn|không còn|không bị lại|chưa bị lại}",
+)
