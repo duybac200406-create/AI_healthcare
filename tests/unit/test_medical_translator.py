@@ -121,3 +121,20 @@ def test_agent_keeps_claims_the_generator_already_wrote_in_vietnamese():
     assert [(c.text, c.section) for c in output.claims] == [(vi, "Chẩn đoán")]
     assert translator.calls == [[""]]  # nothing real sent for translation
     assert "output_language" in provider.calls[0][1]
+
+
+def test_frame_mode_translates_the_quotes_of_a_claim_that_is_only_a_section_name():
+    # Dev4: the generator wrote only the section name as `text`; its quote is
+    # verbatim evidence, so the quote itself is translated.
+    from ai_healthcare.agents.medical_rag import FRAME_SECTIONS
+    act = FRAME_SECTIONS[0]
+    quote = "Exams and tests can be used to assess latex allergy."
+    claims = [{"text": act, "evidence_ids": ["E1"], "source_quotes": [quote], "section": act}]
+    translator = FakeTranslator({quote: "Khám và xét nghiệm giúp đánh giá dị ứng latex."})
+    agent, _, _ = make_agent(make_generation(claims=claims), results=[make_result(content=quote)],
+                             require_quotes=True, translator=translator, answer_frame=True)
+    output = agent.execute(make_task(), {"user_message": "Dị ứng latex được đánh giá thế nào?"})
+    assert output.status == "answered"
+    assert [(c.text, c.section, c.english_text) for c in output.claims] == [
+        ("Khám và xét nghiệm giúp đánh giá dị ứng latex.", act, quote)]
+    assert translator.calls[0][0] == quote

@@ -1723,3 +1723,25 @@ Candidate = `AI_HEALTHCARE_SYMPTOM_LEXICON=on` (VI->EN lexicon anchoring, prompt
 | Latency p50 | 6.8 s | 8.55 s | <= 30 s | pass |
 
 Root causes: lexicon gaps on 5/17 complaints (everyday wording for tinnitus, hair loss, nocturia, period pain, sweaty hands; two of them anchored the wrong page); a right-page cough item abstained; translation errors inside claims; echo/diagnosis guards miss paraphrases. Retrieval and the frame improved; answer quality did not reach the criteria. The lexicon stays off by default until the user decides. The set is spent and is not reused for tuning.
+
+### Symptom round 4 after blind v6 (2026-12-08, dev only, not verified blind)
+- User decisions: Hunyuan-MT-7B for EN->VI. VI->EN stays qwen3: VinAI vi2en-v2 was measured and not adopted (`78031a8`). Lexicon fixes approved.
+- Changes:
+  - lexicon v2: 28 everyday phrasings, derived from the blind v6 failures, so blind v6 cannot measure them;
+  - khi/lúc/hễ trigger rule;
+  - prompt v11 (English claim text, Vietnamese section strings) with the Hunyuan translator in symptom mode (`bb14b7d`);
+  - a claim whose text is only a section name now translates its verified quotes.
+- Results on the spent depth v1-v5 dev data (development only):
+
+  | Measure | Result |
+  |---|---|
+  | In-scope answered | 0.886, i.e. 44/50 complaints + 18/20 conditions (dev3 0.83; dev4 before the quote fallback 0.77) |
+  | Complaint topic found | 44/50 |
+  | Out-of-scope abstained | 40/40 |
+  | Structured | 62/62 |
+  | Latency, answered items | p50 23.95 s, p90 42.8 s (all items p50 18.2 s) |
+
+- Faithfulness (Claude, one labeller, random 40 complaint claims): supported 30, partly supported 4, unsupported 6.
+  - That is 0.75 supported and 0.15 unsupported, below the v1 criteria.
+  - Causes: Hunyuan term errors (palpitations -> "đau thắt ngực", vertigo -> "say xỉn"), the user's description restated as a sign, and details not in the page.
+- Status: answer rate designed and improved on dev data. Faithfulness not yet sufficient. Next: contract v2 and a fresh blind v7 after the user confirms the criteria.

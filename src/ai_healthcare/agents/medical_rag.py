@@ -441,6 +441,16 @@ class MedicalRAGAgent(BaseAgent):
 
         from ai_healthcare.orchestration.diacritics import has_vietnamese_diacritics
 
+        if self._answer_frame:
+            # Dev4 (2026-12-08): the generator often wrote only the section name
+            # as `text` while its quotes were verbatim evidence. The quotes
+            # themselves are then translated; nothing is written beyond them.
+            claims = tuple(
+                c.model_copy(update={"text": " ".join(q.strip() for q in c.source_quotes if q.strip())})
+                if len(_quote_key(_frame_text(c.text))) < 10 and any(q.strip() for q in getattr(c, "source_quotes", ()))
+                else c
+                for c in claims
+            )
         sections = list(dict.fromkeys(c.section.strip() for c in claims
                                       if c.section and c.section.strip() and not has_vietnamese_diacritics(c.section)))
         try:

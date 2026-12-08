@@ -142,6 +142,36 @@
       "diagnosis_like_claims": 1,
       "abstention_causes": "RD-12, RE-01, RH-22: the model wrote claims whose text is only a section name (dropped by the guard); RD-19: diagnosis regex matched a symptom ('Bạn có thể đang bị đau họng'); RF-19, RD-30, RE-24: quote/consistency/number guards; RH-08, RH-14, RH-24: the model itself abstained",
       "reading": "complaint topic gain 10/50 = 0.20 (criterion 0.15); in-scope answered (39+19)/70 = 0.83 (criterion 0.85); echoes and diagnosis-like claims still not 0. Generation varies between runs, so +-4 answered items is within noise."
+    },
+    "candidate_round4": {
+      "date": "2026-12-08",
+      "after": "blind v6 FAIL; user-approved round 4",
+      "system": "lexicon v2 (+trigger rule) + prompt v11 (English claims) + Hunyuan-MT-7B EN->VI; heading-only claims translate their verified quotes",
+      "dev": "spent depth v1-v5 (50 complaint, 20 condition, 40 out_of_scope)",
+      "dev4_before_quote_fallback": {
+        "complaint_answered": "38/50",
+        "condition_answered": "16/20",
+        "in_scope_answered": 0.771,
+        "sample_40_claims": "S 30 / P 5 / U 5"
+      },
+      "dev5": {
+        "complaint_answered": "44/50",
+        "complaint_topic": "44/50",
+        "condition_answered": "18/20",
+        "in_scope_answered": 0.886,
+        "out_of_scope_abstained": "40/40",
+        "structured": "62/62",
+        "claims_left_in_english": 0,
+        "latency_s": {
+          "p50_all": 18.2,
+          "p50_answered": 23.95,
+          "p90_answered": 42.8
+        },
+        "sample_40_complaint_claims": "S 30 / P 4 / U 6 (supported 0.75, unsupported 0.15)",
+        "unsupported_causes": "translation term errors (palpitations -> 'đau thắt ngực', vertigo -> 'say xỉn'), user description restated as a sign (2), details not in the page (2)"
+      },
+      "labels": "Claude, single labeller, random sample of 40 complaint claims; dev data is spent and only for development",
+      "verdict": "answer rate improved; faithfulness on the dev sample is below the v1 criteria (0.81 supported, max 0.10 unsupported); not yet tested blind"
     }
   }
 }
