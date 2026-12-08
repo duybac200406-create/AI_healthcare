@@ -36,7 +36,9 @@ from ai_healthcare.retrieval.coping_retriever import CopingRetriever
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
 from ai_healthcare.retrieval.document_expansion import DocumentExpandingRetriever
 from ai_healthcare.retrieval.query_translation import QueryTranslator, TranslatingRetriever
+from ai_healthcare.retrieval.symptom_anchor import SymptomAnchoredRetriever
 from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
+from ai_healthcare.services.symptom_lexicon import SymptomLexicon
 from ai_healthcare.schemas.vector import VectorStoreConfig
 from ai_healthcare.services.medication_data_store import MedicationDataStore
 from ai_healthcare.services.conversation_service import ConversationService
@@ -47,6 +49,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # full health topics. The previous collection is kept unchanged.
 DEFAULT_COLLECTION = "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1"
 DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v5.md"  # v5: quote-then-translate (R3)
+# v5 + the fixed problem-first answer frame (contract symptom_lexicon_contract_v1)
+SYMPTOM_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v9.md"
 DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system.md"
 # Translator pipeline (2026-12-03): the generator writes English claims (v8)
 # and Hunyuan-MT-7B translates them. Off until measured and adopted.
@@ -95,6 +99,8 @@ class RuntimeConfig:
     rag_expand_chunks: int = 8  # depth blind v4 configuration (user decision 2026-12-02)
     # Hits from documents other than the expanded one (v2: 0 = best document only).
     rag_other_hits: int = 0
+    # Symptom lexicon anchoring (contract symptom_lexicon_contract_v1); off until adopted.
+    symptom_lexicon: bool = False
     # Semantic-consistency guard threshold (depth contract v4); None = off.
     rag_consistency_min: float | None = 0.6559  # calibrated tau, depth contract v4
     # Same verbatim-quote guard for medication claims (2026-12-01).
@@ -123,7 +129,9 @@ class RuntimeConfig:
         translator_model = (None if translator.lower() in {"", "off", "0", "false"}
                             else DEFAULT_TRANSLATOR_MODEL if translator.lower() in {"on", "1", "true"}
                             else translator)
-        default_prompt = TRANSLATOR_RAG_PROMPT if translator_model else DEFAULT_RAG_PROMPT
+        symptom_lexicon = env("AI_HEALTHCARE_SYMPTOM_LEXICON", "off").strip().lower() in {"on", "1", "true"}
+        default_prompt = (TRANSLATOR_RAG_PROMPT if translator_model
+                          else SYMPTOM_RAG_PROMPT if symptom_lexicon else DEFAULT_RAG_PROMPT)
         psychology = env("AI_HEALTHCARE_PSYCHOLOGY_COLLECTION", "off").strip()
         cards = env("AI_HEALTHCARE_PSYCHOLOGY_CARDS", "off").strip()
         # default on since 2026-12-07 (user decision: v3 stays after the final round, pass or fail)
@@ -172,6 +180,7 @@ class RuntimeConfig:
             not in {"off", "0", "false"},
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
+            symptom_lexicon=symptom_lexicon,
             rag_consistency_min=_optional_float(env("AI_HEALTHCARE_RAG_CONSISTENCY_MIN", str(cls.rag_consistency_min))),
             medication_require_quotes=env("AI_HEALTHCARE_MEDICATION_REQUIRE_QUOTES", "on").lower()
             not in {"off", "0", "false"},
@@ -215,19 +224,20 @@ class Runtime:
 
 
 def build_rag_retriever(config: RuntimeConfig, llm, embedder, store) -> UserTextRetriever:
-    """Medical RAG retriever: user text only, then the configured query mode."""
+    """Medical RAG retriever: user text only, [symptom anchoring,] then the configured query mode."""
     translator = None if config.rag_query_mode == "original" else QueryTranslator(provider=llm)
-    return UserTextRetriever(
-        TranslatingRetriever(
-            DocumentExpandingRetriever(
-                DenseRetriever(embedding_provider=embedder, vector_store=store),
-                expand_chunks=config.rag_expand_chunks,
-                max_other_hits=config.rag_other_hits,
-            ),
-            translator,
-            mode=config.rag_query_mode,  # type: ignore[arg-type]
-        )
+    dense = DenseRetriever(embedding_provider=embedder, vector_store=store)
+    retriever = TranslatingRetriever(
+        DocumentExpandingRetriever(dense, expand_chunks=config.rag_expand_chunks,
+                                   max_other_hits=config.rag_other_hits),
+        translator,
+        mode=config.rag_query_mode,  # type: ignore[arg-type]
     )
+    if config.symptom_lexicon:
+        retriever = SymptomAnchoredRetriever(retriever, search=dense, lexicon=SymptomLexicon.load(),
+                                             expand_chunks=config.rag_expand_chunks,
+                                             max_other_hits=config.rag_other_hits)
+    return UserTextRetriever(retriever)
 
 
 from ai_healthcare.agents.card_selector import CardLibrary, CardSelector  # noqa: E402
@@ -355,6 +365,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             consistency=(SemanticConsistency(embedder, config.rag_consistency_min)
                          if config.rag_consistency_min is not None else None),
             translator=translator,
+            answer_frame=config.symptom_lexicon,
+            topic_name=SymptomLexicon.load().name_for_title if config.symptom_lexicon else None,
         )
 
         registry = AgentRegistry()

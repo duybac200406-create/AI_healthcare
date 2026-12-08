@@ -117,6 +117,10 @@ class MedicalRAGOutput(BaseModel):
     # Claims removed because their quotes were not found in the cited evidence
     # (require_quotes); reported for evaluation, never shown as an answer.
     dropped_claims: int = Field(default=0, ge=0)
+    # Answer frame shared with the Medication and Psychology agents (contract
+    # symptom_lexicon_contract_v1, answer_frame): fixed text, never model output.
+    opening: str | None = Field(default=None, max_length=300)
+    closing_note: str | None = Field(default=None, max_length=500)
 
     @model_validator(mode="after")
     def validate_output(self) -> "MedicalRAGOutput":
@@ -145,6 +149,8 @@ class MedicalRAGOutput(BaseModel):
         else:
             if self.claims or self.citations:
                 raise ValueError("An abstaining output cannot contain claims or citations.")
+            if self.opening or self.closing_note:
+                raise ValueError("An abstaining output cannot carry an answer frame.")
             expected_reason: AbstentionReason = {
                 "no_evidence": "no_evidence",
                 "insufficient_evidence": "insufficient_evidence",
@@ -167,7 +173,18 @@ class MedicalRAGOutput(BaseModel):
     def answer_text(self) -> str:
         """Render a conservative plain-text response for simple clients."""
         if self.status == "answered":
-            return "\n".join(claim.text for claim in self.claims)
+            if not (self.opening or self.closing_note):
+                return "\n".join(claim.text for claim in self.claims)
+            parts = [self.opening] if self.opening else []
+            current = None
+            for claim in self.claims:
+                if claim.section and claim.section != current:
+                    parts.append(f"**{claim.section}**")
+                    current = claim.section
+                parts.append(claim.text)
+            if self.closing_note:
+                parts.append(self.closing_note)
+            return "\n\n".join(parts)
         messages = {
             "no_evidence": "Tôi chưa tìm thấy tài liệu phù hợp để trả lời câu hỏi này.",
             "insufficient_evidence": "Các tài liệu tìm được chưa cung cấp đủ bằng chứng để trả lời đáng tin cậy.",

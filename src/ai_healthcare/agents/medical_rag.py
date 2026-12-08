@@ -86,6 +86,8 @@ class MedicalRAGAgent(BaseAgent):
         require_quotes: bool = False,
         consistency: Any = None,
         translator: Any = None,
+        answer_frame: bool = False,
+        topic_name: Any = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -120,6 +122,11 @@ class MedicalRAGAgent(BaseAgent):
         # English claims, the translator renders them in Vietnamese, then every
         # guard below checks the Vietnamese text exactly as without it.
         self._translator = translator
+        # Answer frame (contract symptom_lexicon_contract_v1): fixed opening, the four
+        # fixed sections of prompt v9 in problem-first order, fixed closing note.
+        # topic_name(title) gives the Vietnamese name of a page (symptom lexicon).
+        self._answer_frame = answer_frame
+        self._topic_name = topic_name
         self._max_query_chars = max_query_chars
         self._require_quotes = require_quotes
         self._generation_schema = MedicalGeneration.model_json_schema()
@@ -391,9 +398,16 @@ class MedicalRAGAgent(BaseAgent):
         )
         claims = tuple(
             GroundedClaim(text=claim.text, evidence_ids=claim.evidence_ids,
-                          section=_vietnamese_section(claim.section), english_text=english.get(id(claim)))
+                          section=(_frame_section(claim.section) if self._answer_frame
+                                   else _vietnamese_section(claim.section)),
+                          english_text=english.get(id(claim)))
             for claim in kept
         )
+        opening = closing = None
+        if self._answer_frame:
+            claims = tuple(sorted(claims, key=lambda c: FRAME_SECTIONS.index(c.section)))
+            opening = self._opening(claims, evidence_by_id)
+            closing = FRAME_CLOSING
         return MedicalRAGOutput(
             status="answered",
             claims=claims,
@@ -401,7 +415,23 @@ class MedicalRAGAgent(BaseAgent):
             retrieved_evidence=evidence,
             generation_model=self._provider.model,
             dropped_claims=len(generation.claims) - len(kept),
+            opening=opening,
+            closing_note=closing,
         )
+
+    def _opening(self, claims: tuple[Any, ...], evidence_by_id: dict[str, Any]) -> str:
+        """Fixed opening naming the most-cited page; never the user's words."""
+        counts: dict[str, int] = {}
+        for claim in claims:
+            for eid in claim.evidence_ids:
+                title = getattr(evidence_by_id.get(eid), "title", None)
+                if title:
+                    counts[title] = counts.get(title, 0) + 1
+        if not counts:
+            return FRAME_OPENING_GENERIC
+        title = max(counts, key=lambda t: (counts[t], t))
+        name = self._topic_name(title) if callable(self._topic_name) else None
+        return FRAME_OPENING.format(topic=name or title)
 
     def _translate(self, claims: tuple[Any, ...]) -> tuple[tuple[Any, ...], dict[int, str]]:
         """Vietnamese copies of the English claims; a failed translation drops the claim."""
@@ -500,6 +530,29 @@ def _unquoted_number(claim: Any) -> bool:
     if _URGENT_EN.search(quotes):
         allowed.add("115")  # Vietnam's emergency number replaces 911
     return any(number not in allowed for number in _numbers(claim.text))
+
+
+FRAME_SECTIONS = (
+    "Nên làm gì và khi nào cần đi khám",
+    "Nguyên nhân có thể",
+    "Bác sĩ có thể làm gì",
+    "Thông tin thêm",
+)
+FRAME_OPENING = "Về {topic}, đây là những gì tài liệu y khoa ghi; phần nên làm được đặt lên đầu."
+FRAME_OPENING_GENERIC = "Đây là những gì tài liệu y khoa ghi; phần nên làm được đặt lên đầu."
+FRAME_CLOSING = (
+    "Thông tin trên là kiến thức y khoa phổ thông, không phải chẩn đoán cho trường hợp của bạn. "
+    "Nếu triệu chứng kéo dài, nặng lên hoặc có dấu hiệu bất thường, bạn nên đi khám bác sĩ."
+)
+
+
+def _frame_section(section: str | None) -> str:
+    """One of the four fixed headings of prompt v9; anything else goes last."""
+    key = " ".join((section or "").strip().strip('"').casefold().split())
+    for heading in FRAME_SECTIONS:
+        if key == heading.casefold():
+            return heading
+    return FRAME_SECTIONS[-1]
 
 
 def _vietnamese_section(section: str | None) -> str | None:

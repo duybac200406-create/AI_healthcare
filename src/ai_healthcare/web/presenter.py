@@ -45,7 +45,9 @@ def _medical_block(result: TurnResult) -> dict[str, Any]:
             if numbers[evidence.title] not in refs:
                 refs.append(numbers[evidence.title])
         claims.append({"text": _plain(claim.text), "refs": refs, "section": getattr(claim, "section", None)})
-    return {"type": "medical", "status": "answered", "text": None, "claims": claims,
+    if getattr(output, "closing_note", None):
+        notices = [*notices, output.closing_note]
+    return {"type": "medical", "status": "answered", "text": getattr(output, "opening", None), "claims": claims,
             "retrieved": len(output.retrieved_evidence),
             "sources": sources, "notices": notices}
 
