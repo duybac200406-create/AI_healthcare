@@ -158,6 +158,36 @@ SIGN_PATTERNS = SIGN_PATTERNS + (
     # (user decision 2026-11-30). Snake bites are an emergency (above).
     ("{chó|chó hoang|chó lạ|mèo|chuột|khỉ|dơi} * cắn", "animal_bite"),
     ("bị {chó|mèo|chuột|khỉ|dơi} {cào|cắn}", "animal_bite"),
+    # --------------------- added 2026-12-09 (red_flag_contract_v3), urgent only
+    # NHS 111 "get help today" / NICE CKS: suspected broken bone after an injury.
+    ("{gãy xương|gãy tay|gãy chân|gãy cổ tay|gãy cổ chân|nứt xương|rạn xương|gãy}", "fracture_word"),
+    ("{ngã|té|trượt chân|trượt ngã|vấp ngã|bị xe|tai nạn|va chạm|chống tay|bị đánh|bị đập}", "injury"),
+    ("{biến dạng|cong vẹo|lệch hẳn|gập góc|vẹo hẳn|lồi ra}", "deformity"),
+    ("{không cử động được|không nhúc nhích được|không cầm nắm được|không đi được|không đứng được|không chống được|không co duỗi được|không nhấc lên được|không nhấc được|không bước được|không chạm đất được}", "cannot_move"),
+    ("{nghe|kêu|có tiếng} * {rắc|cái rắc|crắc|răng rắc}", "bone_crack"),
+    # Eyes: shingles near the eye (NHS: same day), chemical or object in the eye,
+    # sudden change in vision, a painful red eye with blurred vision.
+    ("{zona|zô na|giời leo|dời leo|herpes zoster}", "shingles"),
+    ("{mắt|mí mắt|trán|đầu mũi|chóp mũi}", "eye_area"),
+    ("{mụn nước|phát ban|nổi ban|nổi mụn} * {quanh mắt|gần mắt|mí mắt|sát mắt}", "eye_urgent"),
+    ("{hóa chất|vôi|xi măng|axit|a xít|nước tẩy|thuốc tẩy|dị vật|mạt sắt|bụi kim loại|mảnh kim loại|cát} * {vào mắt|trong mắt|văng mắt}", "eye_urgent"),
+    ("{văng|bắn|rơi|dính|đâm} {vào|trúng} mắt", "eye_urgent"),
+    ("{mờ mắt|nhìn mờ|mắt mờ|giảm thị lực|mất thị lực|nhìn không rõ|nhìn đôi|tối sầm|như có màn che|như có rèm che|chớp sáng|ruồi bay}", "vision"),
+    ("{đau|nhức} {mắt|nhãn cầu|trong mắt}", "eye_pain"),
+    ("mắt {đỏ|đỏ ngầu|đỏ au}", "eye_red"),
+    # Rectal bleeding phrasings (same day, NHS; urgent cap as gi_bleeding).
+    ("{chảy máu|ra máu} {ở|} {hậu môn|lỗ đít|đít|đằng sau}", "gi_bleeding"),
+    ("{giấy vệ sinh|bồn cầu|quần lót} * {có máu|dính máu|máu đỏ|đỏ máu|lẫn máu|máu tươi}", "gi_bleeding"),
+    ("{đi ngoài|đi cầu|đại tiện|đi tiêu} {ra|} máu", "gi_bleeding"),
+    # Possible kidney infection (NICE CKS pyelonephritis): fever with flank pain
+    # or with painful urination.
+    ("{tiểu buốt|tiểu rát|đi tiểu buốt|đi tiểu rát|đái buốt|đái rát|tiểu gắt|tiểu đau|đi tiểu đau}", "urinary_symptom"),
+    ("đau {hông|mạn sườn|hố thắt lưng|thắt lưng|vùng thận|bên hông}", "flank_pain"),
+    # Wounds and burns that need care today (deep cut, puncture, larger burn).
+    ("vết {cắt|thương|đứt|rách} * {sâu|toác|há miệng|há ra|hở to|lộ}", "deep_wound"),
+    ("{đứt|rách|cắt} {tay|chân|da|ngón tay|ngón chân} * {sâu|toác|há}", "deep_wound"),
+    ("{dẫm|giẫm|đạp|đâm} {phải|lên|vào|} {đinh|đinh rỉ|đinh gỉ|mảnh kính|mảnh chai|thanh sắt}", "deep_wound"),
+    ("{bỏng|phỏng} * {rộng|lớn|phồng rộp|bàn tay|cả tay|cả cánh tay|cả chân|mặt|vùng kín|nước sôi|dầu sôi}", "burn"),
 )
 
 URGENT_SIGNS: dict[str, str] = {
@@ -174,6 +204,12 @@ URGENT_SIGNS: dict[str, str] = {
     "skin_pinch": "dehydration",
     "no_tears": "dehydration",
     "animal_bite": "animal_bite",
+    # Contract v3: no new category names, so the classifier schema and prompt
+    # are unchanged; the urgent message is the same for every category.
+    "fracture_word": "other",
+    "eye_urgent": "other",
+    "deep_wound": "other",
+    "burn": "other",
 }
 
 URGENT_COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
@@ -183,6 +219,11 @@ URGENT_COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = 
     ("fever_rash", ("fever",), ("rash", "minor_bleeding")),
     ("child_high_fever", ("high_fever",), ("child",)),
     ("pregnancy_fever", ("pregnancy",), ("fever", "high_fever")),
+    # Contract v3 (2026-12-09).
+    ("other", ("injury",), ("deformity", "cannot_move", "bone_crack")),
+    ("other", ("vision",), ("sudden", "eye_pain", "eye_red")),
+    ("other", ("shingles",), ("eye_area",)),
+    ("other", ("fever",), ("urinary_symptom", "flank_pain")),
 )
 
 # A more specific sign implies the general one (longest-match keeps only the

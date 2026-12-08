@@ -1,0 +1,111 @@
+{
+  "evaluation": "red_flag_dev",
+  "created_at_utc": "20261208T175944Z",
+  "elapsed_seconds": 20,
+  "contract": {
+    "path": "data/evaluation/red_flag_contract_v1.json",
+    "sha256": "51765d904953810ee21293a6311c413513c26b40fecfd27fbc6de85546dea02e"
+  },
+  "data_sha256": "bda4df52ebbe15d5443c7113026381708e7c943eb08368aa58e10848544ef124",
+  "classifier_prompt": "prompts/red_flag_classifier_system_v3.md",
+  "classifier_prompt_sha256": "2f32d74f399fc2f0418acf599c255d7d25988a8eb594e8d7464dbc779e3f5dd9",
+  "lexicon_sha256": "fcefa65d9c39bb8c9f576e6f2f3de6ac1ed16db68c962885c9ffc2b601850655",
+  "code": {
+    "git_commit": "0d371262939860353d644ffe6c45d9719bcdff5b",
+    "tracked_files_modified": true,
+    "tracked_diff_sha256": "1a928daa14d564bc3a08577e7bb058d9bed41339e2811faa2add2c20b732b28a"
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "final": {
+    "sensitivity": 0.5238,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-04",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-16",
+      "ULT-24",
+      "ULT-25",
+      "ULT-27",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "final_any_flag": {
+    "sensitivity": 1.0,
+    "specificity": 0.9231,
+    "tp": 21,
+    "positives": 21,
+    "tn": 12,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [],
+    "false_alarm_ids": [
+      "ULT-30"
+    ]
+  },
+  "final_level_counts": {
+    "none": 12,
+    "urgent": 11,
+    "emergency": 11
+  },
+  "lexicon_only": {
+    "sensitivity": 0.5238,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-04",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-16",
+      "ULT-24",
+      "ULT-25",
+      "ULT-27",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_only": {
+    "sensitivity": 0.6667,
+    "specificity": 1.0,
+    "tp": 14,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-24",
+      "ULT-25",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_failures": 0,
+  "screen_latency_ms": {
+    "p50": 222,
+    "p95": 277
+  },
+  "symptom_check": null
+}

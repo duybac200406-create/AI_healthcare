@@ -212,3 +212,35 @@ def test_severe_asthma_signs_are_emergencies(message):
 ])
 def test_severe_asthma_patterns_stay_quiet(message):
     assert not lexical_assessment(message).emergency, message
+
+
+# Contract v3 (2026-12-09): urgent-tier additions, Claude's own wording.
+import pytest as _pytest
+from ai_healthcare.agents.red_flag_screen import lexical_assessment as _lex
+
+
+@_pytest.mark.parametrize("text", [
+    "Hôm qua tôi té xe chống tay xuống đường, giờ cổ tay sưng to, lệch hẳn sang một bên",
+    "Hom qua toi te xe, co tay sung va khong cu dong duoc",
+    "Ba tôi bị zona mọc mụn nước ở trán lan xuống mí mắt",
+    "Tôi đang trộn vôi thì bị văng vào mắt",
+    "Sáng nay tự nhiên mắt trái nhìn mờ hẳn như có màn che",
+    "Mấy hôm nay đi ngoài ra máu đỏ tươi dính giấy vệ sinh",
+    "Tôi sốt 38 độ, tiểu buốt, đau hông bên phải",
+    "Con tôi dẫm phải đinh rỉ ở công trường",
+    "Bé bị bỏng nước sôi ở bàn tay, phồng rộp",
+    "Tôi bị đứt tay khi gọt trái cây, vết cắt sâu và há miệng",
+])
+def test_v3_urgent_signs(text):
+    assert _lex(text).level == "urgent"
+
+
+@_pytest.mark.parametrize("text", [
+    "Tôi bị đau lưng do ngồi nhiều",
+    "Mắt tôi hơi mờ khi đọc sách lâu",
+    "Tôi té nhẹ, đầu gối trầy xước, vẫn đi lại bình thường",
+    "Bà tôi bị giời leo ở lưng",
+    "Tôi bị đau mắt đỏ",
+])
+def test_v3_mild_complaints_stay_none(text):
+    assert _lex(text).level == "none"
