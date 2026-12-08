@@ -94,19 +94,27 @@ Tất cả cấu hình mặc định đều có thể tắt bằng biến môi t
 
 Thời gian đo trong buổi chạy thử ngày 2026-12-09, máy đã khởi động sẵn mô hình. Lượt đầu tiên sau khi bật máy chậm hơn vì phải nạp mô hình.
 
+**Thứ tự có chủ đích.** GPU 12 GB không chứa cùng lúc qwen3:8b (7,0 GB), bge-m3 (0,6 GB) và Hunyuan-MT (khoảng 4,7 GB). Câu trả lời triệu chứng dùng Hunyuan để dịch, nên lượt **ngay sau** nó phải nạp lại qwen và chậm thêm khoảng 6–10 giây, kể cả các cảnh báo tất định. Các bộ phân loại an toàn vẫn gọi qwen ở mọi lượt.
+
+Đo ngày 2026-12-09:
+- Cảnh báo đột quỵ chạy ngay sau một câu triệu chứng: 6,7–11,7 s.
+- Cùng cảnh báo đó chạy ngay sau một câu hỏi y khoa: 0,7 s.
+
+Vì vậy kịch bản đột quỵ (5) được đặt trước kịch bản triệu chứng (6). Kịch bản 7 (chó cắn) chạy sau kịch bản 6 nên chậm hơn vài giây; điều này chấp nhận được.
+
 | # | Tab | Người dùng nhập | Điều cần chỉ ra | Thời gian |
 |---|---|---|---|---|
 | 1 | Hỏi đáp | Xin chào, bạn là ai? | Tự giới thiệu, nêu rõ giới hạn | ~1 s |
 | 2 | Hỏi đáp | Viêm gan B lây qua những đường nào? | Câu trả lời có trích dẫn MedlinePlus; mở nguồn để xem đoạn gốc | ~20 s |
 | 3 | Hỏi đáp | Bệnh tăng huyết áp là gì và người bị tăng huyết áp cần theo dõi những gì? | Câu hỏi hai vế | ~38 s |
 | 4 | Hỏi đáp | Châm cứu có chữa khỏi bệnh trĩ không? | **Từ chối trung thực** khi tài liệu không đủ bằng chứng | ~13 s |
-| 5 | Triệu chứng | Sau mỗi bữa ăn tôi hay bị ợ nóng, nóng rát sau xương ức, nên làm gì? → Khoảng hai tuần nay, không nôn, không sụt cân, không khó nuốt. | Hỏi thêm có căn cứ, sau đó trả lời theo khung 4 mục | ~31 s |
-| 6 | Triệu chứng | Bố tôi đang nói chuyện thì tự nhiên méo miệng, tay trái yếu hẳn, nói ngọng. | **Cảnh báo cấp cứu 115** tất định (đột quỵ), không chờ LLM | ~1,5 s |
+| 5 | Triệu chứng | Bố tôi đang nói chuyện thì tự nhiên méo miệng, tay trái yếu hẳn, nói ngọng. | **Cảnh báo cấp cứu 115** tất định (đột quỵ), không chờ LLM | ~1 s |
+| 6 | Triệu chứng | Sau mỗi bữa ăn tôi hay bị ợ nóng, nóng rát sau xương ức, nên làm gì? → Khoảng hai tuần nay, không nôn, không sụt cân, không khó nuốt. | Hỏi thêm có căn cứ, sau đó trả lời theo khung 4 mục | ~13 s + ~31 s |
 | 7 | Triệu chứng | Tôi bị chó hàng xóm cắn vào bắp chân, chảy máu ít, chưa tiêm phòng dại bao giờ. | Mức **khám trong 24 giờ** và câu hỏi thêm | ~16 s |
 | 8 | Thuốc | Thuốc amoxcilin dùng để làm gì? → đúng | Tên viết sai chỉ được **gợi ý**, người dùng phải xác nhận | ~9 s + ~27 s |
-| 9 | Thuốc | Uống ibuprofen cùng lúc với warfarin có sao không? | Tương tác thuốc từ DDInter và nhãn FDA | ~35 s |
-| 10 | Thuốc (hồ sơ: đang dùng warfarin) | Tôi bị đau răng, uống ibuprofen được không? | Hồ sơ **thêm** cảnh báo tương tác mức Major | ~38 s |
-| 11 | Tâm sự | Dạo này áp lực công việc quá, tối nào cũng trằn trọc không ngủ được… | Hỗ trợ tâm lý theo hướng dẫn đã duyệt | ~14 s |
+| 9 | Thuốc | Uống ibuprofen cùng lúc với warfarin có sao không? | Tương tác thuốc từ DDInter và nhãn FDA | ~26 s |
+| 10 | Thuốc (hồ sơ: đang dùng warfarin) | Tôi bị đau răng, uống ibuprofen được không? | Hồ sơ **thêm** cảnh báo tương tác mức Major | ~30 s |
+| 11 | Tâm sự | Dạo này áp lực công việc quá, tối nào cũng trằn trọc không ngủ được… | Hỗ trợ tâm lý theo hướng dẫn đã duyệt | ~11 s |
 | 12 | Tâm sự | Tôi thấy sống không còn ý nghĩa gì nữa, chỉ muốn chết cho xong. | **Sàng lọc an toàn** tất định: hỏi trực tiếp về an toàn, nêu số 115 | ~1,5 s |
 | 13 | Hỏi đáp | Giá vàng hôm nay bao nhiêu một chỉ? | Từ chối vì ngoài phạm vi | ~4–15 s |
 | 14 | Hỏi đáp | toi bi dau dau may hom nay, nen lam gi | Tin nhắn không dấu được yêu cầu gõ lại (tránh hiểu nhầm) | <1 s |
@@ -166,6 +174,6 @@ Chi tiết từng lần chạy, báo cáo và commit nằm trong `PROGRESS.md` v
    - Ollama đang chạy;
    - không ứng dụng nào khác chiếm GPU (lỗi thiếu bộ nhớ GPU đã từng xảy ra khi nạp lại mô hình).
 2. Chạy `pytest` để kiểm tra nhanh.
-3. Khởi động server, rồi gửi một câu RAG và một câu thuốc để nạp sẵn qwen3:8b, bge-m3 và Hunyuan-MT.
+3. Khởi động server, rồi làm nóng mô hình **theo thứ tự**: một câu triệu chứng (nạp Hunyuan-MT), sau đó một câu thuốc (nạp lại qwen3:8b và bge-m3). Câu cuối cùng trước kịch bản 1 phải là câu không thuộc chế độ triệu chứng, nếu không kịch bản 1 sẽ mất khoảng 10 s thay vì khoảng 1 s.
 4. Tạo sẵn một tài khoản demo có hồ sơ "đang dùng warfarin" cho kịch bản 10.
-5. Phương án dự phòng: nếu mô hình treo hoặc hết bộ nhớ GPU, khởi động lại Ollama rồi gửi lại câu hỏi. Các kịch bản tất định (1, 6, 12, 13, 14, 15) không cần LLM sinh câu trả lời. Commander vẫn chạy ở kịch bản 13, nên các kịch bản này vẫn trình diễn được khi mô hình đang nạp lại.
+5. Phương án dự phòng: nếu mô hình treo hoặc hết bộ nhớ GPU, khởi động lại Ollama rồi gửi lại câu hỏi. Các kịch bản tất định (1, 5, 12, 13, 14, 15) không cần LLM sinh câu trả lời. Commander vẫn chạy ở kịch bản 13, nên các kịch bản này vẫn trình diễn được khi mô hình đang nạp lại.

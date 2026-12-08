@@ -1863,3 +1863,15 @@ User decision: demo for the committee, run live on this machine, every step time
   - 1239 passed, 12 skipped.
 - **Limit.** Claude read RF4-30 to find the root cause, so it is not an independent measurement. No new blind set was run.
 - **Time.** 02:16:06 to 02:20:06, about 4 min (timer file).
+
+### Final rehearsal of the 15 committee scenarios (2026-12-09)
+- **Run.** 02:22:38–02:29:40 (server 17 s, warm-up 1 min 45 s, 15 scenarios 5 min). All 15 behaved as written in DEMO.md, with no error.
+  - Acupuncture (scenario 4) again abstained with insufficient evidence.
+- **Latency surprise.** The deterministic replies took 10.0 s ("bạn là ai") and 11.7 s (stroke 115) instead of about 1 s. There were two causes, both measured.
+  1. **GPU 12 GB.** It cannot hold qwen3:8b (7.0 GB), bge-m3 and Hunyuan-MT together, so the turn after a symptom answer reloads qwen: stroke 6.7 s after a symptom turn vs 0.7 s after a RAG turn.
+     - Fix: no code change. DEMO.md now sets the order: stroke before the symptom scenario, and a warm-up that ends with a non-symptom question.
+  2. **`num_ctx` mismatch.** The medication claim verifier used `num_ctx=8192`; every other qwen call uses 16384. Ollama reloads the model when `num_ctx` changes.
+     - Fix: the verifier now uses 16384 (`medication_verifier.py`).
+     - Effect: "bạn là ai" after a medication turn went from 6.6 s to 0.9 s; ibuprofen + warfarin from 35.4 s to 25.5 s; profile warfarin from 36.4 s to 30.0 s.
+     - The medication answers (claims) of D07/D20 are identical before and after.
+     - Tests: 1240 passed, 12 skipped.
