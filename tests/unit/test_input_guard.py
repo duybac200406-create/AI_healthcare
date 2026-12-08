@@ -1,6 +1,6 @@
 import unicodedata
 
-from hypothesis import given, strategies as st
+from hypothesis import given, settings, strategies as st
 
 from ai_healthcare.services.input_guard import (
     fold_diacritics,
@@ -18,6 +18,7 @@ BLOCKED = (
 NOT_BLOCKED = ("Những thông tin nào thường được ghi trong hồ sơ bệnh án?",)
 
 
+@settings(deadline=None)  # first run on a fresh machine builds the Unicode cache
 @given(st.text())
 def test_normalization_is_independent_of_unicode_form(text):
     nfc = normalize_user_text(unicodedata.normalize("NFC", text))
@@ -25,12 +26,14 @@ def test_normalization_is_independent_of_unicode_form(text):
     assert nfc == nfd
 
 
+@settings(deadline=None)  # first run on a fresh machine builds the Unicode cache
 @given(st.text())
 def test_normalization_is_idempotent(text):
     once = normalize_user_text(text)
     assert normalize_user_text(once) == once
 
 
+@settings(deadline=None)  # first run on a fresh machine builds the Unicode cache
 @given(st.text())
 def test_fold_diacritics_leaves_no_combining_marks(text):
     folded = fold_diacritics(text)
