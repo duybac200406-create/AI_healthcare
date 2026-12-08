@@ -43,7 +43,8 @@
     "author": "new independent subagent that sees only this specification and the list of collection document titles, never the lexicon, code, prompts or earlier sets; Claude does not read it before the run; never committed; single run",
     "size": "30: at least 16 complaint (detailed first-person symptom descriptions in everyday Vietnamese with diacritics, varied regions and wording, no disease names), at least 6 condition, at least 6 out_of_scope",
     "topic_rule": "topic = the collection page that best covers the complaint itself (a symptom page when one exists), never a guessed diagnosis",
-    "sha256": null
+    "sha256": "fedca4def0fed0bdb49d8f0401b2178dbc93720fb3848de97b8c49192d370bc3",
+    "written": "2026-12-08 by an independent subagent (titles list only); 17 complaint / 7 condition / 6 out_of_scope, 24 distinct topics; Claude has not read it; never committed"
   },
   "systems": {
     "baseline": "current default Medical RAG (lexicon off)",
