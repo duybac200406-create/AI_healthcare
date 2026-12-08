@@ -20,10 +20,16 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_LEXICON_PATH = Path(__file__).resolve().parents[3] / "data" / "symptom_lexicon" / "symptom_lexicon_vi_v1.jsonl"
+DEFAULT_LEXICON_PATH = Path(__file__).resolve().parents[3] / "data" / "symptom_lexicon" / "symptom_lexicon_vi_v2.jsonl"
 
 NEGATIONS = frozenset({"không", "chưa", "hết", "chẳng"})
 NEGATION_WINDOW = 2
+# A phrase that only says what makes the complaint worse is not the complaint
+# (blind v6: "lo lắng hay thi cử thì càng nhiều" anchored Anxiety for sweaty
+# hands): "khi/lúc/hễ <phrase>" or "<phrase> ... thì càng/thì lại".
+TRIGGER_BEFORE = frozenset({"khi", "lúc", "hễ"})
+TRIGGER_AFTER = (("thì", "càng"), ("thì", "lại"))
+TRIGGER_AFTER_WINDOW = 5
 ONE_WORD_ANCHORS = frozenset({
     "ho", "sốt", "ngứa", "nấc", "nôn", "ói", "ngáy", "xỉu", "ngất", "phù", "trĩ", "sởi", "cúm",
     "zona", "mụn", "hen", "suyễn", "gút", "chàm",
@@ -61,6 +67,7 @@ class SymptomMatch:
     phrase: str
     entry: LexiconEntry
     negated: bool
+    trigger: bool = False
 
 
 class SymptomLexicon:
@@ -113,7 +120,10 @@ class SymptomLexicon:
                     key = tuple(words[i:i + size])
                     if key in self._entries:
                         negated = any(w in NEGATIONS for w in words[max(0, i - NEGATION_WINDOW):i])
-                        found.extend(SymptomMatch(" ".join(key), e, negated) for e in self._entries[key])
+                        after = words[i + size:i + size + TRIGGER_AFTER_WINDOW]
+                        trigger = (any(w in TRIGGER_BEFORE for w in words[max(0, i - 2):i])
+                                   or any(tuple(after[j:j + 2]) in TRIGGER_AFTER for j in range(len(after) - 1)))
+                        found.extend(SymptomMatch(" ".join(key), e, negated, trigger) for e in self._entries[key])
                         i += size
                         break
                 else:
@@ -121,11 +131,11 @@ class SymptomLexicon:
         return found
 
     def anchors(self, text: str) -> list[SymptomMatch]:
-        """Non-negated matches, one per document, in reading order."""
+        """Non-negated, non-trigger matches, one per document, in reading order."""
         seen: set[str] = set()
         out = []
         for m in self.match(text):
-            if not m.negated and m.entry.document_id not in seen:
+            if not m.negated and not m.trigger and m.entry.document_id not in seen:
                 seen.add(m.entry.document_id)
                 out.append(m)
         return out

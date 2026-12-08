@@ -1,0 +1,321 @@
+{
+ "note": "2026-12-08 v2: everyday Vietnamese phrasing added after blind v6 (user-approved lexicon fix), written before blind v7 exists; each mapped to an existing collection title",
+ "entries": [
+  {
+   "vi": [
+    "tai kêu",
+    "kêu trong tai",
+    "tai kêu ù ù",
+    "ù ù trong tai",
+    "tiếng rè rè",
+    "rè rè trong tai",
+    "tiếng ve kêu trong tai",
+    "tai lùng bùng",
+    "lùng bùng trong tai",
+    "tai kêu o o",
+    "kêu ù ù",
+    "nghe ù ù",
+    "ù ù",
+    "kêu rè rè",
+    "nghe rè rè",
+    "kêu o o"
+   ],
+   "en": "tinnitus",
+   "title": "Tinnitus"
+  },
+  {
+   "vi": [
+    "tóc rụng",
+    "tóc rụng từng nắm",
+    "rụng tóc từng mảng",
+    "tóc thưa dần",
+    "tóc mỏng dần",
+    "rụng nhiều tóc"
+   ],
+   "en": "hair loss",
+   "title": "Hair Loss"
+  },
+  {
+   "vi": [
+    "đi tiểu đêm",
+    "dậy đi tiểu",
+    "tia tiểu yếu",
+    "tia nước tiểu yếu",
+    "tiểu không hết",
+    "tiểu không hết bãi",
+    "tiểu rắt",
+    "tiểu lắt nhắt",
+    "buồn tiểu liên tục",
+    "mắc tiểu liên tục",
+    "són tiểu",
+    "tiểu không tự chủ"
+   ],
+   "en": "urination problems",
+   "title": "Urine and Urination"
+  },
+  {
+   "vi": [
+    "đau bụng khi hành kinh",
+    "đau bụng khi có kinh",
+    "đau bụng ngày đèn đỏ",
+    "đau bụng khi đến kỳ",
+    "đau bụng khi tới tháng",
+    "đau bụng tới tháng",
+    "thống kinh",
+    "hành kinh đau bụng",
+    "đau bụng kinh dữ dội",
+    "ngày đèn đỏ",
+    "tới ngày đèn đỏ",
+    "hành kinh",
+    "kỳ kinh",
+    "tới tháng",
+    "đến tháng"
+   ],
+   "en": "period pain",
+   "title": "Period Pain"
+  },
+  {
+   "vi": [
+    "đổ mồ hôi tay",
+    "ra mồ hôi tay",
+    "mồ hôi tay",
+    "mồ hôi chân",
+    "đổ mồ hôi tay chân",
+    "tay đổ mồ hôi",
+    "lòng bàn tay đổ mồ hôi",
+    "đổ mồ hôi",
+    "ra mồ hôi",
+    "đổ mồ hôi ướt"
+   ],
+   "en": "excessive sweating",
+   "title": "Sweat"
+  },
+  {
+   "vi": [
+    "miệng khô",
+    "khô lưỡi",
+    "lưỡi khô",
+    "khô miệng khô họng"
+   ],
+   "en": "dry mouth",
+   "title": "Dry Mouth"
+  },
+  {
+   "vi": [
+    "đau gót chân",
+    "đau gót",
+    "nhức gót chân",
+    "đau nhói gót chân"
+   ],
+   "en": "heel pain",
+   "title": "Heel Injuries and Disorders"
+  },
+  {
+   "vi": [
+    "đau bàn chân",
+    "nhức bàn chân",
+    "đau lòng bàn chân"
+   ],
+   "en": "foot pain",
+   "title": "Foot Health"
+  },
+  {
+   "vi": [
+    "đau bàn tay",
+    "đau cổ tay",
+    "nhức cổ tay",
+    "tê cổ tay"
+   ],
+   "en": "hand and wrist pain",
+   "title": "Hand Injuries and Disorders"
+  },
+  {
+   "vi": [
+    "đau bắp chân",
+    "nhức bắp chân",
+    "mỏi bắp chân",
+    "đau cẳng chân",
+    "nhức chân",
+    "mỏi chân"
+   ],
+   "en": "leg pain",
+   "title": "Leg Injuries and Disorders"
+  },
+  {
+   "vi": [
+    "ghèn mắt",
+    "mắt có ghèn",
+    "mắt nhiều ghèn",
+    "mắt kèm nhèm",
+    "đau mắt đỏ",
+    "mắt có dử",
+    "mắt nhiều dử"
+   ],
+   "en": "eye discharge",
+   "title": "Eye Infections"
+  },
+  {
+   "vi": [
+    "vết bầm",
+    "dễ bị bầm",
+    "thâm tím",
+    "bầm tím trên da"
+   ],
+   "en": "bruising",
+   "title": "Bruises"
+  },
+  {
+   "vi": [
+    "ăn không tiêu",
+    "đầy bụng khó tiêu",
+    "ậm ạch khó tiêu",
+    "no hơi khó tiêu"
+   ],
+   "en": "indigestion",
+   "title": "Indigestion"
+  },
+  {
+   "vi": [
+    "đầy hơi",
+    "bụng chướng hơi",
+    "ợ hơi nhiều",
+    "bụng đầy hơi"
+   ],
+   "en": "gas and bloating",
+   "title": "Gas"
+  },
+  {
+   "vi": [
+    "ho dai dẳng",
+    "ho mãi không khỏi",
+    "ho về đêm",
+    "ho lâu ngày",
+    "ho húng hắng"
+   ],
+   "en": "cough",
+   "title": "Cough"
+  },
+  {
+   "vi": [
+    "nóng sốt",
+    "lên cơn sốt",
+    "sốt hầm hập"
+   ],
+   "en": "fever",
+   "title": "Fever"
+  },
+  {
+   "vi": [
+    "tê rần",
+    "tê buốt",
+    "tê cứng tay chân",
+    "châm chích như kiến bò",
+    "tê bì bàn chân"
+   ],
+   "en": "numbness and tingling",
+   "title": "Peripheral Nerve Disorders"
+  },
+  {
+   "vi": [
+    "đau gáy",
+    "mỏi gáy",
+    "đau cổ vai gáy"
+   ],
+   "en": "neck pain",
+   "title": "Neck Injuries and Disorders"
+  },
+  {
+   "vi": [
+    "tai đau nhức",
+    "đau trong tai",
+    "đau lỗ tai"
+   ],
+   "en": "ear pain",
+   "title": "Ear Disorders"
+  },
+  {
+   "vi": [
+    "ngứa ngáy toàn thân",
+    "ngứa ran",
+    "ngứa râm ran"
+   ],
+   "en": "itching",
+   "title": "Itching"
+  },
+  {
+   "vi": [
+    "nổi mẩn ngứa",
+    "nổi mẩn li ti",
+    "nổi đốm đỏ"
+   ],
+   "en": "rash",
+   "title": "Rashes"
+  },
+  {
+   "vi": [
+    "rút cơ",
+    "bị rút gân",
+    "co rút cơ",
+    "chuột rút bắp chân"
+   ],
+   "en": "muscle cramps",
+   "title": "Muscle Cramps"
+  },
+  {
+   "vi": [
+    "ngáy to",
+    "ngáy khò khò",
+    "ngủ ngáy to"
+   ],
+   "en": "snoring",
+   "title": "Snoring"
+  },
+  {
+   "vi": [
+    "lâu mới đi ngoài",
+    "lâu mới đi cầu",
+    "mấy ngày mới đi ngoài",
+    "mấy ngày mới đi cầu",
+    "đi ngoài ra máu do táo"
+   ],
+   "en": "constipation",
+   "title": "Constipation"
+  },
+  {
+   "vi": [
+    "tim đập dồn dập",
+    "tim đập hụt nhịp",
+    "hồi hộp đánh trống ngực"
+   ],
+   "en": "heart palpitations",
+   "title": "Heart Palpitations"
+  },
+  {
+   "vi": [
+    "nhức đầu kéo dài",
+    "đau nửa đầu",
+    "đau đầu như búa bổ"
+   ],
+   "en": "headache",
+   "title": "Headache"
+  },
+  {
+   "vi": [
+    "đau mỏi lưng",
+    "đau ngang thắt lưng",
+    "nhức mỏi lưng"
+   ],
+   "en": "back pain",
+   "title": "Back Pain"
+  },
+  {
+   "vi": [
+    "mất ngủ kéo dài",
+    "ngủ không sâu giấc",
+    "thức dậy giữa đêm"
+   ],
+   "en": "insomnia",
+   "title": "Insomnia"
+  }
+ ]
+}

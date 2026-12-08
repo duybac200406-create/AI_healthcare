@@ -123,3 +123,25 @@ def test_frame_defect_catches_the_users_description_restated_as_a_sign_of_diseas
     assert _frame_defect("Các triệu chứng như đau tai và ù ù có thể là dấu hiệu của barotrauma.", "Tôi đau tai")
     # The page's own statement about a symptom stays.
     assert not _frame_defect("Ngất có thể là dấu hiệu của một vấn đề nghiêm trọng.", "Hôm qua tôi bị ngất")
+
+
+def test_symptom_mode_uses_the_translator_and_prompt_v11_by_default(monkeypatch):
+    from ai_healthcare.services.runtime import RuntimeConfig, SYMPTOM_TRANSLATOR_RAG_PROMPT, SYMPTOM_RAG_PROMPT
+    monkeypatch.setenv("AI_HEALTHCARE_SYMPTOM_LEXICON", "on")
+    monkeypatch.delenv("AI_HEALTHCARE_RAG_TRANSLATOR", raising=False)
+    monkeypatch.delenv("AI_HEALTHCARE_RAG_PROMPT_PATH", raising=False)
+    cfg = RuntimeConfig.from_env()
+    assert cfg.rag_translator_model and cfg.rag_prompt_path == SYMPTOM_TRANSLATOR_RAG_PROMPT
+    monkeypatch.setenv("AI_HEALTHCARE_RAG_TRANSLATOR", "off")
+    assert RuntimeConfig.from_env().rag_prompt_path == SYMPTOM_RAG_PROMPT
+    monkeypatch.setenv("AI_HEALTHCARE_SYMPTOM_LEXICON", "off")
+    monkeypatch.delenv("AI_HEALTHCARE_RAG_TRANSLATOR", raising=False)
+    assert RuntimeConfig.from_env().rag_translator_model is None
+
+
+def test_prompt_v11_keeps_vietnamese_sections_and_english_text():
+    from pathlib import Path
+    text = (Path(__file__).resolve().parents[2] / "prompts" / "medical_rag_system_v11.md").read_text(encoding="utf-8")
+    for heading in FRAME_SECTIONS:
+        assert f'"{heading}"' in text
+    assert "plain ENGLISH restatement" in text and "Never tell the user which disease they have" in text

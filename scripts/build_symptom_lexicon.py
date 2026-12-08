@@ -38,7 +38,10 @@ MANIFEST = ROOT / "data" / "symptom_lexicon" / "collection_documents_v1.json"
 NON_CLINICAL = {"Diagnostic Tests and Screenings", "Surgery and Rehabilitation", "Food and Nutrition",
                 "Health System", "Drug Therapy", "Wellness and Lifestyle", "Fitness and Exercise"}
 CURATED = ROOT / "data" / "symptom_lexicon" / "claude_curated_v1.json"
-OUT = ROOT / "data" / "symptom_lexicon" / "symptom_lexicon_vi_v1.jsonl"
+# v2 (2026-12-08, user-approved after blind v6): v1 + everyday phrases in claude_curated_v2.json
+CURATED_V2 = ROOT / "data" / "symptom_lexicon" / "claude_curated_v2.json"
+VERSION = "v2" if "--v2" in sys.argv else "v1"
+OUT = ROOT / "data" / "symptom_lexicon" / f"symptom_lexicon_vi_{VERSION}.jsonl"
 SIDECAR = OUT.with_suffix(".provenance.json")
 
 
@@ -120,6 +123,15 @@ def main() -> int:
         raise SystemExit(f"curated titles not in the collection: {missing}")
     for c in curated["entries"]:
         add(c["vi"], c["en"], (by_title[c["title"]], c["title"]), "claude_curated", "claude_curated_v1")
+    curated_files = [CURATED]
+    if VERSION == "v2":
+        extra = json.loads(CURATED_V2.read_text(encoding="utf-8"))
+        missing = [c["title"] for c in extra["entries"] if c["title"] not in by_title]
+        if missing:
+            raise SystemExit(f"curated v2 titles not in the collection: {missing}")
+        for c in extra["entries"]:
+            add(c["vi"], c["en"], (by_title[c["title"]], c["title"]), "claude_curated", "claude_curated_v2")
+        curated_files.append(CURATED_V2)
 
     rows = sorted((e for e in entries.values() if e["vi"]), key=lambda e: (e["title"], e["en"]))
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -127,7 +139,7 @@ def main() -> int:
     SIDECAR.write_text(json.dumps({
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "builder": "scripts/build_symptom_lexicon.py",
-        "contract": "data/evaluation/symptom_lexicon_contract_v1.json",
+        "contract": f"data/evaluation/symptom_lexicon_contract_{VERSION}.json",
         "entries": len(rows),
         "vi_terms": sum(len(r["vi"]) for r in rows),
         "documents": len({r["document_id"] for r in rows}),
@@ -135,13 +147,13 @@ def main() -> int:
             **{p.relative_to(ROOT).as_posix(): sha256(p) for p in files},
             MPLUS_ZIP.relative_to(ROOT).as_posix(): sha256(MPLUS_ZIP),
             MANIFEST.relative_to(ROOT).as_posix(): sha256(MANIFEST),
-            CURATED.relative_to(ROOT).as_posix(): sha256(CURATED),
+            **{c.relative_to(ROOT).as_posix(): sha256(c) for c in curated_files},
         },
         "wikidata_retrieved": "2026-12-08 via https://query.wikidata.org/sparql (queries in data/external/wikidata_symptom_lexicon_v1/*.rq)",
         "licences": {
             "wikidata": "CC0 1.0 (structured data)",
             "medlineplus": "Public domain - MedlinePlus Health Topic titles/also-called (U.S. National Library of Medicine)",
-            "claude_curated": "written by Claude for this project before the blind set existed",
+            "claude_curated": "written by Claude for this project; v1 before blind v6 existed, v2 after blind v6 (user-approved 2026-12-08), before blind v7 exists",
         },
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"entries={len(rows)} vi_terms={sum(len(r['vi']) for r in rows)} -> {OUT.relative_to(ROOT)}")

@@ -192,3 +192,17 @@ def test_translating_retriever_without_terms_is_unchanged():
     t2 = TranslatingRetriever(dense, _Translator(None), mode="english")
     t2.retrieve("đau đầu")
     assert dense.queries[-1] == "đau đầu" and t2.last_english_query is None
+
+
+def test_a_phrase_that_only_says_what_makes_it_worse_does_not_anchor():
+    lex = SymptomLexicon.load()
+    titles = [m.entry.title for m in lex.anchors("hai bàn tay lúc nào cũng đổ mồ hôi ướt nhẹp, lo lắng hay thi cử thì càng nhiều")]
+    assert titles == ["Sweat"]
+    assert [m.entry.title for m in lex.anchors("khi ho thì đau ngực")] == ["Chest Pain"]
+
+
+def test_lexicon_v2_everyday_phrasing():
+    lex = SymptomLexicon.load()
+    assert [m.entry.title for m in lex.anchors("Tai tôi cứ kêu ù ù suốt")] == ["Tinnitus"]
+    assert [m.entry.title for m in lex.anchors("gội đầu là tóc rụng từng nắm")] == ["Hair Loss"]
+    assert "Period Pain" in [m.entry.title for m in lex.anchors("tới ngày đèn đỏ là đau quặn bụng dưới")]

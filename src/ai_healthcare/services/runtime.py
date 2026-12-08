@@ -55,6 +55,9 @@ DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system.md"
 # Translator pipeline (2026-12-03): the generator writes English claims (v8)
 # and Hunyuan-MT-7B translates them. Off until measured and adopted.
 TRANSLATOR_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v8.md"
+# Symptom mode with the translator (user decision 2026-12-08: Hunyuan for EN->VI):
+# v10 frame, English claim text, Vietnamese section strings.
+SYMPTOM_TRANSLATOR_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v11.md"
 
 
 @dataclass(frozen=True)
@@ -122,15 +125,17 @@ class RuntimeConfig:
         env = os.environ.get
         from ai_healthcare.services.medical_translator import DEFAULT_TRANSLATOR_MODEL
 
-        translator = env("AI_HEALTHCARE_RAG_TRANSLATOR", "off").strip()
+        symptom_lexicon = env("AI_HEALTHCARE_SYMPTOM_LEXICON", "off").strip().lower() in {"on", "1", "true"}
+        # Symptom mode uses the Hunyuan EN->VI translator unless it is turned off.
+        translator = env("AI_HEALTHCARE_RAG_TRANSLATOR", "on" if symptom_lexicon else "off").strip()
         # default on since 2026-12-08 (user decision after blind v6 FAIL: faithfulness 0.76,
         # usefulness p 0.146; 0 items unsafe for both judges vs baseline 1)
         medication_return = env("AI_HEALTHCARE_MEDICATION_RETURN", "on").strip().lower() in {"on", "1", "true"}
         translator_model = (None if translator.lower() in {"", "off", "0", "false"}
                             else DEFAULT_TRANSLATOR_MODEL if translator.lower() in {"on", "1", "true"}
                             else translator)
-        symptom_lexicon = env("AI_HEALTHCARE_SYMPTOM_LEXICON", "off").strip().lower() in {"on", "1", "true"}
-        default_prompt = (TRANSLATOR_RAG_PROMPT if translator_model
+        default_prompt = (SYMPTOM_TRANSLATOR_RAG_PROMPT if translator_model and symptom_lexicon
+                          else TRANSLATOR_RAG_PROMPT if translator_model
                           else SYMPTOM_RAG_PROMPT if symptom_lexicon else DEFAULT_RAG_PROMPT)
         psychology = env("AI_HEALTHCARE_PSYCHOLOGY_COLLECTION", "off").strip()
         cards = env("AI_HEALTHCARE_PSYCHOLOGY_CARDS", "off").strip()
