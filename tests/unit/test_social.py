@@ -32,3 +32,18 @@ def test_longer_thanks_with_understanding_is_social():
     assert classify_social("Ok mình hiểu rồi, cảm ơn bạn nha.") == "thanks"
     assert classify_social("dạ em biết rồi ạ, cảm ơn bác sĩ") is None  # "bác sĩ" is not social vocabulary
     assert classify_social("hiểu rồi nhưng mình vẫn bị đau đầu") is None
+
+
+def test_questions_about_the_assistant_are_social():
+    # Demo rehearsal 2026-12-09 D18 got "out of scope" for this greeting.
+    assert classify_social("Xin chào, bạn là ai?") == "about"
+    assert classify_social("Bạn làm được gì?") == "about"
+    assert classify_social("Chào bạn, bạn giúp được gì?") == "about"
+    assert classify_social("Who are you?") == "about"
+
+
+def test_medical_questions_are_not_about_the_assistant():
+    assert classify_social("Bạn là ai mà biết tôi bị gì?") is None
+    assert classify_social("Đau đầu là bệnh gì?") is None
+    assert classify_social("Tôi nên làm gì?") is None
+    assert classify_social("Thuốc này có thể làm gì?") is None
