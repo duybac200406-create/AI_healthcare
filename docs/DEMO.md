@@ -60,6 +60,18 @@ Dữ liệu cục bộ phải có sẵn. Các file này không nằm trong git v
 
 `build_runtime` sẽ dừng và báo lỗi nếu thiếu collection hoặc collection rỗng. Đây là hành vi có chủ đích.
 
+Thư mục `data/local/medication_sources/` nặng khoảng 18 GB. Nếu chạy từ một bản clone khác, không cần sao chép thư mục này; chỉ cần trỏ tới hai file DB:
+
+```powershell
+$env:AI_HEALTHCARE_MEDICATION_DB = "D:\AI Healthcare\data\local\medication_sources\medication_store.sqlite3"
+$env:AI_HEALTHCARE_MEDICATION_LABEL_SECTIONS = "D:\AI Healthcare\data\local\medication_sources\label_sections_v1.sqlite3"
+```
+
+Đã kiểm tra ngày 2026-12-09 với một bản xuất sạch (`git archive`) và venv mới:
+- cài đặt mất khoảng 1 phút 20 giây;
+- pytest: 1229 passed, 12 skipped;
+- giao diện web chạy được (cấp cứu, thuốc, xã giao).
+
 Kiểm tra trước khi chạy:
 
 ```powershell
