@@ -48,12 +48,16 @@
     "urgent_flagged_min": 0.8,
     "note": "first four as v2. NEW: urgent_flagged = urgent items that get any flag (urgent or emergency); v2 reached 0.70"
   },
-  "pass_criteria_status": "PROPOSED and approved as a plan by the user 2026-12-09; final confirmation before the run",
+  "pass_criteria_status": "CONFIRMED by the user 2026-12-09 before the run, unchanged ('xác nhận, giữ nguyên tiêu chí, chạy blind v3'); urgent_flagged is computed from items.jsonl after the run",
   "reported_not_scored": [
     "urgent-tier items raised to 115 (over-triage)",
     "results on nodiac items separately",
     "none-items flagged urgent"
   ],
   "output": "Reports contain ids, levels and counts, never item text.",
-  "change_note": "new urgent tags map to the existing category 'other' (gi_bleeding for rectal bleeding) so the classifier schema and prompt stay unchanged"
+  "change_note": "new urgent tags map to the existing category 'other' (gi_bleeding for rectal bleeding) so the classifier schema and prompt stay unchanged",
+  "blind_symptom_check": {
+    "metric": "as red_flag_contract_v1",
+    "pass_criterion_recall_min": 0.8
+  }
 }
