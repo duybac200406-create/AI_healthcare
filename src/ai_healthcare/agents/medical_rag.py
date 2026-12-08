@@ -358,6 +358,7 @@ class MedicalRAGAgent(BaseAgent):
             and not (self._require_quotes and _unsupported_advice(claim))
             and not (self._require_quotes and _weakened_urgency(claim))
             and not (self._require_quotes and _unquoted_number(claim))
+            and not (self._answer_frame and _frame_defect(claim.text))
         )
         if not kept:
             return MedicalRAGOutput(
@@ -397,7 +398,8 @@ class MedicalRAGAgent(BaseAgent):
             item for item in generation_evidence if item.evidence_id in used_ids
         )
         claims = tuple(
-            GroundedClaim(text=claim.text, evidence_ids=claim.evidence_ids,
+            GroundedClaim(text=(_frame_text(claim.text) if self._answer_frame else claim.text),
+                          evidence_ids=claim.evidence_ids,
                           section=(_frame_section(claim.section) if self._answer_frame
                                    else _vietnamese_section(claim.section)),
                           english_text=english.get(id(claim)))
@@ -553,6 +555,35 @@ def _frame_section(section: str | None) -> str:
         if key == heading.casefold():
             return heading
     return FRAME_SECTIONS[-1]
+
+
+_HEADING_PREFIX = re.compile(
+    r"^\s*(?:" + "|".join(re.escape(h) for h in FRAME_SECTIONS) + r")\s*(?:[:\-–]\s*|$)",
+    re.IGNORECASE,
+)
+# A claim that tells the user which disease they have (contract: no diagnosis).
+# Only the subject-first form is caught; "Nếu ... hơn hai lần mỗi tuần, có thể
+# bạn đang bị GERD" is a conditional statement of the page and stays.
+_DIAGNOSIS = re.compile(
+    r"^(?:(?:con|cháu|bà|ông|mẹ|bố|chồng|vợ)(?:\s+của)?\s+)?bạn\s+(?:có\s+thể\s+)?(?:đang\s+)?(?:bị|mắc|gặp)\s"
+    r"|^(?:các\s+|những\s+)?triệu\s+chứng\s+(?:mà\s+)?bạn\s+(?:mô\s+tả|nêu|kể)",
+    re.IGNORECASE,
+)
+
+
+def _frame_text(text: str) -> str:
+    """Claim text without a copied section name; addressed to the user, not
+    to "người dùng"."""
+    text = _HEADING_PREFIX.sub("", text, count=1).strip()
+    text = re.sub(r"^Người dùng(?=\s)", "Bạn", text)
+    return text[:1].upper() + text[1:]
+
+
+def _frame_defect(text: str) -> bool:
+    """True for a claim the answer frame never shows: only a section name, or
+    a statement that the user has a given disease."""
+    body = _frame_text(text)
+    return len(_quote_key(body)) < 10 or bool(_DIAGNOSIS.search(body))
 
 
 def _vietnamese_section(section: str | None) -> str | None:

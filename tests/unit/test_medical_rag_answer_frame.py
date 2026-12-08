@@ -82,3 +82,35 @@ def test_prompt_v9_lists_exactly_the_frame_sections():
         assert f'"{heading}"' in text
     assert "Never restate or paraphrase the user's question" in text
     json.dumps(text)  # plain text file
+
+
+def test_frame_text_drops_a_copied_section_name_and_addresses_the_user():
+    from ai_healthcare.agents.medical_rag import _frame_text
+    assert _frame_text("Nên làm gì và khi nào cần đi khám: nếu đau kéo dài, hãy đi khám.") == \
+        "Nếu đau kéo dài, hãy đi khám."
+    assert _frame_text("Người dùng nên liên hệ với bác sĩ.") == "Bạn nên liên hệ với bác sĩ."
+
+
+def test_frame_defect_catches_heading_only_and_diagnosis_statements():
+    from ai_healthcare.agents.medical_rag import _frame_defect
+    assert _frame_defect("Nguyên nhân có thể")
+    assert _frame_defect("Bạn có thể đang bị trào ngược dạ dày thực quản (GERD).")
+    assert _frame_defect("Con bạn có thể bị viêm kết mạc.")
+    assert _frame_defect("Các triệu chứng bạn mô tả có thể là dấu hiệu của GERD.")
+    # A conditional statement of the page and ordinary advice stay.
+    assert not _frame_defect("Nếu bạn bị ợ nóng hơn hai lần mỗi tuần, có thể bạn đang bị GERD.")
+    assert not _frame_defect("Bạn nên uống nhiều nước.")
+
+
+def test_prompt_v10_forbids_diagnosis_and_keeps_the_frame():
+    from pathlib import Path
+    text = (Path(__file__).resolve().parents[2] / "prompts" / "medical_rag_system_v10.md").read_text(encoding="utf-8")
+    for heading in FRAME_SECTIONS:
+        assert f'"{heading}"' in text
+    assert "Never tell the user which disease they have" in text
+
+
+def test_frame_text_keeps_a_sentence_that_starts_like_a_heading():
+    from ai_healthcare.agents.medical_rag import _frame_text
+    text = "Nguyên nhân có thể là do thiếu ngủ."
+    assert _frame_text(text) == text

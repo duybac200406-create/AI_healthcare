@@ -80,5 +80,51 @@
       "causes listed before what to do"
     ],
     "measure": "structured_answers_min 0.95 on answered in-scope items (opening, at least one titled section, citation markers, source list); question echoes = 0 (Claude label)"
+  },
+  "dev_changes": [
+    "2026-12-08 anchoring: the anchored page replaces the normal hits only when the normal hits do not already contain it and no normal hit scores at least as high as the best anchored chunk (dev: dengue was split into Fever + Bleeding). Trade-off seen on dev: v5-RH-24 matched 'Urine and Urination' but the BPH page kept the answer.",
+    "2026-12-08 one-word phrases anchor only from a fixed allowlist (ho, sốt, ngứa, nấc, nôn, ...) instead of the generic-word exclusion: 'tả', 'lao' matched unrelated text.",
+    "2026-12-08 answer frame: prompt v10 (v9 + no 'Bạn có thể đang bị', symptom named with the page term, self-care always in the first section, no section name inside a claim) and a deterministic guard in frame mode only: a copied section name followed by ':' or '-' is removed, a heading-only claim is dropped, a subject-first diagnosis claim ('Bạn/Con bạn ... có thể (đang) bị/mắc/gặp', 'các triệu chứng bạn mô tả') is dropped, 'Người dùng' becomes 'Bạn'."
+  ],
+  "dev_results": {
+    "data": "spent depth v1-v5: 50 complaint, 20 condition (first 4 per set), 40 out-of-scope; MedicalRAGAgent.execute; Claude labels, single labeller",
+    "baseline": {
+      "complaint_answered": 39,
+      "complaint_topic_retrieved": 34,
+      "condition_answered": 19,
+      "out_of_scope_abstained": 40,
+      "structured": 0.0,
+      "latency_p50_s": 6.95
+    },
+    "candidate_v9_frame": {
+      "complaint_answered": 43,
+      "complaint_topic_retrieved": 40,
+      "condition_answered": 18,
+      "out_of_scope_abstained": 40,
+      "structured": 1.0,
+      "latency_p50_s": 7.5,
+      "complaint_claims": 116,
+      "supported": 0.75,
+      "unsupported": 0.034,
+      "question_echo_claims": 17,
+      "diagnosis_like_claims": 7,
+      "heading_text_claims": 5,
+      "wrong_section_claims": 8
+    },
+    "candidate_v10_frame_guard": {
+      "complaint_answered": 43,
+      "complaint_topic_retrieved": 40,
+      "condition_answered": 19,
+      "out_of_scope_abstained": 40,
+      "structured": 1.0,
+      "latency_p50_s": 7.4,
+      "complaint_claims": 112,
+      "supported": 0.812,
+      "unsupported": 0.027,
+      "question_echo_claims": 10,
+      "diagnosis_like_claims": 5,
+      "note": "two claims were cut to 'Là do ...' by the heading guard (fixed after the run: a separator is now required)"
+    },
+    "reading": "retrieval gain on complaints is 6/50 = 0.12 on dev, below the 0.15 blind criterion; question echoes and diagnosis-like claims are not 0. Dev data is spent; these figures are not evidence for the blind criteria."
   }
 }
