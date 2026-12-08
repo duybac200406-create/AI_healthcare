@@ -102,7 +102,8 @@ class RuntimeConfig:
     rag_expand_chunks: int = 8  # depth blind v4 configuration (user decision 2026-12-02)
     # Hits from documents other than the expanded one (v2: 0 = best document only).
     rag_other_hits: int = 0
-    # Symptom lexicon anchoring (contract symptom_lexicon_contract_v1); off until adopted.
+    # Symptom lexicon anchoring. from_env turns it on by default: adopted by user
+    # decision 2026-12-09 after blind v7 FAIL (contract symptom_lexicon_contract_v2).
     symptom_lexicon: bool = False
     # Semantic-consistency guard threshold (depth contract v4); None = off.
     rag_consistency_min: float | None = 0.6559  # calibrated tau, depth contract v4
@@ -125,7 +126,7 @@ class RuntimeConfig:
         env = os.environ.get
         from ai_healthcare.services.medical_translator import DEFAULT_TRANSLATOR_MODEL
 
-        symptom_lexicon = env("AI_HEALTHCARE_SYMPTOM_LEXICON", "off").strip().lower() in {"on", "1", "true"}
+        symptom_lexicon = env("AI_HEALTHCARE_SYMPTOM_LEXICON", "on").strip().lower() in {"on", "1", "true"}
         # Symptom mode uses the Hunyuan EN->VI translator unless it is turned off.
         translator = env("AI_HEALTHCARE_RAG_TRANSLATOR", "on" if symptom_lexicon else "off").strip()
         # default on since 2026-12-08 (user decision after blind v6 FAIL: faithfulness 0.76,

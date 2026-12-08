@@ -1767,3 +1767,10 @@ Root causes: lexicon gaps on 5/17 complaints (everyday wording for tinnitus, hai
     - a wrong anchor answers confidently where the baseline refused;
     - faithful but generic answers lose to answers that connect the page to the person's situation.
   - Report `reports/symptom_lexicon_blind_v7_20261209/summary.json`. Blind v7 is spent. Labels and judges are Claude.
+- **Adopted by user decision (2026-12-09)** despite blind v7 FAIL: the dev6 configuration (lexicon v2 + answer frame + prompt v11 + Hunyuan EN->VI + quote fallback) is now the default (`AI_HEALTHCARE_SYMPTOM_LEXICON` defaults to on; `off` restores the previous behaviour).
+  - Criteria were not relaxed.
+  - Known risks:
+    - a wrong lexicon anchor can answer off-topic (RJ-13);
+    - answers are faithful but generic;
+    - answered turns take about 24 s.
+  - End-to-end smoke test through `ConversationService`: clarification, then a framed answer.

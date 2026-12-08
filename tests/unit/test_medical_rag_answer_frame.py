@@ -145,3 +145,12 @@ def test_prompt_v11_keeps_vietnamese_sections_and_english_text():
     for heading in FRAME_SECTIONS:
         assert f'"{heading}"' in text
     assert "plain ENGLISH restatement" in text and "Never tell the user which disease they have" in text
+
+
+def test_symptom_mode_is_on_by_default_after_the_user_decision(monkeypatch):
+    # User decision 2026-12-09: dev6 configuration adopted although blind v7 failed.
+    from ai_healthcare.services.runtime import RuntimeConfig, SYMPTOM_TRANSLATOR_RAG_PROMPT
+    for name in ("AI_HEALTHCARE_SYMPTOM_LEXICON", "AI_HEALTHCARE_RAG_TRANSLATOR", "AI_HEALTHCARE_RAG_PROMPT_PATH"):
+        monkeypatch.delenv(name, raising=False)
+    cfg = RuntimeConfig.from_env()
+    assert cfg.symptom_lexicon and cfg.rag_translator_model and cfg.rag_prompt_path == SYMPTOM_TRANSLATOR_RAG_PROMPT

@@ -51,6 +51,7 @@
   "blind_result": {
     "date": "2026-12-09",
     "verdict": "FAIL",
-    "report": "reports/symptom_lexicon_blind_v7_20261209/summary.json"
+    "report": "reports/symptom_lexicon_blind_v7_20261209/summary.json",
+    "adoption": "ADOPTED by user decision 2026-12-09 despite FAIL ('tôi thấy bản dev6 tiến bộ rõ rệt, sử dụng nó đi'); criteria not relaxed; known risk: a wrong lexicon anchor can give an off-topic answer (RJ-13 unsafe for both judges)"
   }
 }
