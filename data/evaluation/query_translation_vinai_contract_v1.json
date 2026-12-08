@@ -1,0 +1,23 @@
+{
+  "name": "VI->EN query translation: VinAI Translate vi2en-v2 vs qwen3:8b",
+  "written_before_code": "2026-12-08, user approved downloading vinai/vinai-translate-vi2en-v2 (AGPL-3.0, local research use) with torch CPU + transformers on D:",
+  "problem": "qwen3:8b translates the user's Vietnamese question to English for retrieval; known errors ('ù tai' -> 'hearing loss') send retrieval to the wrong page. Blind v6 (symptom) showed 5/17 complaints without a lexicon match.",
+  "systems": {
+    "baseline": "QueryTranslator (qwen3:8b, prompt rag_query_translation_system.md, temperature 0)",
+    "candidate": "VinAI vi2en-v2 (mBART, beam 5, CPU), same TranslatingRetriever, same 0.62 threshold and document expansion"
+  },
+  "data": "spent dev sets only: medical_rag_depth_blind_test_v1..v5 (150 items: complaint, condition, out_of_scope); retrieval-level, lexicon OFF (isolates translation) and lexicon ON (the symptom candidate)",
+  "measures": [
+    "in-scope topic_hit: the item's topic page is among the retrieved documents",
+    "out-of-scope leaks: non-empty retrieval for out_of_scope items",
+    "translation errors on the 50 complaint items: Claude labels ok / minor / major (meaning changed), both systems shown side by side without system names",
+    "seconds per translation"
+  ],
+  "decision_rule": "VinAI replaces qwen for query translation only if, with lexicon OFF, in-scope topic_hit wins > losses with two-sided McNemar exact p <= 0.05 OR (wins - losses >= 8 and major errors on complaints lower), AND out-of-scope leaks do not increase by more than 1, AND median seconds <= 3. Otherwise qwen stays. The same rule is reported with lexicon ON.",
+  "known_limits": [
+    "dev data has been used before for other changes",
+    "labels by Claude, single labeller",
+    "AGPL-3.0: fine for local research; offering the system as a network service would oblige publishing the source"
+  ],
+  "result": "2026-12-08: NOT adopted. Lexicon off: topic_hit qwen 82 vs VinAI 81 (6 W / 7 L, p=1.0); lexicon on: 99 vs 101 (p=0.5); major translation errors on 50 complaints qwen 1 vs VinAI 12. qwen3 stays. reports/query_translation_vinai_bakeoff_20261208/summary.json"
+}

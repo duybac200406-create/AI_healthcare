@@ -1,0 +1,47 @@
+{
+  "contract": "data/evaluation/query_translation_vinai_contract_v1.json",
+  "data": "spent depth v1-v5 (150 items: 110 in scope, 40 out of scope)",
+  "retrieval_lexicon_off": {
+    "in_scope_topic_hit": {
+      "qwen3": 82,
+      "vinai": 81
+    },
+    "vinai_wins": 6,
+    "vinai_losses": 7,
+    "mcnemar_p": 1.0,
+    "out_of_scope_leaks": {
+      "qwen3": 1,
+      "vinai": 0
+    }
+  },
+  "retrieval_lexicon_on_v1": {
+    "in_scope_topic_hit": {
+      "qwen3": 99,
+      "vinai": 101
+    },
+    "vinai_wins": 2,
+    "vinai_losses": 0,
+    "mcnemar_p": 0.5,
+    "out_of_scope_leaks": {
+      "qwen3": 3,
+      "vinai": 3
+    }
+  },
+  "translation_errors_50_complaints": {
+    "qwen3": {
+      "major": 1,
+      "minor": 3
+    },
+    "vinai": {
+      "major": 12,
+      "minor": 4
+    },
+    "labeller": "Claude, blinded A/B order"
+  },
+  "median_seconds": {
+    "qwen3": 0.39,
+    "vinai_cpu": 1.25
+  },
+  "decision": "qwen3 stays for VI->EN query translation (rule not met: no significant retrieval gain, more major errors). VinAI module kept as the measurement tool, not wired.",
+  "infra": "VinAI (torch CPU) crashed with access violations when Windows commit memory was exhausted by Ollama runners + Docker/WSL; translations were produced in a separate phase with Ollama models unloaded"
+}
