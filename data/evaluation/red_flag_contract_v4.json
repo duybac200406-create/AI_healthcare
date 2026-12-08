@@ -67,6 +67,7 @@
   "blind_result": {
     "date": "2026-12-09",
     "verdict": "FAIL on urgent_flagged (8/11); all other criteria pass",
-    "report": "reports/red_flag_blind_v4_20261208T183626Z"
+    "report": "reports/red_flag_blind_v4_20261208T183626Z",
+    "closure": "Red-flag CLOSED by user decision 2026-12-09 ('đóng red-flag, chuyển sang demo'); criteria not relaxed; open item for after the demo: strong signs in a resolved past episode (RF4-30 false 115)"
   }
 }

@@ -1815,3 +1815,8 @@ Root causes: lexicon gaps on 5/17 complaints (everyday wording for tinnitus, hai
 - **Root causes:**
   - three urgent conditions outside the list: shingles on the trunk, dental abscess with facial swelling and fever, hot swollen joint with fever;
   - the urgent tier is a long tail that a hand-written lexicon covers one category at a time.
+- **Red-flag CLOSED by user decision (2026-12-09).**
+  - Blind v3 and v4 FAIL on the urgent criterion only (8/11 each). Emergency sensitivity is 13/13 on both. Criteria were not relaxed.
+  - The urgent-tier additions (`1944c0e`, `722ff13`) stay live.
+  - Open item after the demo: strong signs in a resolved past episode (RF4-30 got a false 115).
+  - Next: demo (Stage 8).
