@@ -1862,4 +1862,4 @@ User decision: demo for the committee, run live on this machine, every step time
   - 10 new unit tests in Claude's own wording: 3 history → none, 7 current-after-history → emergency.
   - 1239 passed, 12 skipped.
 - **Limit.** Claude read RF4-30 to find the root cause, so it is not an independent measurement. No new blind set was run.
-- **Time.** About 21 min.
+- **Time.** 02:16:06 to 02:20:06, about 4 min (timer file).
