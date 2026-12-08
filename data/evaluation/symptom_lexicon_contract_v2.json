@@ -36,7 +36,7 @@
     "structured_answers_min": 0.95,
     "question_echo_claims_max": 0
   },
-  "pass_criteria_status": "PROPOSED: identical to contract v1; awaiting user confirmation before the run",
+  "pass_criteria_status": "CONFIRMED by the user 2026-12-09 before the blind run, unchanged from v1 ('xác nhận, giữ nguyên tiêu chí, chạy blind v7')",
   "latency_note": "criterion stays p50 <= 30 s over all items; on dev, answered items take p50 ~24 s and p90 ~43 s because Ollama swaps qwen3 and Hunyuan on the 12 GB GPU",
   "adoption": "If every criterion passes, the lexicon is switched on by default. If it fails, the root cause is reported, the user decides, and the set is not reused for tuning.",
   "known_limits": [
