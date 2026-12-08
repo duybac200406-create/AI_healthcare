@@ -239,6 +239,51 @@ class Commander:
 
         return normalized_data
 
+    @staticmethod
+    def _merge_duplicate_agent_tasks(data: dict[str, Any]) -> dict[str, Any]:
+        """Merge tasks that send the same agent twice into one task.
+
+        qwen3:8b splits a two-part question ("what is X and what should be
+        monitored") into two tasks for the same agent, which the plan contract
+        forbids; the whole turn then failed (demo rehearsal 2026-12-09, D01).
+        The first task of each agent keeps its id; later objectives are joined
+        to it, and dependencies on a dropped task point to the kept one. The
+        contract itself (one task per agent) is unchanged.
+        """
+        tasks = data.get("tasks")
+        if not isinstance(tasks, list) or not all(isinstance(t, dict) for t in tasks):
+            return data
+        kept: dict[str, dict[str, Any]] = {}
+        alias: dict[str, str] = {}
+        merged: list[dict[str, Any]] = []
+        for task in tasks:
+            agent, task_id = task.get("agent"), task.get("task_id")
+            if not isinstance(agent, str) or not isinstance(task_id, str):
+                return data
+            if agent not in kept:
+                kept[agent] = dict(task)
+                merged.append(kept[agent])
+                alias[task_id] = task_id
+                continue
+            first = kept[agent]
+            alias[task_id] = first["task_id"]
+            objectives = [str(first.get("objective") or "").strip(),
+                          str(task.get("objective") or "").strip()]
+            first["objective"] = " ".join(o for o in objectives if o)[:500]
+            first["depends_on"] = list(first.get("depends_on") or []) + list(
+                task.get("depends_on") or []
+            )
+        if len(merged) == len(tasks):
+            return data
+        for task in merged:
+            deps: list[Any] = []
+            for dep in task.get("depends_on") or []:
+                dep = alias.get(dep, dep) if isinstance(dep, str) else dep
+                if dep != task["task_id"] and dep not in deps:
+                    deps.append(dep)
+            task["depends_on"] = deps
+        return {**data, "tasks": merged}
+
     def _validate(self, raw_output: str) -> CommanderPlan:
         try:
             data = json.loads(raw_output)
@@ -253,6 +298,7 @@ class Commander:
             raise CommanderSchemaError(
                 "Model output must be a JSON object.", raw_output=raw_output
             )
+        data = self._merge_duplicate_agent_tasks(data)
         data = self._normalize_plan_intent(data)
         try:
             plan = CommanderPlan.model_validate(data)
