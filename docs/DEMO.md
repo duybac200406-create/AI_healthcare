@@ -153,7 +153,7 @@ Chi tiết từng lần chạy, báo cáo và commit nằm trong `PROGRESS.md` v
 - **Không phải công cụ chẩn đoán.** Đây là nguyên mẫu nghiên cứu. Dữ liệu là dữ liệu tổng hợp hoặc nguồn công khai; không có dữ liệu bệnh nhân thật.
 - **Độ trễ.** Câu trả lời có trích dẫn mất khoảng 12–50 giây trên GPU 12 GB. Các cảnh báo an toàn tất định trả về dưới 2 giây.
 - **Câu trả lời có thể chung chung hoặc lệch chủ đề.** Hệ thống chỉ trả lời từ một tài liệu tốt nhất. Nếu tài liệu đó sai chủ đề, câu trả lời trung thành với nguồn nhưng không đúng câu hỏi. Ví dụ, ở kịch bản táo bón, câu trả lời bỏ sót danh sách việc nên làm có trong tài liệu. Một số ý cũng bị xếp nhầm mục trong khung trả lời.
-- **Red-flag còn sót mức khám sớm.** Ba trường hợp bị bỏ sót trong blind v4: zona ở thân, áp xe răng, khớp sưng nóng kèm sốt. Ngoài ra có một cảnh báo 115 nhầm (RF4-30): tiền sử co giật do sốt từ nhiều năm trước bị báo là cấp cứu. Lỗi này đã có từ trước và chưa sửa.
+- **Red-flag còn sót mức khám sớm.** Ba trường hợp bị bỏ sót trong blind v4: zona ở thân, áp xe răng, khớp sưng nóng kèm sốt. Cảnh báo 115 nhầm cho tiền sử co giật từ nhiều năm trước (RF4-30) đã được sửa ngày 2026-12-09: dấu hiệu nằm trong mệnh đề nói về quá khứ được bỏ qua, trừ khi tin nhắn cho thấy vấn đề đang diễn ra. Bản sửa này mới được kiểm tra trên test do Claude tự viết và kiểm tra hồi quy; chưa có tập blind mới để đo độc lập.
 - **Tiếng Việt không dấu** bị yêu cầu gõ lại, vì hệ thống dễ hiểu nhầm.
 - **Nhãn thuốc là nhãn FDA (Mỹ).** Hàm lượng và cách dùng có thể khác với sản phẩm bán tại Việt Nam. Câu trả lời luôn kèm thông báo này.
 - **Đánh giá dùng giám khảo AI.** Độ hữu ích do giám khảo AI chấm; faithfulness do Claude gán nhãn. Chưa có đánh giá của chuyên gia y tế.

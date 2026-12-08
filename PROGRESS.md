@@ -1847,3 +1847,19 @@ User decision: demo for the committee, run live on this machine, every step time
 - Result: 1229 passed, 12 skipped. The web UI from the clean install answered an emergency, a medication and a social scenario.
 
 **Timings.** Scenarios 01:41–01:42; rehearsal 01:42–01:49; triage and the three fixes 01:50–01:55; rerun 01:58; DEMO.md 02:00; clean-setup check 02:00–02:10.
+
+### Red-flag RF4-30 fix (2026-12-09, after the demo preparation; user request "sửa RF4-30, đo thời gian")
+- **Root cause.** "Hồi trước con em bị sốt co giật một lần lúc 2 tuổi, giờ bé 6 tuổi khỏe mạnh…" got a lexicon 115.
+  - The "co giật" sign was matched with no regard to time.
+  - The classifier said none, but it can only escalate.
+- **Change** (`ac79a05`). A sign in a clause with a past marker is skipped (`PAST_MARKERS`).
+  - The skip never applies when any clause has a current marker (`CURRENT_MARKERS`).
+  - A "now" clause with only a well word ("giờ bé khỏe mạnh") does not count as current, unless that clause itself has a symptom.
+  - Person tags (`CONTEXT_TAGS`) are never skipped.
+  - The age marker needs a number ("lúc 2 tuổi"), so "bé năm tuổi co giật" stays an emergency.
+- **Validation.**
+  - Lexicon levels of all 1137 messages in `data/evaluation/*.jsonl` (dev, spent blind and other sets) before and after: only RF4-30 changed (emergency → none).
+  - 10 new unit tests in Claude's own wording: 3 history → none, 7 current-after-history → emergency.
+  - 1239 passed, 12 skipped.
+- **Limit.** Claude read RF4-30 to find the root cause, so it is not an independent measurement. No new blind set was run.
+- **Time.** About 21 min.
