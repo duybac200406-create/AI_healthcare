@@ -1,0 +1,74 @@
+"""Anchor symptom descriptions to the page of the symptom they name.
+
+Contract: data/evaluation/symptom_lexicon_contract_v1.json. A first-person
+description ("đau bụng âm ỉ quanh rốn từ tối qua") scored 0.58-0.60 against the
+right page, under the 0.62 threshold, while a lower threshold matched
+neighbouring disease pages that the model then turned into a diagnosis.
+
+With no lexicon match the inner retriever runs unchanged. With one or more
+non-negated matches:
+1. the English terms of the matches are appended to the translated query;
+2. each matched document is searched on its own (document filter);
+3. the matched document whose best chunk scores highest, if it reaches
+   ``min_score`` (0.45, fixed in the contract) and is not beaten by the normal
+   search's best chunk, becomes the expanded document:
+   its best ``expand_chunks`` chunks in reading order, followed by at most
+   ``max_other_hits`` hits from other documents. Read-only.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from ai_healthcare.schemas.vector import VectorSearchFilter
+from ai_healthcare.services.symptom_lexicon import SymptomLexicon
+
+ANCHOR_MIN_SCORE = 0.45
+
+
+class SymptomAnchoredRetriever:
+    def __init__(self, inner: Any, *, search: Any, lexicon: SymptomLexicon, expand_chunks: int = 8,
+                 max_other_hits: int = 0, min_score: float = ANCHOR_MIN_SCORE) -> None:
+        for name, obj in (("inner", inner), ("search", search)):
+            if not callable(getattr(obj, "retrieve", None)):
+                raise TypeError(f"{name} must implement retrieve().")
+        self._inner = inner  # TranslatingRetriever (accepts english_terms)
+        self._search = search  # plain dense retriever on the same collection
+        self._lexicon = lexicon
+        self._expand = max(1, int(expand_chunks))
+        self._max_other = max(0, int(max_other_hits))
+        self._min_score = float(min_score)
+        self.last_anchor: str | None = None
+
+    def retrieve(self, query: str, *, top_k: int = 5, filters: Any = None,
+                 score_threshold: float | None = None) -> tuple[Any, ...]:
+        self.last_anchor = None
+        kwargs = {"top_k": top_k, "filters": filters, "score_threshold": score_threshold}
+        anchors = self._lexicon.anchors(query)
+        if not anchors:
+            return tuple(self._inner.retrieve(query, **kwargs))
+        terms = "Symptoms: " + ", ".join(dict.fromkeys(m.entry.english for m in anchors))
+        hits = tuple(self._inner.retrieve(query, english_terms=terms, **kwargs))
+        english = getattr(self._inner, "last_english_query", None) or f"{query}\n{terms}"
+
+        best_doc, best_chunks = None, ()
+        for match in anchors:
+            chunks = tuple(sorted(self._search.retrieve(
+                english, top_k=self._expand,
+                filters=VectorSearchFilter(document_ids=(match.entry.document_id,)), score_threshold=None),
+                key=lambda c: c.score, reverse=True))
+            if chunks and (not best_chunks or chunks[0].score > best_chunks[0].score):
+                best_doc, best_chunks = match.entry.document_id, chunks
+        if best_doc is None or best_chunks[0].score < self._min_score:
+            return hits
+        self.last_anchor = best_doc
+        if hits and hits[0].document_id == best_doc:
+            return hits  # the normal search already expanded the anchored page
+        if hits and max(h.score for h in hits) >= best_chunks[0].score:
+            # Dev 2026-12-08: "sốt xuất huyết" (dengue) anchored Fever and lost the
+            # Dengue page the normal search had found above the threshold. A page that
+            # passed the threshold is replaced only by an anchor that scores higher.
+            return hits
+        document = sorted(best_chunks, key=lambda c: c.chunk_index)
+        others = [h for h in hits if h.document_id != best_doc][: self._max_other]
+        return tuple(document + others)

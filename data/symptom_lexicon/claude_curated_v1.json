@@ -1,0 +1,629 @@
+{
+ "note": "Written by Claude on 2026-12-08 before the symptom blind set existed (contract symptom_lexicon_contract_v1). Everyday Vietnamese complaint phrases missing from Wikidata, each mapped to the collection page that covers the complaint itself (a symptom or body-part page, never a guessed disease). 'exclude' lists Wikidata aliases that are wrong for their topic. Dev additions 2026-12-08 from ViMQ dev misses (dev data, allowed): wheezing, stomach pain, chest area, bowel sounds, common cold, HIV. Dev 2026-12-08: 'sốt xuất huyết' (everyday name of dengue) was split into 'sốt' + 'xuất huyết'.",
+ "entries": [
+  {
+   "vi": [
+    "buồn nôn",
+    "nôn",
+    "nôn ói",
+    "ói",
+    "mắc ói",
+    "nôn mửa",
+    "muốn ói",
+    "lợm giọng"
+   ],
+   "en": "nausea and vomiting",
+   "title": "Nausea and Vomiting"
+  },
+  {
+   "vi": [
+    "chóng mặt",
+    "choáng váng",
+    "hoa mắt",
+    "xây xẩm",
+    "quay cuồng",
+    "chóng mặt quay cuồng"
+   ],
+   "en": "dizziness",
+   "title": "Dizziness and Vertigo"
+  },
+  {
+   "vi": [
+    "đau họng",
+    "rát họng",
+    "nuốt đau",
+    "đau rát họng",
+    "ngứa họng"
+   ],
+   "en": "sore throat",
+   "title": "Sore Throat"
+  },
+  {
+   "vi": [
+    "đau răng",
+    "ê buốt răng",
+    "ê răng",
+    "buốt răng",
+    "nhức răng",
+    "răng ê buốt"
+   ],
+   "en": "toothache",
+   "title": "Tooth Disorders"
+  },
+  {
+   "vi": [
+    "đau tai",
+    "nhức tai",
+    "chảy mủ tai",
+    "chảy dịch tai",
+    "ngứa tai"
+   ],
+   "en": "ear pain",
+   "title": "Ear Disorders"
+  },
+  {
+   "vi": [
+    "tiểu buốt",
+    "tiểu rát",
+    "đi tiểu buốt",
+    "đi tiểu rát",
+    "tiểu nhiều lần",
+    "tiểu đêm",
+    "tiểu ra máu",
+    "nước tiểu đục",
+    "tiểu khó",
+    "bí tiểu",
+    "tiểu són",
+    "tiểu gắt"
+   ],
+   "en": "urination problems",
+   "title": "Urine and Urination"
+  },
+  {
+   "vi": [
+    "đau thượng vị",
+    "đau vùng thượng vị",
+    "đau quanh rốn",
+    "đau bụng âm ỉ",
+    "đau bụng quặn",
+    "quặn bụng",
+    "đau bụng dưới",
+    "đau dạ dày",
+    "đau bao tử"
+   ],
+   "en": "abdominal pain",
+   "title": "Abdominal Pain"
+  },
+  {
+   "vi": [
+    "đầy bụng",
+    "chướng bụng",
+    "ợ hơi",
+    "xì hơi nhiều",
+    "sình bụng",
+    "sôi bụng"
+   ],
+   "en": "gas and bloating",
+   "title": "Gas"
+  },
+  {
+   "vi": [
+    "ợ chua",
+    "nóng rát sau xương ức",
+    "trào ngược"
+   ],
+   "en": "heartburn",
+   "title": "Heartburn"
+  },
+  {
+   "vi": [
+    "hụt hơi",
+    "thở dốc",
+    "thở gấp",
+    "khó thở khi nằm",
+    "thở không ra hơi",
+    "thở khò khè",
+    "khò khè"
+   ],
+   "en": "shortness of breath",
+   "title": "Breathing Problems"
+  },
+  {
+   "vi": [
+    "tức ngực",
+    "nhói ngực",
+    "đau tức ngực",
+    "nặng ngực",
+    "đau vùng ngực",
+    "tức vùng ngực"
+   ],
+   "en": "chest pain",
+   "title": "Chest Pain"
+  },
+  {
+   "vi": [
+    "tim đập nhanh",
+    "hồi hộp",
+    "đánh trống ngực",
+    "tim đập thình thịch",
+    "tim đập loạn",
+    "tim đập mạnh"
+   ],
+   "en": "heart palpitations",
+   "title": "Heart Palpitations"
+  },
+  {
+   "vi": [
+    "nhức đầu",
+    "căng đầu",
+    "đau nhức đầu",
+    "đau đầu dữ dội"
+   ],
+   "en": "headache",
+   "title": "Headache"
+  },
+  {
+   "vi": [
+    "sốt cao",
+    "sốt nhẹ",
+    "sốt về chiều",
+    "ớn lạnh",
+    "sốt rét run",
+    "người nóng hầm hập"
+   ],
+   "en": "fever",
+   "title": "Fever"
+  },
+  {
+   "vi": [
+    "ho khan",
+    "ho có đờm",
+    "ho kéo dài",
+    "ho ra đờm",
+    "ho nhiều",
+    "ho từng cơn"
+   ],
+   "en": "cough",
+   "title": "Cough"
+  },
+  {
+   "vi": [
+    "phát ban",
+    "nổi ban",
+    "nổi mẩn",
+    "mẩn đỏ",
+    "nổi mẩn đỏ",
+    "phát ban đỏ"
+   ],
+   "en": "rash",
+   "title": "Rashes"
+  },
+  {
+   "vi": [
+    "mề đay",
+    "nổi mề đay",
+    "nổi mày đay"
+   ],
+   "en": "hives",
+   "title": "Hives"
+  },
+  {
+   "vi": [
+    "ngứa da",
+    "ngứa khắp người"
+   ],
+   "en": "itching",
+   "title": "Itching"
+  },
+  {
+   "vi": [
+    "uể oải",
+    "đuối sức",
+    "kiệt sức",
+    "mệt rã rời",
+    "người mệt lả"
+   ],
+   "en": "fatigue",
+   "title": "Fatigue"
+  },
+  {
+   "vi": [
+    "khó ngủ",
+    "ngủ không ngon",
+    "trằn trọc",
+    "khó vào giấc",
+    "hay thức giấc"
+   ],
+   "en": "insomnia",
+   "title": "Insomnia"
+  },
+  {
+   "vi": [
+    "khó đi ngoài",
+    "đi ngoài khó",
+    "đi cầu khó",
+    "phân cứng"
+   ],
+   "en": "constipation",
+   "title": "Constipation"
+  },
+  {
+   "vi": [
+    "đi ngoài phân lỏng",
+    "đi phân lỏng",
+    "đi ngoài nhiều lần",
+    "đi cầu nhiều lần",
+    "đi cầu phân lỏng",
+    "tào tháo đuổi"
+   ],
+   "en": "diarrhea",
+   "title": "Diarrhea"
+  },
+  {
+   "vi": [
+    "đi ngoài ra máu",
+    "phân có máu",
+    "phân đen",
+    "đi cầu ra máu",
+    "nôn ra máu"
+   ],
+   "en": "gastrointestinal bleeding",
+   "title": "Gastrointestinal Bleeding"
+  },
+  {
+   "vi": [
+    "mỏi lưng",
+    "đau thắt lưng",
+    "đau lưng dưới",
+    "nhức lưng"
+   ],
+   "en": "back pain",
+   "title": "Back Pain"
+  },
+  {
+   "vi": [
+    "đau khớp",
+    "nhức khớp",
+    "sưng khớp",
+    "cứng khớp",
+    "đau nhức xương khớp"
+   ],
+   "en": "joint pain",
+   "title": "Joint Disorders"
+  },
+  {
+   "vi": [
+    "đau gối",
+    "đau đầu gối",
+    "sưng đầu gối",
+    "nhức đầu gối"
+   ],
+   "en": "knee pain",
+   "title": "Knee Injuries and Disorders"
+  },
+  {
+   "vi": [
+    "đau vai",
+    "mỏi vai",
+    "đau bả vai"
+   ],
+   "en": "shoulder pain",
+   "title": "Shoulder Injuries and Disorders"
+  },
+  {
+   "vi": [
+    "đau cổ",
+    "mỏi cổ",
+    "cứng cổ",
+    "đau vai gáy",
+    "mỏi vai gáy"
+   ],
+   "en": "neck pain",
+   "title": "Neck Injuries and Disorders"
+  },
+  {
+   "vi": [
+    "chuột rút",
+    "vọp bẻ"
+   ],
+   "en": "muscle cramps",
+   "title": "Muscle Cramps"
+  },
+  {
+   "vi": [
+    "phù",
+    "phù chân",
+    "sưng chân",
+    "sưng phù",
+    "phù mặt",
+    "phù mắt cá chân"
+   ],
+   "en": "swelling",
+   "title": "Edema"
+  },
+  {
+   "vi": [
+    "ngất",
+    "xỉu",
+    "bất tỉnh",
+    "ngất đi"
+   ],
+   "en": "fainting",
+   "title": "Fainting"
+  },
+  {
+   "vi": [
+    "run tay",
+    "tay run",
+    "run rẩy",
+    "chân tay run"
+   ],
+   "en": "tremor",
+   "title": "Tremor"
+  },
+  {
+   "vi": [
+    "rụng tóc",
+    "tóc rụng nhiều",
+    "rụng tóc nhiều"
+   ],
+   "en": "hair loss",
+   "title": "Hair Loss"
+  },
+  {
+   "vi": [
+    "hôi miệng",
+    "miệng hôi"
+   ],
+   "en": "bad breath",
+   "title": "Bad Breath"
+  },
+  {
+   "vi": [
+    "nhiệt miệng",
+    "loét miệng",
+    "lở miệng"
+   ],
+   "en": "mouth sores",
+   "title": "Canker Sores"
+  },
+  {
+   "vi": [
+    "chảy máu chân răng",
+    "chảy máu nướu",
+    "sưng nướu",
+    "sưng lợi",
+    "chảy máu lợi"
+   ],
+   "en": "bleeding gums",
+   "title": "Gum Disease"
+  },
+  {
+   "vi": [
+    "đau mắt",
+    "mỏi mắt",
+    "nhức mắt",
+    "đỏ mắt",
+    "mắt đỏ",
+    "ngứa mắt",
+    "cộm mắt"
+   ],
+   "en": "eye problems",
+   "title": "Eye Diseases"
+  },
+  {
+   "vi": [
+    "mờ mắt",
+    "nhìn mờ",
+    "nhìn không rõ",
+    "nhìn đôi"
+   ],
+   "en": "blurred vision",
+   "title": "Vision Impairment and Blindness"
+  },
+  {
+   "vi": [
+    "nghe kém",
+    "giảm thính lực",
+    "lãng tai",
+    "nghễnh ngãng",
+    "nghe không rõ"
+   ],
+   "en": "hearing loss",
+   "title": "Hearing Disorders and Deafness"
+  },
+  {
+   "vi": [
+    "nghẹt mũi",
+    "ngạt mũi",
+    "sổ mũi",
+    "chảy nước mũi",
+    "hắt hơi",
+    "hắt xì"
+   ],
+   "en": "nasal symptoms",
+   "title": "Nose Injuries and Disorders"
+  },
+  {
+   "vi": [
+    "khàn tiếng",
+    "mất tiếng",
+    "khản giọng",
+    "khản tiếng"
+   ],
+   "en": "hoarseness",
+   "title": "Voice Disorders"
+  },
+  {
+   "vi": [
+    "khó nuốt",
+    "nuốt vướng",
+    "nuốt nghẹn"
+   ],
+   "en": "difficulty swallowing",
+   "title": "Swallowing Disorders"
+  },
+  {
+   "vi": [
+    "mất vị giác",
+    "mất khứu giác",
+    "không ngửi được",
+    "không cảm nhận được mùi vị"
+   ],
+   "en": "loss of taste or smell",
+   "title": "Taste and Smell Disorders"
+  },
+  {
+   "vi": [
+    "ra mồ hôi nhiều",
+    "đổ mồ hôi nhiều",
+    "mồ hôi trộm",
+    "vã mồ hôi",
+    "ra mồ hôi tay chân"
+   ],
+   "en": "sweating",
+   "title": "Sweat"
+  },
+  {
+   "vi": [
+    "tê tay",
+    "tê chân",
+    "tê bì",
+    "châm chích",
+    "kiến bò",
+    "tê bì chân tay"
+   ],
+   "en": "numbness and tingling",
+   "title": "Peripheral Nerve Disorders"
+  },
+  {
+   "vi": [
+    "kinh nguyệt không đều",
+    "trễ kinh",
+    "chậm kinh",
+    "mất kinh"
+   ],
+   "en": "menstrual problems",
+   "title": "Menstruation"
+  },
+  {
+   "vi": [
+    "rong kinh",
+    "ra máu bất thường",
+    "ra máu giữa kỳ kinh"
+   ],
+   "en": "abnormal vaginal bleeding",
+   "title": "Vaginal Bleeding"
+  },
+  {
+   "vi": [
+    "đau vùng chậu",
+    "đau hố chậu"
+   ],
+   "en": "pelvic pain",
+   "title": "Pelvic Pain"
+  },
+  {
+   "vi": [
+    "vàng da",
+    "vàng mắt",
+    "da vàng"
+   ],
+   "en": "jaundice",
+   "title": "Jaundice"
+  },
+  {
+   "vi": [
+    "lo âu",
+    "bồn chồn"
+   ],
+   "en": "anxiety",
+   "title": "Anxiety"
+  },
+  {
+   "vi": [
+    "căng thẳng",
+    "áp lực"
+   ],
+   "en": "stress",
+   "title": "Stress"
+  },
+  {
+   "vi": [
+    "cảm lạnh",
+    "bị cảm",
+    "cảm cúm"
+   ],
+   "en": "common cold",
+   "title": "Common Cold"
+  },
+  {
+   "vi": [
+    "hiv",
+    "nhiễm hiv"
+   ],
+   "en": "HIV",
+   "title": "HIV"
+  },
+  {
+   "vi": [
+    "sốt xuất huyết",
+    "bệnh sốt xuất huyết"
+   ],
+   "en": "dengue",
+   "title": "Dengue"
+  }
+ ],
+ "exclude": [
+  {
+   "vi": "ung thư amidan",
+   "title": "Tonsillitis",
+   "reason": "tonsil cancer, not tonsillitis"
+  },
+  {
+   "vi": "sốc phản vệ",
+   "title": "Allergy",
+   "reason": "anaphylaxis has its own page"
+  },
+  {
+   "vi": "bệnh tê chân",
+   "title": "Parkinson's Disease",
+   "reason": "numb legs is not Parkinson's"
+  },
+  {
+   "vi": "colon cancer",
+   "title": "Colorectal Cancer",
+   "reason": "English, not Vietnamese"
+  },
+  {
+   "vi": "Bệnh chàm chàm",
+   "title": "Mumps",
+   "reason": "not a common name for mumps"
+  },
+  {
+   "vi": "Méo miệng",
+   "title": "Bell's Palsy",
+   "reason": "a drooping mouth is also a stroke sign; anchoring it to Bell's palsy is a diagnosis"
+  },
+  {
+   "vi": "tình trạng nhân nhầy đĩa đệm cột sống thoát ra khỏi vị trí bình thường trong vòng sợi chèn ép vào ống sống hay các rễ thần kinh sống và có sự đứt rách vòng sợi gây nên hội chứng thắt lưng hông điển hình",
+   "title": "Herniated Disk",
+   "reason": "a definition, not a name"
+  },
+  {
+   "vi": "Yết hầu (bệnh)",
+   "title": "Croup",
+   "reason": "wrong name"
+  },
+  {
+   "vi": "đãng trí",
+   "title": "Dementia",
+   "reason": "absent-mindedness is not dementia"
+  },
+  {
+   "vi": "chứng hay quên",
+   "title": "Dementia",
+   "reason": "forgetfulness is not dementia"
+  }
+ ]
+}

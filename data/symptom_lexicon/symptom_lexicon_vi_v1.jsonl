@@ -1,0 +1,445 @@
+{"vi": ["đau bụng", "đau vùng bụng", "đau quặn bụng", "bụng đau", "đau thượng vị", "đau vùng thượng vị", "đau quanh rốn", "đau bụng âm ỉ", "đau bụng quặn", "quặn bụng", "đau bụng dưới", "đau dạ dày", "đau bao tử"], "en": "abdominal pain", "document_id": "doc_medlineplus_abdominal_pain", "title": "Abdominal Pain", "sources": ["wikidata:Q183425", "claude_curated_v1"]}
+{"vi": ["nạo phá thai", "phá thai"], "en": "abortion", "document_id": "doc_mplus_abortion", "title": "Abortion", "sources": ["wikidata:Q8452"]}
+{"vi": ["áp-xe"], "en": "abscess", "document_id": "doc_mplus_abscess", "title": "Abscess", "sources": ["wikidata:Q164655"]}
+{"vi": ["mụn trứng cá", "mụn", "bệnh trứng cá", "trứng cá"], "en": "acne", "document_id": "doc_mplus_acne", "title": "Acne", "sources": ["wikidata:Q79928"]}
+{"vi": ["Viêm phế quản cấp tính"], "en": "acute bronchitis", "document_id": "doc_mplus_acutebronchitis", "title": "Acute Bronchitis", "sources": ["wikidata:Q1900400"]}
+{"vi": ["Viêm tủy mềm cấp tính"], "en": "acute flaccid myelitis", "document_id": "doc_mplus_acuteflaccidmyelitis", "title": "Acute Flaccid Myelitis", "sources": ["wikidata:Q18350119"]}
+{"vi": ["Bệnh bạch cầu tăng lympho bào cấp tính"], "en": "acute lymphocytic leukemia", "document_id": "doc_mplus_acutelymphocyticleukemia", "title": "Acute Lymphocytic Leukemia", "sources": ["wikidata:Q180664"]}
+{"vi": ["Bệnh bạch cầu myeloid cấp tính"], "en": "acute myeloid leukemia", "document_id": "doc_mplus_acutemyeloidleukemia", "title": "Acute Myeloid Leukemia", "sources": ["wikidata:Q264118"]}
+{"vi": ["Bệnh Addison", "Bệnh tối da"], "en": "Addison's disease", "document_id": "doc_mplus_addisondisease", "title": "Addison Disease", "sources": ["wikidata:Q8282"]}
+{"vi": ["chứng nghiện rượu", "nghiện rượu"], "en": "alcoholism", "document_id": "doc_mplus_alcoholusedisorderaud", "title": "Alcohol Use Disorder (AUD)", "sources": ["wikidata:Q15326"]}
+{"vi": ["dị ứng"], "en": "allergy", "document_id": "doc_mplus_allergy", "title": "Allergy", "sources": ["wikidata:Q42982"]}
+{"vi": ["Quá mẫn"], "en": "hypersensitivity", "document_id": "doc_mplus_allergy", "title": "Allergy", "sources": ["wikidata:Q5958765"]}
+{"vi": ["Thiếu alpha-1 antitrypsin"], "en": "alpha-1-antitrypsin deficiency", "document_id": "doc_mplus_alpha1antitrypsindeficiency", "title": "Alpha-1 Antitrypsin Deficiency", "sources": ["wikidata:Q622437"]}
+{"vi": ["bệnh Alzheimer"], "en": "Alzheimer's disease", "document_id": "doc_mplus_alzheimersdisease", "title": "Alzheimer's Disease", "sources": ["wikidata:Q11081"]}
+{"vi": ["Nhược thị"], "en": "amblyopia", "document_id": "doc_mplus_amblyopia", "title": "Amblyopia", "sources": ["wikidata:Q207855"]}
+{"vi": ["xơ cứng teo cơ một bên"], "en": "amyotrophic lateral sclerosis", "document_id": "doc_mplus_amyotrophiclateralsclerosis", "title": "Amyotrophic Lateral Sclerosis", "sources": ["wikidata:Q206901"]}
+{"vi": ["Ung thư hậu môn"], "en": "anal cancer", "document_id": "doc_mplus_analcancer", "title": "Anal Cancer", "sources": ["wikidata:Q484827"]}
+{"vi": ["phản vệ"], "en": "anaphylaxis", "document_id": "doc_mplus_anaphylaxis", "title": "Anaphylaxis", "sources": ["wikidata:Q168800"]}
+{"vi": ["thiếu máu"], "en": "anemia", "document_id": "doc_mplus_anemia", "title": "Anemia", "sources": ["wikidata:Q5445"]}
+{"vi": ["chứng phình mạch"], "en": "aneurysm", "document_id": "doc_medquad_nhlbi_aneurysm", "title": "Aneurysm", "sources": ["wikidata:Q189389"]}
+{"vi": ["đau thắt ngực"], "en": "angina pectoris", "document_id": "doc_mplus_angina", "title": "Angina", "sources": ["wikidata:Q180762", "wikidata:Q180762"]}
+{"vi": ["Viêm cột sống dính khớp"], "en": "ankylosing spondylitis", "document_id": "doc_mplus_ankylosingspondylitis", "title": "Ankylosing Spondylitis", "sources": ["wikidata:Q52849"]}
+{"vi": ["bệnh than"], "en": "anthrax", "document_id": "doc_mplus_anthrax", "title": "Anthrax", "sources": ["wikidata:Q129104"]}
+{"vi": ["lo lắng", "lo âu", "bồn chồn"], "en": "anxiety", "document_id": "doc_mplus_anxiety", "title": "Anxiety", "sources": ["wikidata:Q154430", "wikidata:Q154430", "claude_curated_v1"]}
+{"vi": ["Phình động mạch chủ"], "en": "aortic aneurysm", "document_id": "doc_mplus_aorticaneurysm", "title": "Aortic Aneurysm", "sources": ["wikidata:Q616003"]}
+{"vi": ["aphasia"], "en": "aphasia", "document_id": "doc_mplus_aphasia", "title": "Aphasia", "sources": ["wikidata:Q2836"]}
+{"vi": ["Thiếu máu bất sản tủy"], "en": "aplastic anemia", "document_id": "doc_mplus_aplasticanemia", "title": "Aplastic Anemia", "sources": ["wikidata:Q846316"]}
+{"vi": ["viêm ruột thừa", "viêm ruột dư"], "en": "appendicitis", "document_id": "doc_mplus_appendicitis", "title": "Appendicitis", "sources": ["wikidata:Q121041"]}
+{"vi": ["rối loạn nhịp tim", "rối loạn nhịp"], "en": "heart arrhythmia", "document_id": "doc_mplus_arrhythmia", "title": "Arrhythmia", "sources": ["wikidata:Q189331", "wikidata:Q189331"]}
+{"vi": ["Dị dạng động tĩnh mạch"], "en": "arteriovenous malformation", "document_id": "doc_mplus_arteriovenousmalformations", "title": "Arteriovenous Malformations", "sources": ["wikidata:Q1584110"]}
+{"vi": ["viêm khớp", "bệnh viêm khớp"], "en": "arthritis", "document_id": "doc_mplus_arthritis", "title": "Arthritis", "sources": ["wikidata:Q170990"]}
+{"vi": ["hen phế quản", "suyễn", "hệnh hen", "hen suyễn", "hen", "bệnh suyễn", "bệnh hen suyễn"], "en": "asthma", "document_id": "doc_mplus_asthma", "title": "Asthma", "sources": ["wikidata:Q35869"]}
+{"vi": ["Xơ vữa động mạch"], "en": "atherosclerosis", "document_id": "doc_mplus_atherosclerosis", "title": "Atherosclerosis", "sources": ["wikidata:Q12252367"]}
+{"vi": ["rung nhĩ"], "en": "atrial fibrillation", "document_id": "doc_mplus_atrialfibrillation", "title": "Atrial Fibrillation", "sources": ["wikidata:Q815819"]}
+{"vi": ["rối loạn tăng động giảm chú ý", "rối loạn tăng động thiếu chú ý", "ADHD"], "en": "attention deficit hyperactivity disorder", "document_id": "doc_mplus_attentiondeficithyperactivitydisorder", "title": "Attention Deficit Hyperactivity Disorder", "sources": ["wikidata:Q181923"]}
+{"vi": ["tự kỷ", "Tự kỉ"], "en": "autism", "document_id": "doc_mplus_autismspectrumdisorder", "title": "Autism Spectrum Disorder", "sources": ["wikidata:Q38404"]}
+{"vi": ["bệnh tự miễn dịch", "Bệnh tự miễn"], "en": "autoimmune disease", "document_id": "doc_mplus_autoimmunediseases", "title": "Autoimmune Diseases", "sources": ["wikidata:Q8084905"]}
+{"vi": ["Đau lưng", "mỏi lưng", "đau thắt lưng", "đau lưng dưới", "nhức lưng"], "en": "back pain", "document_id": "doc_mplus_backpain", "title": "Back Pain", "sources": ["wikidata:Q5781808", "wikidata:Q5781808", "claude_curated_v1"]}
+{"vi": ["Đau lưng dưới"], "en": "lower back pain", "document_id": "doc_mplus_backpain", "title": "Back Pain", "sources": ["wikidata:Q852163"]}
+{"vi": ["hôi miệng", "miệng hôi"], "en": "bad breath", "document_id": "doc_mplus_badbreath", "title": "Bad Breath", "sources": ["claude_curated_v1"]}
+{"vi": ["Chứng hôi miệng"], "en": "halitosis", "document_id": "doc_mplus_badbreath", "title": "Bad Breath", "sources": ["wikidata:Q16408", "wikidata:Q16408"]}
+{"vi": ["rối loạn tiền đình"], "en": "balance disorder", "document_id": "doc_mplus_balanceproblems", "title": "Balance Problems", "sources": ["wikidata:Q3540864"]}
+{"vi": ["ung thư biểu mô đường mật"], "en": "cholangiocarcinoma", "document_id": "doc_mplus_bileductcancer", "title": "Bile Duct Cancer", "sources": ["wikidata:Q124292"]}
+{"vi": ["sinh thiết", "Bx"], "en": "biopsy", "document_id": "doc_mplus_biopsy", "title": "Biopsy", "sources": ["wikidata:Q179991"]}
+{"vi": ["rối loạn lưỡng cực"], "en": "bipolar disorder", "document_id": "doc_mplus_bipolardisorder", "title": "Bipolar Disorder", "sources": ["wikidata:Q131755"]}
+{"vi": ["Cúm gia cầm", "H5n1", "Cúm gà", "Bệnh cúm gia cầm", "Bệnh cúm gà"], "en": "avian influenza", "document_id": "doc_mplus_birdflu", "title": "Bird Flu", "sources": ["wikidata:Q43987"]}
+{"vi": ["Ung thư bàng quang"], "en": "bladder cancer", "document_id": "doc_mplus_bladdercancer", "title": "Bladder Cancer", "sources": ["wikidata:Q504775"]}
+{"vi": ["xuất huyết"], "en": "bleeding", "document_id": "doc_mplus_bleeding", "title": "Bleeding", "sources": ["wikidata:Q166019", "wikidata:Q166019"]}
+{"vi": ["Tụ máu"], "en": "hematoma", "document_id": "doc_mplus_bleeding", "title": "Bleeding", "sources": ["wikidata:Q468787"]}
+{"vi": ["công thức máu"], "en": "complete blood count", "document_id": "doc_mplus_bloodcounttests", "title": "Blood Count Tests", "sources": ["wikidata:Q886518"]}
+{"vi": ["Ngộ độc thịt"], "en": "botulism", "document_id": "doc_mplus_botulism", "title": "Botulism", "sources": ["wikidata:Q154865"]}
+{"vi": ["u não"], "en": "brain tumor", "document_id": "doc_mplus_braintumors", "title": "Brain Tumors", "sources": ["wikidata:Q233309"]}
+{"vi": ["ung thư vú", "bệnh ung thư vú"], "en": "breast cancer", "document_id": "doc_mplus_breastcancer", "title": "Breast Cancer", "sources": ["wikidata:Q128581"]}
+{"vi": ["khó thở"], "en": "dyspnea", "document_id": "doc_medlineplus_breathing_problems", "title": "Breathing Problems", "sources": ["wikidata:Q188008", "wikidata:Q188008"]}
+{"vi": ["hụt hơi", "thở dốc", "thở gấp", "khó thở khi nằm", "thở không ra hơi", "thở khò khè", "khò khè"], "en": "shortness of breath", "document_id": "doc_medlineplus_breathing_problems", "title": "Breathing Problems", "sources": ["claude_curated_v1"]}
+{"vi": ["hội chứng giãn phế quản"], "en": "bronchiectasis", "document_id": "doc_medquad_nhlbi_bronchiectasis", "title": "Bronchiectasis", "sources": ["wikidata:Q32778"]}
+{"vi": ["viêm phế quản"], "en": "bronchitis", "document_id": "doc_medquad_nhlbi_bronchitis", "title": "Bronchitis", "sources": ["wikidata:Q173022"]}
+{"vi": ["Bầm tím"], "en": "bruise", "document_id": "doc_mplus_bruises", "title": "Bruises", "sources": ["wikidata:Q574491"]}
+{"vi": ["bỏng"], "en": "burn", "document_id": "doc_mplus_burns", "title": "Burns", "sources": ["wikidata:Q170518", "wikidata:Q170518"]}
+{"vi": ["Viêm túi hoạt dịch", "Viêm túi nhớt", "Viêm bọc hoạt dịch"], "en": "bursitis", "document_id": "doc_mplus_bursitis", "title": "Bursitis", "sources": ["wikidata:Q645363"]}
+{"vi": ["ung thư", "bệnh ung thư"], "en": "cancer", "document_id": "doc_mplus_cancer", "title": "Cancer", "sources": ["wikidata:Q12078"]}
+{"vi": ["bướu"], "en": "tumor", "document_id": "doc_mplus_cancer", "title": "Cancer", "sources": ["wikidata:Q133212"]}
+{"vi": ["nhiệt miệng", "loét miệng", "lở miệng"], "en": "mouth sores", "document_id": "doc_mplus_cankersores", "title": "Canker Sores", "sources": ["claude_curated_v1"]}
+{"vi": ["ngộ độc cacbon mônôxít", "ngộ độc cacbon monoxit"], "en": "carbon monoxide poisoning", "document_id": "doc_mplus_carbonmonoxidepoisoning", "title": "Carbon Monoxide Poisoning", "sources": ["wikidata:Q125367"]}
+{"vi": ["Sốc tim"], "en": "cardiogenic shock", "document_id": "doc_medquad_nhlbi_cardiogenic_shock", "title": "Cardiogenic Shock", "sources": ["wikidata:Q2477062"]}
+{"vi": ["Bệnh cơ tim"], "en": "cardiomyopathy", "document_id": "doc_mplus_cardiomyopathy", "title": "Cardiomyopathy", "sources": ["wikidata:Q847583", "wikidata:Q847583"]}
+{"vi": ["Bệnh cơ tim giãn"], "en": "dilated cardiomyopathy", "document_id": "doc_mplus_cardiomyopathy", "title": "Cardiomyopathy", "sources": ["wikidata:Q283656"]}
+{"vi": ["Bệnh cơ tim phì đại"], "en": "hypertrophic cardiomyopathy", "document_id": "doc_mplus_cardiomyopathy", "title": "Cardiomyopathy", "sources": ["wikidata:Q1364270"]}
+{"vi": ["Hội chứng ống cổ tay", "Hội chứng đường hầm cổ tay", "Hội chứng chèn ép thần kinh giữa"], "en": "carpal tunnel syndrome", "document_id": "doc_mplus_carpaltunnelsyndrome", "title": "Carpal Tunnel Syndrome", "sources": ["wikidata:Q332293"]}
+{"vi": ["Bệnh mèo cào"], "en": "cat-scratch disease", "document_id": "doc_mplus_catscratchdisease", "title": "Cat Scratch Disease", "sources": ["wikidata:Q639776"]}
+{"vi": ["cườm thủy tinh thể mắt", "đục thủy tinh thể", "đục thuỷ tinh thể", "cườm thuỷ tinh thể mắt"], "en": "cataract", "document_id": "doc_mplus_cataract", "title": "Cataract", "sources": ["wikidata:Q127724", "wikidata:Q127724"]}
+{"vi": ["Bệnh coeliac"], "en": "celiac disease", "document_id": "doc_mplus_celiacdisease", "title": "Celiac Disease", "sources": ["wikidata:Q11088"]}
+{"vi": ["Viêm mô tế bào"], "en": "cellulitis", "document_id": "doc_mplus_cellulitis", "title": "Cellulitis", "sources": ["wikidata:Q876887"]}
+{"vi": ["Bại não", "Liệt não"], "en": "cerebral palsy", "document_id": "doc_mplus_cerebralpalsy", "title": "Cerebral Palsy", "sources": ["wikidata:Q210427"]}
+{"vi": ["Ung thư cổ tử cung"], "en": "cervix uterine cancer", "document_id": "doc_mplus_cervicalcancer", "title": "Cervical Cancer", "sources": ["wikidata:Q160105"]}
+{"vi": ["Mổ lấy thai", "Mổ Cesar", "Mổ Caesar", "Mổ bắt con", "Đẻ mổ"], "en": "cesarean section", "document_id": "doc_mplus_cesareandelivery", "title": "Cesarean Delivery", "sources": ["wikidata:Q228036"]}
+{"vi": ["Bệnh Chagas"], "en": "Chagas disease", "document_id": "doc_mplus_chagasdisease", "title": "Chagas Disease", "sources": ["wikidata:Q649558"]}
+{"vi": ["Bệnh Charcot–Marie–Tooth"], "en": "Charcot–Marie–Tooth disease", "document_id": "doc_mplus_charcotmarietoothdisease", "title": "Charcot-Marie-Tooth Disease", "sources": ["wikidata:Q1052687"]}
+{"vi": ["đau ngực", "tức ngực", "nhói ngực", "đau tức ngực", "nặng ngực", "đau vùng ngực", "tức vùng ngực"], "en": "chest pain", "document_id": "doc_medlineplus_chest_pain", "title": "Chest Pain", "sources": ["wikidata:Q693058", "claude_curated_v1"]}
+{"vi": ["Thủy đậu", "Trái rạ", "Bệnh Trái Rạ", "Bệnh thủy đậu"], "en": "chickenpox", "document_id": "doc_mplus_chickenpox", "title": "Chickenpox", "sources": ["wikidata:Q44727"]}
+{"vi": ["bệnh tả", "thổ tả", "tả", "bệnh dịch tả"], "en": "cholera", "document_id": "doc_mplus_cholera", "title": "Cholera", "sources": ["wikidata:Q12090"]}
+{"vi": ["Tăng cholesterol máu"], "en": "hypercholesterolemia", "document_id": "doc_mplus_cholesterol", "title": "Cholesterol", "sources": ["wikidata:Q762713"]}
+{"vi": ["Bệnh thận mạn tính"], "en": "chronic renal insufficiency", "document_id": "doc_medlineplus_chronic_kidney_disease", "title": "Chronic Kidney Disease", "sources": ["wikidata:Q736715"]}
+{"vi": ["Bệnh bạch cầu lympho bào mãn tính"], "en": "chronic lymphocytic leukemia", "document_id": "doc_mplus_chroniclymphocyticleukemia", "title": "Chronic Lymphocytic Leukemia", "sources": ["wikidata:Q1088156"]}
+{"vi": ["Bạch cầu mạn dòng tủy"], "en": "chronic myeloid leukemia", "document_id": "doc_mplus_chronicmyeloidleukemia", "title": "Chronic Myeloid Leukemia", "sources": ["wikidata:Q729735"]}
+{"vi": ["Đau mãn tính"], "en": "chronic pain", "document_id": "doc_mplus_chronicpain", "title": "Chronic Pain", "sources": ["wikidata:Q1088113"]}
+{"vi": ["cắt bao quy đầu"], "en": "circumcision", "document_id": "doc_mplus_circumcision", "title": "Circumcision", "sources": ["wikidata:Q83345"]}
+{"vi": ["xơ gan"], "en": "liver cirrhosis", "document_id": "doc_mplus_cirrhosis", "title": "Cirrhosis", "sources": ["wikidata:Q147778"]}
+{"vi": ["tràn khí màng phổi"], "en": "pneumothorax", "document_id": "doc_mplus_collapsedlung", "title": "Collapsed Lung", "sources": ["wikidata:Q203601", "wikidata:Q203601"]}
+{"vi": ["Polyp đại trực tràng"], "en": "colorectal polyp", "document_id": "doc_mplus_colonicpolyps", "title": "Colonic Polyps", "sources": ["wikidata:Q1209892"]}
+{"vi": ["noi soi ruot"], "en": "colonoscopy", "document_id": "doc_mplus_colonoscopy", "title": "Colonoscopy", "sources": ["wikidata:Q840387"]}
+{"vi": ["rối loạn sắc giác", "mù màu"], "en": "color blindness", "document_id": "doc_mplus_colorblindness", "title": "Color Blindness", "sources": ["wikidata:Q133696"]}
+{"vi": ["ung thư đại trực tràng"], "en": "colorectal cancer", "document_id": "doc_mplus_colorectalcancer", "title": "Colorectal Cancer", "sources": ["wikidata:Q188874"]}
+{"vi": ["hôn mê"], "en": "coma", "document_id": "doc_mplus_coma", "title": "Coma", "sources": ["wikidata:Q159557"]}
+{"vi": ["cảm lạnh thông thường", "cảm lạnh", "bị cảm", "cảm cúm"], "en": "common cold", "document_id": "doc_mplus_commoncold", "title": "Common Cold", "sources": ["wikidata:Q12125", "claude_curated_v1"]}
+{"vi": ["nghiện cờ bạc", "nghiện đánh bạc"], "en": "problem gambling", "document_id": "doc_mplus_compulsivegambling", "title": "Compulsive Gambling", "sources": ["wikidata:Q748309"]}
+{"vi": ["Chấn thương sọ não"], "en": "concussion", "document_id": "doc_mplus_concussion", "title": "Concussion", "sources": ["wikidata:Q326921"]}
+{"vi": ["Bệnh tim bẩm sinh"], "en": "congenital heart disease", "document_id": "doc_mplus_congenitalheartdefects", "title": "Congenital Heart Defects", "sources": ["wikidata:Q939364"]}
+{"vi": ["táo bón", "khó đi ngoài", "đi ngoài khó", "đi cầu khó", "phân cứng"], "en": "constipation", "document_id": "doc_mplus_constipation", "title": "Constipation", "sources": ["wikidata:Q178436", "claude_curated_v1"]}
+{"vi": ["bệnh tim mạch vành"], "en": "coronary artery disease", "document_id": "doc_mplus_coronaryarterydisease", "title": "Coronary Artery Disease", "sources": ["wikidata:Q844935"]}
+{"vi": ["ho", "ho khan", "ho có đờm", "ho kéo dài", "ho ra đờm", "ho nhiều", "ho từng cơn"], "en": "cough", "document_id": "doc_medlineplus_cough", "title": "Cough", "sources": ["wikidata:Q35805", "wikidata:Q35805", "claude_curated_v1"]}
+{"vi": ["Bệnh Creutzfeldt-Jakob"], "en": "Creutzfeldt-Jakob disease", "document_id": "doc_mplus_creutzfeldtjakobdisease", "title": "Creutzfeldt-Jakob Disease", "sources": ["wikidata:Q49989"]}
+{"vi": ["bệnh Crohn"], "en": "Crohn's disease", "document_id": "doc_mplus_crohnsdisease", "title": "Crohn's Disease", "sources": ["wikidata:Q1472"]}
+{"vi": ["Cryptosporidiosis"], "en": "cryptosporidiosis", "document_id": "doc_mplus_cryptosporidiosis", "title": "Cryptosporidiosis", "sources": ["wikidata:Q1359898"]}
+{"vi": ["Hội chứng Cushing"], "en": "Cushing's syndrome", "document_id": "doc_mplus_cushingsyndrome", "title": "Cushing Syndrome", "sources": ["wikidata:Q219102"]}
+{"vi": ["xơ nang"], "en": "cystic fibrosis", "document_id": "doc_mplus_cysticfibrosis", "title": "Cystic Fibrosis", "sources": ["wikidata:Q178194"]}
+{"vi": ["viêm da tiết bã nhờn"], "en": "seborrhoeic dermatitis", "document_id": "doc_mplus_dandruffcradlecapandotherscalpconditions", "title": "Dandruff, Cradle Cap, and Other Scalp Conditions", "sources": ["wikidata:Q448310"]}
+{"vi": ["Huyết khối tĩnh mạch sâu"], "en": "deep vein thrombosis", "document_id": "doc_mplus_deepveinthrombosis", "title": "Deep Vein Thrombosis", "sources": ["wikidata:Q1762339"]}
+{"vi": ["mất nước"], "en": "dehydration", "document_id": "doc_mplus_dehydration", "title": "Dehydration", "sources": ["wikidata:Q194290", "wikidata:Q194290"]}
+{"vi": ["mê sảng"], "en": "delirium", "document_id": "doc_mplus_delirium", "title": "Delirium", "sources": ["wikidata:Q160796"]}
+{"vi": ["suy giảm trí nhớ", "suy giảm trí tuệ", "sa sút trí tuệ", "mất trí", "chứng mất trí"], "en": "dementia", "document_id": "doc_mplus_dementia", "title": "Dementia", "sources": ["wikidata:Q83030", "wikidata:Q83030"]}
+{"vi": ["sốt xuất huyết", "bệnh sốt xuất huyết"], "en": "dengue", "document_id": "doc_mplus_dengue", "title": "Dengue", "sources": ["claude_curated_v1"]}
+{"vi": ["Sốt xuất huyết Dengue", "Virus Dengue", "Virus Đăng-gơ", "Sốt Dengue", "Sốt Đăng-gơ", "Hội chứng sốc Dengue", "Dengue", "Bệnh Đăng-gơ"], "en": "dengue fever", "document_id": "doc_mplus_dengue", "title": "Dengue", "sources": ["wikidata:Q30953"]}
+{"vi": ["sầu"], "en": "depression", "document_id": "doc_medlineplus_depression", "title": "Depression", "sources": ["wikidata:Q4340209"]}
+{"vi": ["Trầm cảm dai dẳng"], "en": "dysthymia", "document_id": "doc_medlineplus_depression", "title": "Depression", "sources": ["wikidata:Q427810"]}
+{"vi": ["trầm cảm"], "en": "major depressive disorder", "document_id": "doc_medlineplus_depression", "title": "Depression", "sources": ["wikidata:Q42844"]}
+{"vi": ["tiểu đường", "đái tháo đường"], "en": "diabetes", "document_id": "doc_mplus_diabetes", "title": "Diabetes", "sources": ["wikidata:Q12206"]}
+{"vi": ["đái tháo nhạt"], "en": "diabetes insipidus", "document_id": "doc_mplus_diabetesinsipidus", "title": "Diabetes Insipidus", "sources": ["wikidata:Q220551"]}
+{"vi": ["Bệnh tiểu đường loại 1"], "en": "type-1 diabetes", "document_id": "doc_mplus_diabetestype1", "title": "Diabetes Type 1", "sources": ["wikidata:Q124407"]}
+{"vi": ["Tiểu đường loại 2"], "en": "type 2 diabetes", "document_id": "doc_medlineplus_type2_diabetes", "title": "Diabetes Type 2", "sources": ["wikidata:Q3025883"]}
+{"vi": ["bệnh thận tiểu đường"], "en": "diabetic nephropathy", "document_id": "doc_mplus_diabetesandkidneydisease", "title": "Diabetes and Kidney Disease", "sources": ["wikidata:Q1129105"]}
+{"vi": ["Bệnh tiểu đường thai kỳ"], "en": "gestational diabetes", "document_id": "doc_mplus_diabetesandpregnancy", "title": "Diabetes and Pregnancy", "sources": ["wikidata:Q126691"]}
+{"vi": ["bệnh võng mạc tiểu đường"], "en": "diabetic retinopathy", "document_id": "doc_mplus_diabeticeyeproblems", "title": "Diabetic Eye Problems", "sources": ["wikidata:Q631361"]}
+{"vi": ["Bệnh thần kinh tiểu đường"], "en": "diabetic neuropathy", "document_id": "doc_mplus_diabeticnerveproblems", "title": "Diabetic Nerve Problems", "sources": ["wikidata:Q2046550"]}
+{"vi": ["tiêu chảy", "ỉa chảy", "bệnh Tiêu chảy", "đi ngoài phân lỏng", "đi phân lỏng", "đi ngoài nhiều lần", "đi cầu nhiều lần", "đi cầu phân lỏng", "tào tháo đuổi"], "en": "diarrhea", "document_id": "doc_mplus_diarrhea", "title": "Diarrhea", "sources": ["wikidata:Q40878", "claude_curated_v1"]}
+{"vi": ["Bạch hầu", "Bệnh sưng cổ", "Bệnh bạch hầu"], "en": "diphtheria", "document_id": "doc_mplus_diphtheria", "title": "Diphtheria", "sources": ["wikidata:Q134649"]}
+{"vi": ["Đông máu rải rác nội mạch"], "en": "disseminated intravascular coagulation", "document_id": "doc_medquad_nhlbi_disseminated_intravascular_coagulation", "title": "Disseminated Intravascular Coagulation", "sources": ["wikidata:Q823027"]}
+{"vi": ["chóng mặt", "choáng váng", "hoa mắt", "xây xẩm", "quay cuồng", "chóng mặt quay cuồng"], "en": "dizziness", "document_id": "doc_mplus_dizzinessandvertigo", "title": "Dizziness and Vertigo", "sources": ["claude_curated_v1"]}
+{"vi": ["Hội chứng Down", "Bệnh Down"], "en": "Down syndrome", "document_id": "doc_mplus_downsyndrome", "title": "Down Syndrome", "sources": ["wikidata:Q47715"]}
+{"vi": ["đuối nước"], "en": "drowning", "document_id": "doc_mplus_drowning", "title": "Drowning", "sources": ["wikidata:Q506616"]}
+{"vi": ["lạm dụng chất", "lạm dụng ma túy", "lạm dụng chất kích thích", "lạm dụng chất gây nghiện"], "en": "substance abuse", "document_id": "doc_mplus_druguseandaddiction", "title": "Drug Use and Addiction", "sources": ["wikidata:Q3184856"]}
+{"vi": ["Khô miệng"], "en": "xerostomia", "document_id": "doc_mplus_drymouth", "title": "Dry Mouth", "sources": ["wikidata:Q1162276"]}
+{"vi": ["chứng thấp lùn"], "en": "dwarfism", "document_id": "doc_mplus_dwarfism", "title": "Dwarfism", "sources": ["wikidata:Q194101"]}
+{"vi": ["đau tai", "nhức tai", "chảy mủ tai", "chảy dịch tai", "ngứa tai"], "en": "ear pain", "document_id": "doc_mplus_eardisorders", "title": "Ear Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["viêm tai giữa"], "en": "otitis media", "document_id": "doc_mplus_earinfections", "title": "Ear Infections", "sources": ["wikidata:Q223254"]}
+{"vi": ["Chán ăn tâm thần", "Chán ăn tâm lý", "Biếng ăn tâm thần"], "en": "anorexia nervosa", "document_id": "doc_mplus_eatingdisorders", "title": "Eating Disorders", "sources": ["wikidata:Q131749"]}
+{"vi": ["Chứng háu ăn", "Háu ăn tâm thần", "Ăn vô độ", "Ăn ói"], "en": "bulimia nervosa", "document_id": "doc_mplus_eatingdisorders", "title": "Eating Disorders", "sources": ["wikidata:Q64513386", "wikidata:Q64513386"]}
+{"vi": ["Bệnh virus Ebola"], "en": "Ebola hemorrhagic fever", "document_id": "doc_mplus_ebola", "title": "Ebola", "sources": ["wikidata:Q51993"]}
+{"vi": ["thai ngoài tử cung"], "en": "ectopic pregnancy", "document_id": "doc_mplus_ectopicpregnancy", "title": "Ectopic Pregnancy", "sources": ["wikidata:Q207087"]}
+{"vi": ["chàm", "eczema"], "en": "dermatitis", "document_id": "doc_mplus_eczema", "title": "Eczema", "sources": ["wikidata:Q229256"]}
+{"vi": ["Viêm da"], "en": "eczema", "document_id": "doc_mplus_eczema", "title": "Eczema", "sources": ["wikidata:Q988594"]}
+{"vi": ["Phù nề"], "en": "edema", "document_id": "doc_mplus_edema", "title": "Edema", "sources": ["wikidata:Q152234", "wikidata:Q152234"]}
+{"vi": ["phù", "phù chân", "sưng chân", "sưng phù", "phù mặt", "phù mắt cá chân"], "en": "swelling", "document_id": "doc_mplus_edema", "title": "Edema", "sources": ["claude_curated_v1"]}
+{"vi": ["Hội chứng Ehlers–Danlos"], "en": "Ehlers-Danlos syndrome", "document_id": "doc_mplus_ehlersdanlossyndrome", "title": "Ehlers-Danlos Syndrome", "sources": ["wikidata:Q1141499"]}
+{"vi": ["Bỏng điện"], "en": "electrical burn", "document_id": "doc_mplus_electricalinjuries", "title": "Electrical Injuries", "sources": ["wikidata:Q5357704"]}
+{"vi": ["khí phổi thũng"], "en": "pulmonary emphysema", "document_id": "doc_mplus_emphysema", "title": "Emphysema", "sources": ["wikidata:Q188605"]}
+{"vi": ["viêm não"], "en": "encephalitis", "document_id": "doc_mplus_encephalitis", "title": "Encephalitis", "sources": ["wikidata:Q199615"]}
+{"vi": ["viêm nội tâm mạc"], "en": "endocarditis", "document_id": "doc_mplus_endocarditis", "title": "Endocarditis", "sources": ["wikidata:Q82504"]}
+{"vi": ["Lạc nội mạc tử cung"], "en": "endometriosis", "document_id": "doc_mplus_endometriosis", "title": "Endometriosis", "sources": ["wikidata:Q205764"]}
+{"vi": ["U xơ tiền liệt tuyến", "U xơ tuyến tiền liệt", "Phì đại nhiếp tuyến"], "en": "prostatic hypertrophy", "document_id": "doc_mplus_enlargedprostatebph", "title": "Enlarged Prostate (BPH)", "sources": ["wikidata:Q506659"]}
+{"vi": ["động kinh"], "en": "epilepsy", "document_id": "doc_mplus_epilepsy", "title": "Epilepsy", "sources": ["wikidata:Q41571"]}
+{"vi": ["Liệt dương", "Rối loạn cương dương"], "en": "erectile dysfunction", "document_id": "doc_mplus_erectiledysfunction", "title": "Erectile Dysfunction", "sources": ["wikidata:Q184674"]}
+{"vi": ["Ung thư thực quản"], "en": "esophageal cancer", "document_id": "doc_mplus_esophagealcancer", "title": "Esophageal Cancer", "sources": ["wikidata:Q372701"]}
+{"vi": ["đau mắt", "mỏi mắt", "nhức mắt", "đỏ mắt", "mắt đỏ", "ngứa mắt", "cộm mắt"], "en": "eye problems", "document_id": "doc_mplus_eyediseases", "title": "Eye Diseases", "sources": ["claude_curated_v1"]}
+{"vi": ["Chấn thương mắt"], "en": "eye injury", "document_id": "doc_mplus_eyeinjuries", "title": "Eye Injuries", "sources": ["wikidata:Q2681162"]}
+{"vi": ["ngất", "xỉu", "bất tỉnh", "ngất đi"], "en": "fainting", "document_id": "doc_mplus_fainting", "title": "Fainting", "sources": ["claude_curated_v1"]}
+{"vi": ["ngất xỉu"], "en": "syncope", "document_id": "doc_mplus_fainting", "title": "Fainting", "sources": ["wikidata:Q180007"]}
+{"vi": ["mệt mỏi", "mỏi", "mệt", "uể oải", "đuối sức", "kiệt sức", "mệt rã rời", "người mệt lả"], "en": "fatigue", "document_id": "doc_mplus_fatigue", "title": "Fatigue", "sources": ["wikidata:Q9690", "wikidata:Q9690", "claude_curated_v1"]}
+{"vi": ["Vô sinh nữ"], "en": "female infertility", "document_id": "doc_mplus_femaleinfertility", "title": "Female Infertility", "sources": ["wikidata:Q648065"]}
+{"vi": ["rối loạn phổ rượu ở thai nhi"], "en": "fetal alcohol spectrum disorders", "document_id": "doc_mplus_fetalalcoholspectrumdisorders", "title": "Fetal Alcohol Spectrum Disorders", "sources": ["wikidata:Q17002116"]}
+{"vi": ["sốt", "sốt cao", "sốt nhẹ", "sốt về chiều", "ớn lạnh", "sốt rét run", "người nóng hầm hập"], "en": "fever", "document_id": "doc_medlineplus_fever", "title": "Fever", "sources": ["wikidata:Q38933", "wikidata:Q38933", "claude_curated_v1"]}
+{"vi": ["Hội chứng đau xơ cơ"], "en": "fibromyalgia", "document_id": "doc_mplus_fibromyalgia", "title": "Fibromyalgia", "sources": ["wikidata:Q540571"]}
+{"vi": ["cúm", "bệnh cúm"], "en": "influenza", "document_id": "doc_mplus_flu", "title": "Flu", "sources": ["wikidata:Q2840"]}
+{"vi": ["dị ứng thực phẩm", "dị ứng đồ ăn"], "en": "food allergy", "document_id": "doc_mplus_foodallergy", "title": "Food Allergy", "sources": ["wikidata:Q769815"]}
+{"vi": ["Vệ sinh an toàn thực phẩm", "An toàn vệ sinh thực phẩm"], "en": "food safety", "document_id": "doc_mplus_foodsafety", "title": "Food Safety", "sources": ["wikidata:Q909821"]}
+{"vi": ["ngộ độc thực phẩm", "trúng thực"], "en": "foodborne illness", "document_id": "doc_mplus_foodborneillness", "title": "Foodborne Illness", "sources": ["wikidata:Q272002"]}
+{"vi": ["Gãy xương"], "en": "bone fracture", "document_id": "doc_mplus_fractures", "title": "Fractures", "sources": ["wikidata:Q68833", "wikidata:Q68833"]}
+{"vi": ["Hội chứng fragile X"], "en": "fragile X syndrome", "document_id": "doc_mplus_fragilexsyndrome", "title": "Fragile X Syndrome", "sources": ["wikidata:Q221472"]}
+{"vi": ["Bỏng lạnh"], "en": "frostbite", "document_id": "doc_mplus_frostbite", "title": "Frostbite", "sources": ["wikidata:Q1350326", "wikidata:Q1350326"]}
+{"vi": ["trào ngược dạ dày thực quản"], "en": "gastroesophageal reflux disease", "document_id": "doc_medlineplus_gerd", "title": "GERD", "sources": ["wikidata:Q223591"]}
+{"vi": ["Sỏi mật"], "en": "gallstone disease", "document_id": "doc_mplus_gallstones", "title": "Gallstones", "sources": ["wikidata:Q7069348"]}
+{"vi": ["hoại tử"], "en": "gangrene", "document_id": "doc_mplus_gangrene", "title": "Gangrene", "sources": ["wikidata:Q168805"]}
+{"vi": ["đầy bụng", "chướng bụng", "ợ hơi", "xì hơi nhiều", "sình bụng", "sôi bụng"], "en": "gas and bloating", "document_id": "doc_mplus_gas", "title": "Gas", "sources": ["claude_curated_v1"]}
+{"vi": ["Viêm dạ dày"], "en": "gastritis", "document_id": "doc_medquad_niddk_gastritis", "title": "Gastritis", "sources": ["wikidata:Q183130"]}
+{"vi": ["viêm dạ dày ruột"], "en": "gastroenteritis", "document_id": "doc_mplus_gastroenteritis", "title": "Gastroenteritis", "sources": ["wikidata:Q156103"]}
+{"vi": ["xuất huyết dạ dày-ruột", "đi ngoài ra máu", "phân có máu", "phân đen", "đi cầu ra máu", "nôn ra máu"], "en": "gastrointestinal bleeding", "document_id": "doc_mplus_gastrointestinalbleeding", "title": "Gastrointestinal Bleeding", "sources": ["wikidata:Q1495657", "claude_curated_v1"]}
+{"vi": ["Herpes sinh dục"], "en": "genital herpes", "document_id": "doc_mplus_genitalherpes", "title": "Genital Herpes", "sources": ["wikidata:Q7476596"]}
+{"vi": ["sùi mào gà", "mụn cóc sinh dục", "mồng gà"], "en": "anogenital venereal wart", "document_id": "doc_mplus_genitalwarts", "title": "Genital Warts", "sources": ["wikidata:Q208726"]}
+{"vi": ["Viêm động mạch tế bào khổng lồ"], "en": "giant cell arteritis", "document_id": "doc_mplus_giantcellarteritis", "title": "Giant Cell Arteritis", "sources": ["wikidata:Q707816"]}
+{"vi": ["Glôcôm", "Bệnh thiên đầu thống"], "en": "glaucoma", "document_id": "doc_mplus_glaucoma", "title": "Glaucoma", "sources": ["wikidata:Q159701"]}
+{"vi": ["lậu mủ", "bệnh lậu"], "en": "gonorrhea", "document_id": "doc_mplus_gonorrhea", "title": "Gonorrhea", "sources": ["wikidata:Q101896"]}
+{"vi": ["bệnh gút", "Gút", "Gout", "Bệnh Goutte", "Bệnh gout"], "en": "gout", "document_id": "doc_mplus_gout", "title": "Gout", "sources": ["wikidata:Q133087"]}
+{"vi": ["Hội chứng Guillain-Barré"], "en": "Guillain–Barré syndrome", "document_id": "doc_mplus_guillainbarresyndrome", "title": "Guillain-Barre Syndrome", "sources": ["wikidata:Q205214"]}
+{"vi": ["chảy máu chân răng", "chảy máu nướu", "sưng nướu", "sưng lợi", "chảy máu lợi"], "en": "bleeding gums", "document_id": "doc_mplus_gumdisease", "title": "Gum Disease", "sources": ["claude_curated_v1"]}
+{"vi": ["Cúm lợn", "Cúm heo", "Cúm A/H1N1", "Bệnh cúm lợn"], "en": "swine influenza", "document_id": "doc_mplus_h1n1fluswineflu", "title": "H1N1 Flu (Swine Flu)", "sources": ["wikidata:Q36855"]}
+{"vi": ["hiv", "nhiễm hiv"], "en": "HIV", "document_id": "doc_mplus_hiv", "title": "HIV", "sources": ["claude_curated_v1"]}
+{"vi": ["HIV/AIDS"], "en": "HIV/AIDS", "document_id": "doc_mplus_hiv", "title": "HIV", "sources": ["wikidata:Q12199"]}
+{"vi": ["Hói đầu"], "en": "alopecia", "document_id": "doc_mplus_hairloss", "title": "Hair Loss", "sources": ["wikidata:Q2697787"]}
+{"vi": ["rụng tóc", "tóc rụng nhiều", "rụng tóc nhiều"], "en": "hair loss", "document_id": "doc_mplus_hairloss", "title": "Hair Loss", "sources": ["claude_curated_v1"]}
+{"vi": ["đau đầu", "nhức đầu", "căng đầu", "đau nhức đầu", "đau đầu dữ dội"], "en": "headache", "document_id": "doc_medlineplus_headache", "title": "Headache", "sources": ["wikidata:Q86", "wikidata:Q86", "claude_curated_v1"]}
+{"vi": ["nghe kém", "giảm thính lực", "lãng tai", "nghễnh ngãng", "nghe không rõ"], "en": "hearing loss", "document_id": "doc_mplus_hearingdisordersanddeafness", "title": "Hearing Disorders and Deafness", "sources": ["claude_curated_v1"]}
+{"vi": ["nhồi máu cơ tim"], "en": "myocardial infarction", "document_id": "doc_mplus_heartattack", "title": "Heart Attack", "sources": ["wikidata:Q12152"]}
+{"vi": ["suy tim", "suy tim ứ huyết", "suy tim sung huyết"], "en": "heart failure", "document_id": "doc_mplus_heartfailure", "title": "Heart Failure", "sources": ["wikidata:Q181754", "wikidata:Q181754"]}
+{"vi": ["tim đập nhanh", "hồi hộp", "đánh trống ngực", "tim đập thình thịch", "tim đập loạn", "tim đập mạnh"], "en": "heart palpitations", "document_id": "doc_medquad_nhlbi_heart_palpitations", "title": "Heart Palpitations", "sources": ["claude_curated_v1"]}
+{"vi": ["đánh trống ngực"], "en": "palpitation", "document_id": "doc_medquad_nhlbi_heart_palpitations", "title": "Heart Palpitations", "sources": ["wikidata:Q1123260"]}
+{"vi": ["ợ nóng", "ợ chua", "nóng rát sau xương ức", "trào ngược"], "en": "heartburn", "document_id": "doc_mplus_heartburn", "title": "Heartburn", "sources": ["wikidata:Q537297", "claude_curated_v1"]}
+{"vi": ["kiệt sức do nhiệt"], "en": "heat exhaustion", "document_id": "doc_mplus_heatillness", "title": "Heat Illness", "sources": ["wikidata:Q12643772"]}
+{"vi": ["Bệnh lý nhiệt"], "en": "heat illness", "document_id": "doc_mplus_heatillness", "title": "Heat Illness", "sources": ["wikidata:Q1191065"]}
+{"vi": ["Sốc nhiệt"], "en": "heat stroke", "document_id": "doc_mplus_heatillness", "title": "Heat Illness", "sources": ["wikidata:Q337554"]}
+{"vi": ["Tăng thân nhiệt"], "en": "hyperthermia", "document_id": "doc_mplus_heatillness", "title": "Heat Illness", "sources": ["wikidata:Q242165"]}
+{"vi": ["Chứng máu ưa chảy"], "en": "hemophilia", "document_id": "doc_mplus_hemophilia", "title": "Hemophilia", "sources": ["wikidata:Q134003"]}
+{"vi": ["Xuất huyết dưới màng nhện"], "en": "subarachnoid hemorrhage", "document_id": "doc_mplus_hemorrhagicstroke", "title": "Hemorrhagic Stroke", "sources": ["wikidata:Q693442"]}
+{"vi": ["trĩ", "bệnh trĩ"], "en": "hemorrhoid", "document_id": "doc_mplus_hemorrhoids", "title": "Hemorrhoids", "sources": ["wikidata:Q41478"]}
+{"vi": ["viêm gan"], "en": "hepatitis", "document_id": "doc_mplus_hepatitis", "title": "Hepatitis", "sources": ["wikidata:Q131742"]}
+{"vi": ["Viêm gan A"], "en": "hepatitis A", "document_id": "doc_mplus_hepatitisa", "title": "Hepatitis A", "sources": ["wikidata:Q157661"]}
+{"vi": ["Viêm gan siêu vi B"], "en": "hepatitis B", "document_id": "doc_mplus_hepatitisb", "title": "Hepatitis B", "sources": ["wikidata:Q6853"]}
+{"vi": ["Viêm gan siêu vi C"], "en": "hepatitis C", "document_id": "doc_mplus_hepatitisc", "title": "Hepatitis C", "sources": ["wikidata:Q154869"]}
+{"vi": ["Thoát vị"], "en": "hernia", "document_id": "doc_mplus_hernia", "title": "Hernia", "sources": ["wikidata:Q133076"]}
+{"vi": ["Thoát vị đĩa đệm"], "en": "spinal disc herniation", "document_id": "doc_mplus_herniateddisk", "title": "Herniated Disk", "sources": ["wikidata:Q697117"]}
+{"vi": ["nấc cụt", "nấc cục", "nấc", "Ách nghịch"], "en": "hiccups", "document_id": "doc_mplus_hiccups", "title": "Hiccups", "sources": ["wikidata:Q58952", "wikidata:Q58952"]}
+{"vi": ["cao huyết áp", "tăng huyết áp", "lên tăng-xông"], "en": "arterial hypertension", "document_id": "doc_mplus_highbloodpressure", "title": "High Blood Pressure", "sources": ["wikidata:Q41861", "wikidata:Q41861"]}
+{"vi": ["mề đay", "nổi mề đay", "nổi mày đay"], "en": "hives", "document_id": "doc_mplus_hives", "title": "Hives", "sources": ["claude_curated_v1"]}
+{"vi": ["Phong ngứa", "Mày đay", "Bệnh phong ngứa"], "en": "urticaria", "document_id": "doc_mplus_hives", "title": "Hives", "sources": ["wikidata:Q187440"]}
+{"vi": ["Bệnh Hodgkin"], "en": "Hodgkin lymphoma", "document_id": "doc_mplus_hodgkinlymphoma", "title": "Hodgkin Lymphoma", "sources": ["wikidata:Q209369"]}
+{"vi": ["Bệnh Huntington"], "en": "Huntington's disease", "document_id": "doc_mplus_huntingtonsdisease", "title": "Huntington's Disease", "sources": ["wikidata:Q190564"]}
+{"vi": ["não úng thủy"], "en": "hydrocephalus", "document_id": "doc_mplus_hydrocephalus", "title": "Hydrocephalus", "sources": ["wikidata:Q193003"]}
+{"vi": ["đường huyết cao"], "en": "hyperglycemia", "document_id": "doc_mplus_hyperglycemia", "title": "Hyperglycemia", "sources": ["wikidata:Q271993"]}
+{"vi": ["cường giáp"], "en": "hyperthyroidism", "document_id": "doc_mplus_hyperthyroidism", "title": "Hyperthyroidism", "sources": ["wikidata:Q16499"]}
+{"vi": ["hạ đường huyết"], "en": "hypoglycemia", "document_id": "doc_mplus_hypoglycemia", "title": "Hypoglycemia", "sources": ["wikidata:Q202758"]}
+{"vi": ["huyết áp thấp"], "en": "hypotension", "document_id": "doc_medquad_nhlbi_hypotension", "title": "Hypotension", "sources": ["wikidata:Q275419", "wikidata:Q275419"]}
+{"vi": ["Hạ thân nhiệt"], "en": "hypothermia", "document_id": "doc_mplus_hypothermia", "title": "Hypothermia", "sources": ["wikidata:Q1036696", "wikidata:Q1036696"]}
+{"vi": ["Suy giáp"], "en": "hypothyroidism", "document_id": "doc_mplus_hypothyroidism", "title": "Hypothyroidism", "sources": ["wikidata:Q16501"]}
+{"vi": ["Cắt bỏ tử cung"], "en": "hysterectomy", "document_id": "doc_mplus_hysterectomy", "title": "Hysterectomy", "sources": ["wikidata:Q550675"]}
+{"vi": ["Chốc"], "en": "impetigo", "document_id": "doc_mplus_impetigo", "title": "Impetigo", "sources": ["wikidata:Q28971"]}
+{"vi": ["Khó tiêu", "Bệnh Khó tiêu"], "en": "indigestion", "document_id": "doc_mplus_indigestion", "title": "Indigestion", "sources": ["wikidata:Q653971", "wikidata:Q653971"]}
+{"vi": ["Viêm khớp nhiễm khuẩn"], "en": "septic arthritis", "document_id": "doc_mplus_infectiousarthritis", "title": "Infectious Arthritis", "sources": ["wikidata:Q924421"]}
+{"vi": ["Tăng bạch cầu đơn nhân nhiễm khuẩn"], "en": "infectious mononucleosis", "document_id": "doc_mplus_infectiousmononucleosis", "title": "Infectious Mononucleosis", "sources": ["wikidata:Q207367"]}
+{"vi": ["vô sinh"], "en": "infertility", "document_id": "doc_mplus_infertility", "title": "Infertility", "sources": ["wikidata:Q179399"]}
+{"vi": ["Liesbreuk"], "en": "inguinal hernia", "document_id": "doc_medquad_niddk_inguinal_hernia", "title": "Inguinal Hernia", "sources": ["wikidata:Q1144039"]}
+{"vi": ["mất ngủ", "khó ngủ", "ngủ không ngon", "trằn trọc", "khó vào giấc", "hay thức giấc"], "en": "insomnia", "document_id": "doc_mplus_insomnia", "title": "Insomnia", "sources": ["wikidata:Q1869874", "claude_curated_v1"]}
+{"vi": ["Viêm bàng quang kẽ"], "en": "interstitial cystitis", "document_id": "doc_mplus_interstitialcystitis", "title": "Interstitial Cystitis", "sources": ["wikidata:Q1671412"]}
+{"vi": ["tắc ruột"], "en": "bowel obstruction", "document_id": "doc_mplus_intestinalobstruction", "title": "Intestinal Obstruction", "sources": ["wikidata:Q16244733"]}
+{"vi": ["Thiếu máu do thiếu sắt"], "en": "iron deficiency anemia", "document_id": "doc_medquad_nhlbi_iron_deficiency_anemia", "title": "Iron-Deficiency Anemia", "sources": ["wikidata:Q954674"]}
+{"vi": ["hội chứng ruột kích thích"], "en": "irritable bowel syndrome", "document_id": "doc_mplus_irritablebowelsyndrome", "title": "Irritable Bowel Syndrome", "sources": ["wikidata:Q838966"]}
+{"vi": ["ngứa", "ngứa ngáy"], "en": "itch", "document_id": "doc_mplus_itching", "title": "Itching", "sources": ["wikidata:Q199602", "wikidata:Q199602"]}
+{"vi": ["ngứa da", "ngứa khắp người"], "en": "itching", "document_id": "doc_mplus_itching", "title": "Itching", "sources": ["claude_curated_v1"]}
+{"vi": ["hoàng đản", "hoàng đảm", "bệnh hoàng đản", "vàng da", "vàng mắt", "da vàng"], "en": "jaundice", "document_id": "doc_mplus_jaundice", "title": "Jaundice", "sources": ["wikidata:Q133244", "wikidata:Q133244", "claude_curated_v1"]}
+{"vi": ["đau khớp", "nhức khớp", "sưng khớp", "cứng khớp", "đau nhức xương khớp"], "en": "joint pain", "document_id": "doc_mplus_jointdisorders", "title": "Joint Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["Kaposi's sarcoma"], "en": "Kaposi's sarcoma", "document_id": "doc_mplus_kaposisarcoma", "title": "Kaposi Sarcoma", "sources": ["wikidata:Q725345"]}
+{"vi": ["Bệnh Kawasaki"], "en": "Kawasaki disease", "document_id": "doc_mplus_kawasakidisease", "title": "Kawasaki Disease", "sources": ["wikidata:Q265936"]}
+{"vi": ["Ung thư tế bào thận"], "en": "renal cell carcinoma", "document_id": "doc_mplus_kidneycancer", "title": "Kidney Cancer", "sources": ["wikidata:Q1164529"]}
+{"vi": ["Sỏi thận"], "en": "kidney stone disease", "document_id": "doc_mplus_kidneystones", "title": "Kidney Stones", "sources": ["wikidata:Q178623"]}
+{"vi": ["Hội chứng Klinefelter", "XXY"], "en": "Klinefelter's syndrome", "document_id": "doc_mplus_klinefeltersyndrome", "title": "Klinefelter Syndrome", "sources": ["wikidata:Q207133"]}
+{"vi": ["đau gối", "đau đầu gối", "sưng đầu gối", "nhức đầu gối"], "en": "knee pain", "document_id": "doc_mplus_kneeinjuriesanddisorders", "title": "Knee Injuries and Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["hội chứng không dung nạp lactose"], "en": "lactose intolerance", "document_id": "doc_mplus_lactoseintolerance", "title": "Lactose Intolerance", "sources": ["wikidata:Q219223"]}
+{"vi": ["ngộ độc chì"], "en": "lead poisoning", "document_id": "doc_mplus_leadpoisoning", "title": "Lead Poisoning", "sources": ["wikidata:Q110315"]}
+{"vi": ["Bệnh Lê dương"], "en": "legionnaires' disease", "document_id": "doc_mplus_legionnairesdisease", "title": "Legionnaires' Disease", "sources": ["wikidata:Q154882"]}
+{"vi": ["bệnh do Leishmania"], "en": "leishmaniasis", "document_id": "doc_mplus_leishmaniasis", "title": "Leishmaniasis", "sources": ["wikidata:Q331283"]}
+{"vi": ["leucémie", "ung thư bạch cầu", "lơ xê mi", "bệnh bạch cầu"], "en": "leukemia", "document_id": "doc_mplus_leukemia", "title": "Leukemia", "sources": ["wikidata:Q29496"]}
+{"vi": ["listeriosis"], "en": "listeriosis", "document_id": "doc_mplus_listeriainfections", "title": "Listeria Infections", "sources": ["wikidata:Q160653"]}
+{"vi": ["Ung thư biểu mô tế bào gan"], "en": "hepatocellular carcinoma", "document_id": "doc_mplus_livercancer", "title": "Liver Cancer", "sources": ["wikidata:Q1148337"]}
+{"vi": ["Bệnh gan"], "en": "liver disease", "document_id": "doc_mplus_liverdiseases", "title": "Liver Diseases", "sources": ["wikidata:Q929737"]}
+{"vi": ["Cấy ghép gan"], "en": "liver transplantation", "document_id": "doc_mplus_livertransplantation", "title": "Liver Transplantation", "sources": ["wikidata:Q1368191"]}
+{"vi": ["ung thư phổi"], "en": "lung cancer", "document_id": "doc_mplus_lungcancer", "title": "Lung Cancer", "sources": ["wikidata:Q47912"]}
+{"vi": ["cấy ghép phổi"], "en": "lung transplant", "document_id": "doc_mplus_lungtransplantation", "title": "Lung Transplantation", "sources": ["wikidata:Q1637912"]}
+{"vi": ["Lupus ban đỏ hệ thống"], "en": "systemic lupus erythematosus", "document_id": "doc_mplus_lupus", "title": "Lupus", "sources": ["wikidata:Q1485"]}
+{"vi": ["bệnh Lyme"], "en": "Lyme disease", "document_id": "doc_mplus_lymedisease", "title": "Lyme Disease", "sources": ["wikidata:Q201989"]}
+{"vi": ["lymphoma"], "en": "lymphoma", "document_id": "doc_mplus_lymphoma", "title": "Lymphoma", "sources": ["wikidata:Q208414"]}
+{"vi": ["u lympho không Hodgkin", "non-Hodgkin's"], "en": "non-Hodgkin lymphoma", "document_id": "doc_mplus_lymphoma", "title": "Lymphoma", "sources": ["wikidata:Q1138590"]}
+{"vi": ["Staphylococcus aureus kháng methicillin"], "en": "methicillin-resistant Staphylococcus aureus", "document_id": "doc_mplus_mrsa", "title": "MRSA", "sources": ["wikidata:Q595158"]}
+{"vi": ["thoái hóa điểm vàng"], "en": "age related macular degeneration", "document_id": "doc_mplus_maculardegeneration", "title": "Macular Degeneration", "sources": ["wikidata:Q830308"]}
+{"vi": ["sốt rét", "ngã nước"], "en": "malaria", "document_id": "doc_mplus_malaria", "title": "Malaria", "sources": ["wikidata:Q12156"]}
+{"vi": ["ung thư vú nam"], "en": "male breast cancer", "document_id": "doc_mplus_malebreastcancer", "title": "Male Breast Cancer", "sources": ["wikidata:Q6742919"]}
+{"vi": ["Nhũ ảnh"], "en": "mammography", "document_id": "doc_mplus_mammography", "title": "Mammography", "sources": ["wikidata:Q324634"]}
+{"vi": ["Hội chứng Marfan"], "en": "Marfan syndrome", "document_id": "doc_mplus_marfansyndrome", "title": "Marfan Syndrome", "sources": ["wikidata:Q208562"]}
+{"vi": ["mastectomy"], "en": "mastectomy", "document_id": "doc_mplus_mastectomy", "title": "Mastectomy", "sources": ["wikidata:Q848318"]}
+{"vi": ["Sởi", "Rubeola", "Virus sởi", "Rubêôn", "Phong chẩn", "Bệnh sởi", "Bệnh rubeola", "Bệnh phong chẩn"], "en": "measles", "document_id": "doc_mplus_measles", "title": "Measles", "sources": ["wikidata:Q79793"]}
+{"vi": ["ung thư hắc tố"], "en": "melanoma", "document_id": "doc_mplus_melanoma", "title": "Melanoma", "sources": ["wikidata:Q180614"]}
+{"vi": ["Bệnh Ménière"], "en": "Meniere's disease", "document_id": "doc_mplus_menieresdisease", "title": "Meniere's Disease", "sources": ["wikidata:Q460167"]}
+{"vi": ["viêm màng não"], "en": "meningitis", "document_id": "doc_mplus_meningitis", "title": "Meningitis", "sources": ["wikidata:Q48143"]}
+{"vi": ["mãn kinh"], "en": "menopause", "document_id": "doc_mplus_menopause", "title": "Menopause", "sources": ["wikidata:Q177708"]}
+{"vi": ["kinh nguyệt không đều", "trễ kinh", "chậm kinh", "mất kinh"], "en": "menstrual problems", "document_id": "doc_mplus_menstruation", "title": "Menstruation", "sources": ["claude_curated_v1"]}
+{"vi": ["U trung biểu mô"], "en": "mesothelioma", "document_id": "doc_mplus_mesothelioma", "title": "Mesothelioma", "sources": ["wikidata:Q1077603"]}
+{"vi": ["Hội chứng chuyển hóa"], "en": "metabolic syndrome", "document_id": "doc_mplus_metabolicsyndrome", "title": "Metabolic Syndrome", "sources": ["wikidata:Q657193"]}
+{"vi": ["đau nửa đầu"], "en": "migraine", "document_id": "doc_medlineplus_migraine", "title": "Migraine", "sources": ["wikidata:Q133823"]}
+{"vi": ["Hư thai", "Xẩy thai", "Sảy thai", "Sẩy thai"], "en": "miscarriage", "document_id": "doc_mplus_miscarriage", "title": "Miscarriage", "sources": ["wikidata:Q28693"]}
+{"vi": ["Đa u tủy xương"], "en": "multiple myeloma", "document_id": "doc_mplus_multiplemyeloma", "title": "Multiple Myeloma", "sources": ["wikidata:Q467635"]}
+{"vi": ["Xơ cứng rải rác"], "en": "multiple sclerosis", "document_id": "doc_mplus_multiplesclerosis", "title": "Multiple Sclerosis", "sources": ["wikidata:Q8277"]}
+{"vi": ["Quai bị", "Bệnh quai bị"], "en": "mumps", "document_id": "doc_mplus_mumps", "title": "Mumps", "sources": ["wikidata:Q176741"]}
+{"vi": ["chuột rút", "vọp bẻ"], "en": "muscle cramps", "document_id": "doc_mplus_musclecramps", "title": "Muscle Cramps", "sources": ["claude_curated_v1"]}
+{"vi": ["Loạn dưỡng cơ"], "en": "muscular dystrophy", "document_id": "doc_mplus_musculardystrophy", "title": "Muscular Dystrophy", "sources": ["wikidata:Q1137767"]}
+{"vi": ["Hội chứng mệt mỏi kinh niên", "Bệnh mệt mỏi kinh niên"], "en": "myalgic encephalomyelitis/chronic fatigue syndrome", "document_id": "doc_mplus_myalgicencephalomyelitischronicfatiguesyndrome", "title": "Myalgic Encephalomyelitis/Chronic Fatigue Syndrome", "sources": ["wikidata:Q209733"]}
+{"vi": ["Bệnh nhược cơ"], "en": "myasthenia gravis", "document_id": "doc_mplus_myastheniagravis", "title": "Myasthenia Gravis", "sources": ["wikidata:Q8285"]}
+{"vi": ["Hội chứng loạn sinh tuỷ"], "en": "myelodysplastic syndrome", "document_id": "doc_mplus_myelodysplasticsyndromes", "title": "Myelodysplastic Syndromes", "sources": ["wikidata:Q954625"]}
+{"vi": ["móng chọc thịt", "Móng quặp thịt, thối móng chân, móng chân đâm vào thịt"], "en": "nail disease", "document_id": "doc_mplus_naildiseases", "title": "Nail Diseases", "sources": ["wikidata:Q2084035"]}
+{"vi": ["Chứng ngủ rũ"], "en": "narcolepsy", "document_id": "doc_medquad_nhlbi_narcolepsy", "title": "Narcolepsy", "sources": ["wikidata:Q189561"]}
+{"vi": ["buồn nôn", "nôn", "nôn ói", "ói", "mắc ói", "nôn mửa", "muốn ói", "lợm giọng"], "en": "nausea and vomiting", "document_id": "doc_medlineplus_nausea_and_vomiting", "title": "Nausea and Vomiting", "sources": ["claude_curated_v1"]}
+{"vi": ["ói", "mửa"], "en": "vomiting", "document_id": "doc_medlineplus_nausea_and_vomiting", "title": "Nausea and Vomiting", "sources": ["wikidata:Q127076"]}
+{"vi": ["đau cổ", "mỏi cổ", "cứng cổ", "đau vai gáy", "mỏi vai gáy"], "en": "neck pain", "document_id": "doc_mplus_neckinjuriesanddisorders", "title": "Neck Injuries and Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["U nguyên bào thần kinh"], "en": "neuroblastoma", "document_id": "doc_mplus_neuroblastoma", "title": "Neuroblastoma", "sources": ["wikidata:Q938205"]}
+{"vi": ["nghẹt mũi", "ngạt mũi", "sổ mũi", "chảy nước mũi", "hắt hơi", "hắt xì"], "en": "nasal symptoms", "document_id": "doc_mplus_noseinjuriesanddisorders", "title": "Nose Injuries and Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["béo phì"], "en": "obesity", "document_id": "doc_mplus_obesity", "title": "Obesity", "sources": ["wikidata:Q12174"]}
+{"vi": ["Hội chứng giảm thở do béo phì"], "en": "obesity hypoventilation syndrome", "document_id": "doc_medquad_nhlbi_obesity_hypoventilation_syndrome", "title": "Obesity Hypoventilation Syndrome", "sources": ["wikidata:Q202394"]}
+{"vi": ["rối loạn ám ảnh cưỡng chế", "rối loạn ám ảnh cưỡng bức", "OCD"], "en": "obsessive-compulsive disorder", "document_id": "doc_mplus_obsessivecompulsivedisorder", "title": "Obsessive-Compulsive Disorder", "sources": ["wikidata:Q178190"]}
+{"vi": ["Ung thư lưỡi"], "en": "mouth cancer", "document_id": "doc_mplus_oralcancer", "title": "Oral Cancer", "sources": ["wikidata:Q1143025"]}
+{"vi": ["thoái hóa khớp", "thoái hoá khớp"], "en": "osteoarthritis", "document_id": "doc_mplus_osteoarthritis", "title": "Osteoarthritis", "sources": ["wikidata:Q62736"]}
+{"vi": ["bệnh xương thủy tinh"], "en": "osteogenesis imperfecta", "document_id": "doc_mplus_osteogenesisimperfecta", "title": "Osteogenesis Imperfecta", "sources": ["wikidata:Q749409"]}
+{"vi": ["loãng xương"], "en": "osteoporosis", "document_id": "doc_mplus_osteoporosis", "title": "Osteoporosis", "sources": ["wikidata:Q165328"]}
+{"vi": ["ung thư buồng trứng"], "en": "ovarian cancer", "document_id": "doc_mplus_ovariancancer", "title": "Ovarian Cancer", "sources": ["wikidata:Q172341"]}
+{"vi": ["Bệnh xương của Paget", "Bệnh Paget"], "en": "Paget's disease of bone", "document_id": "doc_mplus_pagetsdiseaseofbone", "title": "Paget's Disease of Bone", "sources": ["wikidata:Q2035074"]}
+{"vi": ["đau", "đau đớn"], "en": "pain", "document_id": "doc_mplus_pain", "title": "Pain", "sources": ["wikidata:Q81938", "wikidata:Q81938"]}
+{"vi": ["ung thư tuyến tụy", "ung thư tuyến tuỵ"], "en": "pancreatic cancer", "document_id": "doc_mplus_pancreaticcancer", "title": "Pancreatic Cancer", "sources": ["wikidata:Q212961"]}
+{"vi": ["Viêm tụy"], "en": "pancreatitis", "document_id": "doc_mplus_pancreatitis", "title": "Pancreatitis", "sources": ["wikidata:Q1527888"]}
+{"vi": ["Rối loạn hoảng sợ"], "en": "panic disorder", "document_id": "doc_mplus_panicdisorder", "title": "Panic Disorder", "sources": ["wikidata:Q741713"]}
+{"vi": ["liệt", "tê liệt"], "en": "paralysis", "document_id": "doc_mplus_paralysis", "title": "Paralysis", "sources": ["wikidata:Q107231"]}
+{"vi": ["bệnh Parkinson"], "en": "Parkinson's disease", "document_id": "doc_mplus_parkinsonsdisease", "title": "Parkinson's Disease", "sources": ["wikidata:Q11085"]}
+{"vi": ["Viêm vùng chậu"], "en": "pelvic inflammatory diseases", "document_id": "doc_mplus_pelvicinflammatorydisease", "title": "Pelvic Inflammatory Disease", "sources": ["wikidata:Q558070"]}
+{"vi": ["đau vùng chậu", "đau hố chậu"], "en": "pelvic pain", "document_id": "doc_mplus_pelvicpain", "title": "Pelvic Pain", "sources": ["claude_curated_v1"]}
+{"vi": ["pemphigus"], "en": "pemphigus", "document_id": "doc_mplus_pemphigus", "title": "Pemphigus", "sources": ["wikidata:Q1483214"]}
+{"vi": ["viêm loét dạ dày tá tràng"], "en": "peptic ulcer disease", "document_id": "doc_mplus_pepticulcer", "title": "Peptic Ulcer", "sources": ["wikidata:Q172941"]}
+{"vi": ["loét", "loét da"], "en": "ulcer", "document_id": "doc_mplus_pepticulcer", "title": "Peptic Ulcer", "sources": ["wikidata:Q6452285"]}
+{"vi": ["Đau bụng kinh"], "en": "dysmenorrhea", "document_id": "doc_mplus_periodpain", "title": "Period Pain", "sources": ["wikidata:Q816422"]}
+{"vi": ["Bệnh động mạch ngoại biên"], "en": "peripheral artery disease", "document_id": "doc_medquad_nhlbi_peripheral_artery_disease", "title": "Peripheral Artery Disease", "sources": ["wikidata:Q378681"]}
+{"vi": ["tê tay", "tê chân", "tê bì", "châm chích", "kiến bò", "tê bì chân tay"], "en": "numbness and tingling", "document_id": "doc_mplus_peripheralnervedisorders", "title": "Peripheral Nerve Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["bệnh thần kinh ngoại biên"], "en": "peripheral neuropathy", "document_id": "doc_mplus_peripheralnervedisorders", "title": "Peripheral Nerve Disorders", "sources": ["wikidata:Q945238"]}
+{"vi": ["thiếu máu do thiếu vitamin B12"], "en": "pernicious anemia", "document_id": "doc_medquad_nhlbi_pernicious_anemia", "title": "Pernicious Anemia", "sources": ["wikidata:Q1346016"]}
+{"vi": ["Bệnh Phenylketone niệu"], "en": "phenylketonuria", "document_id": "doc_mplus_phenylketonuria", "title": "Phenylketonuria", "sources": ["wikidata:Q194041"]}
+{"vi": ["U tủy tuyến thượng thận"], "en": "phaeochromocytoma", "document_id": "doc_mplus_pheochromocytoma", "title": "Pheochromocytoma", "sources": ["wikidata:Q536269"]}
+{"vi": ["ám ảnh sợ hãi"], "en": "phobia", "document_id": "doc_mplus_phobias", "title": "Phobias", "sources": ["wikidata:Q175854"]}
+{"vi": ["Đau mắt đỏ"], "en": "conjunctivitis", "document_id": "doc_mplus_pinkeye", "title": "Pink Eye", "sources": ["wikidata:Q167844"]}
+{"vi": ["dịch hạch"], "en": "bubonic plague", "document_id": "doc_mplus_plague", "title": "Plague", "sources": ["wikidata:Q217519"]}
+{"vi": ["dịch hạch"], "en": "plague", "document_id": "doc_mplus_plague", "title": "Plague", "sources": ["wikidata:Q133780"]}
+{"vi": ["viêm phổi"], "en": "pneumonia", "document_id": "doc_mplus_pneumonia", "title": "Pneumonia", "sources": ["wikidata:Q12192"]}
+{"vi": ["Bệnh viêm tủy xám"], "en": "poliomyelitis", "document_id": "doc_mplus_polioandpostpoliosyndrome", "title": "Polio and Post-Polio Syndrome", "sources": ["wikidata:Q12195"]}
+{"vi": ["Đa nang buồng trứng"], "en": "polyendocrine metabolic ovarian syndrome", "document_id": "doc_mplus_polycysticovarysyndrome", "title": "Polycystic Ovary Syndrome", "sources": ["wikidata:Q500816"]}
+{"vi": ["Rối loạn chuyển hóa porphyrin"], "en": "porphyria", "document_id": "doc_mplus_porphyria", "title": "Porphyria", "sources": ["wikidata:Q271759"]}
+{"vi": ["rối loạn stress sau sang chấn", "Rối loạn trầm cảm sau sang chấn", "Rối loạn tâm căn sau sang chấn", "Rối loạn stress sau chấn thương", "Rối loạn stress hậu chấn thương", "PTSD"], "en": "post-traumatic stress disorder", "document_id": "doc_mplus_posttraumaticstressdisorder", "title": "Post-Traumatic Stress Disorder", "sources": ["wikidata:Q202387"]}
+{"vi": ["Trầm cảm sau sinh", "Trầm cảm sau sanh", "Trầm cảm sau khi sinh", "Trầm cảm hậu sản"], "en": "postpartum depression", "document_id": "doc_mplus_postpartumdepression", "title": "Postpartum Depression", "sources": ["wikidata:Q935129"]}
+{"vi": ["Hội chứng Prader–Willi"], "en": "Prader–Willi syndrome", "document_id": "doc_mplus_praderwillisyndrome", "title": "Prader-Willi Syndrome", "sources": ["wikidata:Q594013"]}
+{"vi": ["thai nghén", "mang thai", "mang bầu", "bụng bầu", "bà bầu", "thai nghén của con người", "thai"], "en": "pregnancy", "document_id": "doc_mplus_pregnancy", "title": "Pregnancy", "sources": ["wikidata:Q11995"]}
+{"vi": ["hội chứng tiền kinh nguyệt"], "en": "premenstrual syndrome", "document_id": "doc_mplus_premenstrualsyndrome", "title": "Premenstrual Syndrome", "sources": ["wikidata:Q220193"]}
+{"vi": ["Loét điểm tỳ"], "en": "pressure ulcer", "document_id": "doc_mplus_pressuresores", "title": "Pressure Sores", "sources": ["wikidata:Q308978"]}
+{"vi": ["ung thư tuyến tiền liệt"], "en": "prostate cancer", "document_id": "doc_mplus_prostatecancer", "title": "Prostate Cancer", "sources": ["wikidata:Q181257"]}
+{"vi": ["bệnh vảy nến", "bệnh vẩy nến"], "en": "psoriasis", "document_id": "doc_mplus_psoriasis", "title": "Psoriasis", "sources": ["wikidata:Q179945"]}
+{"vi": ["Bệnh rận mu"], "en": "Pthirus pubis infestation", "document_id": "doc_mplus_pubiclice", "title": "Pubic Lice", "sources": ["wikidata:Q3381802"]}
+{"vi": ["thuyên tắc phổi"], "en": "pulmonary embolism", "document_id": "doc_mplus_pulmonaryembolism", "title": "Pulmonary Embolism", "sources": ["wikidata:Q220570"]}
+{"vi": ["tăng huyết áp phổi"], "en": "pulmonary hypertension", "document_id": "doc_mplus_pulmonaryhypertension", "title": "Pulmonary Hypertension", "sources": ["wikidata:Q1128595"]}
+{"vi": ["dại"], "en": "rabies", "document_id": "doc_mplus_rabies", "title": "Rabies", "sources": ["wikidata:Q39222"]}
+{"vi": ["Xạ trị liệu", "Trị liệu bức xạ"], "en": "adaptive radiation therapy", "document_id": "doc_mplus_radiationtherapy", "title": "Radiation Therapy", "sources": ["wikidata:Q180507"]}
+{"vi": ["phát ban", "nổi ban", "nổi mẩn", "mẩn đỏ", "nổi mẩn đỏ", "phát ban đỏ"], "en": "rash", "document_id": "doc_mplus_rashes", "title": "Rashes", "sources": ["claude_curated_v1"]}
+{"vi": ["Hội chứng Raynaud"], "en": "Raynaud syndrome", "document_id": "doc_mplus_raynaudphenomenon", "title": "Raynaud Phenomenon", "sources": ["wikidata:Q5142470"]}
+{"vi": ["Viễn thị"], "en": "hyperopia", "document_id": "doc_mplus_refractiveerrors", "title": "Refractive Errors", "sources": ["wikidata:Q177254"]}
+{"vi": ["Cận thị"], "en": "myopia", "document_id": "doc_mplus_refractiveerrors", "title": "Refractive Errors", "sources": ["wikidata:Q168403"]}
+{"vi": ["Tật khúc xạ"], "en": "refractive error", "document_id": "doc_mplus_refractiveerrors", "title": "Refractive Errors", "sources": ["wikidata:Q470427"]}
+{"vi": ["Hội chứng suy hô hấp cấp tính"], "en": "acute respiratory distress syndrome", "document_id": "doc_medquad_nhlbi_respiratory_distress_syndrome", "title": "Respiratory Distress Syndrome", "sources": ["wikidata:Q344873"]}
+{"vi": ["Bệnh màng trong sơ sinh"], "en": "infant respiratory distress syndrome", "document_id": "doc_medquad_nhlbi_respiratory_distress_syndrome", "title": "Respiratory Distress Syndrome", "sources": ["wikidata:Q754348"]}
+{"vi": ["suy hô hấp"], "en": "respiratory failure", "document_id": "doc_mplus_respiratoryfailure", "title": "Respiratory Failure", "sources": ["wikidata:Q767485"]}
+{"vi": ["Hội chứng chân bồn chồn"], "en": "restless legs syndrome", "document_id": "doc_medquad_nhlbi_restless_legs_syndrome", "title": "Restless Legs Syndrome", "sources": ["wikidata:Q916280"]}
+{"vi": ["Bong võng mạc"], "en": "retinal detachment", "document_id": "doc_mplus_retinaldetachment", "title": "Retinal Detachment", "sources": ["wikidata:Q625164"]}
+{"vi": ["Hội chứng Rett"], "en": "Rett syndrome", "document_id": "doc_mplus_rettsyndrome", "title": "Rett Syndrome", "sources": ["wikidata:Q917357"]}
+{"vi": ["Hội chứng Reye"], "en": "Reye syndrome", "document_id": "doc_mplus_reyesyndrome", "title": "Reye Syndrome", "sources": ["wikidata:Q826103"]}
+{"vi": ["viêm khớp dạng thấp"], "en": "rheumatoid arthritis", "document_id": "doc_mplus_rheumatoidarthritis", "title": "Rheumatoid Arthritis", "sources": ["wikidata:Q187255"]}
+{"vi": ["Còi xương"], "en": "rickets", "document_id": "doc_mplus_rickets", "title": "Rickets", "sources": ["wikidata:Q183392"]}
+{"vi": ["Bệnh Rosacea", "Rosacea"], "en": "rosacea", "document_id": "doc_mplus_rosacea", "title": "Rosacea", "sources": ["wikidata:Q831530"]}
+{"vi": ["sởi Đức", "rubella"], "en": "rubella", "document_id": "doc_mplus_rubella", "title": "Rubella", "sources": ["wikidata:Q155857"]}
+{"vi": ["U tuyến nước bọt"], "en": "salivary gland neoplasm", "document_id": "doc_mplus_salivaryglandcancer", "title": "Salivary Gland Cancer", "sources": ["wikidata:Q3267772"]}
+{"vi": ["Bệnh nhiễm khuẩn samonella"], "en": "salmonellosis", "document_id": "doc_mplus_salmonellainfections", "title": "Salmonella Infections", "sources": ["wikidata:Q326648"]}
+{"vi": ["Bệnh u hạt"], "en": "sarcoidosis", "document_id": "doc_mplus_sarcoidosis", "title": "Sarcoidosis", "sources": ["wikidata:Q193894"]}
+{"vi": ["Bệnh ghẻ"], "en": "scabies", "document_id": "doc_mplus_scabies", "title": "Scabies", "sources": ["wikidata:Q167178"]}
+{"vi": ["tâm thần phân liệt"], "en": "schizophrenia", "document_id": "doc_mplus_schizophrenia", "title": "Schizophrenia", "sources": ["wikidata:Q41112"]}
+{"vi": ["sciatica"], "en": "sciatica", "document_id": "doc_mplus_sciatica", "title": "Sciatica", "sources": ["wikidata:Q565276"]}
+{"vi": ["xơ cứng bì"], "en": "scleroderma", "document_id": "doc_mplus_scleroderma", "title": "Scleroderma", "sources": ["wikidata:Q958797"]}
+{"vi": ["Vẹo cột sống"], "en": "scoliosis", "document_id": "doc_mplus_scoliosis", "title": "Scoliosis", "sources": ["wikidata:Q174857", "wikidata:Q174857"]}
+{"vi": ["trầm cảm theo mùa", "Trầm cảm mùa đông", "Trầm cảm do mùa", "Rối loạn cảm xúc theo mùa"], "en": "seasonal affective disorder", "document_id": "doc_mplus_seasonalaffectivedisorder", "title": "Seasonal Affective Disorder", "sources": ["wikidata:Q1051223"]}
+{"vi": ["co giật"], "en": "convulsion", "document_id": "doc_mplus_seizures", "title": "Seizures", "sources": ["wikidata:Q852376"]}
+{"vi": ["Tự hại"], "en": "self-injury", "document_id": "doc_mplus_selfharm", "title": "Self-Harm", "sources": ["wikidata:Q622527"]}
+{"vi": ["nhiễm trùng huyết", "nhiễm trùng máu"], "en": "sepsis", "document_id": "doc_mplus_sepsis", "title": "Sepsis", "sources": ["wikidata:Q183134", "wikidata:Q183134"]}
+{"vi": ["hiếp dâm", "xâm hại tình dục", "hãm hiếp", "cưỡng hiếp", "cưỡng dâm"], "en": "rape", "document_id": "doc_mplus_sexualassault", "title": "Sexual Assault", "sources": ["wikidata:Q47092"]}
+{"vi": ["tấn công tình dục"], "en": "sexual assault", "document_id": "doc_mplus_sexualassault", "title": "Sexual Assault", "sources": ["wikidata:Q673281"]}
+{"vi": ["zona", "bệnh zona"], "en": "herpes zoster", "document_id": "doc_mplus_shingles", "title": "Shingles", "sources": ["wikidata:Q182155"]}
+{"vi": ["Sốc tuần hoàn"], "en": "shock", "document_id": "doc_mplus_shock", "title": "Shock", "sources": ["wikidata:Q178061"]}
+{"vi": ["Hội chứng ruột ngắn"], "en": "short bowel syndrome", "document_id": "doc_medquad_niddk_short_bowel_syndrome", "title": "Short Bowel Syndrome", "sources": ["wikidata:Q662272"]}
+{"vi": ["đau vai", "mỏi vai", "đau bả vai"], "en": "shoulder pain", "document_id": "doc_mplus_shoulderinjuriesanddisorders", "title": "Shoulder Injuries and Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["Bệnh hồng cầu hình liềm"], "en": "sickle-cell disease", "document_id": "doc_mplus_sicklecelldisease", "title": "Sickle Cell Disease", "sources": ["wikidata:Q185034"]}
+{"vi": ["viêm xoang", "viêm xoang mũi"], "en": "sinusitis", "document_id": "doc_mplus_sinusitis", "title": "Sinusitis", "sources": ["wikidata:Q183344"]}
+{"vi": ["Hội chứng Sjögren"], "en": "Sjögren's syndrome", "document_id": "doc_mplus_sjogrensdisease", "title": "Sjögren's Disease", "sources": ["wikidata:Q335555"]}
+{"vi": ["Ung thư da"], "en": "skin cancer", "document_id": "doc_mplus_skincancer", "title": "Skin Cancer", "sources": ["wikidata:Q192102"]}
+{"vi": ["ngừng thở lúc ngủ"], "en": "sleep apnea", "document_id": "doc_mplus_sleepapnea", "title": "Sleep Apnea", "sources": ["wikidata:Q213600"]}
+{"vi": ["Rối loạn giấc ngủ"], "en": "sleep disorder", "document_id": "doc_mplus_sleepdisorders", "title": "Sleep Disorders", "sources": ["wikidata:Q177190", "wikidata:Q177190"]}
+{"vi": ["đậu mùa"], "en": "smallpox", "document_id": "doc_mplus_smallpox", "title": "Smallpox", "sources": ["wikidata:Q12214"]}
+{"vi": ["ngủ ngáy", "ngáy"], "en": "snoring", "document_id": "doc_mplus_snoring", "title": "Snoring", "sources": ["wikidata:Q205835", "wikidata:Q205835"]}
+{"vi": ["viêm họng"], "en": "pharyngitis", "document_id": "doc_mplus_sorethroat", "title": "Sore Throat", "sources": ["wikidata:Q2085267"]}
+{"vi": ["đau họng", "rát họng", "nuốt đau", "đau rát họng", "ngứa họng"], "en": "sore throat", "document_id": "doc_mplus_sorethroat", "title": "Sore Throat", "sources": ["claude_curated_v1"]}
+{"vi": ["Nhện cắn"], "en": "spider bite", "document_id": "doc_mplus_spiderbites", "title": "Spider Bites", "sources": ["wikidata:Q2549274"]}
+{"vi": ["Chấn thương tủy sống"], "en": "spinal cord injury", "document_id": "doc_mplus_spinalcordinjuries", "title": "Spinal Cord Injuries", "sources": ["wikidata:Q1415275"]}
+{"vi": ["Thai chết lưu"], "en": "stillbirth", "document_id": "doc_mplus_stillbirth", "title": "Stillbirth", "sources": ["wikidata:Q745832"]}
+{"vi": ["ung thư dạ dày"], "en": "stomach cancer", "document_id": "doc_mplus_stomachcancer", "title": "Stomach Cancer", "sources": ["wikidata:Q189588"]}
+{"vi": ["căng thẳng", "áp lực"], "en": "stress", "document_id": "doc_mplus_stress", "title": "Stress", "sources": ["claude_curated_v1"]}
+{"vi": ["tai biến mạch máu não", "đột quỵ"], "en": "stroke", "document_id": "doc_mplus_stroke", "title": "Stroke", "sources": ["wikidata:Q12202"]}
+{"vi": ["Nói lắp", "Cà lăm"], "en": "stuttering", "document_id": "doc_mplus_stuttering", "title": "Stuttering", "sources": ["wikidata:Q186676"]}
+{"vi": ["ngừng tim", "ngừng tuần hoàn", "ngừng tim phổi"], "en": "cardiac arrest", "document_id": "doc_mplus_suddencardiacarrest", "title": "Sudden Cardiac Arrest", "sources": ["wikidata:Q202837"]}
+{"vi": ["Hội chứng đột tử ở trẻ sơ sinh"], "en": "sudden infant death syndrome", "document_id": "doc_mplus_suddeninfantdeathsyndrome", "title": "Sudden Infant Death Syndrome", "sources": ["wikidata:Q161801"]}
+{"vi": ["tự sát", "tự vẫn", "tự tử"], "en": "suicide", "document_id": "doc_mplus_suicide", "title": "Suicide", "sources": ["wikidata:Q10737"]}
+{"vi": ["khó nuốt", "nuốt vướng", "nuốt nghẹn"], "en": "difficulty swallowing", "document_id": "doc_mplus_swallowingdisorders", "title": "Swallowing Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["Chứng khó nuốt"], "en": "dysphagia", "document_id": "doc_mplus_swallowingdisorders", "title": "Swallowing Disorders", "sources": ["wikidata:Q623289"]}
+{"vi": ["ra mồ hôi nhiều", "đổ mồ hôi nhiều", "mồ hôi trộm", "vã mồ hôi", "ra mồ hôi tay chân"], "en": "sweating", "document_id": "doc_mplus_sweat", "title": "Sweat", "sources": ["claude_curated_v1"]}
+{"vi": ["giang mai"], "en": "syphilis", "document_id": "doc_mplus_syphilis", "title": "Syphilis", "sources": ["wikidata:Q41083"]}
+{"vi": ["mất vị giác", "mất khứu giác", "không ngửi được", "không cảm nhận được mùi vị"], "en": "loss of taste or smell", "document_id": "doc_mplus_tasteandsmelldisorders", "title": "Taste and Smell Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["Bệnh Tay–Sachs"], "en": "Tay-Sachs disease", "document_id": "doc_mplus_taysachsdisease", "title": "Tay-Sachs Disease", "sources": ["wikidata:Q560337"]}
+{"vi": ["Ung thư tinh hoàn"], "en": "testicular cancer", "document_id": "doc_mplus_testicularcancer", "title": "Testicular Cancer", "sources": ["wikidata:Q324464"]}
+{"vi": ["uốn ván", "Phong đòn gánh", "Bịnh uốn ván", "Bệnh uốn ván", "Bệnh phong đòn gánh"], "en": "tetanus", "document_id": "doc_mplus_tetanus", "title": "Tetanus", "sources": ["wikidata:Q47790"]}
+{"vi": ["Tứ chứng Fallot"], "en": "tetralogy of Fallot", "document_id": "doc_medquad_nhlbi_tetralogy_of_fallot", "title": "Tetralogy of Fallot", "sources": ["wikidata:Q1126831"]}
+{"vi": ["Thalassemia", "Thiếu máu Địa Trung Hải", "Bệnh thiếu máu vùng biển", "Bệnh thiếu máu Địa Trung Hải"], "en": "thalassemia", "document_id": "doc_mplus_thalassemia", "title": "Thalassemia", "sources": ["wikidata:Q185137"]}
+{"vi": ["Ung thư tuyến giáp", "Ung thư giáp trạng"], "en": "thyroid cancer", "document_id": "doc_mplus_thyroidcancer", "title": "Thyroid Cancer", "sources": ["wikidata:Q826522"]}
+{"vi": ["Bệnh nấm da"], "en": "dermatophytosis", "document_id": "doc_mplus_tineainfections", "title": "Tinea Infections", "sources": ["wikidata:Q1909343"]}
+{"vi": ["Ù tai"], "en": "tinnitus", "document_id": "doc_mplus_tinnitus", "title": "Tinnitus", "sources": ["wikidata:Q192309"]}
+{"vi": ["viêm amidan"], "en": "tonsillitis", "document_id": "doc_mplus_tonsillitis", "title": "Tonsillitis", "sources": ["wikidata:Q186470"]}
+{"vi": ["Sâu răng"], "en": "dental caries", "document_id": "doc_mplus_toothdecay", "title": "Tooth Decay", "sources": ["wikidata:Q133772"]}
+{"vi": ["đau răng", "ê buốt răng", "ê răng", "buốt răng", "nhức răng", "răng ê buốt"], "en": "toothache", "document_id": "doc_mplus_toothdisorders", "title": "Tooth Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["Hội chứng Tourette", "Hội chứng Gilles de la Tourette"], "en": "Tourette syndrome", "document_id": "doc_mplus_tourettesyndrome", "title": "Tourette Syndrome", "sources": ["wikidata:Q191779"]}
+{"vi": ["toxoplasmosis"], "en": "toxoplasmosis", "document_id": "doc_mplus_toxoplasmosis", "title": "Toxoplasmosis", "sources": ["wikidata:Q154878"]}
+{"vi": ["Cơn thiếu máu cục bộ thoáng qua"], "en": "transient cerebral isolation", "document_id": "doc_mplus_transientischemicattack", "title": "Transient Ischemic Attack", "sources": ["wikidata:Q593958"]}
+{"vi": ["Chấn thương sọ não", "TBI"], "en": "traumatic brain injury", "document_id": "doc_mplus_traumaticbraininjury", "title": "Traumatic Brain Injury", "sources": ["wikidata:Q1995526"]}
+{"vi": ["run tay", "tay run", "run rẩy", "chân tay run"], "en": "tremor", "document_id": "doc_mplus_tremor", "title": "Tremor", "sources": ["claude_curated_v1"]}
+{"vi": ["Nhiễm trichomonas"], "en": "trichomoniasis", "document_id": "doc_mplus_trichomoniasis", "title": "Trichomoniasis", "sources": ["wikidata:Q745865"]}
+{"vi": ["lao"], "en": "tuberculosis", "document_id": "doc_mplus_tuberculosis", "title": "Tuberculosis", "sources": ["wikidata:Q12204"]}
+{"vi": ["Hội chứng Turner"], "en": "Turner syndrome", "document_id": "doc_mplus_turnersyndrome", "title": "Turner Syndrome", "sources": ["wikidata:Q202849"]}
+{"vi": ["viêm đại tràng"], "en": "colitis", "document_id": "doc_mplus_ulcerativecolitis", "title": "Ulcerative Colitis", "sources": ["wikidata:Q2453464"]}
+{"vi": ["viêm loét đại trực tràng xuất huyết"], "en": "ulcerative colitis", "document_id": "doc_mplus_ulcerativecolitis", "title": "Ulcerative Colitis", "sources": ["wikidata:Q1477"]}
+{"vi": ["tiểu tiện không tự chủ"], "en": "urinary incontinence", "document_id": "doc_mplus_urinaryincontinence", "title": "Urinary Incontinence", "sources": ["wikidata:Q281490"]}
+{"vi": ["nhiễm trùng đường tiểu"], "en": "urinary tract infection", "document_id": "doc_mplus_urinarytractinfections", "title": "Urinary Tract Infections", "sources": ["wikidata:Q221668"]}
+{"vi": ["tiểu buốt", "tiểu rát", "đi tiểu buốt", "đi tiểu rát", "tiểu nhiều lần", "tiểu đêm", "tiểu ra máu", "nước tiểu đục", "tiểu khó", "bí tiểu", "tiểu són", "tiểu gắt"], "en": "urination problems", "document_id": "doc_mplus_urineandurination", "title": "Urine and Urination", "sources": ["claude_curated_v1"]}
+{"vi": ["Ung thư nội mạc tử cung"], "en": "endometrial cancer", "document_id": "doc_mplus_uterinecancer", "title": "Uterine Cancer", "sources": ["wikidata:Q944777"]}
+{"vi": ["U xơ tử cung"], "en": "uterine fibroid", "document_id": "doc_mplus_uterinefibroids", "title": "Uterine Fibroids", "sources": ["wikidata:Q556281"]}
+{"vi": ["chảy máu tử cung bất thường"], "en": "abnormal uterine bleeding", "document_id": "doc_mplus_vaginalbleeding", "title": "Vaginal Bleeding", "sources": ["wikidata:Q2633143"]}
+{"vi": ["rong kinh", "ra máu bất thường", "ra máu giữa kỳ kinh"], "en": "abnormal vaginal bleeding", "document_id": "doc_mplus_vaginalbleeding", "title": "Vaginal Bleeding", "sources": ["claude_curated_v1"]}
+{"vi": ["chảy máu âm đạo"], "en": "vaginal bleeding", "document_id": "doc_mplus_vaginalbleeding", "title": "Vaginal Bleeding", "sources": ["wikidata:Q244913"]}
+{"vi": ["Viêm âm đạo"], "en": "vaginitis", "document_id": "doc_mplus_vaginitis", "title": "Vaginitis", "sources": ["wikidata:Q676191"]}
+{"vi": ["Suy giãn tĩnh mạch chân", "Suy van tĩnh mạch chi dưới", "Suy giãn tĩnh mạch chi dưới"], "en": "varicose veins", "document_id": "doc_mplus_varicoseveins", "title": "Varicose Veins", "sources": ["wikidata:Q201180"]}
+{"vi": ["Thắt ống dẫn tinh"], "en": "vasectomy", "document_id": "doc_mplus_vasectomy", "title": "Vasectomy", "sources": ["wikidata:Q690838"]}
+{"vi": ["mờ mắt", "nhìn mờ", "nhìn không rõ", "nhìn đôi"], "en": "blurred vision", "document_id": "doc_mplus_visionimpairmentandblindness", "title": "Vision Impairment and Blindness", "sources": ["claude_curated_v1"]}
+{"vi": ["bạch biến"], "en": "vitiligo", "document_id": "doc_mplus_vitiligo", "title": "Vitiligo", "sources": ["wikidata:Q180152"]}
+{"vi": ["khàn tiếng", "mất tiếng", "khản giọng", "khản tiếng"], "en": "hoarseness", "document_id": "doc_mplus_voicedisorders", "title": "Voice Disorders", "sources": ["claude_curated_v1"]}
+{"vi": ["Bệnh von Willebrand"], "en": "von Willebrand's disease", "document_id": "doc_medquad_nhlbi_von_willebrand_disease", "title": "Von Willebrand Disease", "sources": ["wikidata:Q709360"]}
+{"vi": ["Ung thư âm hộ"], "en": "vulvar cancer", "document_id": "doc_mplus_vulvarcancer", "title": "Vulvar Cancer", "sources": ["wikidata:Q1908194"]}
+{"vi": ["mụn cóc"], "en": "wart", "document_id": "doc_mplus_warts", "title": "Warts", "sources": ["wikidata:Q101971"]}
+{"vi": ["Virus Tây sông Nin"], "en": "West Nile virus", "document_id": "doc_mplus_westnilevirus", "title": "West Nile Virus", "sources": ["wikidata:Q158856"]}
+{"vi": ["ho gà", "bệnh ho gà"], "en": "pertussis", "document_id": "doc_mplus_whoopingcough", "title": "Whooping Cough", "sources": ["wikidata:Q134859"]}
+{"vi": ["Bướu Wilms"], "en": "nephroblastoma", "document_id": "doc_mplus_wilmstumor", "title": "Wilms Tumor", "sources": ["wikidata:Q756289"]}
+{"vi": ["Bệnh Wilson"], "en": "Wilson disease", "document_id": "doc_mplus_wilsondisease", "title": "Wilson Disease", "sources": ["wikidata:Q117121"]}
+{"vi": ["sức khỏe của phụ nữ"], "en": "women's health", "document_id": "doc_mplus_womenshealth", "title": "Women's Health", "sources": ["wikidata:Q8031191"]}
+{"vi": ["chấn thương"], "en": "injury", "document_id": "doc_mplus_woundsandinjuries", "title": "Wounds and Injuries", "sources": ["wikidata:Q193078"]}
+{"vi": ["bệnh nấm Candida"], "en": "candidiasis", "document_id": "doc_mplus_yeastinfections", "title": "Yeast Infections", "sources": ["wikidata:Q273510"]}
+{"vi": ["Sốt Zika"], "en": "Zika fever", "document_id": "doc_mplus_zikavirus", "title": "Zika Virus", "sources": ["wikidata:Q8071861"]}
+{"vi": ["Hội chứng Zollinger-Ellison"], "en": "Zollinger–Ellison syndrome", "document_id": "doc_medquad_niddk_zollinger_ellison_syndrome", "title": "Zollinger-Ellison Syndrome", "sources": ["wikidata:Q218712"]}

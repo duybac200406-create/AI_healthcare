@@ -1,0 +1,187 @@
+"""Symptom lexicon and anchoring (contract data/evaluation/symptom_lexicon_contract_v1.json)."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+
+from ai_healthcare.retrieval.query_translation import TranslatingRetriever
+from ai_healthcare.retrieval.symptom_anchor import SymptomAnchoredRetriever
+from ai_healthcare.services.symptom_lexicon import LexiconEntry, SymptomLexicon
+
+
+def _lexicon() -> SymptomLexicon:
+    rows = {
+        ("đau", "đầu"): "Headache", ("nhức", "đầu"): "Headache",
+        ("đau", "đầu", "gối"): "Knee Injuries and Disorders",
+        ("ù", "tai"): "Tinnitus", ("sốt",): "Fever", ("ho",): "Cough",
+        ("đau", "bụng"): "Abdominal Pain",
+    }
+    return SymptomLexicon({k: (LexiconEntry(english=v.lower(), document_id=f"doc_{v}", title=v),)
+                           for k, v in rows.items()})
+
+
+@pytest.fixture(scope="module")
+def real() -> SymptomLexicon:
+    return SymptomLexicon.load()
+
+
+def titles(lexicon: SymptomLexicon, text: str) -> list[str]:
+    return [m.entry.title for m in lexicon.anchors(text)]
+
+
+def test_longest_match_wins():
+    assert titles(_lexicon(), "Tôi bị đau đầu gối khi leo cầu thang") == ["Knee Injuries and Disorders"]
+    assert titles(_lexicon(), "Tôi bị đau đầu từ sáng") == ["Headache"]
+
+
+def test_negation_within_two_words_in_the_same_clause():
+    lex = _lexicon()
+    assert titles(lex, "Mình ho nhiều nhưng không sốt") == ["Cough"]
+    assert titles(lex, "không bị sốt, hết đau đầu rồi") == []
+    assert titles(lex, "không biết có phải sốt không") == ["Fever"]  # 'không' is 3 words before
+    assert titles(lex, "Tôi không ăn được. Sốt từ tối qua") == ["Fever"]  # new clause
+
+
+def test_one_word_per_document_and_reading_order():
+    assert titles(_lexicon(), "ù tai, đau bụng, lại ù tai") == ["Tinnitus", "Abdominal Pain"]
+
+
+def test_whole_words_only():
+    assert titles(_lexicon(), "hoa mắt") == []  # 'ho' must not match inside 'hoa'
+
+
+def test_real_lexicon_core_complaints(real):
+    assert titles(real, "Mấy hôm nay tôi bị ù tai") == ["Tinnitus"]
+    assert titles(real, "đau bụng âm ỉ quanh rốn từ tối qua") == ["Abdominal Pain"]
+    assert "Nausea and Vomiting" in titles(real, "buồn nôn cả ngày")
+    assert titles(real, "ê buốt răng khi uống nước lạnh") == ["Tooth Disorders"]
+
+
+def test_old_and_new_tone_placement_match_the_same_entry(real):
+    assert titles(real, "bé bị thuỷ đậu") == titles(real, "bé bị thủy đậu") == ["Chickenpox"]
+
+
+def test_real_lexicon_ambiguous_one_word_terms_do_not_anchor(real):
+    for text in ("mô tả triệu chứng", "lao động nặng", "đau", "mệt", "có thai không"):
+        assert titles(real, text) == [], text
+
+
+def test_real_lexicon_excluded_aliases(real):
+    assert "Bell's Palsy" not in titles(real, "bị méo miệng")
+    assert "Dementia" not in titles(real, "dạo này hay quên")
+
+
+def _hit(doc: str, chunk: int, score: float):
+    return SimpleNamespace(document_id=doc, chunk_id=f"{doc}_{chunk}", chunk_index=chunk, score=score, title=doc)
+
+
+class _Inner:
+    def __init__(self, hits):
+        self.hits, self.calls, self.last_english_query = hits, [], None
+
+    def retrieve(self, query, **kwargs):
+        self.calls.append((query, kwargs))
+        self.last_english_query = "english query" + (f"\n{kwargs['english_terms']}" if kwargs.get("english_terms") else "")
+        return self.hits
+
+
+class _Search:
+    def __init__(self, by_doc):
+        self.by_doc, self.queries = by_doc, []
+
+    def retrieve(self, query, *, top_k, filters, score_threshold):
+        self.queries.append(query)
+        return self.by_doc.get(filters.document_ids[0], [])[:top_k]
+
+
+def test_no_match_is_the_inner_retriever_unchanged():
+    inner = _Inner([_hit("doc_X", 0, 0.7)])
+    r = SymptomAnchoredRetriever(inner, search=_Search({}), lexicon=_lexicon())
+    assert r.retrieve("Bệnh gút là gì?", top_k=5) == tuple(inner.hits)
+    assert "english_terms" not in inner.calls[0][1]
+    assert r.last_anchor is None
+
+
+def test_anchor_replaces_a_neighbouring_document_and_keeps_reading_order():
+    inner = _Inner([])  # below the threshold: the normal search found nothing
+    search = _Search({"doc_Tinnitus": [_hit("doc_Tinnitus", 3, 0.55), _hit("doc_Tinnitus", 0, 0.60)]})
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon(), expand_chunks=8)
+    out = r.retrieve("Mấy hôm nay tôi bị ù tai", top_k=5, score_threshold=0.62)
+    assert [h.chunk_index for h in out] == [0, 3]
+    assert inner.calls[0][1]["english_terms"] == "Symptoms: tinnitus"
+    assert search.queries == ["english query\nSymptoms: tinnitus"]
+    assert r.last_anchor == "doc_Tinnitus"
+
+
+def test_anchor_below_min_score_keeps_the_normal_result():
+    inner = _Inner([_hit("doc_Other", 0, 0.7)])
+    search = _Search({"doc_Tinnitus": [_hit("doc_Tinnitus", 0, 0.40)]})
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon())
+    assert r.retrieve("ù tai", top_k=5) == tuple(inner.hits)
+    assert r.last_anchor is None
+
+
+def test_highest_scoring_anchor_wins_and_other_hits_follow_the_limit():
+    inner = _Inner([_hit("doc_Other", 0, 0.64), _hit("doc_Other", 1, 0.63)])
+    search = _Search({"doc_Fever": [_hit("doc_Fever", 0, 0.50)],
+                      "doc_Cough": [_hit("doc_Cough", 2, 0.66), _hit("doc_Cough", 1, 0.58)]})
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon(), max_other_hits=1)
+    out = r.retrieve("sốt và ho", top_k=5)
+    assert [(h.document_id, h.chunk_index) for h in out] == [("doc_Cough", 1), ("doc_Cough", 2), ("doc_Other", 0)]
+
+
+def test_page_above_threshold_is_kept_unless_the_anchor_scores_higher():
+    inner = _Inner([_hit("doc_Dengue", 0, 0.70)])
+    lower = _Search({"doc_Fever": [_hit("doc_Fever", 0, 0.60)]})
+    assert SymptomAnchoredRetriever(inner, search=lower, lexicon=_lexicon()).retrieve("sốt", top_k=5) == tuple(inner.hits)
+    higher = _Search({"doc_Fever": [_hit("doc_Fever", 0, 0.75)]})
+    out = SymptomAnchoredRetriever(inner, search=higher, lexicon=_lexicon()).retrieve("sốt", top_k=5)
+    assert [h.document_id for h in out] == ["doc_Fever"]
+
+
+def test_real_lexicon_dengue_is_not_split_into_fever_and_bleeding(real):
+    assert titles(real, "Sốt xuất huyết có những triệu chứng gì") == ["Dengue"]
+
+
+def test_anchor_already_expanded_by_the_normal_search_is_kept():
+    inner = _Inner([_hit("doc_Headache", 0, 0.7), _hit("doc_Headache", 1, 0.66)])
+    search = _Search({"doc_Headache": [_hit("doc_Headache", 5, 0.71)]})
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon())
+    assert r.retrieve("đau đầu", top_k=5) == tuple(inner.hits)
+
+
+class _Translator:
+    def __init__(self, result):
+        self.result = result
+
+    def translate(self, text):
+        return self.result
+
+
+class _Dense:
+    def __init__(self):
+        self.queries = []
+
+    def retrieve(self, query, **kwargs):
+        self.queries.append(query)
+        return ()
+
+
+def test_translating_retriever_appends_terms_after_translation():
+    dense = _Dense()
+    t = TranslatingRetriever(dense, _Translator("I have hearing loss"), mode="english")
+    t.retrieve("ù tai", english_terms="Symptoms: tinnitus")
+    assert dense.queries == ["I have hearing loss\nSymptoms: tinnitus"]
+    assert t.last_english_query == "I have hearing loss\nSymptoms: tinnitus"
+
+
+def test_translating_retriever_without_terms_is_unchanged():
+    dense = _Dense()
+    t = TranslatingRetriever(dense, _Translator("headache"), mode="english")
+    t.retrieve("đau đầu")
+    assert dense.queries == ["headache"] and t.last_english_query == "headache"
+    t2 = TranslatingRetriever(dense, _Translator(None), mode="english")
+    t2.retrieve("đau đầu")
+    assert dense.queries[-1] == "đau đầu" and t2.last_english_query is None

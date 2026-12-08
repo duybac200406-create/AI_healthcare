@@ -123,15 +123,21 @@ class TranslatingRetriever:
         self.last_english_query: str | None = None
 
     def retrieve(self, query: str, *, top_k: int = 5, filters: Any = None,
-                 score_threshold: float | None = None) -> tuple[Any, ...]:
+                 score_threshold: float | None = None, english_terms: str | None = None) -> tuple[Any, ...]:
+        """``english_terms`` (symptom lexicon, contract symptom_lexicon_contract_v1) are
+        appended to the search query after translation, so the translator cannot change them."""
         self.last_english_query = None
         kwargs = {"top_k": top_k, "filters": filters, "score_threshold": score_threshold}
+        suffix = f"\n{english_terms}" if english_terms else ""
         if self.mode == "original":
-            return tuple(self._inner.retrieve(query, **kwargs))
+            self.last_english_query = f"{query}{suffix}" if suffix else None
+            return tuple(self._inner.retrieve(f"{query}{suffix}", **kwargs))
         english = self._translator.translate(query)  # type: ignore[union-attr]
-        self.last_english_query = english
         if english is None:  # fall back to the original query
-            return tuple(self._inner.retrieve(query, **kwargs))
+            self.last_english_query = f"{query}{suffix}" if suffix else None
+            return tuple(self._inner.retrieve(f"{query}{suffix}", **kwargs))
+        english = f"{english}{suffix}"
+        self.last_english_query = english
         if self.mode == "english":
             return tuple(self._inner.retrieve(english, **kwargs))
         return merge_results(
