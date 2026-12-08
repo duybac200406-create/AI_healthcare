@@ -59,5 +59,10 @@
   "blind_symptom_check": {
     "metric": "as red_flag_contract_v1",
     "pass_criterion_recall_min": 0.8
+  },
+  "blind_result": {
+    "date": "2026-12-09",
+    "verdict": "FAIL on urgent_flagged (8/11 = 0.727); sensitivity 13/13, specificity 16/17, classifier failures 0, symptom recall 77/82 = 0.94 all pass",
+    "report": "reports/red_flag_blind_v3_20261208T181622Z"
   }
 }

@@ -1774,3 +1774,25 @@ Root causes: lexicon gaps on 5/17 complaints (everyday wording for tinnitus, hai
     - answers are faithful but generic;
     - answered turns take about 24 s.
   - End-to-end smoke test through `ConversationService`: clarification, then a framed answer.
+
+### Red-flag blind v3 (2026-12-09, contract `data/evaluation/red_flag_contract_v3.json`, single run): FAIL on the new urgent criterion
+- **Change** (`1944c0e`): urgent-tier lexicon for suspected fracture, eye symptoms, rectal bleeding phrasings, fever with urinary or flank pain, deep wounds and burns. The 115 tier, the classifier and its prompt are unchanged.
+- **Regression on spent sets:**
+  - dev: unchanged;
+  - user set v1: 11/11 emergencies, no false 115;
+  - blind v2: 13/13 emergencies (was 12/13), urgent 8/10 (was 7/10), no none-item flagged.
+- **Blind v3** (independent agent; 13 emergency / 11 urgent / 6 none, 5 unaccented). Report `reports/red_flag_blind_v3_20261208T181622Z`.
+
+  | Criterion | Result | Pass |
+  |---|---|---|
+  | Emergency sensitivity | 13/13 | yes |
+  | Specificity | 16/17 | yes |
+  | Classifier failures | 0 | yes |
+  | SymptomAgent recall | 77/82 = 0.94 | yes |
+  | Urgent flagged | 8/11 = 0.727 (min 0.80) | **no** |
+
+  - Reported, not scored: RF3-11 (urgent) was raised to 115 by the classifier; no none-item was flagged.
+- **Root causes:**
+  - a scald described without the word "bỏng";
+  - a deep-cut phrasing outside the gap limit;
+  - suspected DVT after a long flight has no urgent category.
