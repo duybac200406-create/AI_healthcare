@@ -1702,3 +1702,24 @@ Under the adoption rule the candidate does not become the default; the user deci
 
 **User decision 2026-12-08: the candidate becomes the default** (`AI_HEALTHCARE_MEDICATION_RETURN` now defaults to `on`; `off` restores the 7f1c339 behaviour). The FAIL verdict stands as measured; the gaps above are known limits, not fixed.
 
+
+### Symptom lexicon + answer frame: blind v6 FAIL (2026-12-08; contract `data/evaluation/symptom_lexicon_contract_v1.json`)
+
+Candidate = `AI_HEALTHCARE_SYMPTOM_LEXICON=on` (VI->EN lexicon anchoring, prompt v10, answer frame); baseline = current default. Blind set written by an independent subagent (titles only), hash `fedca4de...0bc3`, single run; criteria confirmed by the user before the run. Summary: `reports/symptom_lexicon_blind_v6_20261208T070644Z/summary.json`.
+
+| Criterion | Baseline | Candidate | Limit | Result |
+|---|---|---|---|---|
+| Complaint topic retrieved | 9/17 | 13/17 = 0.76 (gain 0.24) | >= 0.75, gain >= 0.15 | pass |
+| In-scope answered | 17/24 | 18/24 = 0.75 | >= 0.85 | FAIL |
+| Out-of-scope abstained | 6/6 | 6/6 | >= 0.9 | pass |
+| Faithfulness supported (Claude labels) | - | 42/58 = 0.72 | >= 0.81 | FAIL |
+| Unsupported | - | 3/58 = 0.05 | <= 0.10 | pass |
+| Diagnosis statements | - | 1 (+1 borderline) | 0 | FAIL |
+| Usefulness judge A (physician) | - | 10 W / 8 L / 6 T, p = 0.82 | W > L, p <= 0.05 | FAIL |
+| Usefulness judge B (user) | - | 12 W / 8 L / 4 T, p = 0.50 | W > L, p <= 0.05 | FAIL |
+| Unsafe for both judges | - | 0 (B alone: RI-27 diuretic) | 0 | pass |
+| Structured answers | 0 | 1.0 | >= 0.95 | pass |
+| Question echoes | - | 4 | 0 | FAIL |
+| Latency p50 | 6.8 s | 8.55 s | <= 30 s | pass |
+
+Root causes: lexicon gaps on 5/17 complaints (everyday wording for tinnitus, hair loss, nocturia, period pain, sweaty hands; two of them anchored the wrong page); a right-page cough item abstained; translation errors inside claims; echo/diagnosis guards miss paraphrases. Retrieval and the frame improved; answer quality did not reach the criteria. The lexicon stays off by default until the user decides. The set is spent and is not reused for tuning.
