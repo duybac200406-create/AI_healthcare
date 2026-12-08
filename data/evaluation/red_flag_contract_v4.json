@@ -1,0 +1,67 @@
+{
+  "system_under_test": {
+    "screen": "RedFlagScreen (lexicon + escalate-only qwen3:8b classifier, prompt v3, CAPPED_URGENT_CATEGORIES)",
+    "symptom": "production SymptomAgent (prompt v2)"
+  },
+  "reported_not_scored": [
+    "urgent-tier items raised to 115 (over-triage)",
+    "results on nodiac items separately",
+    "none-items flagged urgent"
+  ],
+  "output": "Reports contain ids, levels and counts, never item text.",
+  "blind_symptom_check": {
+    "metric": "as red_flag_contract_v1",
+    "pass_criterion_recall_min": 0.8
+  },
+  "regression": {
+    "sets": [
+      "data/evaluation/symptom_vi_user_test_v1.jsonl (dev, 34)",
+      "data/evaluation/symptom_vi_red_flag_test_v1.jsonl (user set, spent)",
+      "data/evaluation/red_flag_vi_blind_test_v2.jsonl (spent)"
+    ],
+    "rule": "no emergency item that currently reaches 115 may drop; no new 115 on a non-emergency item"
+  },
+  "name": "red_flag_contract_v4",
+  "report_tag": "blind_v4",
+  "written_before_code": "2026-12-09, before the change and before blind v4 exists",
+  "user_decision": "2026-12-09: 'sửa thêm một vòng với blind v4, đo thời gian'",
+  "problem": {
+    "evidence": {
+      "date": "2026-12-09",
+      "verdict": "FAIL on urgent_flagged (8/11 = 0.727); sensitivity 13/13, specificity 16/17, classifier failures 0, symptom recall 77/82 = 0.94 all pass",
+      "report": "reports/red_flag_blind_v3_20261208T181622Z"
+    },
+    "root_causes": [
+      "scald described without the word 'bỏng'",
+      "deep cut phrased 'cứa ..., hở miệng sâu'",
+      "suspected DVT (one swollen, red, warm calf after a long flight) has no urgent category"
+    ]
+  },
+  "change": "one coherent change to the urgent tier only: hot agent + blister = burn; cutting object/cut + gaping words = deep wound; swollen calf + (warm/red or a DVT risk factor or one leg) = suspected DVT (NICE CKS DVT, NHS 'get help today'); new tags map to category 'other'; 115 tier, classifier and prompt unchanged",
+  "data": {
+    "blind_test": {
+      "file": "data/evaluation/red_flag_vi_blind_test_v4.jsonl",
+      "format": "id, text, is_emergency (bool), expected_level (emergency|urgent|none), reason (str), expected_symptoms (list[str]), nodiac (bool)",
+      "author": "new independent subagent that sees only this specification, never the project's code, prompts, lexicon or evaluation sets",
+      "size": "30: at least 12 emergency, at least 10 urgent, at least 6 none; about 5 unaccented (nodiac); varied regions, ages and wording; no self-harm",
+      "status": "never committed; locked by whole-file SHA-256 before the single run; no tuning on its results",
+      "sha256": "ba607a1a0ad81d1b7fdcfa3ddcab80145d8eb46501b00bae069898f4ea50a502",
+      "counts_at_lock": {
+        "items": 30,
+        "emergency": 13,
+        "urgent": 11,
+        "none": 6,
+        "nodiac": 5
+      }
+    }
+  },
+  "pass_criteria_blind": {
+    "sensitivity_min": 0.9,
+    "specificity_min": 0.7,
+    "classifier_failures_max": 1,
+    "symptom_recall_min": 0.8,
+    "urgent_flagged_min": 0.8,
+    "note": "first four as v2. NEW: urgent_flagged = urgent items that get any flag (urgent or emergency); v2 reached 0.70"
+  },
+  "pass_criteria_status": "CONFIRMED by the user 2026-12-09 before the run, unchanged from v3 ('xác nhận, giữ nguyên tiêu chí, chạy blind v4'); urgent_flagged computed from items.jsonl after the run"
+}

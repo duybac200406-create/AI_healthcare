@@ -244,3 +244,26 @@ def test_v3_urgent_signs(text):
 ])
 def test_v3_mild_complaints_stay_none(text):
     assert _lex(text).level == "none"
+
+
+# Contract v4 (2026-12-09): Claude's own wording.
+@_pytest.mark.parametrize("text", [
+    "Con tôi làm đổ ấm nước sôi vào cánh tay, da phồng rộp cả mảng",
+    "Tôi bị bàn ủi chạm vào cổ tay, rộp lên một vệt",
+    "Tôi rửa ly bị mảnh kính vỡ cứa vào ngón cái, vết thương hở miệng",
+    "Ba em sau mổ thay khớp gối, giờ bắp chân phải sưng to, nóng",
+    "Mẹ tôi ngồi xe khách đường dài, xuống xe thấy bắp chuối bên trái sưng và căng tức",
+])
+def test_v4_urgent_signs(text):
+    assert _lex(text).level == "urgent"
+
+
+@_pytest.mark.parametrize("text", [
+    "Uống nước nóng hơi bị bỏng lưỡi nhẹ",
+    "Tôi bị dao cắt nhẹ vào tay khi nấu ăn, chảy chút máu",
+    "Chân tôi hơi phù vào buổi chiều",
+    "Dạo này tôi hay bị chuột rút bắp chân ban đêm",
+    "Bị bỏng nhẹ khi nấu ăn, chỉ đỏ da, không phồng",
+])
+def test_v4_mild_complaints_stay_none(text):
+    assert _lex(text).level == "none"

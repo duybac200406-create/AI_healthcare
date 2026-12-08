@@ -188,6 +188,22 @@ SIGN_PATTERNS = SIGN_PATTERNS + (
     ("{đứt|rách|cắt} {tay|chân|da|ngón tay|ngón chân} * {sâu|toác|há}", "deep_wound"),
     ("{dẫm|giẫm|đạp|đâm} {phải|lên|vào|} {đinh|đinh rỉ|đinh gỉ|mảnh kính|mảnh chai|thanh sắt}", "deep_wound"),
     ("{bỏng|phỏng} * {rộng|lớn|phồng rộp|bàn tay|cả tay|cả cánh tay|cả chân|mặt|vùng kín|nước sôi|dầu sôi}", "burn"),
+    # ------------------------------- added 2026-12-09 (red_flag_contract_v4)
+    # A scald or contact burn described without the word "bỏng": hot agent plus
+    # blistering skin (NHS: blistered burns need same-day assessment).
+    ("{nước sôi|dầu sôi|nước nóng|dầu nóng|canh nóng|cháo nóng|nồi nóng|bàn là|bàn ủi|ống bô|ống pô|pô xe|bô xe|hơi nước|hơi nóng|lửa}", "hot_agent"),
+    ("{phồng rộp|phồng nước|rộp da|rộp lên|phồng lên|bong da|tróc da|lột da}", "blister"),
+    # A cut that gapes (needs closure the same day), with any wording of the cut.
+    ("{dao|kéo|mảnh kính|kính vỡ|mảnh chai|lưỡi lam|dao lam|tôn|lưỡi cưa|máy cắt} * {cứa|cắt|đâm|rạch|cứa phải|đứt}", "cut"),
+    ("{bị|vết} {cứa|cắt|đứt|rách|chém}", "cut"),
+    ("{hở miệng|há miệng|toác|toang hoác|sâu hoắm|lộ thịt|thấy thịt|lộ xương|hở rộng|há to|banh ra}", "gaping"),
+    # Suspected deep vein thrombosis (NICE CKS, NHS "get help today"): one
+    # swollen calf that is warm or red, or after a known risk factor.
+    ("{bắp chân|bắp chuối|cẳng chân|bắp đùi|bắp vế} * {sưng|sưng to|sưng đỏ|sưng nề|phù|to hơn}", "calf_swelling"),
+    ("{sưng|phù} {bắp chân|bắp chuối|cẳng chân|bắp đùi|bắp vế}", "calf_swelling"),
+    ("{ấm|nóng|nóng đỏ|đỏ|đỏ lên|căng cứng|căng tức}", "warm_red"),
+    ("{chuyến bay|bay dài|bay đường dài|ngồi xe lâu|ngồi xe đường dài|ngồi lâu|mới mổ|sau mổ|bó bột|nằm lâu|nằm liệt|thuốc tránh thai|mới sinh con|sau sinh}", "dvt_risk"),
+    ("{chân trái|chân phải|một bên chân|một chân}", "one_leg"),
 )
 
 URGENT_SIGNS: dict[str, str] = {
@@ -224,6 +240,10 @@ URGENT_COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = 
     ("other", ("vision",), ("sudden", "eye_pain", "eye_red")),
     ("other", ("shingles",), ("eye_area",)),
     ("other", ("fever",), ("urinary_symptom", "flank_pain")),
+    # Contract v4 (2026-12-09).
+    ("other", ("hot_agent",), ("blister",)),
+    ("other", ("cut",), ("gaping",)),
+    ("other", ("calf_swelling",), ("warm_red", "dvt_risk", "one_leg")),
 )
 
 # A more specific sign implies the general one (longest-match keeps only the
