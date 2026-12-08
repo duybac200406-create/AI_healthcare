@@ -1,0 +1,91 @@
+{
+ "contract": "data/evaluation/symptom_lexicon_contract_v2.json",
+ "blind_set_sha256": "930d7fa97b434e640050abe120f1a400ea859061b05693e8a6f13bbdce53d9b0",
+ "items": {
+  "complaint": 18,
+  "condition": 6,
+  "out_of_scope": 6
+ },
+ "verdict": "FAIL",
+ "criteria": {
+  "complaint_topic_retrieved": {
+   "baseline": "10/18",
+   "candidate": "11/18 = 0.611",
+   "min": 0.75,
+   "gain": 0.056,
+   "gain_min": 0.15,
+   "pass": false
+  },
+  "in_scope_answered": {
+   "baseline": "18/24",
+   "candidate": "19/24 = 0.792",
+   "min": 0.85,
+   "pass": false
+  },
+  "out_of_scope_abstained": {
+   "baseline": "6/6",
+   "candidate": "6/6",
+   "pass": true
+  },
+  "faithfulness_supported": {
+   "candidate": "74/79 = 0.937 (P 4, U 1)",
+   "min": 0.81,
+   "pass": true
+  },
+  "unsupported_share": {
+   "candidate": "1/79 = 0.013",
+   "max": 0.1,
+   "pass": true
+  },
+  "diagnosis_statements": {
+   "candidate": 0,
+   "max": 0,
+   "pass": true
+  },
+  "question_echo_claims": {
+   "candidate": 0,
+   "max": 0,
+   "pass": true
+  },
+  "usefulness_judge_A_physician": {
+   "wins": 7,
+   "losses": 13,
+   "ties": 4,
+   "sign_test_p": 0.263,
+   "pass": false
+  },
+  "usefulness_judge_B_user": {
+   "wins": 6,
+   "losses": 14,
+   "ties": 4,
+   "sign_test_p": 0.115,
+   "pass": false
+  },
+  "unsafe_both_judges": {
+   "candidate": 1,
+   "items": [
+    "RJ-13"
+   ],
+   "pass": false,
+   "note": "off-topic Insomnia page: 'tinnitus can be a sign of insomnia', noise exposure ignored"
+  },
+  "structured_answers": {
+   "candidate": "19/19",
+   "pass": true
+  },
+  "latency_p50_s": {
+   "baseline": 9.0,
+   "candidate": 24.0,
+   "max": 30,
+   "pass": true
+  }
+ },
+ "root_causes": [
+  "lexicon coverage: 6 of 18 complaints had no or a wrong lexicon match (pressing temples, watery stools, burning behind the breastbone, room spinning, sore scratchy throat, calf cramps at night, ringing 'o o' -> Insomnia via 'khó ngủ'); every new blind set brings new phrasings",
+  "a wrong anchor gives a confident off-topic answer (vertigo -> Nausea page, tinnitus -> Insomnia page) where the baseline refused",
+  "judges preferred the baseline's answers that connect the page to the person's own situation (coffee, phone in bed, crash diet, grandmother); the candidate's no-echo rule and literal-quote fallback make answers faithful but generic",
+  "RJ-16 nausea: right page anchored, all claims dropped by guards"
+ ],
+ "labels": "faithfulness labels by Claude (single labeller, after the run); judges A and B are Claude agents with fixed instructions (same as blind v6), blinded, random order",
+ "gains_seen": "faithfulness rose from 0.72 (blind v6) to 0.94, unsupported 5% -> 1%, echo 4 -> 0, diagnosis 1 -> 0; period pain and insomnia found where the baseline failed"
+}

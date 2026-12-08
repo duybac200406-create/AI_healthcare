@@ -47,5 +47,10 @@
     "Hunyuan can still mistranslate terms outside the glossary; the glossary only lists terms seen to fail.",
     "Quote fallback makes some claims longer and more literal."
   ],
-  "output": "Reports contain ids, statuses, counts and titles, never question or answer text."
+  "output": "Reports contain ids, statuses, counts and titles, never question or answer text.",
+  "blind_result": {
+    "date": "2026-12-09",
+    "verdict": "FAIL",
+    "report": "reports/symptom_lexicon_blind_v7_20261209/summary.json"
+  }
 }

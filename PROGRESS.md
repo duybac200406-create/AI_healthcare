@@ -1750,3 +1750,20 @@ Root causes: lexicon gaps on 5/17 complaints (everyday wording for tinnitus, hai
   - Dev6 results: in-scope answered 0.929 (45/50 + 20/20), out-of-scope 40/40, latency p50 answered 24.2 s / p90 46.4 s.
   - Sample of 40 complaint claims (Claude, one labeller): S 37 / P 3 / U 0.
   - Blind v7 written by an independent subagent; sha256 `930d7fa9...` locked in `data/evaluation/symptom_lexicon_contract_v2.json`. Not read, not committed. Criteria await user confirmation.
+- **Blind v7 (2026-12-09, single run, contract v2): FAIL.**
+  - Passed:
+    - faithfulness 74/79 = 0.94 (P 4, U 1);
+    - 0 echo, 0 diagnosis;
+    - structured answers 19/19;
+    - out-of-scope 6/6;
+    - latency p50 24.0 s.
+  - Failed:
+    - complaint topic 11/18 (baseline 10/18);
+    - in-scope answered 19/24 = 0.79;
+    - judges prefer the baseline (A: 7 wins / 13 losses, B: 6 / 14);
+    - RJ-13 flagged unsafe by both judges (off-topic Insomnia page).
+  - Root causes:
+    - lexicon coverage: each new set brings new everyday phrasings;
+    - a wrong anchor answers confidently where the baseline refused;
+    - faithful but generic answers lose to answers that connect the page to the person's situation.
+  - Report `reports/symptom_lexicon_blind_v7_20261209/summary.json`. Blind v7 is spent. Labels and judges are Claude.
