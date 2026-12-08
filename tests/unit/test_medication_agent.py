@@ -445,3 +445,14 @@ def test_medicine_word_or_drug_name_is_a_medicine_signal():
         system_prompt="test",
     )
     assert named.has_medicine_signal("Paracetamol uống tối đa bao nhiêu?")
+
+
+def test_claim_verifier_uses_the_shared_context_size():
+    # A different num_ctx makes Ollama reload qwen3:8b on every switch.
+    from ai_healthcare.agents.medication_verifier import ClaimVerifier
+    from ai_healthcare.providers.ollama_provider import OllamaProvider
+
+    import inspect
+    default_ctx = inspect.signature(OllamaProvider.__init__).parameters["num_ctx"].default
+    verifier = ClaimVerifier(FakeProvider({}))
+    assert verifier._config.num_ctx == default_ctx

@@ -49,7 +49,10 @@ class ClaimVerifier:
         self._system = prompt_path.read_text(encoding="utf-8").strip()
         self._reviser = reviser_prompt_path.read_text(encoding="utf-8").strip() if reviser_prompt_path else None
         self._retries = retries
-        self._config = GenerationConfig(temperature=0.0, num_ctx=8192, num_predict=1024)
+        # Same num_ctx as every other qwen3:8b call: Ollama reloads the model
+        # whenever num_ctx changes, which cost ~6 s per medication turn and
+        # on the next turn (demo rehearsal 2026-12-09).
+        self._config = GenerationConfig(temperature=0.0, num_ctx=16384, num_predict=1024)
 
     @property
     def can_revise(self) -> bool:
