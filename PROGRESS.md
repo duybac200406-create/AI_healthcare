@@ -1796,3 +1796,22 @@ Root causes: lexicon gaps on 5/17 complaints (everyday wording for tinnitus, hai
   - a scald described without the word "bỏng";
   - a deep-cut phrasing outside the gap limit;
   - suspected DVT after a long flight has no urgent category.
+
+### Red-flag blind v4 (2026-12-09, contract `data/evaluation/red_flag_contract_v4.json`, single run): FAIL on the urgent criterion again
+- **Change** (`722ff13`): urgent tier for burns described without "bỏng", gaping cuts, and suspected DVT. Regression on dev, user v1 and blind v2: unchanged. On the spent blind v3, the 3 misses are now urgent.
+- **Blind v4** (13 emergency / 11 urgent / 6 none, 5 unaccented). Report `reports/red_flag_blind_v4_20261208T183626Z`.
+
+  | Criterion | Result | Pass |
+  |---|---|---|
+  | Emergency sensitivity | 13/13 | yes |
+  | Specificity | 15/17 | yes |
+  | Classifier failures | 0 | yes |
+  | SymptomAgent recall | 76/79 = 0.96 | yes |
+  | Urgent flagged | 8/11 = 0.727 (min 0.80) | **no** |
+
+- **Reported, not scored:**
+  - RF4-05 (metal fragment in the eye) was raised to 115 by the classifier.
+  - RF4-30, a none-item: a febrile seizure years ago got 115 from the lexicon. This is a pre-existing gap: resolved past episodes are not checked.
+- **Root causes:**
+  - three urgent conditions outside the list: shingles on the trunk, dental abscess with facial swelling and fever, hot swollen joint with fever;
+  - the urgent tier is a long tail that a hand-written lexicon covers one category at a time.

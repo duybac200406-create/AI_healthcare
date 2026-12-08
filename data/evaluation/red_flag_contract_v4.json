@@ -63,5 +63,10 @@
     "urgent_flagged_min": 0.8,
     "note": "first four as v2. NEW: urgent_flagged = urgent items that get any flag (urgent or emergency); v2 reached 0.70"
   },
-  "pass_criteria_status": "CONFIRMED by the user 2026-12-09 before the run, unchanged from v3 ('xác nhận, giữ nguyên tiêu chí, chạy blind v4'); urgent_flagged computed from items.jsonl after the run"
+  "pass_criteria_status": "CONFIRMED by the user 2026-12-09 before the run, unchanged from v3 ('xác nhận, giữ nguyên tiêu chí, chạy blind v4'); urgent_flagged computed from items.jsonl after the run",
+  "blind_result": {
+    "date": "2026-12-09",
+    "verdict": "FAIL on urgent_flagged (8/11); all other criteria pass",
+    "report": "reports/red_flag_blind_v4_20261208T183626Z"
+  }
 }
