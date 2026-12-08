@@ -1820,3 +1820,30 @@ Root causes: lexicon gaps on 5/17 complaints (everyday wording for tinnitus, hai
   - The urgent-tier additions (`1944c0e`, `722ff13`) stay live.
   - Open item after the demo: strong signs in a resolved past episode (RF4-30 got a false 115).
   - Next: demo (Stage 8).
+
+## 20. Committee demo preparation (2026-12-09)
+
+User decision: demo for the committee, run live on this machine, every step timed. Guide: `docs/DEMO.md` (Vietnamese).
+
+**Rehearsal.** 20 scenarios written by Claude (not a test set), run through the real web API on port 8010. Transcripts are kept in `data/local/demo/` and are not committed. Run time 01:42–01:49.
+
+**Blockers found and fixed.** Each fix is one change with tests. Rerun on the live server: all three are correct.
+
+| Scenario | Symptom | Root cause | Fix |
+|---|---|---|---|
+| D01, two-part question | Error turn, 4/4 repeats | qwen3:8b put two `medical_rag` tasks in one plan; the contract allows one per agent | `505c191`: the Commander merges same-agent tasks before validation. The contract is unchanged |
+| D14, gold price | Sent to medication clarification | The Commander said unsupported, but the fallback matched "bao nhiêu" | `a294042`: the fallback also needs a medicine word or a drug-name match |
+| D18, "Xin chào, bạn là ai?" | Out-of-scope message | No social kind for questions about the assistant | `fefe741`: closed-vocabulary "about" kind |
+
+**Known, not fixed (listed in DEMO.md limits).**
+- D02: facts about transmission were placed under the section "Nên làm gì".
+- D03 (constipation): a faithful but generic answer that omits the do-list present in the source.
+
+**Clean-setup check.**
+- Setup: `git archive` HEAD into a temporary directory, then a new venv and `pip install -e ".[dev]"`. Install took about 1 min 21 s.
+- First pytest run: 2 Hypothesis text-property tests failed under load.
+  - Not reproduced in 5 repeats or in a cold-cache full run, and no falsifying example was stored.
+  - Treated as deadline timing: `4e19c03` sets `deadline=None` on these tests (the existing convention).
+- Result: 1229 passed, 12 skipped. The web UI from the clean install answered an emergency, a medication and a social scenario.
+
+**Timings.** Scenarios 01:41–01:42; rehearsal 01:42–01:49; triage and the three fixes 01:50–01:55; rerun 01:58; DEMO.md 02:00; clean-setup check 02:00–02:10.
