@@ -425,3 +425,23 @@ def test_misspelled_inn_name_is_suggested_with_its_rxnorm_name():
     assert exact == ()
     assert suggestions[0].query_term == "paracetamon"
     assert suggestions[0].match.term == "paracetamol (acetaminophen)"
+
+
+def test_question_words_alone_are_not_a_medicine_signal():
+    # Demo rehearsal 2026-12-09 D14: "bao nhiêu" sent a gold-price question to
+    # the medication workflow after the Commander had answered unsupported.
+    agent = MedicationAgent(provider=FakeProvider({}), data_store=FakeStore(), system_prompt="test")
+    message = "Giá vàng hôm nay bao nhiêu một chỉ?"
+    assert agent.is_medication_question(message)
+    assert not agent.has_medicine_signal(message)
+
+
+def test_medicine_word_or_drug_name_is_a_medicine_signal():
+    agent = MedicationAgent(provider=FakeProvider({}), data_store=FakeStore(), system_prompt="test")
+    assert agent.has_medicine_signal("Thuốc này uống bao nhiêu viên một ngày?")
+    named = MedicationAgent(
+        provider=FakeProvider({}),
+        data_store=FakeStore(mentions=(Match("161", "acetaminophen"),)),
+        system_prompt="test",
+    )
+    assert named.has_medicine_signal("Paracetamol uống tối đa bao nhiêu?")

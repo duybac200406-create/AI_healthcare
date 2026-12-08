@@ -265,15 +265,26 @@ def _fold(value: str) -> str:
     return "".join(ch for ch in text if not unicodedata.combining(ch))
 
 
+_MEDICINE_WORDS = (
+    "thuốc", "thuoc", "medication", "medicine", "drug", "drugs",
+    "hoạt chất", "hoat chat", "tên thuốc", "ten thuoc",
+)
+
+
 def is_medication_question(message: str) -> bool:
     """Conservative deterministic fallback for clearly medication-focused requests."""
     value = _fold(message)
     markers = (
         *_INTERACTION_TERMS, *_SIDE_EFFECT_TERMS, *_DOSING_TERMS, *_INDICATION_TERMS,
-        "thuốc", "thuoc", "medication", "medicine", "drug", "drugs",
-        "hoạt chất", "hoat chat", "tên thuốc", "ten thuoc",
+        *_MEDICINE_WORDS,
     )
     return any(_fold(term) in value for term in markers)
+
+
+def names_medicine_word(message: str) -> bool:
+    """True when the message says "thuốc"/"hoạt chất"/"drug" and the like."""
+    value = _fold(message)
+    return any(_fold(term) in value for term in _MEDICINE_WORDS)
 
 
 def _is_interaction_question(message: str) -> bool:
@@ -366,6 +377,18 @@ class MedicationAgent(BaseAgent):
     @staticmethod
     def is_medication_question(message: str) -> bool:
         return is_medication_question(message)
+
+    def has_medicine_signal(self, message: str) -> bool:
+        """A medicine word, or a drug name found exactly or as a spelling suggestion.
+
+        Question words alone ("bao nhiêu", "mỗi ngày") are not enough: the demo
+        rehearsal 2026-12-09 (D14) sent "Giá vàng hôm nay bao nhiêu một chỉ?"
+        to the medication workflow after the Commander had said unsupported.
+        """
+        if names_medicine_word(message):
+            return True
+        exact, suggestions = self.preview_mentions(message)
+        return bool(exact or suggestions)
 
     @staticmethod
     def is_interaction_question(message: str) -> bool:

@@ -275,7 +275,12 @@ class ConversationService:
         if self._medication_agent is None:
             return False
         checker = getattr(self._medication_agent, "is_medication_question", None)
-        return bool(checker(message)) if callable(checker) else False
+        if not (callable(checker) and checker(message)):
+            return False
+        # The fallback overrides the Commander, so it also needs a medicine
+        # signal; a question word such as "bao nhiêu" alone is not one.
+        signal = getattr(self._medication_agent, "has_medicine_signal", None)
+        return bool(signal(message)) if callable(signal) else True
 
     def _handle(self, state: ConversationState, message: str) -> TurnResult:
         text = normalize_user_text(message)
