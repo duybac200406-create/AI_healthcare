@@ -114,3 +114,12 @@ def test_frame_text_keeps_a_sentence_that_starts_like_a_heading():
     from ai_healthcare.agents.medical_rag import _frame_text
     text = "Nguyên nhân có thể là do thiếu ngủ."
     assert _frame_text(text) == text
+
+
+def test_frame_defect_catches_the_users_description_restated_as_a_sign_of_disease():
+    from ai_healthcare.agents.medical_rag import _frame_defect
+    q = "Tai tôi cứ kêu ù ù suốt, như vậy là bị gì?"
+    assert _frame_defect("Tai bạn cứ kêu ù ù có thể là triệu chứng của tinnitus.", q)
+    assert _frame_defect("Các triệu chứng như đau tai và ù ù có thể là dấu hiệu của barotrauma.", "Tôi đau tai")
+    # The page's own statement about a symptom stays.
+    assert not _frame_defect("Ngất có thể là dấu hiệu của một vấn đề nghiêm trọng.", "Hôm qua tôi bị ngất")

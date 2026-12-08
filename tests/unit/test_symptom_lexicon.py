@@ -132,12 +132,19 @@ def test_highest_scoring_anchor_wins_and_other_hits_follow_the_limit():
     assert [(h.document_id, h.chunk_index) for h in out] == [("doc_Cough", 1), ("doc_Cough", 2), ("doc_Other", 0)]
 
 
-def test_page_above_threshold_is_kept_unless_the_anchor_scores_higher():
+def test_with_several_symptoms_a_page_above_threshold_is_kept_unless_an_anchor_scores_higher():
     inner = _Inner([_hit("doc_Dengue", 0, 0.70)])
-    lower = _Search({"doc_Fever": [_hit("doc_Fever", 0, 0.60)]})
-    assert SymptomAnchoredRetriever(inner, search=lower, lexicon=_lexicon()).retrieve("sốt", top_k=5) == tuple(inner.hits)
-    higher = _Search({"doc_Fever": [_hit("doc_Fever", 0, 0.75)]})
-    out = SymptomAnchoredRetriever(inner, search=higher, lexicon=_lexicon()).retrieve("sốt", top_k=5)
+    lower = _Search({"doc_Fever": [_hit("doc_Fever", 0, 0.60)], "doc_Cough": [_hit("doc_Cough", 0, 0.55)]})
+    assert SymptomAnchoredRetriever(inner, search=lower, lexicon=_lexicon()).retrieve("sốt và ho", top_k=5) == tuple(inner.hits)
+    higher = _Search({"doc_Fever": [_hit("doc_Fever", 0, 0.75)], "doc_Cough": [_hit("doc_Cough", 0, 0.55)]})
+    out = SymptomAnchoredRetriever(inner, search=higher, lexicon=_lexicon()).retrieve("sốt và ho", top_k=5)
+    assert [h.document_id for h in out] == ["doc_Fever"]
+
+
+def test_with_one_named_symptom_its_page_wins_over_a_higher_normal_hit():
+    inner = _Inner([_hit("doc_Other", 0, 0.70)])
+    search = _Search({"doc_Fever": [_hit("doc_Fever", 0, 0.60)]})
+    out = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon()).retrieve("sốt", top_k=5)
     assert [h.document_id for h in out] == ["doc_Fever"]
 
 

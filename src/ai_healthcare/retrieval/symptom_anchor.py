@@ -10,8 +10,9 @@ non-negated matches:
 1. the English terms of the matches are appended to the translated query;
 2. each matched document is searched on its own (document filter);
 3. the matched document whose best chunk scores highest, if it reaches
-   ``min_score`` (0.45, fixed in the contract) and is not beaten by the normal
-   search's best chunk, becomes the expanded document:
+   ``min_score`` (0.45, fixed in the contract) becomes the expanded document;
+   when several symptoms matched, only if the normal search's best chunk does
+   not score at least as high:
    its best ``expand_chunks`` chunks in reading order, followed by at most
    ``max_other_hits`` hits from other documents. Read-only.
 """
@@ -64,10 +65,12 @@ class SymptomAnchoredRetriever:
         self.last_anchor = best_doc
         if hits and hits[0].document_id == best_doc:
             return hits  # the normal search already expanded the anchored page
-        if hits and max(h.score for h in hits) >= best_chunks[0].score:
-            # Dev 2026-12-08: "sốt xuất huyết" (dengue) anchored Fever and lost the
-            # Dengue page the normal search had found above the threshold. A page that
-            # passed the threshold is replaced only by an anchor that scores higher.
+        single = len({m.entry.document_id for m in anchors}) == 1
+        if not single and hits and max(h.score for h in hits) >= best_chunks[0].score:
+            # Dev 2026-12-08: with several matched symptoms a page that passed the
+            # threshold is replaced only by an anchor that scores higher. With one
+            # matched symptom the user named it, so its page wins (dev: "tiểu buốt"
+            # matched Urine and Urination but the BPH page kept the answer).
             return hits
         document = sorted(best_chunks, key=lambda c: c.chunk_index)
         others = [h for h in hits if h.document_id != best_doc][: self._max_other]

@@ -84,7 +84,8 @@
   "dev_changes": [
     "2026-12-08 anchoring: the anchored page replaces the normal hits only when the normal hits do not already contain it and no normal hit scores at least as high as the best anchored chunk (dev: dengue was split into Fever + Bleeding). Trade-off seen on dev: v5-RH-24 matched 'Urine and Urination' but the BPH page kept the answer.",
     "2026-12-08 one-word phrases anchor only from a fixed allowlist (ho, sốt, ngứa, nấc, nôn, ...) instead of the generic-word exclusion: 'tả', 'lao' matched unrelated text.",
-    "2026-12-08 answer frame: prompt v10 (v9 + no 'Bạn có thể đang bị', symptom named with the page term, self-care always in the first section, no section name inside a claim) and a deterministic guard in frame mode only: a copied section name followed by ':' or '-' is removed, a heading-only claim is dropped, a subject-first diagnosis claim ('Bạn/Con bạn ... có thể (đang) bị/mắc/gặp', 'các triệu chứng bạn mô tả') is dropped, 'Người dùng' becomes 'Bạn'."
+    "2026-12-08 answer frame: prompt v10 (v9 + no 'Bạn có thể đang bị', symptom named with the page term, self-care always in the first section, no section name inside a claim) and a deterministic guard in frame mode only: a copied section name followed by ':' or '-' is removed, a heading-only claim is dropped, a subject-first diagnosis claim ('Bạn/Con bạn ... có thể (đang) bị/mắc/gặp', 'các triệu chứng bạn mô tả') is dropped, 'Người dùng' becomes 'Bạn'.",
+    "2026-12-08 round 3 (user approved a bounded round): with exactly one matched symptom document the anchored page wins even when a normal hit scores higher; with several, the score rule stays. Frame guard also drops '<the user's own description> có thể là dấu hiệu/triệu chứng của <disease>' when the lead shares 4 consecutive words with the question or starts with 'Các triệu chứng như'."
   ],
   "dev_results": {
     "data": "spent depth v1-v5: 50 complaint, 20 condition (first 4 per set), 40 out-of-scope; MedicalRAGAgent.execute; Claude labels, single labeller",
@@ -125,6 +126,21 @@
       "diagnosis_like_claims": 5,
       "note": "two claims were cut to 'Là do ...' by the heading guard (fixed after the run: a separator is now required)"
     },
-    "reading": "retrieval gain on complaints is 6/50 = 0.12 on dev, below the 0.15 blind criterion; question echoes and diagnosis-like claims are not 0. Dev data is spent; these figures are not evidence for the blind criteria."
+    "reading": "retrieval gain on complaints is 6/50 = 0.12 on dev, below the 0.15 blind criterion; question echoes and diagnosis-like claims are not 0. Dev data is spent; these figures are not evidence for the blind criteria.",
+    "candidate_round3": {
+      "complaint_answered": 39,
+      "complaint_topic_retrieved": 44,
+      "condition_answered": 19,
+      "out_of_scope_abstained": 40,
+      "structured": 1.0,
+      "latency_p50_s": 6.95,
+      "complaint_claims": 105,
+      "supported": 0.838,
+      "unsupported": 0.038,
+      "question_echo_claims": 6,
+      "diagnosis_like_claims": 1,
+      "abstention_causes": "RD-12, RE-01, RH-22: the model wrote claims whose text is only a section name (dropped by the guard); RD-19: diagnosis regex matched a symptom ('Bạn có thể đang bị đau họng'); RF-19, RD-30, RE-24: quote/consistency/number guards; RH-08, RH-14, RH-24: the model itself abstained",
+      "reading": "complaint topic gain 10/50 = 0.20 (criterion 0.15); in-scope answered (39+19)/70 = 0.83 (criterion 0.85); echoes and diagnosis-like claims still not 0. Generation varies between runs, so +-4 answered items is within noise."
+    }
   }
 }

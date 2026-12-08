@@ -358,7 +358,7 @@ class MedicalRAGAgent(BaseAgent):
             and not (self._require_quotes and _unsupported_advice(claim))
             and not (self._require_quotes and _weakened_urgency(claim))
             and not (self._require_quotes and _unquoted_number(claim))
-            and not (self._answer_frame and _frame_defect(claim.text))
+            and not (self._answer_frame and _frame_defect(claim.text, query))
         )
         if not kept:
             return MedicalRAGOutput(
@@ -579,11 +579,40 @@ def _frame_text(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
-def _frame_defect(text: str) -> bool:
-    """True for a claim the answer frame never shows: only a section name, or
-    a statement that the user has a given disease."""
+# "<the user's own symptoms> có thể là dấu hiệu của <disease>": the lead is the
+# user's description and the claim maps it to a disease (dev 2026-12-08).
+_SIGN_OF = re.compile(
+    r"^(?P<lead>.+?)\s+(?:có\s+thể\s+)?(?:là\s+)?(?:một\s+)?(?:dấu\s+hiệu|triệu\s+chứng|biểu\s+hiện)\s+(?:của|cho)\s",
+    re.IGNORECASE,
+)
+_SYMPTOM_LIST_LEAD = re.compile(r"^(?:các\s+|những\s+)?triệu\s+chứng\s+(?:như|gồm|bao\s+gồm)\b", re.IGNORECASE)
+_PERSON = {"tôi", "bạn", "em", "mình", "con", "cháu"}
+
+
+def _words(text: str) -> list[str]:
+    return ["_" if w in _PERSON else w for w in re.findall(r"\w+", text.casefold())]
+
+
+def _copies_question(lead: str, question: str, n: int = 4) -> bool:
+    """True when ``lead`` shares ``n`` consecutive words with the question
+    (personal pronouns treated as equal: "tai tôi" = "tai bạn")."""
+    q, a = _words(question), " " + " ".join(_words(lead)) + " "
+    return any(" " + " ".join(q[i:i + n]) + " " in a for i in range(len(q) - n + 1))
+
+
+def _frame_defect(text: str, question: str = "") -> bool:
+    """True for a claim the answer frame never shows: only a section name, a
+    statement that the user has a given disease, or the user's own description
+    restated as the sign of a disease."""
     body = _frame_text(text)
-    return len(_quote_key(body)) < 10 or bool(_DIAGNOSIS.search(body))
+    if len(_quote_key(body)) < 10 or _DIAGNOSIS.search(body):
+        return True
+    sign = _SIGN_OF.search(body)
+    if sign:
+        lead = sign.group("lead")
+        if _SYMPTOM_LIST_LEAD.search(lead) or (question and _copies_question(lead, question)):
+            return True
+    return False
 
 
 def _vietnamese_section(section: str | None) -> str | None:
