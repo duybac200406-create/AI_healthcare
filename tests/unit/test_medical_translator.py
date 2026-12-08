@@ -138,3 +138,32 @@ def test_frame_mode_translates_the_quotes_of_a_claim_that_is_only_a_section_name
     assert [(c.text, c.section, c.english_text) for c in output.claims] == [
         ("Khám và xét nghiệm giúp đánh giá dị ứng latex.", act, quote)]
     assert translator.calls[0][0] == quote
+
+
+def test_frame_mode_translates_the_quotes_when_the_claim_adds_words_absent_from_the_page():
+    # Round 5: "worse with sunlight or sweating" is not on the page (the user's own details).
+    from ai_healthcare.agents.medical_rag import FRAME_SECTIONS
+    act = FRAME_SECTIONS[3]
+    quote = "Many rashes are itchy, red, painful, and irritated."
+    added = "Rashes can be itchy and get worse with sunlight or sweating."
+    claims = [{"text": added, "evidence_ids": ["E1"], "source_quotes": [quote], "section": act}]
+    translator = FakeTranslator({quote: "Nhiều loại phát ban gây ngứa, đỏ, đau và kích ứng.",
+                                 added: "Phát ban có thể ngứa và nặng hơn khi ra nắng hoặc đổ mồ hôi."})
+    agent, _, _ = make_agent(make_generation(claims=claims), results=[make_result(content=quote)],
+                             require_quotes=True, translator=translator, answer_frame=True)
+    output = agent.execute(make_task(), {"user_message": "Tôi nổi ban ngứa, ra nắng càng ngứa."})
+    assert [c.text for c in output.claims] == ["Nhiều loại phát ban gây ngứa, đỏ, đau và kích ứng."]
+
+
+def test_novel_words_ignores_paraphrase_from_the_page():
+    from ai_healthcare.agents.medical_rag import _novel_words
+    page = make_result(content="Sucking on lozenges, drinking lots of liquids, and gargling may ease the pain.")
+    ev = {"E1": type("E", (), {"excerpt": page.content})()}
+    assert _novel_words("Sucking lozenges, drinking liquids and gargling may ease the pain.", ["E1"], ev) == []
+    assert _novel_words("Lozenges ease pain worse with sunlight and sweating.", ["E1"], ev) == ["worse", "sunlight", "sweating"]
+
+
+def test_glossary_covers_the_round5_terms():
+    from ai_healthcare.services.medical_translator import GLOSSARY, glossary_violations
+    assert glossary_violations("Palpitations are often harmless.", "Đau thắt ngực thường vô hại.", GLOSSARY) == ["palpitations"]
+    assert glossary_violations("Vertigo is a spinning feeling.", "Chóng mặt là cảm giác quay cuồng.", GLOSSARY) == []

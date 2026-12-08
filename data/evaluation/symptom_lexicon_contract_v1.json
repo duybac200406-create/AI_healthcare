@@ -172,6 +172,26 @@
       },
       "labels": "Claude, single labeller, random sample of 40 complaint claims; dev data is spent and only for development",
       "verdict": "answer rate improved; faithfulness on the dev sample is below the v1 criteria (0.81 supported, max 0.10 unsupported); not yet tested blind"
+    },
+    "candidate_round5": {
+      "date": "2026-12-09",
+      "changes": "glossary terms (palpitations, vertigo, lozenges, gas, flare, cabbage, needle-like) + claims with >= 2 content words absent from cited evidence translate their verified quotes",
+      "dev6": {
+        "complaint_answered": "45/50",
+        "complaint_topic": "44/50",
+        "condition_answered": "20/20",
+        "in_scope_answered": 0.929,
+        "out_of_scope_abstained": "40/40",
+        "structured": "65/65",
+        "latency_s": {
+          "p50_all": 18.4,
+          "p50_answered": 24.2,
+          "p90_answered": 46.4
+        },
+        "sample_40_complaint_claims": "S 37 / P 3 / U 0 (supported 0.925)",
+        "remaining": "vertigo rendered as a non-word ('say xừng') when 'chóng mặt' (dizziness) is also present so the glossary check passes; 'tension' -> 'chấn thương'; one small addition",
+        "labels": "Claude, single labeller, random sample of 40 (seed 6); spent dev data"
+      }
     }
   }
 }

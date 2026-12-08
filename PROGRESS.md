@@ -1745,3 +1745,8 @@ Root causes: lexicon gaps on 5/17 complaints (everyday wording for tinnitus, hai
   - That is 0.75 supported and 0.15 unsupported, below the v1 criteria.
   - Causes: Hunyuan term errors (palpitations -> "đau thắt ngực", vertigo -> "say xỉn"), the user's description restated as a sign, and details not in the page.
 - Status: answer rate designed and improved on dev data. Faithfulness not yet sufficient. Next: contract v2 and a fresh blind v7 after the user confirms the criteria.
+- Round 5 (2026-12-09, dev only):
+  - Changes: glossary terms for the seen errors; a claim with >= 2 content words absent from its cited evidence now translates its verified quotes.
+  - Dev6 results: in-scope answered 0.929 (45/50 + 20/20), out-of-scope 40/40, latency p50 answered 24.2 s / p90 46.4 s.
+  - Sample of 40 complaint claims (Claude, one labeller): S 37 / P 3 / U 0.
+  - Blind v7 written by an independent subagent; sha256 `930d7fa9...` locked in `data/evaluation/symptom_lexicon_contract_v2.json`. Not read, not committed. Criteria await user confirmation.

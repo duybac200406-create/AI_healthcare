@@ -55,6 +55,14 @@ GLOSSARY: dict[str, tuple[str, ...]] = {
     "sedatives": ("an thần",),
     "risk factor": ("yếu tố nguy cơ",),
     "risk factors": ("yếu tố nguy cơ",),
+    # Symptom round 5 (2026-12-08): terms mistranslated in dev4/dev5 and blind v6.
+    "palpitations": ("hồi hộp", "đánh trống ngực", "tim đập nhanh"),  # was "đau thắt ngực", "đau tim"
+    "vertigo": ("chóng mặt",),  # was "say xỉn"
+    "lozenges": ("viên ngậm",),  # was "kẹo cao su"
+    "gas": ("hơi", "khí"),  # was "nhiên liệu"
+    "flare": ("bùng phát", "đợt cấp"),  # was "cơn phát ban"
+    "cabbage": ("bắp cải",),  # was "cà rốt"
+    "needle-like": ("hình kim",),  # was "kim loại"
 }
 
 

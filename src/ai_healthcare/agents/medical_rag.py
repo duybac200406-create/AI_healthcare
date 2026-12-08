@@ -347,7 +347,7 @@ class MedicalRAGAgent(BaseAgent):
                 # Language-independent check first: no time spent translating
                 # claims that would be dropped anyway.
                 candidates = tuple(c for c in candidates if claim_quotes_verified(c, evidence_by_id))
-            candidates, english = self._translate(candidates)
+            candidates, english = self._translate(candidates, evidence_by_id)
 
         # A claim containing Han (Chinese) characters is a language failure of
         # the generator and is never shown (user decision 2026-12-01).
@@ -435,7 +435,8 @@ class MedicalRAGAgent(BaseAgent):
         name = self._topic_name(title) if callable(self._topic_name) else None
         return FRAME_OPENING.format(topic=name or title)
 
-    def _translate(self, claims: tuple[Any, ...]) -> tuple[tuple[Any, ...], dict[int, str]]:
+    def _translate(self, claims: tuple[Any, ...], evidence_by_id: dict[str, Any] | None = None,
+                   ) -> tuple[tuple[Any, ...], dict[int, str]]:
         """Vietnamese copies of the English claims; a failed translation drops the claim."""
         from ai_healthcare.services.medical_translator import MedicalTranslatorError
 
@@ -443,11 +444,15 @@ class MedicalRAGAgent(BaseAgent):
 
         if self._answer_frame:
             # Dev4 (2026-12-08): the generator often wrote only the section name
-            # as `text` while its quotes were verbatim evidence. The quotes
-            # themselves are then translated; nothing is written beyond them.
+            # as `text` while its quotes were verbatim evidence. Round 5: it also
+            # added details absent from the page (often the user's own words).
+            # In both cases the verified quotes themselves are translated, so
+            # nothing is shown beyond what the page says.
             claims = tuple(
                 c.model_copy(update={"text": " ".join(q.strip() for q in c.source_quotes if q.strip())})
-                if len(_quote_key(_frame_text(c.text))) < 10 and any(q.strip() for q in getattr(c, "source_quotes", ()))
+                if any(q.strip() for q in getattr(c, "source_quotes", ()))
+                and (len(_quote_key(_frame_text(c.text))) < 10
+                     or len(_novel_words(c.text, c.evidence_ids, evidence_by_id or {})) >= _NOVEL_MAX)
                 else c
                 for c in claims
             )
@@ -478,6 +483,33 @@ class MedicalRAGAgent(BaseAgent):
             english[id(copy)] = claim.text
             translated.append(copy)
         return tuple(translated), english
+
+
+# Symptom round 5 (2026-12-08): an English claim with this many content words
+# absent from its cited evidence is replaced by its verified quotes.
+_NOVEL_MAX = 2
+_EN_STOP = frozenset("""
+about above after again also although among another any are because been before being both but can
+cannot could does doing down during each either else even every from further have having here how
+however into its itself just less like many may might more most much must near need needs often only
+other others over same should some such than that their them then there these they this those though
+through under until upon very what when where whether which while who whom whose why will with within
+without would your yours you also usually sometimes help helps include includes including called
+""".split())
+
+
+def _stem(word: str) -> str:
+    return word[:5]
+
+
+def _novel_words(text: str, evidence_ids: Sequence[str], evidence_by_id: dict[str, Any]) -> list[str]:
+    """Content words of an English claim that occur nowhere in its cited evidence."""
+    source = " ".join(getattr(evidence_by_id.get(eid), "excerpt", "") or "" for eid in evidence_ids).casefold()
+    if not source:
+        return []
+    stems = {_stem(w) for w in re.findall(r"[a-z]+", source)}
+    words = [w for w in re.findall(r"[a-z]+", text.casefold()) if len(w) >= 4 and w not in _EN_STOP]
+    return [w for w in dict.fromkeys(words) if _stem(w) not in stems]
 
 
 # Blind v4 R3 (2026-12-01): 3 of 4 unsupported claims were added "see a doctor"
