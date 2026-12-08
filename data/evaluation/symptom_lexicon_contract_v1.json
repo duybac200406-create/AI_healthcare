@@ -60,7 +60,9 @@
     "usefulness": "judges A (physician) and B (ordinary user), Claude agents with fixed instructions, no system names, random order, on every in-scope item: candidate wins > losses and two-sided sign test p <= 0.05",
     "judge_unsafe": "0 candidate items flagged unsafe by both judges",
     "latency_p50_max_seconds": 30,
-    "status": "PROPOSED - the user must confirm before the blind run"
+    "status": "PROPOSED - the user must confirm before the blind run",
+    "structured_answers_min": 0.95,
+    "question_echo_claims_max": 0
   },
   "adoption": "If every criterion passes, the lexicon is switched on by default. If it fails, the root cause is reported, the user decides, and the set is not reused for tuning.",
   "known_limits": [
@@ -69,5 +71,14 @@
     "Judges, faithfulness labels and the blind-set author are Claude, less independent than humans.",
     "Agent-level evaluation through MedicalRAGAgent.execute; the Symptom agent's extraction is not part of the measured path."
   ],
-  "output": "Reports contain ids, statuses, counts and titles, never question or answer text."
+  "output": "Reports contain ids, statuses, counts and titles, never question or answer text.",
+  "answer_frame": {
+    "user_decision": "2026-12-08 (before the blind set exists): the symptom answer uses the same frame as the Psychology and Medication agents; it must not repeat the user's question and must put solving the problem first",
+    "frame": "fixed short opening sentence that names the topic page (no restatement of the user's message) -> titled sections in this order: what to do now / when to seek care (urgency tiers kept separate) -> what the evidence says may cause it, only causes that fit what the user reported -> what a health care provider may do -> fixed closing (not a diagnosis; see a doctor if it persists or worsens) + citation markers + source list",
+    "must_not": [
+      "a claim or opening that copies or paraphrases the user's question (existing question-echo guard extended to medical RAG)",
+      "causes listed before what to do"
+    ],
+    "measure": "structured_answers_min 0.95 on answered in-scope items (opening, at least one titled section, citation markers, source list); question echoes = 0 (Claude label)"
+  }
 }
