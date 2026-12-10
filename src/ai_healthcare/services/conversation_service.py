@@ -613,7 +613,8 @@ class ConversationService:
             policy=self._policy,
             enforce=gated,
             asked=frozenset(state.asked_attributes) if rounds else frozenset(),
-            clarifier=self._clarifier,
+            # A follow-up retry reuses an answered episode: nothing to judge.
+            clarifier=None if follow_up_retry else self._clarifier,
             asked_questions=state.asked_questions if rounds else (),
             dialogue=dialogue,
         )

@@ -240,3 +240,36 @@ def test_questions_use_the_vietnamese_label_when_present():
     assert decision.questions
     assert all("fever" not in q for q in decision.questions)
     assert any("sốt" in q.lower() for q in decision.questions)
+
+
+class _Clarifier:
+    def __init__(self, decision):
+        self.decision, self.calls = decision, 0
+
+    def decide(self, **kwargs):
+        self.calls += 1
+        return self.decision
+
+
+def _final_round_gate(clarifier):
+    return GatedAgent(_CountingAgent(), rounds=1, policy=GatePolicy(max_clarification_rounds=1), clarifier=clarifier)
+
+
+def test_final_round_clarifier_may_judge_enough():
+    from ai_healthcare.schemas.conversation import GateDecision
+
+    clarifier = _Clarifier(GateDecision(allow=True, reason_code="clarifier_enough"))
+    agent = _final_round_gate(clarifier)
+    assert agent.execute(_task(), {**_context(_vague()), "user_message": "ợ nóng"}) == "inner-output"
+    assert agent.last_decision.reason_code == "clarifier_enough"
+    assert not agent.last_decision.limited_information
+
+
+def test_final_round_clarifier_never_asks():
+    from ai_healthcare.schemas.conversation import GateDecision
+
+    clarifier = _Clarifier(GateDecision(allow=False, reason_code="clarifier_asked", questions=("Q?",)))
+    agent = _final_round_gate(clarifier)
+    assert agent.execute(_task(), {**_context(_vague()), "user_message": "ợ nóng"}) == "inner-output"
+    assert agent.last_decision.reason_code == "max_rounds_reached"
+    assert agent.last_decision.limited_information and clarifier.calls == 1
