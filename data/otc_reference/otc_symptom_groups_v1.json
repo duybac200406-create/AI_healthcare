@@ -1,0 +1,214 @@
+{
+  "version": "otc_symptom_groups_v1",
+  "built": "2026-12-10",
+  "purpose": "Tier 3 of the symptom-management flow: the only active ingredients the assistant may name for a common complaint. Ingredient names only; no brands, no personal doses. Every suggestion carries the mandatory notice.",
+  "mandatory_notice_vi": "Đây chỉ là thông tin tham khảo, bạn nên gặp dược sĩ hoặc bác sĩ để kiểm chứng thêm trước khi dùng thuốc.",
+  "inclusion_rule": [
+    "Single active ingredient listed in a FINAL FDA OTC monograph order (OTC Monographs@FDA), section text read from the monograph PDF.",
+    "AND listed as a single-ingredient entry, for the same route, in Phụ lục I of Thông tư 07/2017/TT-BYT (reference list, see legal_status).",
+    "AND not excluded by the safety review below (stricter than both sources).",
+    "Never: antibiotics, prescription-only or chronic-disease drugs, NDA-only OTC drugs, combinations."
+  ],
+  "legal_status": {
+    "tt_07_2017": "The chemical/biological drug content of Thông tư 07/2017/TT-BYT ceased to have effect on 01/07/2025 (Thông tư 12/2025/TT-BYT, Điều 52 khoản 2 điểm a). It is used here only as a narrowing reference list, never presented as the current Vietnamese OTC list.",
+    "tt_12_2025": "Thông tư 12/2025/TT-BYT (effective 01/07/2025) classifies OTC status by criteria (Điều 15) rather than a fixed ingredient list; Điều 15 khoản 3 điểm b allows following the classification of a reference regulator, which per Điều 2 khoản 9 includes US-FDA. Drugs classified before 01/07/2025 keep their classification until registration renewal (Điều 52 khoản 5).",
+    "verified_from": "Signed PDF of Thông tư 12/2025/TT-BYT downloaded from dav.gov.vn (https://dav.gov.vn/info-document-319.html), text read on 2026-12-10."
+  },
+  "sources": {
+    "M001": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M001-Antacid%20Products%20for%20OTC%20Human%20Use%2010.14.2022.pdf",
+    "M002": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTCMonograph_M002-AntiflatulentProductsforOTCHumanUse_09202021.pdf",
+    "M003": "OTC Monograph M003 First Aid Antiseptic (05/02/2023), OTC Monographs@FDA",
+    "M005": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M005-Topical%20Antifungal%20drug%20products%20for%20OTC%20Human%20Use%2012.16.2021.pdf",
+    "M007": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M007-Laxative%20Drug%20Products%20for%20OTC%20Human%20Use%2005.02.2023.pdf",
+    "M008": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M008-Antidiarrheal%20Drug%20Products%20for%20OTC%20Human%20Use%2004.04.22.pdf",
+    "M009": "OTC Monograph M009 Antiemetic (11/23/2021), OTC Monographs@FDA",
+    "M012": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M012-Cough%20Cold%20Allergy%20Bronchodilator%20and%20Antiasthmatic%20Drug%20Products%20for%20OTC%20Human%20Use%2010.14.2022.pdf",
+    "M013": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M013-Internal%20Analgesic%2C%20Antipyretic%2C%20and%20Antirheumatic%20Drug%20Products%20for%20OTC%20Human%20Use%2010.14.2022.pdf",
+    "M016": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTCMonograph_M016SkinProtectantDrugProductsforOTCHumanUse09242021.pdf",
+    "M018": "OTC Monograph M018 Ophthalmic (04/04/2022), OTC Monographs@FDA",
+    "M022": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M022-Oral%20Healthcare%20Products%20for%20OTC%20human%20use%2010.14.2022.pdf",
+    "M032": "OTC Monograph M032 Dandruff, Seborrheic Dermatitis, Psoriasis (12/16/2021), OTC Monographs@FDA",
+    "TT07": "https://caselaw.vn/van-ban-phap-luat/315672-thong-tu-07-2017-tt-byt-danh-muc-thuoc-khong-ke-don-do-bo-truong-bo-y-te-ban-hanh"
+  },
+  "groups": [
+    {
+      "id": "pain_fever",
+      "complaints_vi": ["đau đầu", "đau nhức", "sốt"],
+      "allowed": [
+        {"ingredient": "acetaminophen", "name_vi": "paracetamol", "route": "uống", "fda": "M013.10(a)", "tt07": "193"}
+      ],
+      "excluded": [
+        {"ingredient": "aspirin", "fda": "M013.10(b)(1)", "tt07": "3", "reason": "safety review: bleeding risk; contraindicated when dengue is possible (endemic in Vietnam) and in children/teenagers (Reye syndrome)"},
+        {"ingredient": "ibuprofen", "tt07": "125", "reason": "not in FDA monograph M013 (NDA-only OTC); also unsafe if dengue is possible"},
+        {"ingredient": "naproxen", "tt07": "168", "reason": "not in FDA monograph M013 (NDA-only OTC)"}
+      ]
+    },
+    {
+      "id": "heartburn_indigestion",
+      "complaints_vi": ["ợ nóng", "ợ chua", "khó tiêu", "nóng rát dạ dày"],
+      "allowed": [
+        {"ingredient": "aluminum hydroxide", "name_vi": "nhôm hydroxyd", "route": "uống", "fda": "M001.11(a)(2)", "tt07": "181 (class: hợp chất nhôm, trung hòa acid dịch vị)"},
+        {"ingredient": "magnesium hydroxide", "name_vi": "magnesi hydroxyd", "route": "uống", "fda": "M001.11 (magnesium-containing, (6))", "tt07": "148 (class: muối magnesi, trung hòa acid dịch vị)"},
+        {"ingredient": "calcium carbonate", "name_vi": "calci carbonat", "route": "uống", "fda": "M001.11(d)", "tt07": "181 (class: hợp chất calci, trung hòa acid dịch vị)"},
+        {"ingredient": "magaldrate", "name_vi": "magaldrat", "route": "uống", "fda": "M001.11 ((2) Magaldrate)", "tt07": "147"}
+      ],
+      "excluded": [
+        {"ingredient": "sodium bicarbonate", "fda": "M001.11(b) bicarbonate ion", "tt07": "170", "reason": "safety review: sodium load (hypertension, heart/kidney disease), systemic alkalosis; other antacids suffice"},
+        {"ingredient": "famotidine", "tt07": "109", "reason": "not in FDA monograph M001 (NDA-only OTC)"},
+        {"ingredient": "bismuth subsalicylate", "fda": "M008.10(a)", "tt07": "46 (bismuth salts, indication ợ nóng)", "reason": "salicylate: same bleeding/dengue/Reye concerns as aspirin"}
+      ]
+    },
+    {
+      "id": "gas_bloating",
+      "complaints_vi": ["đầy hơi", "chướng bụng"],
+      "allowed": [
+        {"ingredient": "simethicone", "name_vi": "simethicon", "route": "uống", "fda": "M002.10 (maximum daily dose 500 mg)", "tt07": "219"}
+      ],
+      "excluded": []
+    },
+    {
+      "id": "constipation",
+      "complaints_vi": ["táo bón"],
+      "allowed": [
+        {"ingredient": "docusate sodium", "name_vi": "natri docusat", "route": "uống", "fda": "M007.20(c)", "tt07": "174"},
+        {"ingredient": "magnesium hydroxide", "name_vi": "magnesi hydroxyd", "route": "uống", "fda": "M007.16(b)", "tt07": "148 (nhuận tràng)"}
+      ],
+      "excluded": [
+        {"ingredient": "psyllium", "fda": "M007.10(f)", "reason": "not in TT 07/2017 list"},
+        {"ingredient": "methylcellulose", "fda": "M007.10(b)(1)", "reason": "not in TT 07/2017 list"},
+        {"ingredient": "glycerin (rectal)", "fda": "M007.12(a)", "reason": "TT 07/2017 lists glycerin only for external/eye use"},
+        {"ingredient": "bisacodyl", "tt07": "45", "reason": "not in final monograph M007 (stimulant section lists only castor oil, dehydrocholic acid)"},
+        {"ingredient": "senna / sennosides", "reason": "not in final monograph M007; not in TT 07/2017 list"},
+        {"ingredient": "macrogol (PEG 3350)", "tt07": "146", "reason": "not in FDA monograph (NDA-only OTC)"}
+      ]
+    },
+    {
+      "id": "diarrhea",
+      "complaints_vi": ["tiêu chảy"],
+      "allowed": [],
+      "self_care_only": "No ingredient passes both sources; tier 2 self-care (fluid and oral rehydration from the corpus) and tier 4 warning signs only.",
+      "excluded": [
+        {"ingredient": "bismuth subsalicylate", "fda": "M008.10(a)", "tt07": "46", "reason": "TT 07/2017 lists bismuth salts for heartburn, not diarrhea; salicylate concerns"},
+        {"ingredient": "kaolin", "fda": "M008.10(b)", "reason": "not in TT 07/2017 list"},
+        {"ingredient": "loperamide", "tt07": "143", "reason": "not in FDA monograph M008 (NDA-only OTC); harmful in bloody/infectious diarrhea"},
+        {"ingredient": "attapulgite", "tt07": "31", "reason": "not in FDA monograph M008"}
+      ]
+    },
+    {
+      "id": "cough",
+      "complaints_vi": ["ho", "ho có đờm"],
+      "allowed": [
+        {"ingredient": "guaifenesin", "name_vi": "guaifenesin", "route": "uống", "fda": "M012.18", "tt07": "117"}
+      ],
+      "excluded": [
+        {"ingredient": "dextromethorphan", "fda": "M012.14(a)(3)", "reason": "not in TT 07/2017 list"},
+        {"ingredient": "diphenhydramine (antitussive)", "fda": "M012.14(a)(6)", "reason": "safety review: sedating, anticholinergic (Beers criteria)"}
+      ]
+    },
+    {
+      "id": "runny_nose_sneezing",
+      "complaints_vi": ["sổ mũi", "hắt hơi", "ngứa mũi", "chảy nước mũi"],
+      "allowed": [
+        {"ingredient": "chlorpheniramine maleate", "name_vi": "clorpheniramin maleat", "route": "uống", "fda": "M012.12(c)", "tt07": "76 (đơn thành phần ≤ 4 mg/đơn vị)"}
+      ],
+      "excluded": [
+        {"ingredient": "diphenhydramine", "fda": "M012.12(g)", "tt07": "97", "reason": "safety review: strongly sedating, anticholinergic; one antihistamine is enough"},
+        {"ingredient": "loratadine", "tt07": "144", "reason": "not in FDA monograph M012 (NDA-only OTC)"},
+        {"ingredient": "cetirizine", "tt07": "61", "reason": "not in FDA monograph M012 (NDA-only OTC)"}
+      ]
+    },
+    {
+      "id": "nasal_congestion",
+      "complaints_vi": ["nghẹt mũi", "ngạt mũi"],
+      "allowed": [
+        {"ingredient": "oxymetazoline hydrochloride", "name_vi": "oxymetazolin", "route": "nhỏ mũi", "fda": "M012.20(b)(6)", "tt07": "190 (thuốc tra mũi ≤ 0,5%)"},
+        {"ingredient": "xylometazoline hydrochloride", "name_vi": "xylometazolin", "route": "nhỏ mũi", "fda": "M012.20(b)(9)", "tt07": "243 (thuốc tra mũi ≤ 1%)"}
+      ],
+      "excluded": [
+        {"ingredient": "pseudoephedrine (oral)", "fda": "M012.20(a)(2)", "tt07": "208-209 (combinations, sale limited to 15 days)", "reason": "safety review: raises blood pressure/heart rate; restricted sale in Vietnam"},
+        {"ingredient": "phenylephrine (oral)", "fda": "M012.20(a)(1)", "tt07": "198", "reason": "safety review: oral efficacy disputed; excluded conservatively"},
+        {"ingredient": "naphazoline", "fda": "M012.20(b)(5)", "tt07": "166", "reason": "two topical decongestants are enough; higher rebound/toxicity concern in children"}
+      ]
+    },
+    {
+      "id": "sore_throat_mouth",
+      "complaints_vi": ["đau họng", "rát họng", "đau miệng"],
+      "allowed": [],
+      "self_care_only": "No single ingredient passes both sources; tier 2 self-care and tier 4 warning signs only.",
+      "excluded": [
+        {"ingredient": "benzocaine", "fda": "M022.12(a)", "tt07": "37 (dạng phối hợp only)", "reason": "TT 07/2017 lists combinations only"},
+        {"ingredient": "menthol", "fda": "M022.12(f)", "tt07": "154 (phối hợp only)", "reason": "TT 07/2017 lists combinations only"},
+        {"ingredient": "phenol", "fda": "M022.12(g)", "reason": "not in TT 07/2017 list"}
+      ]
+    },
+    {
+      "id": "itchy_skin",
+      "complaints_vi": ["ngứa da", "mẩn ngứa", "côn trùng cắn"],
+      "allowed": [
+        {"ingredient": "calamine", "name_vi": "calamin", "route": "dùng ngoài", "fda": "M016.10(c) (1 to 25 percent)", "tt07": "55"}
+      ],
+      "excluded": [
+        {"ingredient": "hydrocortisone (topical)", "tt07": "120 (≤ 0,5%)", "reason": "external analgesic monograph M017 not read yet: UNVERIFIED, excluded until verified"},
+        {"ingredient": "pramoxine", "reason": "FDA lists it for anorectal use (M015); not in TT 07/2017 list"}
+      ]
+    },
+    {
+      "id": "fungal_skin",
+      "complaints_vi": ["nấm da", "nấm kẽ chân", "hắc lào", "lang ben"],
+      "allowed": [
+        {"ingredient": "clotrimazole", "name_vi": "clotrimazol", "route": "dùng ngoài", "fda": "M005.10(g) (1 percent)", "tt07": "78 (≤ 3%)"},
+        {"ingredient": "miconazole nitrate", "name_vi": "miconazol nitrat", "route": "dùng ngoài", "fda": "M005.10(c) (2 percent)", "tt07": "160"},
+        {"ingredient": "tolnaftate", "name_vi": "tolnaftat", "route": "dùng ngoài", "fda": "M005.10(e) (1 percent)", "tt07": "232"}
+      ],
+      "excluded": [
+        {"ingredient": "terbinafine", "tt07": "226", "reason": "not in FDA monograph M005 (NDA-only OTC)"},
+        {"ingredient": "undecylenic acid", "fda": "M005.10(f)", "reason": "TT 07/2017 lists only zinc undecylenate (with other zinc salts)"}
+      ]
+    },
+    {
+      "id": "minor_cuts",
+      "complaints_vi": ["vết xước", "vết cắt nhỏ", "trầy da"],
+      "allowed": [
+        {"ingredient": "povidone-iodine", "name_vi": "povidon iod", "route": "dùng ngoài", "fda": "M003.10(q) (5 to 10%)", "tt07": "206"}
+      ],
+      "excluded": [
+        {"ingredient": "hydrogen peroxide", "fda": "M003.10(i)", "tt07": "121", "reason": "safety review: damages healing tissue; clean water is preferred"},
+        {"ingredient": "benzalkonium chloride", "fda": "M003.10(c)", "tt07": "36 (combinations only)", "reason": "TT 07/2017 lists combinations only"},
+        {"ingredient": "topical antibiotics", "reason": "never suggest antibiotics"}
+      ]
+    },
+    {
+      "id": "motion_sickness",
+      "complaints_vi": ["say xe", "say tàu", "say sóng"],
+      "allowed": [
+        {"ingredient": "dimenhydrinate", "name_vi": "dimenhydrinat", "route": "uống", "fda": "M009.10(b)", "tt07": "90"}
+      ],
+      "excluded": [
+        {"ingredient": "meclizine", "fda": "M009.10(d)", "tt07": "123 (only with hyoscine)", "reason": "TT 07/2017 lists it in combination only"},
+        {"ingredient": "cyclizine", "fda": "M009.10(a)", "reason": "not in TT 07/2017 list"}
+      ]
+    },
+    {
+      "id": "dry_eye",
+      "complaints_vi": ["khô mắt", "mỏi mắt", "cộm mắt"],
+      "allowed": [
+        {"ingredient": "carboxymethylcellulose sodium", "name_vi": "natri carboxymethylcellulose", "route": "nhỏ mắt", "fda": "M018.12 demulcent", "tt07": "172 (thuốc tra mắt)"},
+        {"ingredient": "hypromellose", "name_vi": "hypromellose", "route": "nhỏ mắt", "fda": "M018.12 demulcent", "tt07": "124 (thuốc tra mắt)"}
+      ],
+      "excluded": [
+        {"ingredient": "tetrahydrozoline", "fda": "M018.18 vasoconstrictor", "tt07": "228 (nasal only)", "reason": "TT 07/2017 lists it for nasal use only; vasoconstrictors mask eye disease"}
+      ]
+    },
+    {
+      "id": "dandruff",
+      "complaints_vi": ["gàu", "ngứa da đầu"],
+      "allowed": [
+        {"ingredient": "pyrithione zinc", "name_vi": "kẽm pyrithion", "route": "dùng ngoài (gội)", "fda": "M032.10(a)(2) (0.3 to 2 percent, wash-off)", "tt07": "131"},
+        {"ingredient": "selenium sulfide", "name_vi": "selen sulfid", "route": "dùng ngoài (gội)", "fda": "M032.10(a)(5) (1 percent)", "tt07": "217"}
+      ],
+      "excluded": [
+        {"ingredient": "ketoconazole", "tt07": "133", "reason": "not in FDA monograph M032"}
+      ]
+    }
+  ]
+}
