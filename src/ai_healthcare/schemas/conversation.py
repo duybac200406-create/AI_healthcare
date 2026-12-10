@@ -161,4 +161,7 @@ class TurnResult(BaseModel):
     coverage_notice: str | None = None
     language_notice: str | None = None
     language_outcome: str | None = None
+    # Medication tab, no medicine named: the Medication agent answered by
+    # looking up the OTC table; the web layer renders it with the profile.
+    otc_requested: bool = False
     latency_ms: int = Field(default=0, ge=0)

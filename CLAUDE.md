@@ -36,7 +36,7 @@ Runtime env overrides (see `RuntimeConfig.from_env` in `src/ai_healthcare/servic
 
 Package: `src/ai_healthcare/`.
 
-**Web UI** — `src/ai_healthcare/web/` (Starlette). `server.py` keeps conversations in memory only (never on disk) and runs every turn on one worker thread, because the medication SQLite connection is thread-bound. `presenter.py` turns a `TurnResult` into display blocks. `static/` is plain HTML/CSS/JS that inserts text with `textContent` only. Tabs set placeholders and examples; routing stays with the Commander.
+**Web UI** — `src/ai_healthcare/web/` (Starlette). `server.py` keeps conversations in memory only (never on disk) and runs every turn on one worker thread, because the medication SQLite connection is thread-bound. `presenter.py` turns a `TurnResult` into display blocks. `static/` is plain HTML/CSS/JS that inserts text with `textContent` only. Tabs set placeholders and examples; routing stays with the Commander, except the Thuốc tab (user decision 2026-12-11): each message carries its tab, and in that tab the Medication agent always takes part, first — with no medicine named, a complaint question becomes a deterministic OTC lookup (`agents/otc_lookup.py`, `services/otc_suggestions.py`, `data/otc_reference/`) followed by symptom + RAG information.
 
 **Request flow** — `frontend/app.py` and the web UI only render; all logic is in `services/conversation_service.py::ConversationService.handle_turn(state, message) -> TurnResult`. The service is stateless: `ConversationState` (schemas/conversation.py) is passed in and returned, held by Streamlit `session_state`. Order of checks in `_handle`:
 1. normalize text → social/greeting classification (`services/social.py`) → patient-record requests rejected

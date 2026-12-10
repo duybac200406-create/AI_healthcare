@@ -55,7 +55,8 @@ from ai_healthcare.schemas.psychology import PsychologySupportOutput
 from ai_healthcare.schemas.symptom import SymptomExtractionOutput
 from ai_healthcare.services.social import REPLIES, SocialKind, classify_social
 from ai_healthcare.services.dialogue import render_dialogue
-from ai_healthcare.services.otc_suggestions import match_groups
+from ai_healthcare.services.otc_suggestions import asks_for_treatment, match_groups
+from ai_healthcare.agents.otc_lookup import OtcLookupAgent, OtcLookupOutput
 from ai_healthcare.services.symptom_lexicon import SymptomLexicon
 from ai_healthcare.services.input_guard import (
     MAX_USER_MESSAGE_CHARS,
@@ -130,6 +131,36 @@ def symptom_workflow_plan() -> CommanderPlan:
         status="ready",
         tasks=(_SYMPTOM_TASK, _RAG_TASK),
     )
+
+
+_OTC_MEDICATION_TASK = AgentTask(
+    task_id="task_3",
+    agent="medication",
+    objective="Look up non-prescription ingredients for the complaint in the OTC table.",
+)
+
+
+def otc_lookup_plan() -> CommanderPlan:
+    """Medication tab, no medicine named: OTC lookup first, then symptom + RAG."""
+    return CommanderPlan(
+        intent="mixed", status="ready", tasks=(_OTC_MEDICATION_TASK, _SYMPTOM_TASK, _RAG_TASK)
+    )
+
+
+def with_medication_first(plan: CommanderPlan) -> CommanderPlan:
+    """The Commander's plan with the Medication agent added as the first task."""
+    if plan.status != "ready" or not plan.tasks:
+        return medication_workflow_plan()
+    if len(plan.tasks) >= 4:
+        return plan
+    used = {t.task_id for t in plan.tasks}
+    task_id = next(f"task_{i}" for i in range(1, 10) if f"task_{i}" not in used)
+    task = AgentTask(
+        task_id=task_id,
+        agent="medication",
+        objective="Answer the medication question using identified medicine concepts and source evidence.",
+    )
+    return CommanderPlan(intent="mixed", status="ready", tasks=(task, *plan.tasks))
 
 
 def medication_workflow_plan() -> CommanderPlan:
@@ -263,9 +294,14 @@ class ConversationService:
         self,
         state: ConversationState,
         message: str,
+        *,
+        required_agent: str | None = None,
     ) -> TurnResult:
+        """``required_agent``: the tab the user chose. Only "medication" is
+        enforced (user decision 2026-12-11): the Medication agent always takes
+        part, first; other tabs leave routing to the Commander."""
         started = time.perf_counter()
-        result = self._handle(state, message)
+        result = self._handle(state, message, required_agent)
         elapsed = int((time.perf_counter() - started) * 1000)
         result = result.model_copy(update={"latency_ms": elapsed})
         logger.info(
@@ -291,7 +327,9 @@ class ConversationService:
         signal = getattr(self._medication_agent, "has_medicine_signal", None)
         return bool(signal(message)) if callable(signal) else True
 
-    def _handle(self, state: ConversationState, message: str) -> TurnResult:
+    def _handle(
+        self, state: ConversationState, message: str, required_agent: str | None = None
+    ) -> TurnResult:
         text = normalize_user_text(message)
 
         if not text:
@@ -347,7 +385,7 @@ class ConversationService:
         else:
             urgent_output = None
 
-        result = self._route(state, text)
+        result = self._route(state, text, required_agent)
         if urgent_output is not None:
             # Urgent: advise a same-day visit, and still give the normal answer.
             result = result.model_copy(update={"red_flag_output": urgent_output})
@@ -362,6 +400,16 @@ class ConversationService:
         """Exact RxNorm matches and unconfirmed suggestions for a medicine name."""
         preview = getattr(self._medication_agent, "preview_mentions", None)
         return preview(text) if callable(preview) else ((), ())
+
+    def _asks_otc_lookup(self, text: str) -> bool:
+        """Medication tab: no medicine named exactly, and either a complaint
+        (OTC table or symptom lexicon) or a treatment question."""
+        exact, _ = self.preview_medication(text)
+        if exact:
+            return False
+        return self._asks_medicine_for_complaint(text) or (
+            asks_for_treatment(text) and bool(_symptom_lexicon().anchors(text) or match_groups(texts=(text,)))
+        )
 
     def _asks_medicine_for_complaint(self, text: str) -> bool:
         """No medicine named (exact RxNorm match), and the text names a
@@ -393,7 +441,9 @@ class ConversationService:
             logger.warning("commander retry after %s", type(exc).__name__)
             return self._commander.plan(text)
 
-    def _route(self, state: ConversationState, text: str) -> TurnResult:
+    def _route(
+        self, state: ConversationState, text: str, required_agent: str | None = None
+    ) -> TurnResult:
         """Everything after the safety screens: social, guards, episodes, Commander."""
         social = classify_social(text)
         if social is not None:
@@ -490,6 +540,22 @@ class ConversationService:
             )
 
         proposed: CommanderPlan | None = None
+        medication_tab = (
+            required_agent == "medication"
+            and self._medication_agent is not None
+            and not (resumed_medication or resumed_symptom or resumed_routing)
+        )
+        if medication_tab and self._asks_otc_lookup(effective):
+            # Medication tab, no medicine named, a complaint or a treatment
+            # question ("đau răng uống thuốc gì?"): the Medication agent answers
+            # from the OTC table first, symptom + health information follow,
+            # without a clarifying round (user decision 2026-12-11).
+            result = self._execute(
+                state, text, effective, otc_lookup_plan(), False, None,
+                dialogue=None, episode=(*episode, text), rounds=0,
+                resumed_routing=False, otc_lookup=True,
+            )
+            return self._remember_symptom_episode(state, result, (*episode, text), True)
         if resumed_medication:
             plan, gated = medication_workflow_plan(), False
         elif resumed_symptom:
@@ -564,6 +630,11 @@ class ConversationService:
             # the deterministic OTC block (demo test 2026-12-10, problem 2).
             plan, gated = symptom_workflow_plan(), True
 
+        if medication_tab and "medication" not in {t.agent for t in plan.tasks}:
+            # A medicine is named (or no complaint): keep the Commander's
+            # agents and add the Medication agent first.
+            plan, gated = with_medication_first(plan), False
+
         result = self._execute(
             state, text, effective, plan, gated, proposed,
             dialogue=dialogue,
@@ -603,6 +674,7 @@ class ConversationService:
         rounds: int,
         resumed_routing: bool,
         follow_up_retry: bool = False,
+        otc_lookup: bool = False,
     ) -> TurnResult:
         language_agent = LanguageGuardedAgent(
             self._rag_agent, user_message=effective
@@ -632,7 +704,10 @@ class ConversationService:
         registry.register(ComplaintAnchoredSymptomAgent(self._symptom_agent))
         registry.register(rag_agent)
         enabled_agents = {"symptom", "medical_rag"}
-        if self._medication_agent is not None:
+        if otc_lookup:
+            registry.register(OtcLookupAgent())
+            enabled_agents.add("medication")
+        elif self._medication_agent is not None:
             registry.register(self._medication_agent)
             enabled_agents.add("medication")
         if self._psychology_agent is not None:
@@ -692,6 +767,8 @@ class ConversationService:
             symptom_output=symptom_output,
             psychology_output=psychology_output,
         )
+        if medication_result is not None and isinstance(medication_result.output, OtcLookupOutput):
+            common["otc_requested"] = True
 
         if rag is not None and rag.status == "succeeded":
             if isinstance(rag.output, ClarificationNeeded):

@@ -99,12 +99,12 @@ def _psychology_block(result: TurnResult) -> dict[str, Any]:
 
 
 def agents_ran(result: TurnResult) -> list[str]:
-    ran = []
+    ran = ["medication"] if result.otc_requested else []
     if result.symptom_output is not None:
         ran.append("symptom")
     if result.medical_output is not None:
         ran.append("medical_rag")
-    if result.medication_output is not None:
+    if result.medication_output is not None and not result.otc_requested:
         ran.append("medication")
     if result.psychology_output is not None and result.psychology_output.status == "answered":
         ran.append("psychology_support")
@@ -172,6 +172,8 @@ def otc_block(result: TurnResult, profile: Any = None, user_text: str = "") -> d
 
     if result.kind != "answer" or result.red_flag_output is not None:
         return None
+    if result.otc_requested:
+        return _otc_lookup_block(result, profile, user_text)
     if result.symptom_output is None and not asks_for_treatment(user_text):
         # A general information question ("ợ nóng là gì?") gets no drug list;
         # "muỗi đốt bôi gì?" routed to medical information does (dev run 2026-12-11).
@@ -184,6 +186,30 @@ def otc_block(result: TurnResult, profile: Any = None, user_text: str = "") -> d
     )
     if advice is None:
         return None
+    return _render_otc(advice)
+
+
+OTC_NONE = (
+    "Mình không có hoạt chất không kê đơn nào đủ căn cứ để gợi ý cho tình trạng này. "
+    "Với bệnh mạn tính, đau chưa rõ nguyên nhân hoặc triệu chứng kéo dài, bạn nên hỏi bác sĩ "
+    "hoặc dược sĩ để được chọn thuốc phù hợp."
+)
+
+
+def _otc_lookup_block(result: TurnResult, profile: Any, user_text: str) -> dict[str, Any]:
+    """Medication tab, no medicine named: the Medication agent's own answer."""
+    from ai_healthcare.services.otc_suggestions import load_table, suggest_otc
+
+    advice = suggest_otc(result.symptom_output, texts=(user_text,), profile=profile)
+    if advice is None and result.symptom_output is not None:
+        advice = suggest_otc(None, texts=(user_text,), profile=profile)
+    if advice is None:
+        return {"type": "otc", "status": "none", "intro": OTC_NONE, "groups": [],
+                "notice": load_table()["mandatory_notice_vi"], "source": OTC_SOURCE, "primary": True}
+    return {**_render_otc(advice), "primary": True}
+
+
+def _render_otc(advice: Any) -> dict[str, Any]:
     groups = [
         {
             "title": f"Cho triệu chứng {g.label_vi}",

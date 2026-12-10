@@ -142,6 +142,24 @@ def test_service_is_built_and_used_on_one_thread():
     assert len(seen) == 3 and len(set(seen)) == 1
 
 
+
+def test_medication_tab_of_each_message_requires_the_medication_agent():
+    """User decision 2026-12-11: the tab chosen when sending is enforced for Thuốc."""
+    _, rig = make_client()
+    calls = []
+
+    class Recording:
+        def handle_turn(self, state, message, **options):
+            calls.append(options)
+            return rig.service.handle_turn(state, message)
+
+    client = logged_in(build(Recording), "tab.check")
+    cid = _new(client)
+    client.post(f"/api/conversations/{cid}/messages", json={"message": "[info] a", "tab": "medication"})
+    client.post(f"/api/conversations/{cid}/messages", json={"message": "[info] b", "tab": "health"})
+    client.post(f"/api/conversations/{cid}/messages", json={"message": "[info] c", "tab": "nonsense"})
+    assert calls == [{"required_agent": "medication"}, {}, {}]
+
 # ------------------------------------------------------------ accounts
 def test_session_cookie_flags_and_logout():
     client, _ = make_client()

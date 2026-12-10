@@ -202,7 +202,9 @@ def create_app(
         cid = request.path_params["cid"]
         if store.get_conversation(user.id, cid) is None:
             return JSONResponse({"error": "not_found"}, status_code=404)
-        message = (await _json(request)).get("message")
+        body = await _json(request)
+        message = body.get("message")
+        body_tab = body.get("tab")  # the tab selected when this message was sent
         if not isinstance(message, str) or not message.strip():
             return JSONResponse({"error": "empty_message"}, status_code=400)
         if len(message) > MAX_USER_MESSAGE_CHARS:
@@ -212,7 +214,9 @@ def create_app(
             # Turns are serialised on the worker, so read-modify-write is safe.
             conv = store.get_conversation(user.id, cid)
             try:
-                result = service().handle_turn(conv.state, message)
+                tab = body_tab if body_tab in TABS else conv.tab
+                options = {"required_agent": "medication"} if tab == "medication" else {}
+                result = service().handle_turn(conv.state, message, **options)
                 reply = present(result)
                 checker = holder.get("checker")
                 if checker is not None:
@@ -227,7 +231,12 @@ def create_app(
                 except Exception as exc:  # a failure never hides the answer
                     logger.warning("otc block failed: %s", type(exc).__name__)
                     otc = None
-                if otc is not None:
+                if otc is not None and otc.get("primary"):
+                    # Medication tab: the Medication agent's answer comes first,
+                    # after any 115/urgent alert and profile warning.
+                    position = sum(1 for b in reply["blocks"] if b.get("type") in ("alert", "profile"))
+                    reply["blocks"].insert(position, otc)
+                elif otc is not None:
                     reply["blocks"].append(otc)
                 conv.state = result.state
             except Exception as exc:  # never leak internals to the page

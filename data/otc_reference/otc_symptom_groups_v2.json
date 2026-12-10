@@ -36,7 +36,10 @@
    "complaints_vi": [
     "đau đầu",
     "đau nhức",
-    "sốt"
+    "sốt",
+    "đau răng",
+    "đau lưng",
+    "đau bụng kinh"
    ],
    "allowed": [
     {
@@ -81,7 +84,11 @@
      "myalgia",
      "muscle pain",
      "muscle ache",
-     "body ache"
+     "body ache",
+     "toothache",
+     "backache",
+     "dysmenorrhea",
+     "menstrual cramps"
     ],
     "vi": [
      "đau đầu",
@@ -89,7 +96,12 @@
      "sốt",
      "nhức mỏi",
      "đau mỏi cơ",
-     "đau cơ"
+     "đau cơ",
+     "đau răng",
+     "nhức răng",
+     "đau lưng",
+     "đau bụng kinh",
+     "đau khi hành kinh"
     ]
    },
    "see_doctor_if_vi": [
@@ -580,8 +592,24 @@
     "rát họng",
     "đau miệng"
    ],
-   "allowed": [],
-   "self_care_only": "No single ingredient passes both sources; tier 2 self-care and tier 4 warning signs only.",
+   "allowed": [
+    {
+     "ingredient": "acetaminophen",
+     "name_vi": "paracetamol",
+     "route": "uống",
+     "fda": "M013.10(a); M013 indications: minor aches and pains associated with sore throat",
+     "tt07": "193",
+     "ask_doctor_if": [
+      {
+       "condition": "liver",
+       "text_vi": "Bệnh gan: hỏi bác sĩ trước khi dùng.",
+       "fda": "M013 Ask a doctor before use if you have liver disease"
+      }
+     ],
+     "note_vi": "Không dùng cùng thuốc khác có chứa paracetamol.",
+     "max_self_care_days": null
+    }
+   ],
    "excluded": [
     {
      "ingredient": "benzocaine",

@@ -262,8 +262,8 @@ function renderBlock(block) {
     }
     case "otc": {
       box.classList.add("otc");
-      box.append(title("Thuốc không kê đơn có thể tham khảo", "medication"));
-      if (block.intro) box.append(el("div", "notice", block.intro));
+      box.append(title(block.status === "none" ? "Thuốc" : "Thuốc không kê đơn có thể tham khảo", "medication"));
+      if (block.intro) box.append(block.status === "none" ? el("p", null, block.intro) : el("div", "notice", block.intro));
       for (const g of block.groups || []) {
         box.append(el("h4", "claim-section", g.title));
         if (g.self_care_only) box.append(el("p", null, "Chưa có hoạt chất không kê đơn đủ căn cứ để gợi ý; hãy ưu tiên tự chăm sóc."));
@@ -415,7 +415,7 @@ async function send() {
       const created = await api("/api/conversations", { method: "POST", body: JSON.stringify({ tab: currentTab }) });
       currentId = created.id;
     }
-    const data = await api(`/api/conversations/${currentId}/messages`, { method: "POST", body: JSON.stringify({ message: text }) });
+    const data = await api(`/api/conversations/${currentId}/messages`, { method: "POST", body: JSON.stringify({ message: text, tab: currentTab }) });
     stopTyping();
     appendAssistant(data.reply);
     $("topTitle").textContent = data.conversation.title;
