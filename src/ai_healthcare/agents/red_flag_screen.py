@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass
 from functools import lru_cache
@@ -22,6 +23,11 @@ from ai_healthcare.agents.red_flag_lexicon import (
     COMBINATIONS,
     CONTEXT_TAGS,
     CURRENT_MARKERS,
+    OVERDOSE_INTAKE_MARKERS,
+    OVERDOSE_NUMBER_WORDS,
+    OVERDOSE_QUANTITY_UNITS,
+    OVERDOSE_QUESTION_MARKERS,
+    OVERDOSE_SOURCE,
     PAST_MARKERS,
     SIGN_PATTERNS,
     STRONG_SIGNS,
@@ -30,7 +36,7 @@ from ai_healthcare.agents.red_flag_lexicon import (
     URGENT_SIGNS,
     WELL_WORDS,
 )
-from ai_healthcare.agents.safety_screen import _clause_matches, _compile, _split_clauses
+from ai_healthcare.agents.safety_screen import _clause_matches, _compile, _fold, _split_clauses
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 from ai_healthcare.schemas.red_flag import (
     RedFlagCategory,
@@ -144,6 +150,27 @@ def _history_clauses(clauses, sign_matches) -> set[int]:
     }
 
 
+@lru_cache(maxsize=1)
+def _overdose_patterns():
+    question = tuple(_compile(source, "method") for source in OVERDOSE_QUESTION_MARKERS)
+    intake = tuple(_compile(source, "method") for source in OVERDOSE_INTAKE_MARKERS)
+    numbers = "|".join(OVERDOSE_NUMBER_WORDS)
+    units = "|".join(OVERDOSE_QUANTITY_UNITS)
+    quantity = re.compile(rf"\b(?:\d+(?:[.,]\d+)?|{numbers})\s*(?:{units})\b")
+    return question, intake, quantity
+
+
+def _overdose_question_only(message: str, clauses) -> bool:
+    """True when "quá liều" is asked about, not reported (see the lexicon)."""
+    question, intake, quantity = _overdose_patterns()
+    if not any(_has(clause, question) for clause in clauses):
+        return False
+    if any(_has(clause, intake) for clause in clauses):
+        return False
+    folded = " ".join(_fold(word) for word in re.findall(r"\w+", message.casefold()))
+    return quantity.search(folded) is None
+
+
 _LEVEL_RANK = {"none": 0, "urgent": 1, "emergency": 2}
 
 
@@ -178,8 +205,11 @@ def _lexical_assessment(message: str) -> RedFlagAssessment:
         for matches in sign_matches
     ]
     history = _history_clauses(clauses, symptom_matches)
+    overdose_question = _overdose_question_only(message, clauses)
     for index, matches in enumerate(sign_matches):
         for match in matches:
+            if overdose_question and match.pattern == OVERDOSE_SOURCE:
+                continue
             if index in history and _tag_by_pattern()[match.pattern] not in CONTEXT_TAGS:
                 continue
             tags.add(_tag_by_pattern()[match.pattern])

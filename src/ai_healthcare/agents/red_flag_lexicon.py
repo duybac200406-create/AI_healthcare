@@ -305,6 +305,33 @@ COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("diabetes", ("diabetes",), ("delirium", "amnesia_confusion", "unconscious", "lethargic")),
 )
 
+# --------------------------------------- overdose questions (added 2026-12-11)
+# "quá liều" in an information question ("Paracetamol uống bao nhiêu thì quá
+# liều?") is not an overdose report. The "quá liều" sign is skipped only when
+# the message has one of these question markers AND no intake report anywhere
+# (OVERDOSE_INTAKE_MARKERS, or a quantity with a unit such as "20 viên",
+# "3 vỉ", "500mg"). "uống nhầm", "ngộ độc" and "{uống|nuốt} #many viên" are
+# never skipped. A weak question ("... có quá liều không?") is not exempt:
+# "con tôi uống thuốc của bà, có quá liều không" stays an emergency.
+OVERDOSE_SOURCE = "quá liều"
+OVERDOSE_QUESTION_MARKERS: tuple[str, ...] = (
+    "{bao nhiêu|mấy viên|mấy vỉ|mấy gói|thế nào là|như thế nào là|là gì|nghĩa là gì}",
+    "{liều tối đa|tối đa|tránh|phòng|phòng tránh|để không bị|để tránh}",
+)
+OVERDOSE_INTAKE_MARKERS: tuple[str, ...] = (
+    "{đã|vừa|vừa mới|trót|nhỡ|lỡ|mới|đang} {uống|nuốt|dùng|tiêm|cho uống|bị|ăn}",
+    "{uống|nuốt|dùng|tiêm} {hết|cả|nguyên|liền|một lúc|một lần}",
+    "{uống|nuốt|dùng|tiêm} * rồi",
+    "quá liều rồi",
+)
+# Folded (accentless) units after a number: "20 viên", "2vỉ", "500 mg".
+OVERDOSE_QUANTITY_UNITS: tuple[str, ...] = (
+    "vien", "vi", "goi", "lo", "chai", "ong", "ml", "mg", "g", "thia", "muong", "hop",
+)
+OVERDOSE_NUMBER_WORDS: tuple[str, ...] = (
+    "mot", "hai", "ba", "bon", "nam", "sau", "bay", "tam", "chin", "muoi", "nua", "chuc",
+)
+
 # ------------------------------------------------ past history (added 2026-12-09)
 # A sign in a clause that places it in the past ("hồi trước bé bị sốt co giật
 # lúc 2 tuổi") is history, not a current emergency (open item RF4-30 after

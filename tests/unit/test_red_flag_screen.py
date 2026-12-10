@@ -291,3 +291,30 @@ def test_past_history_without_current_problem_is_not_an_emergency(message):
 ])
 def test_current_problem_after_history_stays_an_emergency(message):
     assert lexical_assessment(message).level == "emergency"
+
+
+# ------------------------------------------- overdose questions (2026-12-11)
+@pytest.mark.parametrize("message", [
+    "Paracetamol uống bao nhiêu thì quá liều?",
+    "paracetamol uong bao nhieu thi qua lieu",
+    "Thế nào là quá liều paracetamol?",
+    "Quá liều là gì?",
+    "Làm sao để tránh quá liều khi cho bé uống hạ sốt?",
+])
+def test_overdose_information_question_is_not_a_red_flag(message):
+    assert lexical_assessment(message).level == "none"
+
+
+@pytest.mark.parametrize("message", [
+    "Tôi vừa uống 20 viên paracetamol, có bị quá liều không?",
+    "tôi uống 3 viên rồi, uống bao nhiêu thì quá liều",
+    "con tôi uống thuốc của bà, có quá liều không",
+    "Bé nuốt 2 vỉ thuốc, bao nhiêu thì quá liều",
+    "tôi bị quá liều rồi",
+    "bé uống nhầm thuốc, bao nhiêu thì quá liều",
+    "quá liều",
+])
+def test_overdose_report_stays_an_emergency(message):
+    result = lexical_assessment(message)
+    assert result.level == "emergency"
+    assert "poisoning" in result.categories
