@@ -25,6 +25,7 @@ from ai_healthcare.agents.symptom import SymptomAgent
 from ai_healthcare.orchestration.agent_registry import AgentRegistry
 from ai_healthcare.orchestration.clarifier import EvidenceGroundedClarifier
 from ai_healthcare.orchestration.orchestrator import Orchestrator
+from ai_healthcare.orchestration.sufficiency_gate import GatePolicy
 from ai_healthcare.providers.ollama_embedding_provider import (
     OllamaEmbeddingProvider,
 )
@@ -75,6 +76,9 @@ class RuntimeConfig:
     # each claim also carries its English source quotes (require_quotes).
     rag_num_predict: int = 3072
     clarifier_enabled: bool = True
+    # Approved plan 2026-12-10 (symptom management tier 1): at most one
+    # clarifying round before answering.
+    max_clarification_rounds: int = 1
     medication_db_path: Path = Path("data/local/medication_sources/medication_store.sqlite3")
     # Medication return candidate (contract medication_vi_blind_v5): patient label
     # sections; off until the blind run passes.
@@ -165,6 +169,7 @@ class RuntimeConfig:
             ),
             clarifier_enabled=env("AI_HEALTHCARE_CLARIFIER", "on").lower()
             not in {"off", "0", "false"},
+            max_clarification_rounds=int(env("AI_HEALTHCARE_MAX_CLARIFICATION_ROUNDS", str(cls.max_clarification_rounds))),
             medication_db_path=Path(env("AI_HEALTHCARE_MEDICATION_DB", "data/local/medication_sources/medication_store.sqlite3")),
             # One switch for the whole candidate (contract medication_vi_blind_v5);
             # the single variables still override it.
@@ -401,6 +406,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             symptom_agent=symptom_agent,
             medical_rag_agent=rag_agent,
             clarifier=clarifier,
+            policy=GatePolicy(max_clarification_rounds=config.max_clarification_rounds),
             medication_agent=medication_agent,
             psychology_agent=psychology_agent,
             red_flag_screen=RedFlagScreen(

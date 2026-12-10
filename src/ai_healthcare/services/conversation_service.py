@@ -33,6 +33,7 @@ from ai_healthcare.agents.commander import (
     CommanderPolicyError,
 )
 from ai_healthcare.orchestration.agent_registry import AgentRegistry
+from ai_healthcare.orchestration.complaint_anchor import ComplaintAnchoredSymptomAgent
 from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.orchestration.response_assembler import ResponseAssembler
 from ai_healthcare.orchestration.language_guard import LanguageGuardedAgent
@@ -614,7 +615,7 @@ class ConversationService:
             if focused != effective:
                 rag_agent = _UserMessageOverride(gate_agent, focused)
         registry = AgentRegistry()
-        registry.register(self._symptom_agent)
+        registry.register(ComplaintAnchoredSymptomAgent(self._symptom_agent))
         registry.register(rag_agent)
         enabled_agents = {"symptom", "medical_rag"}
         if self._medication_agent is not None:
