@@ -273,3 +273,52 @@ def test_lexicon_complaint_without_a_medicine_name_goes_to_the_symptom_flow():
     )
     assert service._asks_medicine_for_complaint("Tôi bị tăng huyết áp, nên uống thuốc gì?") is True
     assert service._asks_medicine_for_complaint("Thuốc này uống trước hay sau ăn?") is False
+
+
+class EvidenceOnlyRag(AbstainingRag):
+    """Abstains with retrieved evidence, so a coverage notice is built."""
+
+    def execute(self, task, context):
+        from ai_healthcare.schemas.evidence import EvidenceReference
+
+        self.seen.append(context["user_message"])
+        return MedicalRAGOutput(
+            status="insufficient_evidence",
+            abstention_reason="insufficient_evidence",
+            generation_model="fake",
+            retrieved_evidence=(EvidenceReference(
+                evidence_id="E1", point_id="p1", document_id="d1", chunk_id="c1",
+                chunk_index=0, title="Heartburn", source_type="clinical_guideline",
+                source_name="MedlinePlus", language="en", excerpt="Heartburn is a painful burning feeling.",
+                similarity_score=0.8, pipeline_fingerprint="fp", embedding_model="bge-m3",
+                embedding_dimensions=1024,
+            ),),
+        )
+
+
+def test_follow_up_answer_does_not_claim_limited_information():
+    """Demo re-run 2026-12-10: the retry answer said the information was limited."""
+    service = ConversationService(
+        commander=SymptomOnlyCommander(), symptom_agent=VagueHeartburnAgent(),
+        medical_rag_agent=EvidenceOnlyRag(),
+    )
+    state = ConversationState.new("fu-10").model_copy(
+        update={"last_symptom_episode": ("Tôi hay bị ợ nóng", "Khoảng hai tuần nay")}
+    )
+    result = service.handle_turn(state, "Tôi phải làm thế nào?")
+    assert result.kind == "answer"
+    assert result.gate.limited_information  # the gate ran out of rounds...
+    assert "Nguồn sử dụng: Heartburn" in result.coverage_notice
+    assert "hạn chế" not in result.coverage_notice  # ...but the notice does not say so
+
+
+def test_first_turn_out_of_rounds_still_says_limited_information():
+    from ai_healthcare.orchestration.sufficiency_gate import GatePolicy
+
+    service = ConversationService(
+        commander=SymptomOnlyCommander(), symptom_agent=VagueHeartburnAgent(),
+        medical_rag_agent=EvidenceOnlyRag(), policy=GatePolicy(max_clarification_rounds=0),
+    )
+    result = service.handle_turn(ConversationState.new("fu-11"), "Tôi hay bị ợ nóng")
+    assert result.kind == "answer"
+    assert "hạn chế" in (result.coverage_notice or "")

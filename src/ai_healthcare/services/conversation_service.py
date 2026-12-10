@@ -739,8 +739,12 @@ class ConversationService:
                 notice = (
                     build_coverage_notice(
                         rag.output,
+                        # A follow-up retry reuses an episode that was
+                        # already clarified and answered: running it as out of
+                        # rounds is not missing information.
                         limited_information=bool(
                             decision and decision.limited_information
+                            and not follow_up_retry
                         ),
                     )
                     if gated
