@@ -111,6 +111,10 @@ class ConversationState(BaseModel):
     # True once the user reported a self-harm act or overdose in this
     # safety episode; a later denial then does not close the episode.
     safety_act_reported: bool = False
+    # User messages of the last symptom episode that got an answer. A later
+    # follow-up with no symptom of its own ("tôi phải làm thế nào") is read
+    # together with them (user decision 2026-12-10). Kept while idle.
+    last_symptom_episode: tuple[str, ...] = Field(default=(), max_length=3)
 
     @classmethod
     def new(cls, conversation_id: str) -> "ConversationState":

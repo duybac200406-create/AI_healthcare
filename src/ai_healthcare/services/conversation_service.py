@@ -530,13 +530,30 @@ class ConversationService:
                     else:
                         plan, gated = proposed, False
 
-        return self._execute(
+        result = self._execute(
             state, text, effective, plan, gated, proposed,
             dialogue=dialogue,
             episode=(*episode, text),
             rounds=state.clarification_rounds if resumed_symptom else 0,
             resumed_routing=resumed_routing,
         )
+        return self._remember_symptom_episode(state, result, (*episode, text), gated)
+
+    @staticmethod
+    def _remember_symptom_episode(
+        before: ConversationState, result: TurnResult,
+        episode: tuple[str, ...], gated: bool,
+    ) -> TurnResult:
+        """After a symptom answer, keep its user messages for follow-ups."""
+        if not (gated and result.kind == "answer" and result.symptom_output is not None):
+            return result
+        if result.state.phase != "idle":
+            return result
+        if result.state.last_symptom_episode != before.last_symptom_episode:
+            return result  # already recorded by the follow-up retry
+        return result.model_copy(update={
+            "state": result.state.model_copy(update={"last_symptom_episode": episode[-3:]})
+        })
 
     def _execute(
         self,
@@ -551,6 +568,7 @@ class ConversationService:
         episode: tuple[str, ...],
         rounds: int,
         resumed_routing: bool,
+        follow_up_retry: bool = False,
     ) -> TurnResult:
         language_agent = LanguageGuardedAgent(
             self._rag_agent, user_message=effective
@@ -643,6 +661,23 @@ class ConversationService:
         if rag is not None and rag.status == "succeeded":
             if isinstance(rag.output, ClarificationNeeded):
                 d = rag.output.decision
+                if (
+                    gated and rounds == 0 and not follow_up_retry
+                    and d.reason_code in {"no_symptom_extracted", "no_symptom_identified"}
+                    and state.last_symptom_episode
+                ):
+                    # A follow-up with no symptom of its own ("tôi phải làm
+                    # thế nào"): read it with the last answered episode.
+                    previous = state.last_symptom_episode
+                    retried = self._execute(
+                        state, text, "\n".join((*previous, text)), plan, gated,
+                        proposed, dialogue=None, episode=(*previous, text),
+                        rounds=0, resumed_routing=resumed_routing,
+                        follow_up_retry=True,
+                    )
+                    return self._remember_symptom_episode(
+                        state, retried, (*previous, text), gated
+                    )
                 if d.questions:
                     return self._open_episode(
                         state, "awaiting_symptom_details",
@@ -759,7 +794,8 @@ class ConversationService:
         turns = self._append_turns(state, user_text, message)
         if reset or extra.get("executed_plan") is not None:
             new_state = ConversationState(
-                conversation_id=state.conversation_id, turns=turns
+                conversation_id=state.conversation_id, turns=turns,
+                last_symptom_episode=state.last_symptom_episode,
             )
         else:
             new_state = state.model_copy(update={"turns": turns})
@@ -782,6 +818,7 @@ class ConversationService:
         turns = self._append_turns(state, user_text, "\n".join(questions))
         new_state = ConversationState(
             conversation_id=state.conversation_id,
+            last_symptom_episode=state.last_symptom_episode,
             phase=phase,
             turns=turns,
             episode_user_texts=texts,
@@ -823,6 +860,7 @@ class ConversationService:
         )
         new_state = ConversationState(
             conversation_id=state.conversation_id,
+            last_symptom_episode=state.last_symptom_episode,
             phase="awaiting_safety_response",
             turns=turns,
             episode_user_texts=trigger,
@@ -936,6 +974,7 @@ class ConversationService:
         turns = self._append_turns(state, user_text, shown)
         new_state = ConversationState(
             conversation_id=state.conversation_id,
+            last_symptom_episode=state.last_symptom_episode,
             turns=turns,
         )
         return TurnResult(
@@ -961,7 +1000,8 @@ class ConversationService:
         shown = output.answer_text or "(Không có nội dung trả lời.)"
         turns = self._append_turns(state, user_text, shown)
         new_state = ConversationState(
-            conversation_id=state.conversation_id, turns=turns
+            conversation_id=state.conversation_id, turns=turns,
+            last_symptom_episode=state.last_symptom_episode,
         )
         return TurnResult(
             kind="answer",
