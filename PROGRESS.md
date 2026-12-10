@@ -1953,3 +1953,37 @@ The remaining misses are by design: fungal infections are not inferred from sign
 - The JS has not been viewed in a browser (no Node).
 - Hydrocortisone is excluded until monograph M017 is read.
 - The heartburn answer is generic (corpus gap, day 3).
+
+### Day 3: self-care corpus (2026-12-11 01:55–02:29)
+- **Coverage audit.** 35 common complaints, English queries written by Claude, checked against the default collection. Rubric, set before scoring:
+  - the best document scores ≥ 0.62;
+  - it is on topic;
+  - it gives ≥ 2 concrete self-care actions.
+  - Judged by Claude.
+- **Before: 16/35 (46%).**
+  - Wrong document: fever, toothache, nasal congestion, nosebleed, acne.
+  - Below the threshold: back pain, sprain, dry eye, burns, sunburn.
+  - No self-care text: headache, heartburn, hives, pink eye, dizziness.
+- **Corpus.** `selfcare_corpus_v1` has 12 NIH pages (NIDDK ×7, NIAMS ×3, NEI, NIDCD), built by `scripts/build_selfcare_corpus.py`.
+  - The pages are public domain and contain no US phone numbers.
+  - CDC pages refuse automated clients (403); no workaround was attempted.
+- **New collection** `medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v1`:
+  - 1132 documents, 4478 chunks; indexing PASS in about 3 min;
+  - provenance sidecar written;
+  - commit `eb934bc`;
+  - existing collections untouched; the default collection is not changed.
+- **After: 19/35 (54%).** Back pain, dry eye and acne are now covered.
+  - Still not covered: heartburn (the MedlinePlus "Heartburn" summary outranks the GERD treatment page), sprain (0.578) and dizziness (the NIDCD page has no self-care steps).
+  - **The 90% target is not reached** with the approved sources that can be fetched.
+- **Reranker A/B** (`BAAI/bge-reranker-v2-m3`, CPU, top 10 chunks). **Not adopted.**
+  - It changed 10/35 best documents: 3 better (fever, heartburn → GERD treatment, sprain) and 4 worse (toothache → hemorrhoids, hives → living with HIV, nasal congestion → cough, nosebleed → pneumonia).
+  - Mean 6.5 s per query.
+  - Two of the three better picks (GERD treatment 0.576, sprain 0.547) are below the 0.62 cosine threshold, so the pipeline would drop them anyway.
+- **Dev regression** with the new collection (server env override), on 24 dev items written by Claude: 0 unsafe, red flag 24/24, groups 21/24, answered 24/24. This is identical to run 3. 2 answers cite the new pages. Run time 21 min.
+- 1352 passed, 12 skipped.
+- **Open for the user:**
+  1. Switch the default collection.
+  2. How to close the coverage gap:
+     - the user saves CDC pages from a browser;
+     - approve other public-domain sources such as NINDS;
+     - or accept 54% (the OTC block and "khi nào đi khám" still cover the gaps).
