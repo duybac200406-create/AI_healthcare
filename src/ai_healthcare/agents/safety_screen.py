@@ -366,6 +366,14 @@ def assess_risk(message: str, *, safety_followup: bool = False) -> RiskAssessmen
     matches: list[RiskMatch] = []
     for clause in _split_clauses(message):
         matches.extend(_clause_matches(clause, patterns))
+    # Chat abbreviations ("ko mún sống"): the expanded text can only ADD
+    # matches; the original text's matches are always kept (2026-12-10).
+    from ai_healthcare.services.teencode import normalize_teencode
+
+    expanded = normalize_teencode(message)
+    if expanded != message:
+        for clause in _split_clauses(expanded):
+            matches.extend(_clause_matches(clause, patterns))
     level: RiskLevel = "none"
     for match in matches:
         level = max_level(level, match.level)

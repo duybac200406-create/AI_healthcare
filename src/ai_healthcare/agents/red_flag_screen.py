@@ -144,10 +144,28 @@ def _history_clauses(clauses, sign_matches) -> set[int]:
     }
 
 
+_LEVEL_RANK = {"none": 0, "urgent": 1, "emergency": 2}
+
+
 def lexical_assessment(message: str) -> RedFlagAssessment:
-    """Deterministic layer: strong signs alone, other signs in combinations."""
+    """Deterministic layer: strong signs alone, other signs in combinations.
+
+    Chat abbreviations ("ko thở dc") are expanded into a second reading; the
+    higher of the two readings wins, so expansion never removes a flag.
+    """
     if not isinstance(message, str):
         raise TypeError("message must be a string.")
+    from ai_healthcare.services.teencode import normalize_teencode
+
+    original = _lexical_assessment(message)
+    expanded = normalize_teencode(message)
+    if expanded == message:
+        return original
+    other = _lexical_assessment(expanded)
+    return other if _LEVEL_RANK[other.level] > _LEVEL_RANK[original.level] else original
+
+
+def _lexical_assessment(message: str) -> RedFlagAssessment:
     tags: set[str] = set()
     signs: list[str] = []
     clauses = _split_clauses(message)
