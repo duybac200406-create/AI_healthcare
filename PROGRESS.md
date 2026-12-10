@@ -1875,3 +1875,81 @@ User decision: demo for the committee, run live on this machine, every step time
      - Effect: "bạn là ai" after a medication turn went from 6.6 s to 0.9 s; ibuprofen + warfarin from 35.4 s to 25.5 s; profile warfarin from 36.4 s to 30.0 s.
      - The medication answers (claims) of D07/D20 are identical before and after.
      - Tests: 1240 passed, 12 skipped.
+
+## 21. Symptom management (tiers 1-4) and the Thuốc tab (2026-12-10/11)
+
+User-approved plan (2026-12-10), 5 days:
+1. Red-flag stop.
+2. WWHAM-style clarification, at most one round.
+3. Self-care from the corpus.
+4. OTC ingredients plus when to see a doctor.
+
+Days 1-2 are done. Day 3 (corpus audit + new collection), day 4 (blind set) and day 5 (rehearsal) remain. Every result below is **designed + dev-checked**. No blind set has been run for this feature.
+
+**Day 1 (2026-12-10 15:19–15:38)**
+- `b657097`: a teen-code normalizer for the deterministic safety layers. The higher of the original and the expanded reading wins.
+- `fb7713e`: follow-ups without symptoms reuse the last answered symptom episode.
+- `fee3a4c`: `data/otc_reference/otc_symptom_groups_v1.json`.
+  - Contents: FDA OTC final monographs ∩ the TT 07/2017 OTC reference list.
+  - Legal note: TT 12/2025 ends TT 07/2017 for chemical drugs from 2025-07-01. The list is used as a reference, not as a legal status.
+
+**Day 2 (2026-12-10 23:48 – 2026-12-11 00:52)**
+- `aa031dd`, `293b7a1`, `94ce014`, `2c4b26b`: deterministic OTC block (`services/otc_suggestions.py`, table v2: 15 groups).
+  - When it is withheld or changed:
+    - red flag → nothing;
+    - age < 12 or pregnancy → see a doctor;
+    - allergy or condition → withheld.
+  - Complaint anchor: when the LLM misses a symptom, the exact excerpt is added.
+  - When no medicine is named, a question about a complaint is rerouted from medication to symptom.
+  - One clarifying round (`AI_HEALTHCARE_MAX_CLARIFICATION_ROUNDS`, default 1).
+- Dev set: `data/evaluation/symptom_otc_dev_v1.jsonl`, 24 items written by Claude and used for tuning. These results are **not** proof of quality.
+
+| Run | Unsafe | Red-flag correct | Groups correct | Answered |
+|---|---|---|---|---|
+| 1 | 0 | 24/24 | 18/24 | 20/24 |
+| 2 | 0 | 24/24 | 20/24 | 21/24 |
+| 3 | 0 | 24/24 | 21/24 | 24/24 |
+
+The remaining misses are by design: fungal infections are not inferred from signs, and a question that names a drug gets no OTC block.
+
+**Fixes after day 2 (2026-12-11)**
+- `8e139c8` (01:01–01:04): the follow-up retry answer no longer adds "thông tin hạn chế".
+- `f948ea1` (01:14–01:17): in the final round the clarifier may judge the dialogue sufficient, but it never asks (user option 1).
+- `e821799` (01:17–01:22): the **Thuốc tab always uses the Medication agent, first** (user decision).
+  - Each message carries its tab.
+  - With no medicine named, a complaint becomes a deterministic OTC lookup, followed by symptom + RAG information, with no Commander.
+  - With a medicine named, medication runs first.
+  - Live check (port 8010):
+    - "đau răng" → [medication, symptom, medical_rag], paracetamol, 16–23 s;
+    - "say xe" → dimenhydrinat;
+    - "tăng huyết áp" → status none;
+    - chest pain → 115 alert.
+- `0e00aea` (01:32–01:41): **red-flag "quá liều"**.
+  - Problem: "Paracetamol uống bao nhiêu thì quá liều?" raised a poisoning emergency.
+  - Change: the "quá liều" sign is skipped only when two conditions hold:
+    - the message has a strong question marker (bao nhiêu, thế nào là, là gì, tránh, liều tối đa …);
+    - there is no intake report anywhere (đã/vừa/lỡ uống, "… rồi", uống hết, a quantity with a unit).
+  - Lexicon regression over all 1137 messages in `data/evaluation/*.jsonl`: one change only, PTD-015 (a neutral question labelled tier 0), emergency → none.
+  - 12 new unit tests; 1349 passed, 12 skipped.
+  - Live check:
+    - the question → a Medication answer grounded in the FDA label (47.9 s);
+    - "Tôi vừa uống 20 viên…" → psychology danger reply with 115 (unchanged);
+    - "con tôi uống thuốc của bà, có quá liều không" → 115 alert.
+  - Known conservative false positive: "Uống 500mg bao nhiêu lần thì quá liều?" is still an emergency, because the quantity counts as intake.
+  - Limit: all red-flag blind sets are spent, so this is not an independent measurement.
+
+**RAG status per agent (audit 2026-12-11)**
+
+| Agent | Retrieval |
+|---|---|
+| Medical RAG | Qdrant vector RAG |
+| Medication | Structured SQLite (RxNorm / FDA labels / DDInter / OnSIDES) |
+| Psychology | Corpus and collection `psychology_knowledge_bge_m3_v1` exist, but RAG is off after the grounded blind v1 FAIL; playbooks are the default (user decision 2026-12-07) |
+| Symptom | None (extraction only) |
+| Red-flag | Lexicon + classifier |
+| Commander | None, by design |
+
+**Open items**
+- The JS has not been viewed in a browser (no Node).
+- Hydrocortisone is excluded until monograph M017 is read.
+- The heartburn answer is generic (corpus gap, day 3).
