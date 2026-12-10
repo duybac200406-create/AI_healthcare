@@ -168,11 +168,13 @@ def otc_block(result: TurnResult, profile: Any = None, user_text: str = "") -> d
 
     Deterministic (services/otc_suggestions.py); never after a red flag.
     """
-    from ai_healthcare.services.otc_suggestions import suggest_otc
+    from ai_healthcare.services.otc_suggestions import asks_for_treatment, suggest_otc
 
     if result.kind != "answer" or result.red_flag_output is not None:
         return None
-    if result.symptom_output is None and result.medication_output is None:
+    if result.symptom_output is None and not asks_for_treatment(user_text):
+        # A general information question ("ợ nóng là gì?") gets no drug list;
+        # "muỗi đốt bôi gì?" routed to medical information does (dev run 2026-12-11).
         return None
     advice = suggest_otc(
         result.symptom_output,

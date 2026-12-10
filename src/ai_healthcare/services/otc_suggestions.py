@@ -131,6 +131,20 @@ def match_groups(symptom_output: Any = None, texts: Iterable[str] = (), table: d
     return found
 
 
+TREATMENT_PHRASES = (
+    "thuốc", "uống gì", "bôi gì", "xịt gì", "nhỏ gì", "dùng gì", "sát trùng", "chữa", "điều trị",
+    "làm sao", "làm gì", "làm thế nào", "cách nào", "nên làm", "cho đỡ", "cho khỏi",
+)
+
+
+def asks_for_treatment(text: str) -> bool:
+    """The user asks what to do or what to take (teen-code expanded first)."""
+    from ai_healthcare.services.teencode import normalize_teencode
+
+    expanded = _norm(normalize_teencode(text or ""))
+    return any(_mentions_phrase(expanded, phrase) for phrase in TREATMENT_PHRASES)
+
+
 def _profile_conditions(profile: Any, table: dict) -> set[str]:
     words = table.get("condition_words_vi", {})
     conditions = [_norm(c) for c in getattr(profile, "chronic_conditions", ()) or ()]

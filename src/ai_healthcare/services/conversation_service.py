@@ -357,10 +357,11 @@ class ConversationService:
         return preview(text) if callable(preview) else ((), ())
 
     def _asks_medicine_for_complaint(self, text: str) -> bool:
-        """No medicine named (not even a spelling suggestion), and the text
-        names a complaint of the OTC table."""
-        exact, suggestions = self.preview_medication(text)
-        if exact or suggestions:
+        """No medicine named (exact RxNorm match), and the text names a
+        complaint of the OTC table. Fuzzy suggestions do not count: on
+        complaint-only questions they are noise (dev run 2026-12-11, dev12)."""
+        exact, _ = self.preview_medication(text)
+        if exact:
             return False
         return bool(match_groups(texts=(text,)))
 
@@ -540,9 +541,11 @@ class ConversationService:
                     else:
                         plan, gated = proposed, False
 
+        plan_agents = {t.agent for t in plan.tasks}
         if (
             not resumed_medication
-            and {t.agent for t in plan.tasks} == {"medication"}
+            and "medication" in plan_agents
+            and plan_agents <= {"medication", "symptom"}
             and self._asks_medicine_for_complaint(effective)
         ):
             # "Say xe nên uống thuốc gì?": no medicine is named, so the

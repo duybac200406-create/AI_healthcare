@@ -111,3 +111,18 @@ def test_presenter_block_only_after_an_answer_without_red_flag():
     assert any("calci carbonat" in item for g in block["groups"] for item in g["items"])
     assert otc_block(TurnResult(kind="clarification", state=state, symptom_output=sym)) is None
     assert otc_block(TurnResult(kind="answer", state=state)) is None
+
+
+def test_information_answer_gets_otc_only_when_treatment_is_asked():
+    from ai_healthcare.schemas.conversation import ConversationState, TurnResult
+    from ai_healthcare.services.otc_suggestions import asks_for_treatment
+    from ai_healthcare.web.presenter import otc_block
+
+    assert asks_for_treatment("Bị muỗi đốt ngứa quá thì bôi gì?")
+    assert asks_for_treatment("uống j cho đỡ v")  # teen-code expanded first
+    assert not asks_for_treatment("Ợ nóng là gì?")
+    info = TurnResult(kind="answer", state=ConversationState.new("otc-2"))
+    block = otc_block(info, None, "Bị muỗi đốt ngứa quá thì bôi gì?")
+    assert [g["title"] for g in block["groups"]] == ["Cho triệu chứng ngứa da, mẩn ngứa"]
+    assert otc_block(info, None, "Ợ nóng là gì?") is None
+    assert otc_block(info, None, "bị xước tay lúc nấu ăn, sát trùng bằng gì") is not None

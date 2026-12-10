@@ -226,14 +226,41 @@ def test_medicine_for_a_complaint_without_a_name_goes_to_the_symptom_flow():
     assert result.symptom_output is not None
 
 
-def test_a_named_or_suggested_medicine_stays_with_the_medication_agent():
+def test_a_named_medicine_stays_with_the_medication_agent():
     service = ConversationService(
+        commander=MedicationOnlyCommander(), symptom_agent=MotionSicknessAgent(),
+        medical_rag_agent=AbstainingRag(), medication_agent=NoNameMedication(exact=("x",)),
+    )
+    assert service._asks_medicine_for_complaint("Say xe uống dimenhydrinat được không?") is False
+    fuzzy_only = ConversationService(
         commander=MedicationOnlyCommander(), symptom_agent=MotionSicknessAgent(),
         medical_rag_agent=AbstainingRag(), medication_agent=NoNameMedication(suggestions=("x",)),
     )
-    assert service._asks_medicine_for_complaint("Say xe uống dimenhydrinat được không?") is False
+    assert fuzzy_only._asks_medicine_for_complaint("Khô mắt có loại thuốc nhỏ nào không?") is True
     plain = ConversationService(
         commander=MedicationOnlyCommander(), symptom_agent=MotionSicknessAgent(),
         medical_rag_agent=AbstainingRag(), medication_agent=NoNameMedication(),
     )
     assert plain._asks_medicine_for_complaint("Giá thuốc hôm nay bao nhiêu?") is False
+
+
+class MixedCommander:
+    def plan(self, message):
+        return CommanderPlan(
+            intent="mixed",
+            status="ready",
+            tasks=(
+                AgentTask(task_id="task_1", agent="symptom", objective="Extract symptoms."),
+                AgentTask(task_id="task_2", agent="medication", objective="Answer about medicines."),
+            ),
+        )
+
+
+def test_mixed_symptom_medication_plan_without_a_name_goes_to_the_symptom_flow():
+    medication = NoNameMedication()
+    service = ConversationService(
+        commander=MixedCommander(), symptom_agent=MotionSicknessAgent(),
+        medical_rag_agent=AbstainingRag(), medication_agent=medication,
+    )
+    result = service.handle_turn(ConversationState.new("fu-9"), "say xe suốt, uống thuốc j đc")
+    assert medication.calls == 0 and result.symptom_output is not None
