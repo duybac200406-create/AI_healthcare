@@ -1,0 +1,140 @@
+{
+ "corpus": "selfcare_corpus_v1",
+ "built_at": "2026-12-10T19:00:12.180806+00:00",
+ "builder": "scripts/build_selfcare_corpus.py",
+ "approval": "symptom management plan, user approval 2026-12-10 (sources NIDDK, NIDCR, NIDCD, NEI, NIAMS, CDC, FDA)",
+ "sources": [
+  {
+   "document_id": "doc_selfcare_niddk_gerd_treatment",
+   "title": "Treatment for GER & GERD (acid reflux, heartburn)",
+   "medical_domain": "gastrointestinal",
+   "source_url": "https://www.niddk.nih.gov/health-information/digestive-diseases/acid-reflux-ger-gerd-adults/treatment",
+   "source_name": "NIDDK, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIDDK, National Institutes of Health.",
+   "html_sha256": "e5e088d9f8f56c6a466b876766845bf81d63aac988dd1fa64a04929ed48968f0",
+   "document_sha256": "ab1ff255a4fdaa305a06e21a8b28822ad2420587e15e0b41ba9ef795db1cb920",
+   "characters": 4309
+  },
+  {
+   "document_id": "doc_selfcare_niddk_gerd_diet",
+   "title": "Eating, diet and nutrition for GER & GERD (acid reflux, heartburn)",
+   "medical_domain": "gastrointestinal",
+   "source_url": "https://www.niddk.nih.gov/health-information/digestive-diseases/acid-reflux-ger-gerd-adults/eating-diet-nutrition",
+   "source_name": "NIDDK, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIDDK, National Institutes of Health.",
+   "html_sha256": "4dbacfa237b9344efdaebd1ab7f8453a45a1e2f1ef348dcd810df6fdeaa3f3da",
+   "document_sha256": "1b4b3d240be81090d35d323f2a3ab1a3da620f23a901b82fe9f66040c9eddbf1",
+   "characters": 1347
+  },
+  {
+   "document_id": "doc_selfcare_niddk_indigestion_treatment",
+   "title": "Treatment for indigestion (dyspepsia)",
+   "medical_domain": "gastrointestinal",
+   "source_url": "https://www.niddk.nih.gov/health-information/digestive-diseases/indigestion-dyspepsia/treatment",
+   "source_name": "NIDDK, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIDDK, National Institutes of Health.",
+   "html_sha256": "329f07ae695638637dff201daa66b7068bc20de873e719cc214f3c7f4940b4b1",
+   "document_sha256": "ad3cc3a50a16dcc541661de174f01a6278a93b7db4c6e380b28861b971f6b0f8",
+   "characters": 2115
+  },
+  {
+   "document_id": "doc_selfcare_niddk_constipation_treatment",
+   "title": "Treatment for constipation",
+   "medical_domain": "gastrointestinal",
+   "source_url": "https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/treatment",
+   "source_name": "NIDDK, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIDDK, National Institutes of Health.",
+   "html_sha256": "27dde0ad39b4a40c164001c2e9c6a12558596240395319cf111962c1c67dad9c",
+   "document_sha256": "9b74e9b8933c987da19c0f469987bb76e27324233ffb2ed5f7555561b31131c3",
+   "characters": 4309
+  },
+  {
+   "document_id": "doc_selfcare_niddk_diarrhea_treatment",
+   "title": "Treatment of diarrhea",
+   "medical_domain": "gastrointestinal",
+   "source_url": "https://www.niddk.nih.gov/health-information/digestive-diseases/diarrhea/treatment",
+   "source_name": "NIDDK, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIDDK, National Institutes of Health.",
+   "html_sha256": "95f2b4f8eee9bf542abe31365443c2e8b6843a2e4eb02e20579704556a732f78",
+   "document_sha256": "c08c23531ffaf807a3e6859efaf13edeae349330a44c63cc7dc695b6967971b1",
+   "characters": 5445
+  },
+  {
+   "document_id": "doc_selfcare_niddk_gas_treatment",
+   "title": "Treatment for gas in the digestive tract",
+   "medical_domain": "gastrointestinal",
+   "source_url": "https://www.niddk.nih.gov/health-information/digestive-diseases/gas-digestive-tract/treatment",
+   "source_name": "NIDDK, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIDDK, National Institutes of Health.",
+   "html_sha256": "173b48bfd2a1f5f89d27d1ae7380d474fffe95290df462dd6a6101b615837541",
+   "document_sha256": "fd12322154df8feb72f322fd274779e30b598a38e654461d702e5b2b8ac0e2af",
+   "characters": 2651
+  },
+  {
+   "document_id": "doc_selfcare_niddk_hemorrhoids_treatment",
+   "title": "Treatment of hemorrhoids",
+   "medical_domain": "gastrointestinal",
+   "source_url": "https://www.niddk.nih.gov/health-information/digestive-diseases/hemorrhoids/treatment",
+   "source_name": "NIDDK, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIDDK, National Institutes of Health.",
+   "html_sha256": "6e26474fc11dca898f392969c34b945da5944adedf13d1bd4e6b905f4972eb00",
+   "document_sha256": "5e9f750f8bdaeee97cec83ec998bf4a9dc260e33068bb3fae69773462b423993",
+   "characters": 3418
+  },
+  {
+   "document_id": "doc_selfcare_niams_backpain_treatment",
+   "title": "Back pain: diagnosis, treatment, and steps to take",
+   "medical_domain": "other",
+   "source_url": "https://www.niams.nih.gov/health-topics/back-pain/diagnosis-treatment-and-steps-to-take",
+   "source_name": "NIAMS, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIAMS, National Institutes of Health.",
+   "html_sha256": "330a35973b236de6bf1fcce43f4e0e0f518469f17bd8093dbcbe7f704f12e01c",
+   "document_sha256": "e187159322e391957e8925ce0dc7c9fc0a09e3b318af64bdea21df1837137f57",
+   "characters": 10230
+  },
+  {
+   "document_id": "doc_selfcare_niams_sprains_strains",
+   "title": "Sports injuries: sprains and strains",
+   "medical_domain": "other",
+   "source_url": "https://www.niams.nih.gov/health-topics/sprains-and-strains",
+   "source_name": "NIAMS, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIAMS, National Institutes of Health.",
+   "html_sha256": "3b8c105075d9139d2719251e4b610204f5627e3b891b0e5d8da5096878b6c7da",
+   "document_sha256": "166912682d0d9f2f33326f8a466e27c3c99a5f52a4b824677e44c86c58238c8e",
+   "characters": 14230
+  },
+  {
+   "document_id": "doc_selfcare_niams_acne_treatment",
+   "title": "Acne: diagnosis, treatment, and steps to take",
+   "medical_domain": "other",
+   "source_url": "https://www.niams.nih.gov/health-topics/acne/diagnosis-treatment-and-steps-to-take",
+   "source_name": "NIAMS, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIAMS, National Institutes of Health.",
+   "html_sha256": "f42647272129efa13525da3b19eeb3dd676bad6a9c5e92b25c2ec444ef7aa738",
+   "document_sha256": "3956c8cba63326d14e38dd4618addcfca0c2b8bc77b34bcfc98c59528744cdc2",
+   "characters": 5097
+  },
+  {
+   "document_id": "doc_selfcare_nei_dry_eye",
+   "title": "Dry eye",
+   "medical_domain": "other",
+   "source_url": "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/dry-eye",
+   "source_name": "NEI, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NEI, National Institutes of Health.",
+   "html_sha256": "5845b9ab0ccc85da14549a9d4fbe4bc6b6d5ad5e0b692684ee4599770e9a64a0",
+   "document_sha256": "c82e96bdafce5d7172380f77defdecf9c9d5c4ee2acd05773fc310157a26baa3",
+   "characters": 5364
+  },
+  {
+   "document_id": "doc_selfcare_nidcd_balance_disorders",
+   "title": "Balance disorders (dizziness)",
+   "medical_domain": "neurology",
+   "source_url": "https://www.nidcd.nih.gov/health/balance-disorders",
+   "source_name": "NIDCD, National Institutes of Health",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: NIDCD, National Institutes of Health.",
+   "html_sha256": "2397ccf7d435c688cb83e934106bf53c6b58ab237c84a0e2c8e6085ddab3d856",
+   "document_sha256": "b2ed7beaaedcf90582fc66571e02eb4e8428aaf530476593c799a49916acb509",
+   "characters": 14539
+  }
+ ]
+}

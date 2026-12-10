@@ -5,6 +5,7 @@ Source sets (each validated against its own manifest and rules):
   medquad_niddk_digestive   MedQuAD / NIDDK digestive-diseases pages (36)
   medquad_nhlbi             MedQuAD / NHLBI heart, lung, blood and sleep pages (88)
   medlineplus_full          MedlinePlus English health topics, full XML (982; not in the default sets)
+  selfcare_v1               NIH institute self-care / treatment pages (12; symptom plan day 3)
   psychology_v1             Psychology Support corpus: MedlinePlus, NIMH, VA PTSD, WHO (EN+VI) (56; separate collection)
 
 Uses the structure-aware chunker. Existing collections are never overwritten.
@@ -51,6 +52,8 @@ PROTECTED = frozenset(
         "medical_knowledge_bge_m3_symptom_4b_lite_structured_v1",
         "medical_knowledge_bge_m3_4b_lite_niddk_structured_v1",
         "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+        "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+        "psychology_knowledge_bge_m3_v1",
     }
 )
 
@@ -128,6 +131,27 @@ def _validate_psychology(doc: MedicalDocument) -> list[str]:
     return problems
 
 
+_SELFCARE_HOSTS = {"www.niddk.nih.gov", "www.niams.nih.gov", "www.nei.nih.gov", "www.nidcd.nih.gov"}
+
+
+def _validate_selfcare(doc: MedicalDocument) -> list[str]:
+    """Self-care corpus v1 (symptom management plan, user approval 2026-12-10)."""
+    problems = []
+    if doc.source_type != "public_health_guidance":
+        problems.append("unexpected source_type")
+    if doc.source_url is None or doc.source_url.host not in _SELFCARE_HOSTS:
+        problems.append("source host not approved")
+    if not doc.license or not doc.license.startswith("Public domain"):
+        problems.append("missing public-domain attribution")
+    if doc.language != "en":
+        problems.append("language must be en")
+    if len(doc.content.strip()) < 1000:
+        problems.append("content shorter than 1000 characters")
+    if re.search(r"\b911\b|\b988\b|1-800", doc.content):
+        problems.append("contains a US phone number")
+    return problems
+
+
 @dataclass(frozen=True)
 class SourceSet:
     name: str
@@ -158,6 +182,13 @@ SETS = {
             ROOT / "data" / "external" / "medlineplus_full_v1",
             ROOT / "data" / "manifests" / "medlineplus_full_v1.json",
             _validate_medlineplus,
+        ),
+        SourceSet(
+            # Built by scripts/build_selfcare_corpus.py into git-ignored data/external/.
+            "selfcare_v1",
+            ROOT / "data" / "external" / "selfcare_v1",
+            ROOT / "data" / "manifests" / "selfcare_corpus_v1.json",
+            _validate_selfcare,
         ),
         SourceSet(
             "psychology_v1",
@@ -225,7 +256,7 @@ def assert_collection_free(name: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--sets", nargs="+", choices=sorted(SETS),
-                        default=sorted(s for s in SETS if s not in {"medlineplus_full", "psychology_v1"}))
+                        default=sorted(s for s in SETS if s not in {"medlineplus_full", "psychology_v1", "selfcare_v1"}))
     parser.add_argument("--collection-name", default=DEFAULT_COLLECTION)
     parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()
