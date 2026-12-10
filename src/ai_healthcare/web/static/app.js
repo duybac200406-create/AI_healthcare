@@ -260,6 +260,30 @@ function renderBlock(block) {
       }
       break;
     }
+    case "otc": {
+      box.classList.add("otc");
+      box.append(title("Thuốc không kê đơn có thể tham khảo", "medication"));
+      if (block.intro) box.append(el("div", "notice", block.intro));
+      for (const g of block.groups || []) {
+        box.append(el("h4", "claim-section", g.title));
+        if (g.self_care_only) box.append(el("p", null, "Chưa có hoạt chất không kê đơn đủ căn cứ để gợi ý; hãy ưu tiên tự chăm sóc."));
+        const items = [...(g.items || []), ...(g.withheld || [])];
+        if (items.length) {
+          const list = el("ul");
+          for (const t of items) list.append(el("li", null, t));
+          box.append(list);
+        }
+        if ((g.see_doctor || []).length) {
+          box.append(el("div", "otc-doctor", "Nên đi khám nếu:"));
+          const list = el("ul");
+          for (const t of g.see_doctor) list.append(el("li", null, t));
+          box.append(list);
+        }
+      }
+      box.append(el("div", "notice otc-notice", block.notice));
+      if (block.source) box.append(el("div", "pw-src", `Nguồn: ${block.source}`));
+      break;
+    }
     case "questions": {
       box.classList.add("questions");
       if (block.intro) box.append(title(block.intro));

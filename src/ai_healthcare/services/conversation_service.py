@@ -53,6 +53,7 @@ from ai_healthcare.schemas.psychology import PsychologySupportOutput
 from ai_healthcare.schemas.symptom import SymptomExtractionOutput
 from ai_healthcare.services.social import REPLIES, SocialKind, classify_social
 from ai_healthcare.services.dialogue import render_dialogue
+from ai_healthcare.services.otc_suggestions import match_groups
 from ai_healthcare.services.input_guard import (
     MAX_USER_MESSAGE_CHARS,
     is_patient_record_request,
@@ -354,6 +355,14 @@ class ConversationService:
         preview = getattr(self._medication_agent, "preview_mentions", None)
         return preview(text) if callable(preview) else ((), ())
 
+    def _asks_medicine_for_complaint(self, text: str) -> bool:
+        """No medicine named (not even a spelling suggestion), and the text
+        names a complaint of the OTC table."""
+        exact, suggestions = self.preview_medication(text)
+        if exact or suggestions:
+            return False
+        return bool(match_groups(texts=(text,)))
+
     def _names_medicine(self, sentence: str) -> bool:
         preview = getattr(self._medication_agent, "preview_mentions", None)
         if not callable(preview):
@@ -530,6 +539,17 @@ class ConversationService:
                     else:
                         plan, gated = proposed, False
 
+        if (
+            not resumed_medication
+            and {t.agent for t in plan.tasks} == {"medication"}
+            and self._asks_medicine_for_complaint(effective)
+        ):
+            # "Say xe nên uống thuốc gì?": no medicine is named, so the
+            # Medication agent can only ask for a name. A known self-care
+            # complaint goes through the symptom flow instead, which ends with
+            # the deterministic OTC block (demo test 2026-12-10, problem 2).
+            plan, gated = symptom_workflow_plan(), True
+
         result = self._execute(
             state, text, effective, plan, gated, proposed,
             dialogue=dialogue,
@@ -667,12 +687,16 @@ class ConversationService:
                     and state.last_symptom_episode
                 ):
                     # A follow-up with no symptom of its own ("tôi phải làm
-                    # thế nào"): read it with the last answered episode.
+                    # thế nào"): read it with the last answered episode. That
+                    # episode was already clarified and answered, so it is not
+                    # questioned again (demo re-run 2026-12-10: rounds=0 made
+                    # the clarifier re-ask what the user had answered).
                     previous = state.last_symptom_episode
                     retried = self._execute(
                         state, text, "\n".join((*previous, text)), plan, gated,
                         proposed, dialogue=None, episode=(*previous, text),
-                        rounds=0, resumed_routing=resumed_routing,
+                        rounds=self._policy.max_clarification_rounds,
+                        resumed_routing=resumed_routing,
                         follow_up_retry=True,
                     )
                     return self._remember_symptom_episode(

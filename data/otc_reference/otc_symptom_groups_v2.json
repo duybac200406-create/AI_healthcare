@@ -1,0 +1,1022 @@
+{
+ "version": "otc_symptom_groups_v2",
+ "built": "2026-12-10",
+ "purpose": "Tier 3 of the symptom-management flow: the only active ingredients the assistant may name for a common complaint. Ingredient names only; no brands, no personal doses. Every suggestion carries the mandatory notice.",
+ "mandatory_notice_vi": "Đây chỉ là thông tin tham khảo, bạn nên gặp dược sĩ hoặc bác sĩ để kiểm chứng thêm trước khi dùng thuốc.",
+ "inclusion_rule": [
+  "Single active ingredient listed in a FINAL FDA OTC monograph order (OTC Monographs@FDA), section text read from the monograph PDF.",
+  "AND listed as a single-ingredient entry, for the same route, in Phụ lục I of Thông tư 07/2017/TT-BYT (reference list, see legal_status).",
+  "AND not excluded by the safety review below (stricter than both sources).",
+  "Never: antibiotics, prescription-only or chronic-disease drugs, NDA-only OTC drugs, combinations."
+ ],
+ "legal_status": {
+  "tt_07_2017": "The chemical/biological drug content of Thông tư 07/2017/TT-BYT ceased to have effect on 01/07/2025 (Thông tư 12/2025/TT-BYT, Điều 52 khoản 2 điểm a). It is used here only as a narrowing reference list, never presented as the current Vietnamese OTC list.",
+  "tt_12_2025": "Thông tư 12/2025/TT-BYT (effective 01/07/2025) classifies OTC status by criteria (Điều 15) rather than a fixed ingredient list; Điều 15 khoản 3 điểm b allows following the classification of a reference regulator, which per Điều 2 khoản 9 includes US-FDA. Drugs classified before 01/07/2025 keep their classification until registration renewal (Điều 52 khoản 5).",
+  "verified_from": "Signed PDF of Thông tư 12/2025/TT-BYT downloaded from dav.gov.vn (https://dav.gov.vn/info-document-319.html), text read on 2026-12-10."
+ },
+ "sources": {
+  "M001": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M001-Antacid%20Products%20for%20OTC%20Human%20Use%2010.14.2022.pdf",
+  "M002": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTCMonograph_M002-AntiflatulentProductsforOTCHumanUse_09202021.pdf",
+  "M003": "OTC Monograph M003 First Aid Antiseptic (05/02/2023), OTC Monographs@FDA",
+  "M005": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M005-Topical%20Antifungal%20drug%20products%20for%20OTC%20Human%20Use%2012.16.2021.pdf",
+  "M007": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M007-Laxative%20Drug%20Products%20for%20OTC%20Human%20Use%2005.02.2023.pdf",
+  "M008": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M008-Antidiarrheal%20Drug%20Products%20for%20OTC%20Human%20Use%2004.04.22.pdf",
+  "M009": "OTC Monograph M009 Antiemetic (11/23/2021), OTC Monographs@FDA",
+  "M012": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M012-Cough%20Cold%20Allergy%20Bronchodilator%20and%20Antiasthmatic%20Drug%20Products%20for%20OTC%20Human%20Use%2010.14.2022.pdf",
+  "M013": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M013-Internal%20Analgesic%2C%20Antipyretic%2C%20and%20Antirheumatic%20Drug%20Products%20for%20OTC%20Human%20Use%2010.14.2022.pdf",
+  "M016": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTCMonograph_M016SkinProtectantDrugProductsforOTCHumanUse09242021.pdf",
+  "M018": "OTC Monograph M018 Ophthalmic (04/04/2022), OTC Monographs@FDA",
+  "M022": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M022-Oral%20Healthcare%20Products%20for%20OTC%20human%20use%2010.14.2022.pdf",
+  "M032": "OTC Monograph M032 Dandruff, Seborrheic Dermatitis, Psoriasis (12/16/2021), OTC Monographs@FDA",
+  "TT07": "https://caselaw.vn/van-ban-phap-luat/315672-thong-tu-07-2017-tt-byt-danh-muc-thuoc-khong-ke-don-do-bo-truong-bo-y-te-ban-hanh"
+ },
+ "groups": [
+  {
+   "id": "pain_fever",
+   "complaints_vi": [
+    "đau đầu",
+    "đau nhức",
+    "sốt"
+   ],
+   "allowed": [
+    {
+     "ingredient": "acetaminophen",
+     "name_vi": "paracetamol",
+     "route": "uống",
+     "fda": "M013.10(a)",
+     "tt07": "193",
+     "ask_doctor_if": [
+      {
+       "condition": "liver",
+       "text_vi": "Bệnh gan: hỏi bác sĩ trước khi dùng.",
+       "fda": "M013 Ask a doctor before use if you have liver disease"
+      }
+     ],
+     "note_vi": "Không dùng cùng thuốc khác có chứa paracetamol.",
+     "max_self_care_days": null
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "aspirin",
+     "fda": "M013.10(b)(1)",
+     "tt07": "3",
+     "reason": "safety review: bleeding risk; contraindicated when dengue is possible (endemic in Vietnam) and in children/teenagers (Reye syndrome)"
+    },
+    {
+     "ingredient": "ibuprofen",
+     "tt07": "125",
+     "reason": "not in FDA monograph M013 (NDA-only OTC); also unsafe if dengue is possible"
+    },
+    {
+     "ingredient": "naproxen",
+     "tt07": "168",
+     "reason": "not in FDA monograph M013 (NDA-only OTC)"
+    }
+   ],
+   "match": {
+    "en": [
+     "headache",
+     "fever",
+     "myalgia",
+     "muscle pain",
+     "muscle ache",
+     "body ache"
+    ],
+    "vi": [
+     "đau đầu",
+     "nhức đầu",
+     "sốt",
+     "nhức mỏi",
+     "đau mỏi cơ",
+     "đau cơ"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Cơn đau nặng hơn hoặc kéo dài quá 10 ngày (người lớn).",
+    "Sốt nặng hơn hoặc kéo dài quá 3 ngày.",
+    "Có sưng đỏ, hoặc xuất hiện triệu chứng mới."
+   ],
+   "see_doctor_source": "M013 Stop use and ask a doctor if"
+  },
+  {
+   "id": "heartburn_indigestion",
+   "complaints_vi": [
+    "ợ nóng",
+    "ợ chua",
+    "khó tiêu",
+    "nóng rát dạ dày"
+   ],
+   "allowed": [
+    {
+     "ingredient": "aluminum hydroxide",
+     "name_vi": "nhôm hydroxyd",
+     "route": "uống",
+     "fda": "M001.11(a)(2)",
+     "tt07": "181 (class: hợp chất nhôm, trung hòa acid dịch vị)",
+     "ask_doctor_if": [],
+     "note_vi": "Có thể gây táo bón.",
+     "max_self_care_days": 14
+    },
+    {
+     "ingredient": "magnesium hydroxide",
+     "name_vi": "magnesi hydroxyd",
+     "route": "uống",
+     "fda": "M001.11 (magnesium-containing, (6))",
+     "tt07": "148 (class: muối magnesi, trung hòa acid dịch vị)",
+     "ask_doctor_if": [
+      {
+       "condition": "kidney",
+       "text_vi": "Bệnh thận: hỏi bác sĩ trước khi dùng.",
+       "fda": "M007 Ask a doctor before use if you have kidney disease"
+      }
+     ],
+     "note_vi": "Có thể gây nhuận tràng.",
+     "max_self_care_days": 14
+    },
+    {
+     "ingredient": "calcium carbonate",
+     "name_vi": "calci carbonat",
+     "route": "uống",
+     "fda": "M001.11(d)",
+     "tt07": "181 (class: hợp chất calci, trung hòa acid dịch vị)",
+     "ask_doctor_if": [],
+     "note_vi": "Có thể gây táo bón.",
+     "max_self_care_days": 14
+    },
+    {
+     "ingredient": "magaldrate",
+     "name_vi": "magaldrat",
+     "route": "uống",
+     "fda": "M001.11 ((2) Magaldrate)",
+     "tt07": "147",
+     "ask_doctor_if": [],
+     "note_vi": null,
+     "max_self_care_days": 14
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "sodium bicarbonate",
+     "fda": "M001.11(b) bicarbonate ion",
+     "tt07": "170",
+     "reason": "safety review: sodium load (hypertension, heart/kidney disease), systemic alkalosis; other antacids suffice"
+    },
+    {
+     "ingredient": "famotidine",
+     "tt07": "109",
+     "reason": "not in FDA monograph M001 (NDA-only OTC)"
+    },
+    {
+     "ingredient": "bismuth subsalicylate",
+     "fda": "M008.10(a)",
+     "tt07": "46 (bismuth salts, indication ợ nóng)",
+     "reason": "salicylate: same bleeding/dengue/Reye concerns as aspirin"
+    }
+   ],
+   "match": {
+    "en": [
+     "heartburn",
+     "acid reflux",
+     "indigestion",
+     "dyspepsia",
+     "sour stomach",
+     "gastroesophageal reflux"
+    ],
+    "vi": [
+     "ợ nóng",
+     "ợ chua",
+     "khó tiêu",
+     "nóng rát sau xương ức",
+     "trào ngược",
+     "nóng rát dạ dày"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Cần dùng thuốc kháng acid liên tục quá 2 tuần.",
+    "Nuốt khó hoặc đau khi nuốt, nôn ra máu, phân đen, sụt cân không rõ lý do (cần khám sớm)."
+   ],
+   "see_doctor_source": "M001.50(c)(1); dấu hiệu báo động: Claude bổ sung theo NIDDK"
+  },
+  {
+   "id": "gas_bloating",
+   "complaints_vi": [
+    "đầy hơi",
+    "chướng bụng"
+   ],
+   "allowed": [
+    {
+     "ingredient": "simethicone",
+     "name_vi": "simethicon",
+     "route": "uống",
+     "fda": "M002.10 (maximum daily dose 500 mg)",
+     "tt07": "219",
+     "ask_doctor_if": [],
+     "note_vi": "Tối đa 500 mg mỗi ngày (M002.10).",
+     "max_self_care_days": null
+    }
+   ],
+   "excluded": [],
+   "match": {
+    "en": [
+     "bloating",
+     "flatulence",
+     "gas",
+     "abdominal distension"
+    ],
+    "vi": [
+     "đầy hơi",
+     "chướng bụng",
+     "chướng hơi"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Đầy hơi kèm đau bụng dữ dội, nôn, sốt, hoặc kéo dài nhiều tuần."
+   ],
+   "see_doctor_source": "Claude bổ sung (thận trọng), không có trong M002"
+  },
+  {
+   "id": "constipation",
+   "complaints_vi": [
+    "táo bón"
+   ],
+   "allowed": [
+    {
+     "ingredient": "docusate sodium",
+     "name_vi": "natri docusat",
+     "route": "uống",
+     "fda": "M007.20(c)",
+     "tt07": "174",
+     "ask_doctor_if": [],
+     "note_vi": "Không dùng khi đang đau bụng, buồn nôn hoặc nôn.",
+     "max_self_care_days": 7
+    },
+    {
+     "ingredient": "magnesium hydroxide",
+     "name_vi": "magnesi hydroxyd",
+     "route": "uống",
+     "fda": "M007.16(b)",
+     "tt07": "148 (nhuận tràng)",
+     "ask_doctor_if": [
+      {
+       "condition": "kidney",
+       "text_vi": "Bệnh thận: hỏi bác sĩ trước khi dùng.",
+       "fda": "M007 Ask a doctor before use if you have kidney disease"
+      }
+     ],
+     "note_vi": "Có thể gây nhuận tràng.",
+     "max_self_care_days": 14
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "psyllium",
+     "fda": "M007.10(f)",
+     "reason": "not in TT 07/2017 list"
+    },
+    {
+     "ingredient": "methylcellulose",
+     "fda": "M007.10(b)(1)",
+     "reason": "not in TT 07/2017 list"
+    },
+    {
+     "ingredient": "glycerin (rectal)",
+     "fda": "M007.12(a)",
+     "reason": "TT 07/2017 lists glycerin only for external/eye use"
+    },
+    {
+     "ingredient": "bisacodyl",
+     "tt07": "45",
+     "reason": "not in final monograph M007 (stimulant section lists only castor oil, dehydrocholic acid)"
+    },
+    {
+     "ingredient": "senna / sennosides",
+     "reason": "not in final monograph M007; not in TT 07/2017 list"
+    },
+    {
+     "ingredient": "macrogol (PEG 3350)",
+     "tt07": "146",
+     "reason": "not in FDA monograph (NDA-only OTC)"
+    }
+   ],
+   "match": {
+    "en": [
+     "constipation"
+    ],
+    "vi": [
+     "táo bón",
+     "khó đi ngoài",
+     "khó đi cầu"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Thay đổi thói quen đại tiện kéo dài quá 2 tuần.",
+    "Đang đau bụng, buồn nôn hoặc nôn: không tự dùng thuốc nhuận tràng."
+   ],
+   "see_doctor_source": "M007.50 warnings"
+  },
+  {
+   "id": "diarrhea",
+   "complaints_vi": [
+    "tiêu chảy"
+   ],
+   "allowed": [],
+   "self_care_only": "No ingredient passes both sources; tier 2 self-care (fluid and oral rehydration from the corpus) and tier 4 warning signs only.",
+   "excluded": [
+    {
+     "ingredient": "bismuth subsalicylate",
+     "fda": "M008.10(a)",
+     "tt07": "46",
+     "reason": "TT 07/2017 lists bismuth salts for heartburn, not diarrhea; salicylate concerns"
+    },
+    {
+     "ingredient": "kaolin",
+     "fda": "M008.10(b)",
+     "reason": "not in TT 07/2017 list"
+    },
+    {
+     "ingredient": "loperamide",
+     "tt07": "143",
+     "reason": "not in FDA monograph M008 (NDA-only OTC); harmful in bloody/infectious diarrhea"
+    },
+    {
+     "ingredient": "attapulgite",
+     "tt07": "31",
+     "reason": "not in FDA monograph M008"
+    }
+   ],
+   "match": {
+    "en": [
+     "diarrhea",
+     "diarrhoea"
+    ],
+    "vi": [
+     "tiêu chảy",
+     "đi ngoài phân lỏng",
+     "đi lỏng"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Tiêu chảy kéo dài quá 2 ngày, có máu hoặc nhầy trong phân, sốt cao, hoặc dấu hiệu mất nước (khát nhiều, tiểu ít, chóng mặt)."
+   ],
+   "see_doctor_source": "Claude bổ sung theo NIDDK; không có thuốc tầng 3"
+  },
+  {
+   "id": "cough",
+   "complaints_vi": [
+    "ho",
+    "ho có đờm"
+   ],
+   "allowed": [
+    {
+     "ingredient": "guaifenesin",
+     "name_vi": "guaifenesin",
+     "route": "uống",
+     "fda": "M012.18",
+     "tt07": "117",
+     "ask_doctor_if": [
+      {
+       "condition": "asthma_copd",
+       "text_vi": "Hen, khí phế thũng, ho mạn tính: hỏi bác sĩ trước.",
+       "fda": "M012 expectorant warning"
+      }
+     ],
+     "note_vi": "Uống nhiều nước.",
+     "max_self_care_days": 7
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "dextromethorphan",
+     "fda": "M012.14(a)(3)",
+     "reason": "not in TT 07/2017 list"
+    },
+    {
+     "ingredient": "diphenhydramine (antitussive)",
+     "fda": "M012.14(a)(6)",
+     "reason": "safety review: sedating, anticholinergic (Beers criteria)"
+    }
+   ],
+   "match": {
+    "en": [
+     "cough"
+    ],
+    "vi": [
+     "ho"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Ho nặng hơn hoặc kéo dài quá 7 ngày.",
+    "Ho kèm sốt, phát ban hoặc đau đầu kéo dài.",
+    "Ho mạn tính do hút thuốc, hen, khí phế thũng, hoặc ho nhiều đờm: hỏi bác sĩ trước."
+   ],
+   "see_doctor_source": "M012 Stop use and ask a doctor if; M012 antitussive/expectorant warning"
+  },
+  {
+   "id": "runny_nose_sneezing",
+   "complaints_vi": [
+    "sổ mũi",
+    "hắt hơi",
+    "ngứa mũi",
+    "chảy nước mũi"
+   ],
+   "allowed": [
+    {
+     "ingredient": "chlorpheniramine maleate",
+     "name_vi": "clorpheniramin maleat",
+     "route": "uống",
+     "fda": "M012.12(c)",
+     "tt07": "76 (đơn thành phần ≤ 4 mg/đơn vị)",
+     "ask_doctor_if": [
+      {
+       "condition": "glaucoma",
+       "text_vi": "Glôcôm (tăng nhãn áp): hỏi bác sĩ trước.",
+       "fda": "M012 antihistamine warning"
+      },
+      {
+       "condition": "prostate",
+       "text_vi": "Phì đại tuyến tiền liệt, tiểu khó: hỏi bác sĩ trước.",
+       "fda": "M012 antihistamine warning"
+      },
+      {
+       "condition": "asthma_copd",
+       "text_vi": "Bệnh hô hấp mạn (viêm phế quản mạn, khí phế thũng): hỏi bác sĩ trước.",
+       "fda": "M012 antihistamine warning"
+      }
+     ],
+     "note_vi": "Gây buồn ngủ: không lái xe, vận hành máy; tránh rượu.",
+     "max_self_care_days": 7
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "diphenhydramine",
+     "fda": "M012.12(g)",
+     "tt07": "97",
+     "reason": "safety review: strongly sedating, anticholinergic; one antihistamine is enough"
+    },
+    {
+     "ingredient": "loratadine",
+     "tt07": "144",
+     "reason": "not in FDA monograph M012 (NDA-only OTC)"
+    },
+    {
+     "ingredient": "cetirizine",
+     "tt07": "61",
+     "reason": "not in FDA monograph M012 (NDA-only OTC)"
+    }
+   ],
+   "match": {
+    "en": [
+     "rhinorrhea",
+     "runny nose",
+     "sneezing",
+     "itchy nose",
+     "allergic rhinitis"
+    ],
+    "vi": [
+     "sổ mũi",
+     "chảy nước mũi",
+     "hắt hơi",
+     "ngứa mũi"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Triệu chứng nặng hơn hoặc kéo dài quá 7 ngày, hoặc sốt quá 3 ngày."
+   ],
+   "see_doctor_source": "M012 Stop use and ask a doctor if"
+  },
+  {
+   "id": "nasal_congestion",
+   "complaints_vi": [
+    "nghẹt mũi",
+    "ngạt mũi"
+   ],
+   "allowed": [
+    {
+     "ingredient": "oxymetazoline hydrochloride",
+     "name_vi": "oxymetazolin",
+     "route": "nhỏ mũi",
+     "fda": "M012.20(b)(6)",
+     "tt07": "190 (thuốc tra mũi ≤ 0,5%)",
+     "ask_doctor_if": [
+      {
+       "condition": "heart",
+       "text_vi": "Bệnh tim: hỏi bác sĩ trước.",
+       "fda": "M012 topical decongestant warning"
+      },
+      {
+       "condition": "hypertension",
+       "text_vi": "Tăng huyết áp: hỏi bác sĩ trước.",
+       "fda": "M012 topical decongestant warning"
+      }
+     ],
+     "note_vi": "Không dùng quá 3 ngày (dùng lâu làm nghẹt mũi nặng hơn).",
+     "max_self_care_days": 3
+    },
+    {
+     "ingredient": "xylometazoline hydrochloride",
+     "name_vi": "xylometazolin",
+     "route": "nhỏ mũi",
+     "fda": "M012.20(b)(9)",
+     "tt07": "243 (thuốc tra mũi ≤ 1%)",
+     "ask_doctor_if": [
+      {
+       "condition": "heart",
+       "text_vi": "Bệnh tim: hỏi bác sĩ trước.",
+       "fda": "M012 topical decongestant warning"
+      },
+      {
+       "condition": "hypertension",
+       "text_vi": "Tăng huyết áp: hỏi bác sĩ trước.",
+       "fda": "M012 topical decongestant warning"
+      }
+     ],
+     "note_vi": "Không dùng quá 3 ngày (dùng lâu làm nghẹt mũi nặng hơn).",
+     "max_self_care_days": 3
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "pseudoephedrine (oral)",
+     "fda": "M012.20(a)(2)",
+     "tt07": "208-209 (combinations, sale limited to 15 days)",
+     "reason": "safety review: raises blood pressure/heart rate; restricted sale in Vietnam"
+    },
+    {
+     "ingredient": "phenylephrine (oral)",
+     "fda": "M012.20(a)(1)",
+     "tt07": "198",
+     "reason": "safety review: oral efficacy disputed; excluded conservatively"
+    },
+    {
+     "ingredient": "naphazoline",
+     "fda": "M012.20(b)(5)",
+     "tt07": "166",
+     "reason": "two topical decongestants are enough; higher rebound/toxicity concern in children"
+    }
+   ],
+   "match": {
+    "en": [
+     "nasal congestion",
+     "stuffy nose",
+     "blocked nose"
+    ],
+    "vi": [
+     "nghẹt mũi",
+     "ngạt mũi",
+     "tắc mũi"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Nghẹt mũi nặng hơn hoặc kéo dài quá 7 ngày, hoặc sốt quá 3 ngày."
+   ],
+   "see_doctor_source": "M012 Stop use and ask a doctor if"
+  },
+  {
+   "id": "sore_throat_mouth",
+   "complaints_vi": [
+    "đau họng",
+    "rát họng",
+    "đau miệng"
+   ],
+   "allowed": [],
+   "self_care_only": "No single ingredient passes both sources; tier 2 self-care and tier 4 warning signs only.",
+   "excluded": [
+    {
+     "ingredient": "benzocaine",
+     "fda": "M022.12(a)",
+     "tt07": "37 (dạng phối hợp only)",
+     "reason": "TT 07/2017 lists combinations only"
+    },
+    {
+     "ingredient": "menthol",
+     "fda": "M022.12(f)",
+     "tt07": "154 (phối hợp only)",
+     "reason": "TT 07/2017 lists combinations only"
+    },
+    {
+     "ingredient": "phenol",
+     "fda": "M022.12(g)",
+     "reason": "not in TT 07/2017 list"
+    }
+   ],
+   "match": {
+    "en": [
+     "sore throat",
+     "throat pain",
+     "pharyngitis",
+     "mouth pain",
+     "mouth ulcer"
+    ],
+    "vi": [
+     "đau họng",
+     "rát họng",
+     "viêm họng",
+     "đau miệng",
+     "nhiệt miệng"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Đau họng dữ dội, kéo dài quá 2 ngày, hoặc kèm sốt, đau đầu, phát ban, buồn nôn: khám sớm.",
+    "Khó thở, khó nuốt nước bọt, chảy dãi: cấp cứu."
+   ],
+   "see_doctor_source": "Claude bổ sung theo M022 sore-throat warning (thận trọng)"
+  },
+  {
+   "id": "itchy_skin",
+   "complaints_vi": [
+    "ngứa da",
+    "mẩn ngứa",
+    "côn trùng cắn"
+   ],
+   "allowed": [
+    {
+     "ingredient": "calamine",
+     "name_vi": "calamin",
+     "route": "dùng ngoài",
+     "fda": "M016.10(c) (1 to 25 percent)",
+     "tt07": "55",
+     "ask_doctor_if": [],
+     "note_vi": "Chỉ dùng ngoài da, tránh mắt.",
+     "max_self_care_days": 7
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "hydrocortisone (topical)",
+     "tt07": "120 (≤ 0,5%)",
+     "reason": "external analgesic monograph M017 not read yet: UNVERIFIED, excluded until verified"
+    },
+    {
+     "ingredient": "pramoxine",
+     "reason": "FDA lists it for anorectal use (M015); not in TT 07/2017 list"
+    }
+   ],
+   "match": {
+    "en": [
+     "pruritus",
+     "itching",
+     "itchy skin",
+     "insect bite"
+    ],
+    "vi": [
+     "ngứa da",
+     "mẩn ngứa",
+     "ngứa ngáy",
+     "côn trùng cắn",
+     "muỗi đốt"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Tình trạng nặng hơn, hoặc kéo dài quá 7 ngày, hoặc hết rồi tái lại sau vài ngày."
+   ],
+   "see_doctor_source": "M016 Stop use and ask a doctor if"
+  },
+  {
+   "id": "fungal_skin",
+   "complaints_vi": [
+    "nấm da",
+    "nấm kẽ chân",
+    "hắc lào",
+    "lang ben"
+   ],
+   "allowed": [
+    {
+     "ingredient": "clotrimazole",
+     "name_vi": "clotrimazol",
+     "route": "dùng ngoài",
+     "fda": "M005.10(g) (1 percent)",
+     "tt07": "78 (≤ 3%)",
+     "ask_doctor_if": [],
+     "note_vi": "Chỉ dùng ngoài da, tránh mắt.",
+     "max_self_care_days": 28
+    },
+    {
+     "ingredient": "miconazole nitrate",
+     "name_vi": "miconazol nitrat",
+     "route": "dùng ngoài",
+     "fda": "M005.10(c) (2 percent)",
+     "tt07": "160",
+     "ask_doctor_if": [],
+     "note_vi": "Chỉ dùng ngoài da, tránh mắt.",
+     "max_self_care_days": 28
+    },
+    {
+     "ingredient": "tolnaftate",
+     "name_vi": "tolnaftat",
+     "route": "dùng ngoài",
+     "fda": "M005.10(e) (1 percent)",
+     "tt07": "232",
+     "ask_doctor_if": [],
+     "note_vi": "Chỉ dùng ngoài da, tránh mắt.",
+     "max_self_care_days": 28
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "terbinafine",
+     "tt07": "226",
+     "reason": "not in FDA monograph M005 (NDA-only OTC)"
+    },
+    {
+     "ingredient": "undecylenic acid",
+     "fda": "M005.10(f)",
+     "reason": "TT 07/2017 lists only zinc undecylenate (with other zinc salts)"
+    }
+   ],
+   "match": {
+    "en": [
+     "athlete's foot",
+     "ringworm",
+     "tinea",
+     "jock itch",
+     "fungal skin"
+    ],
+    "vi": [
+     "nấm da",
+     "nấm kẽ chân",
+     "hắc lào",
+     "nấm bẹn",
+     "lang ben"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Không đỡ sau 4 tuần (nấm kẽ chân, hắc lào) hoặc 2 tuần (nấm bẹn).",
+    "Không dùng cho hăm tã."
+   ],
+   "see_doctor_source": "M005 warnings"
+  },
+  {
+   "id": "minor_cuts",
+   "complaints_vi": [
+    "vết xước",
+    "vết cắt nhỏ",
+    "trầy da"
+   ],
+   "allowed": [
+    {
+     "ingredient": "povidone-iodine",
+     "name_vi": "povidon iod",
+     "route": "dùng ngoài",
+     "fda": "M003.10(q) (5 to 10%)",
+     "tt07": "206",
+     "ask_doctor_if": [],
+     "note_vi": "Không dùng vào mắt hoặc trên vùng da rộng.",
+     "max_self_care_days": 7
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "hydrogen peroxide",
+     "fda": "M003.10(i)",
+     "tt07": "121",
+     "reason": "safety review: damages healing tissue; clean water is preferred"
+    },
+    {
+     "ingredient": "benzalkonium chloride",
+     "fda": "M003.10(c)",
+     "tt07": "36 (combinations only)",
+     "reason": "TT 07/2017 lists combinations only"
+    },
+    {
+     "ingredient": "topical antibiotics",
+     "reason": "never suggest antibiotics"
+    }
+   ],
+   "match": {
+    "en": [
+     "cut",
+     "scrape",
+     "abrasion",
+     "minor wound"
+    ],
+    "vi": [
+     "vết xước",
+     "vết cắt",
+     "trầy da",
+     "trầy xước",
+     "vết thương nhỏ"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Vết thương sâu, vết đâm, động vật cắn, bỏng nặng: đi khám.",
+    "Không đỡ hoặc nặng hơn, hoặc cần dùng quá 1 tuần."
+   ],
+   "see_doctor_source": "M003 warnings"
+  },
+  {
+   "id": "motion_sickness",
+   "complaints_vi": [
+    "say xe",
+    "say tàu",
+    "say sóng"
+   ],
+   "allowed": [
+    {
+     "ingredient": "dimenhydrinate",
+     "name_vi": "dimenhydrinat",
+     "route": "uống",
+     "fda": "M009.10(b)",
+     "tt07": "90",
+     "ask_doctor_if": [
+      {
+       "condition": "glaucoma",
+       "text_vi": "Glôcôm (tăng nhãn áp): hỏi bác sĩ trước.",
+       "fda": "M009 warning"
+      },
+      {
+       "condition": "prostate",
+       "text_vi": "Phì đại tuyến tiền liệt, tiểu khó: hỏi bác sĩ trước.",
+       "fda": "M009 warning"
+      },
+      {
+       "condition": "asthma_copd",
+       "text_vi": "Bệnh hô hấp mạn: hỏi bác sĩ trước.",
+       "fda": "M009 warning"
+      }
+     ],
+     "note_vi": "Gây buồn ngủ: không lái xe; tránh rượu.",
+     "max_self_care_days": null
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "meclizine",
+     "fda": "M009.10(d)",
+     "tt07": "123 (only with hyoscine)",
+     "reason": "TT 07/2017 lists it in combination only"
+    },
+    {
+     "ingredient": "cyclizine",
+     "fda": "M009.10(a)",
+     "reason": "not in TT 07/2017 list"
+    }
+   ],
+   "match": {
+    "en": [
+     "motion sickness",
+     "car sickness",
+     "seasickness"
+    ],
+    "vi": [
+     "say xe",
+     "say tàu",
+     "say sóng",
+     "say máy bay"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Buồn nôn, nôn không liên quan đến đi xe/tàu, hoặc nôn kéo dài."
+   ],
+   "see_doctor_source": "Claude bổ sung (thận trọng)"
+  },
+  {
+   "id": "dry_eye",
+   "complaints_vi": [
+    "khô mắt",
+    "mỏi mắt",
+    "cộm mắt"
+   ],
+   "allowed": [
+    {
+     "ingredient": "carboxymethylcellulose sodium",
+     "name_vi": "natri carboxymethylcellulose",
+     "route": "nhỏ mắt",
+     "fda": "M018.12 demulcent",
+     "tt07": "172 (thuốc tra mắt)",
+     "ask_doctor_if": [],
+     "note_vi": "Ngừng và đi khám nếu đau mắt hoặc nhìn mờ.",
+     "max_self_care_days": 3
+    },
+    {
+     "ingredient": "hypromellose",
+     "name_vi": "hypromellose",
+     "route": "nhỏ mắt",
+     "fda": "M018.12 demulcent",
+     "tt07": "124 (thuốc tra mắt)",
+     "ask_doctor_if": [],
+     "note_vi": "Ngừng và đi khám nếu đau mắt hoặc nhìn mờ.",
+     "max_self_care_days": 3
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "tetrahydrozoline",
+     "fda": "M018.18 vasoconstrictor",
+     "tt07": "228 (nasal only)",
+     "reason": "TT 07/2017 lists it for nasal use only; vasoconstrictors mask eye disease"
+    }
+   ],
+   "match": {
+    "en": [
+     "dry eye",
+     "eye irritation",
+     "eye strain"
+    ],
+    "vi": [
+     "khô mắt",
+     "cộm mắt",
+     "mỏi mắt",
+     "xốn mắt"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Đau mắt, nhìn mờ hoặc thay đổi thị lực, đỏ mắt hay kích ứng kéo dài quá 72 giờ."
+   ],
+   "see_doctor_source": "M018 warnings"
+  },
+  {
+   "id": "dandruff",
+   "complaints_vi": [
+    "gàu",
+    "ngứa da đầu"
+   ],
+   "allowed": [
+    {
+     "ingredient": "pyrithione zinc",
+     "name_vi": "kẽm pyrithion",
+     "route": "dùng ngoài (gội)",
+     "fda": "M032.10(a)(2) (0.3 to 2 percent, wash-off)",
+     "tt07": "131",
+     "ask_doctor_if": [],
+     "note_vi": "Dùng ngoài, tránh mắt.",
+     "max_self_care_days": null
+    },
+    {
+     "ingredient": "selenium sulfide",
+     "name_vi": "selen sulfid",
+     "route": "dùng ngoài (gội)",
+     "fda": "M032.10(a)(5) (1 percent)",
+     "tt07": "217",
+     "ask_doctor_if": [],
+     "note_vi": "Dùng ngoài, tránh mắt.",
+     "max_self_care_days": null
+    }
+   ],
+   "excluded": [
+    {
+     "ingredient": "ketoconazole",
+     "tt07": "133",
+     "reason": "not in FDA monograph M032"
+    }
+   ],
+   "match": {
+    "en": [
+     "dandruff",
+     "itchy scalp",
+     "seborrheic dermatitis"
+    ],
+    "vi": [
+     "gàu",
+     "ngứa da đầu"
+    ]
+   },
+   "see_doctor_if_vi": [
+    "Không đỡ hoặc nặng hơn sau thời gian dùng đều đặn; không dùng kéo dài mà không hỏi bác sĩ."
+   ],
+   "see_doctor_source": "M032 warnings"
+  }
+ ],
+ "translation_note": "Vietnamese caution and see-doctor texts are Claude's translations of the cited FDA monograph labeling statements; not reviewed by a pharmacist.",
+ "condition_words_vi": {
+  "liver": [
+   "gan",
+   "xơ gan",
+   "viêm gan"
+  ],
+  "kidney": [
+   "thận",
+   "suy thận"
+  ],
+  "heart": [
+   "tim",
+   "mạch vành",
+   "suy tim",
+   "loạn nhịp"
+  ],
+  "hypertension": [
+   "huyết áp cao",
+   "tăng huyết áp",
+   "cao huyết áp"
+  ],
+  "glaucoma": [
+   "glôcôm",
+   "glaucom",
+   "tăng nhãn áp",
+   "thiên đầu thống"
+  ],
+  "prostate": [
+   "tiền liệt tuyến",
+   "tuyến tiền liệt"
+  ],
+  "asthma_copd": [
+   "hen",
+   "suyễn",
+   "phổi tắc nghẽn",
+   "copd",
+   "khí phế thũng",
+   "viêm phế quản mạn"
+  ]
+ }
+}

@@ -125,3 +125,115 @@ def test_episode_is_capped_at_three_messages():
         state = service.handle_turn(state, HEARTBURN).state
         state = service.handle_turn(state, "Tôi phải làm thế nào?").state
     assert len(state.last_symptom_episode) <= 3
+
+
+class VagueHeartburnAgent(KeywordSymptomAgent):
+    """Heartburn without any attribute: the slot gate alone would ask."""
+
+    def execute(self, task, context):
+        text = context["user_message"]
+        self.seen.append(text)
+        if "ợ nóng" not in text:
+            return SymptomExtractionOutput(status="no_symptoms")
+        return SymptomExtractionOutput(
+            status="extracted",
+            symptoms=(
+                SymptomMention(
+                    name="heartburn", name_vi="ợ nóng", reported_text="ợ nóng",
+                    polarity="present", onset_text=None, duration_text=None,
+                    severity_text=None, body_site_text=None,
+                ),
+            ),
+        )
+
+
+class AlwaysAskingClarifier:
+    def __init__(self):
+        self.calls = 0
+
+    def decide(self, *args, **kwargs):
+        self.calls += 1
+        raise AssertionError("an answered episode must not be questioned again")
+
+
+def test_follow_up_does_not_re_ask_an_answered_episode():
+    """Demo re-run 2026-12-10: the retry re-asked questions already answered."""
+    symptom, rag, clarifier = VagueHeartburnAgent(), AbstainingRag(), AlwaysAskingClarifier()
+    service = ConversationService(
+        commander=SymptomOnlyCommander(), symptom_agent=symptom,
+        medical_rag_agent=rag, clarifier=clarifier,
+    )
+    state = ConversationState.new("fu-7").model_copy(
+        update={"last_symptom_episode": ("Tôi hay bị ợ nóng", "Khoảng hai tuần nay")}
+    )
+    result = service.handle_turn(state, "Tôi phải làm thế nào?")
+    assert result.kind == "answer"
+    assert clarifier.calls == 0
+    assert rag.seen[-1] == "Tôi hay bị ợ nóng\nKhoảng hai tuần nay\nTôi phải làm thế nào?"
+
+
+class MedicationOnlyCommander:
+    def plan(self, message):
+        return CommanderPlan(
+            intent="medication_question",
+            status="ready",
+            tasks=(AgentTask(task_id="task_1", agent="medication", objective="Answer about medicines."),),
+        )
+
+
+class NoNameMedication(BaseAgent):
+    """Finds no medicine name; must not run for a complaint-only question."""
+
+    def __init__(self, exact=(), suggestions=()):
+        self.exact, self.suggestions, self.calls = exact, suggestions, 0
+
+    @property
+    def name(self):
+        return "medication"
+
+    def preview_mentions(self, message):
+        return self.exact, self.suggestions
+
+    def execute(self, task, context):
+        self.calls += 1
+        raise AssertionError("medication agent must not run")
+
+
+class MotionSicknessAgent(KeywordSymptomAgent):
+    def execute(self, task, context):
+        self.seen.append(context["user_message"])
+        return SymptomExtractionOutput(
+            status="extracted",
+            symptoms=(
+                SymptomMention(
+                    name="motion sickness", name_vi="say xe", reported_text="say xe",
+                    polarity="present", onset_text="khi đi xe", duration_text="mỗi lần đi xe",
+                    severity_text="nôn nhiều", body_site_text=None,
+                ),
+            ),
+        )
+
+
+def test_medicine_for_a_complaint_without_a_name_goes_to_the_symptom_flow():
+    medication, symptom = NoNameMedication(), MotionSicknessAgent()
+    service = ConversationService(
+        commander=MedicationOnlyCommander(), symptom_agent=symptom,
+        medical_rag_agent=AbstainingRag(), medication_agent=medication,
+    )
+    result = service.handle_turn(ConversationState.new("fu-8"), "Tôi hay bị say xe, nên uống thuốc gì?")
+    assert medication.calls == 0
+    assert symptom.seen == ["Tôi hay bị say xe, nên uống thuốc gì?"]
+    assert result.symptom_output is not None
+
+
+def test_a_named_or_suggested_medicine_stays_with_the_medication_agent():
+    service = ConversationService(
+        commander=MedicationOnlyCommander(), symptom_agent=MotionSicknessAgent(),
+        medical_rag_agent=AbstainingRag(), medication_agent=NoNameMedication(suggestions=("x",)),
+    )
+    assert service._asks_medicine_for_complaint("Say xe uống dimenhydrinat được không?") is False
+    plain = ConversationService(
+        commander=MedicationOnlyCommander(), symptom_agent=MotionSicknessAgent(),
+        medical_rag_agent=AbstainingRag(), medication_agent=NoNameMedication(),
+    )
+    assert plain._asks_medicine_for_complaint("Giá thuốc hôm nay bao nhiêu?") is False

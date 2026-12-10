@@ -28,7 +28,7 @@ from starlette.staticfiles import StaticFiles
 
 from ai_healthcare.schemas.profile import MedicalProfile
 from ai_healthcare.services.input_guard import MAX_USER_MESSAGE_CHARS
-from ai_healthcare.web.presenter import present
+from ai_healthcare.web.presenter import otc_block, present
 from ai_healthcare.web.store import DEFAULT_APP_DB, SESSION_TTL, AppStore, AuthError, User
 
 logger = logging.getLogger(__name__)
@@ -222,6 +222,13 @@ def create_app(
                         logger.warning("profile check failed: %s", type(exc).__name__)
                         warnings = []
                     _insert_profile_blocks(reply, _not_yet_shown(warnings, conv.messages))
+                try:  # tier 3/4: add-only, deterministic, never after a red flag
+                    otc = otc_block(result, store.get_profile(user.id), message)
+                except Exception as exc:  # a failure never hides the answer
+                    logger.warning("otc block failed: %s", type(exc).__name__)
+                    otc = None
+                if otc is not None:
+                    reply["blocks"].append(otc)
                 conv.state = result.state
             except Exception as exc:  # never leak internals to the page
                 logger.warning("turn failed: %s", type(exc).__name__)

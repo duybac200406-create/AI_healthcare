@@ -314,3 +314,7 @@ button.ref:hover { background: var(--brand); color: #fff; }
 .playbook-collapsed > summary { cursor: pointer; font-weight: 600; color: #4f46e5; list-style: revert; }
 .playbook ul { margin: 4px 0 8px 18px; padding: 0; }
 .playbook p { margin: 4px 0; }
+
+/* tier 3/4 OTC suggestions */
+.block.otc .otc-doctor { font-weight: 600; margin-top: 6px; }
+.block.otc .otc-notice { font-weight: 600; }

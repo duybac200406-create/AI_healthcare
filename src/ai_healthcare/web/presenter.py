@@ -154,3 +154,56 @@ def _meta(result: TurnResult) -> dict[str, Any]:
 def _plain(text: str) -> str:
     """Claim text for plain-text display: no evidence markers, no Markdown bold."""
     return strip_evidence_markers(text).replace("**", "")
+
+
+# ------------------------------------------------------- tier 3/4 OTC block
+OTC_SOURCE = (
+    "FDA OTC monographs (bản cuối cùng) đối chiếu danh mục tham chiếu Thông tư 07/2017/TT-BYT "
+    "(phần thuốc hóa dược hết hiệu lực từ 01/07/2025)"
+)
+
+
+def otc_block(result: TurnResult, profile: Any = None, user_text: str = "") -> dict[str, Any] | None:
+    """Add-only OTC suggestion block after a symptom or medication answer.
+
+    Deterministic (services/otc_suggestions.py); never after a red flag.
+    """
+    from ai_healthcare.services.otc_suggestions import suggest_otc
+
+    if result.kind != "answer" or result.red_flag_output is not None:
+        return None
+    if result.symptom_output is None and result.medication_output is None:
+        return None
+    advice = suggest_otc(
+        result.symptom_output,
+        texts=(user_text,) if result.symptom_output is None else (),
+        profile=profile,
+        red_flag=result.red_flag_output,
+    )
+    if advice is None:
+        return None
+    groups = [
+        {
+            "title": f"Cho triệu chứng {g.label_vi}",
+            "items": [
+                " ".join(x for x in (
+                    f"{i.name_vi} ({i.route}).",
+                    i.note or "",
+                    f"Không tự dùng quá {i.max_days} ngày." if i.max_days else "",
+                ) if x)
+                for i in g.ingredients
+            ],
+            "withheld": [f"Không gợi ý {w}" for w in g.withheld],
+            "self_care_only": g.self_care_only,
+            "see_doctor": list(g.see_doctor_if),
+        }
+        for g in advice.groups
+    ]
+    return {
+        "type": "otc",
+        "status": advice.status,
+        "intro": advice.eligibility_note,
+        "groups": groups,
+        "notice": advice.notice,
+        "source": OTC_SOURCE,
+    }
