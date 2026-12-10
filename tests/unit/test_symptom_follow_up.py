@@ -264,3 +264,12 @@ def test_mixed_symptom_medication_plan_without_a_name_goes_to_the_symptom_flow()
     )
     result = service.handle_turn(ConversationState.new("fu-9"), "say xe suốt, uống thuốc j đc")
     assert medication.calls == 0 and result.symptom_output is not None
+
+
+def test_lexicon_complaint_without_a_medicine_name_goes_to_the_symptom_flow():
+    service = ConversationService(
+        commander=MedicationOnlyCommander(), symptom_agent=MotionSicknessAgent(),
+        medical_rag_agent=AbstainingRag(), medication_agent=NoNameMedication(),
+    )
+    assert service._asks_medicine_for_complaint("Tôi bị tăng huyết áp, nên uống thuốc gì?") is True
+    assert service._asks_medicine_for_complaint("Thuốc này uống trước hay sau ăn?") is False

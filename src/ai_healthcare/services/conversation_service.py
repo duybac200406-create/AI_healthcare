@@ -19,6 +19,7 @@ import logging
 import re
 import time
 import uuid
+from functools import lru_cache
 from typing import Any, Callable
 
 from ai_healthcare.agents.red_flag_screen import RedFlagScreen
@@ -55,6 +56,7 @@ from ai_healthcare.schemas.symptom import SymptomExtractionOutput
 from ai_healthcare.services.social import REPLIES, SocialKind, classify_social
 from ai_healthcare.services.dialogue import render_dialogue
 from ai_healthcare.services.otc_suggestions import match_groups
+from ai_healthcare.services.symptom_lexicon import SymptomLexicon
 from ai_healthcare.services.input_guard import (
     MAX_USER_MESSAGE_CHARS,
     is_patient_record_request,
@@ -224,6 +226,11 @@ def build_coverage_notice(
     return notice
 
 
+@lru_cache(maxsize=1)
+def _symptom_lexicon() -> SymptomLexicon:
+    return SymptomLexicon.load()
+
+
 class ConversationService:
     """Stateless service: all conversation state travels in/out explicitly."""
 
@@ -358,12 +365,15 @@ class ConversationService:
 
     def _asks_medicine_for_complaint(self, text: str) -> bool:
         """No medicine named (exact RxNorm match), and the text names a
-        complaint of the OTC table. Fuzzy suggestions do not count: on
+        complaint of the OTC table or of the symptom lexicon. Fuzzy suggestions do not count: on
         complaint-only questions they are noise (dev run 2026-12-11, dev12)."""
         exact, _ = self.preview_medication(text)
         if exact:
             return False
-        return bool(match_groups(texts=(text,)))
+        # Any lexicon complaint too ("đau bụng", "tăng huyết áp" ... uống thuốc
+        # gì?): the symptom flow screens and answers with no OTC list, instead
+        # of the Medication agent asking for a medicine name (dev21, dev22).
+        return bool(match_groups(texts=(text,))) or bool(_symptom_lexicon().anchors(text))
 
     def _names_medicine(self, sentence: str) -> bool:
         preview = getattr(self._medication_agent, "preview_mentions", None)
