@@ -2066,3 +2066,20 @@ The remaining misses are by design: fungal infections are not inferred from sign
   - Sore throat: after one clarifying round, the answer still comes from the MedlinePlus "Sore Throat" summary, because lexicon anchoring picks the document by title. The CDC page is used by the Medical RAG path, not by the anchored symptom path.
   - **Pink eye (problem found):** "Mắt tôi bị đỏ, ngứa, chảy nước mắt" was anchored on "Itching" (skin). The RAG answer was about itchy skin, and the OTC block suggested **calamine** ("tránh mắt"). The OTC itchy-skin group does not check the body site. This is not fixed; it needs the user's decision.
   - The clarifier asked "Bạn có bị ngứa mắt không?" after the user had already said "ngứa" (an echo; pre-existing).
+
+### Eye complaint fix (2026-12-11 12:38–12:44)
+- **Cause.** The bare word "ngứa" anchored the skin page "Itching", and the OTC itchy-skin group suggested calamine.
+- **Fix.** New `services/body_site.py`. When a message names the eye and no other body site:
+  - the lexicon rewrites "ngứa" to "ngứa mắt", which anchors Eye Diseases;
+  - skin-only OTC groups need an explicit Vietnamese skin phrase.
+- **Checks.**
+  - Tests: 1389 passed.
+  - Snapshot over 1298 evaluation messages, deterministic layers only: 0 changes. A first, wider rule changed one jaundice message and was narrowed.
+- **Live probe.**
+  - "Mắt tôi bị đỏ, ngứa, chảy nước mắt" now gets eye-relevant clarifying questions (discharge, contact lenses, other eye).
+  - The answer comes from Eye Diseases: see an eye professional if there is discharge. No OTC block.
+  - "Ngứa khắp người" still goes through the skin flow.
+- **Remaining issues:**
+  - the CDC pink-eye page is not used, because anchoring picks the generic Eye Diseases page;
+  - the lexicon phrase "ngứa mắt" also matches "ngứa mắt cá chân" (pre-existing);
+  - one clarifier question contained Chinese characters ("叮咬"), a known qwen language slip.
