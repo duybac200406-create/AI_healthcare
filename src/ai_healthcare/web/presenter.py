@@ -52,6 +52,33 @@ def _medical_block(result: TurnResult) -> dict[str, Any]:
             "sources": sources, "notices": notices}
 
 
+INFO_NOTICE = ("Thông tin chung từ tài liệu y tế công cộng, không thay cho tư vấn của chuyên gia "
+               "tâm lý hoặc bác sĩ.")
+
+
+def _claims_with_sources(output: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Claims numbered by source title (shared by the medical and reference blocks)."""
+    by_id = {e.evidence_id: e for e in output.retrieved_evidence}
+    numbers: dict[str, int] = {}
+    sources: list[dict[str, Any]] = []
+    claims = []
+    for claim in output.claims:
+        refs = []
+        for evidence_id in claim.evidence_ids:
+            evidence = by_id.get(evidence_id)
+            if evidence is None:
+                continue
+            if evidence.title not in numbers:
+                numbers[evidence.title] = len(numbers) + 1
+                sources.append({"n": numbers[evidence.title], "title": evidence.title,
+                                "source": evidence.source_name, "url": evidence.source_url,
+                                "excerpt": evidence.excerpt})
+            if numbers[evidence.title] not in refs:
+                refs.append(numbers[evidence.title])
+        claims.append({"text": _plain(claim.text), "refs": refs, "section": getattr(claim, "section", None)})
+    return claims, sources
+
+
 def _medication_block(result: TurnResult) -> dict[str, Any]:
     output = result.medication_output
     by_id = {e.evidence_id: e for e in output.retrieved_evidence}
@@ -95,6 +122,10 @@ def _psychology_block(result: TurnResult) -> dict[str, Any]:
             "sources": [{"n": s.n, "title": s.title, "url": s.url, "quote": s.quote}
                         for s in output.playbook_sources],
         }
+    if output.info is not None and output.info.claims:
+        claims, sources = _claims_with_sources(output.info)
+        block["info"] = {"claims": claims, "sources": sources,
+                         "retrieved": len(output.info.retrieved_evidence), "notice": INFO_NOTICE}
     return block
 
 

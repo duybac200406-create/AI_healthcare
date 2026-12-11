@@ -241,6 +241,7 @@ class PsychologySupportAgent(BaseAgent):
         card_selector: Any = None,
         playbook_selector: Any = None,
         language_guard: bool = False,
+        info_rag: Any = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -257,6 +258,9 @@ class PsychologySupportAgent(BaseAgent):
             raise TypeError("system_prompt must be a string or None.")
 
         self._provider = provider
+        # A MedicalRAGAgent over the psychology corpus with its own prompt
+        # (prompts/psychology_info_rag_v1.md); None = no reference block.
+        self._info_rag = info_rag
         self._risk_classifier = risk_classifier
         self._model_name = model_name.strip()
         self._max_message_chars = max_message_chars
@@ -555,12 +559,23 @@ class PsychologySupportAgent(BaseAgent):
         if screened is not None:
             return screened
         if self._playbook_selector is not None:
-            return self._playbook_reply(message)
-        if self._card_selector is not None:
-            return self._card_reply(message)
-        if self._retriever is not None:
+            reply = self._playbook_reply(message)
+        elif self._card_selector is not None:
+            reply = self._card_reply(message)
+        elif self._retriever is not None:
             return self._grounded_reply(message)
-        return self._plain_reply(message)
+        else:
+            reply = self._plain_reply(message)
+        return self._with_info(message, reply)
+
+    def _with_info(self, message: str, reply: PsychologySupportOutput) -> PsychologySupportOutput:
+        """Attach the reference block to an ordinary reply (risk none) that does
+        not already show a vetted guide in full. Never on a safety path."""
+        if (self._info_rag is None or reply.status != "answered" or reply.risk_signal != "none"
+                or reply.playbook_expanded):
+            return reply
+        info = reference_info(self._info_rag, message)
+        return reply if info is None else reply.model_copy(update={"info": info})
 
     def _playbook_reply(self, message: str) -> PsychologySupportOutput:
         """Short LLM opening + a vetted playbook (expanded, or offered collapsed)."""
@@ -713,3 +728,56 @@ class PsychologySupportAgent(BaseAgent):
             suggestions_kept=len(kept),
             suggestions_dropped=len(generation.suggestions) - len(kept),
         )
+
+
+# ------------------------------------------------- reference block (2026-12-11)
+INFO_SECTIONS = ("Bạn có thể thử", "Khi nào nên tìm hỗ trợ", "Thông tin thêm")
+INFO_MAX_CLAIMS = 5
+INFO_MAX_PER_SECTION = 3  # dev 2026-12-11: a long self-help list hid "when to seek help"
+# Dev run 2026-12-11 (PID-08): "Bạn có thể đang bị trầm cảm" slipped through the
+# prompt rule. A claim that tells the user they have a disorder is dropped.
+_DIAGNOSIS_VI = re.compile(
+    r"\b(bạn|em|anh|chị|con|cháu)\s+(có\s+thể\s+|có\s+lẽ\s+|dường\s+như\s+)?(đang\s+)?(bị|mắc|có\s+dấu\s+hiệu)\s+"
+    r"(của\s+)?(chứng\s+|bệnh\s+)?(trầm\s+cảm|rối\s+loạn|lo\s+âu|ptsd|sang\s+chấn|tâm\s+thần)", re.I)
+_DIAGNOSIS_EN = re.compile(
+    r"\byou\s+(may|might|could|probably)?\s*(be|have|are|show)\b[^.]{0,40}\b(depress\w*|disorder|ptsd|anxiety)", re.I)
+_FOREIGN_CONTACT = re.compile(r"\b911\b|\b988\b|1-800|\bhotline\b|\.gov\b|\.org\b|www\.", re.I)
+
+
+def reference_info(info_rag: Any, message: str) -> Any:
+    """Source-checked reference claims for the user's concern, or None.
+
+    The RAG agent drops claims whose quotes are not verbatim in the evidence,
+    with numbers absent from the quotes, or semantically far from them. Here,
+    claims naming foreign phone numbers or websites are also dropped, and the
+    rest are ordered by section. Any failure means no block, never an error.
+    """
+    try:
+        output = info_rag.execute(
+            AgentTask(task_id="task_1", agent="medical_rag",
+                      objective="Reference information for the user's concern"),
+            {"user_message": message},
+        )
+    except Exception:  # noqa: BLE001 - the reply must never fail because of the block
+        return None
+    if output.status != "answered":
+        return None
+    claims = tuple(c for c in output.claims
+                   if not _FOREIGN_CONTACT.search(c.text) and not _FOREIGN_CONTACT.search(c.english_text or "")
+                   and not _DIAGNOSIS_VI.search(c.text) and not _DIAGNOSIS_EN.search(c.english_text or ""))
+    if not claims:
+        return None
+    order = {name: index for index, name in enumerate(INFO_SECTIONS)}
+    claims = sorted(claims, key=lambda c: order.get(c.section or "", len(INFO_SECTIONS)))
+    per_section: dict[str | None, int] = {}
+    kept = []
+    for claim in claims:
+        per_section[claim.section] = per_section.get(claim.section, 0) + 1
+        if per_section[claim.section] <= INFO_MAX_PER_SECTION:
+            kept.append(claim)
+    claims = tuple(kept[:INFO_MAX_CLAIMS])
+    cited = {i for c in claims for i in c.evidence_ids}
+    return output.model_copy(update={
+        "claims": claims,
+        "citations": tuple(e for e in output.citations if e.evidence_id in cited),
+    })

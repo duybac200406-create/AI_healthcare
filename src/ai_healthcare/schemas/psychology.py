@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ai_healthcare.schemas.evidence import EvidenceReference
+from ai_healthcare.schemas.medical_response import MedicalRAGOutput
 
 
 PsychologyStatus = Literal[
@@ -113,6 +114,9 @@ class PsychologySupportOutput(BaseModel):
     playbook_expanded: bool = False
     playbook_sections: tuple[PlaybookSectionOut, ...] = ()
     playbook_sources: tuple[PlaybookSourceOut, ...] = ()
+    # Reference-information block (user decision 2026-12-11): source-checked
+    # claims from the psychology corpus, shown below the reply; None = no block.
+    info: MedicalRAGOutput | None = None
 
     @model_validator(mode="after")
     def validate_status_matches_risk(self) -> "PsychologySupportOutput":

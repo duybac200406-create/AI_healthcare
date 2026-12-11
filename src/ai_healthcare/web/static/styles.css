@@ -311,6 +311,7 @@ button.ref:hover { background: var(--brand); color: #fff; }
 /* psychology v3 playbook */
 .playbook-open, .playbook-collapsed { margin-top: 12px; border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; }
 .playbook-title { font-weight: 600; margin-bottom: 6px; }
+.psy-info { margin-top: 12px; border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; }
 .playbook-collapsed > summary { cursor: pointer; font-weight: 600; color: #4f46e5; list-style: revert; }
 .playbook ul { margin: 4px 0 8px 18px; padding: 0; }
 .playbook p { margin: 4px 0; }

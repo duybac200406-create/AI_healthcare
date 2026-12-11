@@ -51,6 +51,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # + 12 NIH self-care pages (symptom plan day 3); adopted 2026-12-11 after the
 # old-vs-new comparison (374 RAG queries: 1 change, on an unaccented query).
 DEFAULT_COLLECTION = "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v1"
+PSYCHOLOGY_INFO_COLLECTION = "psychology_knowledge_bge_m3_v2"
+PSYCHOLOGY_INFO_PROMPT = REPO_ROOT / "prompts" / "psychology_info_rag_v1.md"
 DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v5.md"  # v5: quote-then-translate (R3)
 # v5 + the fixed problem-first answer frame (contract symptom_lexicon_contract_v1)
 SYMPTOM_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v10.md"
@@ -126,6 +128,9 @@ class RuntimeConfig:
     # Psychology v3 (2026-12-06): opening prompt v4 + vetted situation
     # playbooks + language guard. from_env turns it on by default (2026-12-07); off = v2.
     psychology_playbooks: str | None = None
+    # Psychology reference block (user decision 2026-12-11): a Qdrant collection
+    # searched by a MedicalRAGAgent with prompts/psychology_info_rag_v1.md; None = off.
+    psychology_info_collection: str | None = None
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
@@ -145,6 +150,7 @@ class RuntimeConfig:
                           else TRANSLATOR_RAG_PROMPT if translator_model
                           else SYMPTOM_RAG_PROMPT if symptom_lexicon else DEFAULT_RAG_PROMPT)
         psychology = env("AI_HEALTHCARE_PSYCHOLOGY_COLLECTION", "off").strip()
+        info = env("AI_HEALTHCARE_PSYCHOLOGY_INFO", "off").strip()
         cards = env("AI_HEALTHCARE_PSYCHOLOGY_CARDS", "off").strip()
         # default on since 2026-12-07 (user decision: v3 stays after the final round, pass or fail)
         playbooks = env("AI_HEALTHCARE_PSYCHOLOGY_PLAYBOOKS", "on").strip()
@@ -157,6 +163,9 @@ class RuntimeConfig:
             psychology_cards=(None if cards.lower() in {"", "off", "0", "false"}
                               else str(DEFAULT_CARDS_PATH) if cards.lower() in {"on", "1", "true"} else cards),
             psychology_collection=None if psychology.lower() in {"", "off", "0", "false"} else psychology,
+            psychology_info_collection=(None if info.lower() in {"", "off", "0", "false"}
+                                        else PSYCHOLOGY_INFO_COLLECTION if info.lower() in {"on", "1", "true"}
+                                        else info),
             rag_translator_model=translator_model,
             ollama_url=env("AI_HEALTHCARE_OLLAMA_URL", cls.ollama_url),
             chat_model=env("AI_HEALTHCARE_CHAT_MODEL", cls.chat_model),
@@ -256,6 +265,32 @@ def build_rag_retriever(config: RuntimeConfig, llm, embedder, store) -> UserText
 from ai_healthcare.agents.card_selector import CardLibrary, CardSelector  # noqa: E402
 
 
+def build_psychology_info_rag(config: RuntimeConfig, llm, rag_llm, embedder, translator):
+    """Reference block for Psychology Support: the medical RAG guards (verbatim
+    quotes, numbers, semantic consistency, EN->VI translator) over the
+    psychology corpus, with the psychology info prompt."""
+    store = QdrantVectorStore(
+        url=config.qdrant_url,
+        config=VectorStoreConfig(collection_name=config.psychology_info_collection, vector_size=1024,
+                                 distance="cosine", embedding_model=config.embedding_model),
+    )
+    store.ensure_collection()
+    retriever = CopingRetriever(DenseRetriever(embedding_provider=embedder, vector_store=store),
+                                QueryTranslator(provider=llm))
+    agent = MedicalRAGAgent(
+        provider=rag_llm,
+        retriever=retriever,
+        top_k=6,
+        score_threshold=config.rag_score_threshold,
+        system_prompt=PSYCHOLOGY_INFO_PROMPT.read_text(encoding="utf-8"),
+        require_quotes=True,
+        consistency=(SemanticConsistency(embedder, config.rag_consistency_min)
+                     if config.rag_consistency_min is not None else None),
+        translator=translator,
+    )
+    return agent, store
+
+
 def build_psychology_retriever(config: RuntimeConfig, llm, embedder) -> tuple[CopingRetriever, QdrantVectorStore]:
     """Psychology corpus retriever: the user's Vietnamese words and their English
     translation (the corpus is mostly English plus the WHO guide in Vietnamese)."""
@@ -319,6 +354,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
     label_sections = None
     translator = None
     psychology_store = None
+    info_store = None
     try:
         store.ensure_collection()  # validates the existing configuration
         # Search with the user's own words only, never with system questions.
@@ -348,6 +384,11 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         playbook_selector = (
             PlaybookSelector(provider=llm, library=PlaybookLibrary.load(Path(config.psychology_playbooks)))
             if config.psychology_playbooks else None)
+        translator = (MedicalTranslator(base_url=config.ollama_url, model=config.rag_translator_model)
+                      if config.rag_translator_model else None)
+        info_rag = None
+        if config.psychology_info_collection:
+            info_rag, info_store = build_psychology_info_rag(config, llm, rag_llm, embedder, translator)
         psychology_agent = PsychologySupportAgent(
             provider=llm,
             **({"prompt_path": PSYCHOLOGY_V4_PROMPT_PATH} if playbook_selector else {}),
@@ -361,13 +402,12 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             card_selector=(CardSelector(provider=llm, library=CardLibrary.load(Path(config.psychology_cards)))
                            if config.psychology_cards else None),
             language_guard=bool(config.psychology_cards or config.psychology_playbooks),
+            info_rag=info_rag,
             # Quotes make the grounded JSON longer than the 512-token default.
             generation_config=GenerationConfig(num_predict=1536) if psychology_retriever else None,
             consistency=(SemanticConsistency(embedder, config.rag_consistency_min)
                          if psychology_retriever and config.rag_consistency_min is not None else None),
         )
-        translator = (MedicalTranslator(base_url=config.ollama_url, model=config.rag_translator_model)
-                      if config.rag_translator_model else None)
         rag_agent = MedicalRAGAgent(
             provider=rag_llm,
             retriever=build_rag_retriever(config, llm, embedder, store),
@@ -432,6 +472,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             translator.close()
         if psychology_store is not None:
             psychology_store.close()
+        if info_store is not None:
+            info_store.close()
         raise
 
     return Runtime(
@@ -441,5 +483,6 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
         closers=(store.close, embedder.close, llm.close, rag_llm.close, medication_store.close,
                  *((translator.close,) if translator is not None else ()),
                  *((label_sections.close,) if label_sections is not None else ()),
-                 *((psychology_store.close,) if psychology_store is not None else ())),
+                 *((psychology_store.close,) if psychology_store is not None else ()),
+                 *((info_store.close,) if info_store is not None else ())),
     )

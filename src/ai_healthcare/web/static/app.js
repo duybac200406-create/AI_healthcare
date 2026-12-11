@@ -234,6 +234,15 @@ function renderBlock(block) {
       box.append(title(...BLOCK_TITLES.psychology));
       paragraphs(box, block.text);
       if (block.playbook) box.append(playbookView(block.playbook));
+      if (block.info) {  // source-checked reference block (2026-12-11)
+        const label = "Tài liệu tham khảo";
+        const info = el("div", "psy-info");
+        info.append(el("div", "playbook-title", "Thông tin tham khảo"));
+        if (block.info.sources.length) info.append(researchBar(block.info, label));
+        info.append(claimsList(block.info.claims, block.info.sources, label));
+        info.append(el("div", "notice", block.info.notice));
+        box.append(info);
+      }
       break;
     case "medication":
     case "medical": {
