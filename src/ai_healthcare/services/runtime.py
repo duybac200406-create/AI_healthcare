@@ -48,7 +48,9 @@ from ai_healthcare.vectorstores.qdrant_store import QdrantVectorStore
 REPO_ROOT = Path(__file__).resolve().parents[3]
 # User decision 2026-12-02 (depth blind v4, option 1): NIDDK/NHLBI + MedlinePlus
 # full health topics. The previous collection is kept unchanged.
-DEFAULT_COLLECTION = "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1"
+# + 12 NIH self-care pages (symptom plan day 3); adopted 2026-12-11 after the
+# old-vs-new comparison (374 RAG queries: 1 change, on an unaccented query).
+DEFAULT_COLLECTION = "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v1"
 DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v5.md"  # v5: quote-then-translate (R3)
 # v5 + the fixed problem-first answer frame (contract symptom_lexicon_contract_v1)
 SYMPTOM_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v10.md"
