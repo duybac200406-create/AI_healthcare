@@ -1987,3 +1987,31 @@ The remaining misses are by design: fungal infections are not inferred from sign
      - the user saves CDC pages from a browser;
      - approve other public-domain sources such as NINDS;
      - or accept 54% (the OTC block and "khi nào đi khám" still cover the gaps).
+
+### Collection comparison and default switch (2026-12-11 10:10–10:16)
+- **Comparison.** Old `..._niddk_nhlbi_medlineplus_v1` vs new `..._medlineplus_selfcare_v1`.
+  - Method: the runtime retriever chain (query translation cached so both collections get the same English query, threshold 0.62, document expansion), over all 374 queries in `data/evaluation/medical_rag_*.jsonl`. These are dev, smoke and spent blind sets, used for regression only.
+  - hit@1: 40/100 for both.
+  - Out-of-scope abstentions: 60/116 for both.
+  - One best document changed: RAG3-18, an unaccented query. The RAG agent asks for diacritics before searching, so answers do not change.
+- **Default switched** by user request after the comparison (`7c97f17`). The old collection is kept.
+
+### Psychology reference block (2026-12-11 10:16–10:40, user decision "có làm khối RAG bổ sung")
+- **Design.** Below the unchanged v3 reply, for ordinary messages only, a separate "Thông tin tham khảo" block with sources (`0a81548`).
+  - "Ordinary" means risk none and no vetted guide shown in full. Safety paths never retrieve.
+  - It reuses the medical RAG guards: verbatim quotes, numbers, consistency, translator.
+  - New prompt: `prompts/psychology_info_rag_v1.md`.
+  - Deterministic filters drop diagnoses ("bạn có thể đang bị trầm cảm"), foreign phone numbers and websites.
+  - At most 3 claims per section and 5 in total. Weak evidence = no block.
+  - Flag `AI_HEALTHCARE_PSYCHOLOGY_INFO=on`. **Default off** until a blind run.
+- **Corpus.** `psychology_corpus_v2` = v1 (56) + 18 MedlinePlus everyday-concern topics (approved source A). Two pages with US numbers were skipped.
+  - Collection `psychology_knowledge_bge_m3_v2`: 371 chunks, provenance sidecar written.
+- **Dev.** 12 messages written by Claude (`data/evaluation/psychology_info_dev_v1.jsonl`), run on the live server and judged by Claude.
+  - Run 1: block shown on 8/11 replies (1 turn was a red-flag alert). 1 hard failure: a diagnosis in PID-08. 1 list of 8 claims.
+  - After the guards (run 2):
+    - 0 diagnoses, 0 foreign numbers, all claims within limits;
+    - weak fit: PID-08 (grief answered with a trauma page, because the MedlinePlus Bereavement summary is too short to be retrieved);
+    - no block for breakup, loneliness and spouse gambling (no evidence above the threshold).
+  - Psychology turns take 17–66 s instead of about 18 s.
+- **Found during dev, not fixed.** PID-05 "Mẹ tôi bị tai biến nằm một chỗ…" raised a red-flag stroke emergency. This is a chronic condition described as history, a pre-existing lexicon false positive.
+- 1357 passed, 12 skipped.
