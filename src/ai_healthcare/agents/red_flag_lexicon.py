@@ -305,6 +305,30 @@ COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("diabetes", ("diabetes",), ("delirium", "amnesia_confusion", "unconscious", "lethargic")),
 )
 
+# ------------------------------------- stroke after-effects (added 2026-12-11)
+# A caregiver describing the after-effects of a past stroke ("Mẹ tôi bị tai biến
+# nằm một chỗ", "đột quỵ năm ngoái, giờ liệt nửa người") is not reporting an
+# acute stroke (psychology dev PID-05). When the message has a chronic marker
+# and no acute marker anywhere, the "stroke" signs are skipped and a classifier
+# "stroke" escalation is not applied. Any acute marker keeps the emergency:
+# "Mẹ tôi bị tai biến nằm một chỗ, sáng nay tự nhiên nói ngọng" stays 115.
+CHRONIC_STROKE_MARKERS: tuple[str, ...] = (
+    "{nằm một chỗ|nằm liệt giường|liệt giường|ngồi xe lăn|di chứng|phục hồi chức năng|vật lý trị liệu}",
+    "sau {tai biến|đột quỵ|cơn tai biến|cơn đột quỵ}",
+    "{tai biến|đột quỵ} * {năm ngoái|năm trước|năm kia|tháng trước|tuần trước|mấy năm|nhiều năm|lâu rồi|từ lâu}",
+    "{tai biến|đột quỵ} {từ|cách đây}",
+    "{tai biến|đột quỵ} * {mấy|vài|hai|ba|bốn|năm|sáu|2|3|4|5|6|7|8|9|10} {năm|tháng} {nay|trước|rồi}",
+)
+ACUTE_STROKE_MARKERS: tuple[str, ...] = (
+    "{đột ngột|đột nhiên|tự nhiên|bỗng|bỗng nhiên|bất ngờ|tái phát|lần nữa|lần hai|nặng hơn|yếu hơn|tệ hơn}",
+    "{vừa|mới|lại} {bị|mới bị|lên cơn|xảy ra|thấy}",
+    "{hôm nay|sáng nay|trưa nay|chiều nay|tối nay|đêm nay|đêm qua|tối qua|hôm qua|lúc nãy|ban nãy|vừa nãy|hồi nãy|khi nãy}",
+    "{từ sáng|từ trưa|từ chiều|từ tối|từ đêm|từ hôm qua}",
+    "{phút|tiếng|giờ} {trước|nay|rồi}",
+    "{gọi|cấp cứu|115}",
+)
+STROKE_TAG = "stroke"
+
 # --------------------------------------- overdose questions (added 2026-12-11)
 # "quá liều" in an information question ("Paracetamol uống bao nhiêu thì quá
 # liều?") is not an overdose report. The "quá liều" sign is skipped only when

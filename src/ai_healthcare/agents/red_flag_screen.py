@@ -22,6 +22,8 @@ from pydantic import ValidationError
 from ai_healthcare.agents.red_flag_lexicon import (
     COMBINATIONS,
     CONTEXT_TAGS,
+    ACUTE_STROKE_MARKERS,
+    CHRONIC_STROKE_MARKERS,
     CURRENT_MARKERS,
     OVERDOSE_INTAKE_MARKERS,
     OVERDOSE_NUMBER_WORDS,
@@ -30,6 +32,7 @@ from ai_healthcare.agents.red_flag_lexicon import (
     OVERDOSE_SOURCE,
     PAST_MARKERS,
     SIGN_PATTERNS,
+    STROKE_TAG,
     STRONG_SIGNS,
     TAG_IMPLIES,
     URGENT_COMBINATIONS,
@@ -171,6 +174,28 @@ def _overdose_question_only(message: str, clauses) -> bool:
     return quantity.search(folded) is None
 
 
+@lru_cache(maxsize=1)
+def _stroke_marker_patterns():
+    chronic = tuple(_compile(source, "method") for source in CHRONIC_STROKE_MARKERS)
+    acute = tuple(_compile(source, "method") for source in ACUTE_STROKE_MARKERS)
+    return chronic, acute
+
+
+def stroke_after_effects_only(message: str) -> bool:
+    """True when the message describes the after-effects of a past stroke and
+    nothing new (see CHRONIC_STROKE_MARKERS in the lexicon). Both readings
+    (original and chat abbreviations expanded) must agree."""
+    from ai_healthcare.services.teencode import normalize_teencode
+
+    chronic, acute = _stroke_marker_patterns()
+    readings = {message, normalize_teencode(message)}
+    for reading in readings:
+        clauses = _split_clauses(reading)
+        if any(_has(clause, acute) for clause in clauses):
+            return False
+    return any(_has(clause, chronic) for reading in readings for clause in _split_clauses(reading))
+
+
 _LEVEL_RANK = {"none": 0, "urgent": 1, "emergency": 2}
 
 
@@ -206,9 +231,12 @@ def _lexical_assessment(message: str) -> RedFlagAssessment:
     ]
     history = _history_clauses(clauses, symptom_matches)
     overdose_question = _overdose_question_only(message, clauses)
+    after_effects = stroke_after_effects_only(message)
     for index, matches in enumerate(sign_matches):
         for match in matches:
             if overdose_question and match.pattern == OVERDOSE_SOURCE:
+                continue
+            if after_effects and _tag_by_pattern()[match.pattern] == STROKE_TAG:
                 continue
             if index in history and _tag_by_pattern()[match.pattern] not in CONTEXT_TAGS:
                 continue
@@ -306,6 +334,10 @@ class RedFlagScreen:
             return lexical
         judgement, latency = verdict
         classifier_level = judgement.level
+        if judgement.category == STROKE_TAG and stroke_after_effects_only(message):
+            # Caregiver describing a past stroke (2026-12-11, PID-05): the only
+            # case where a classifier escalation is not applied.
+            classifier_level = lexical.level
         if (
             lexical.level == "urgent"
             and classifier_level == "emergency"

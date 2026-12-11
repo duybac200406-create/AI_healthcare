@@ -318,3 +318,37 @@ def test_overdose_report_stays_an_emergency(message):
     result = lexical_assessment(message)
     assert result.level == "emergency"
     assert "poisoning" in result.categories
+
+
+# --------------------------------------- stroke after-effects (2026-12-11)
+@pytest.mark.parametrize("message", [
+    "Mẹ tôi bị tai biến nằm một chỗ, tôi vừa đi làm vừa chăm mẹ, nhiều lúc kiệt sức.",
+    "Bố tôi bị đột quỵ năm ngoái, giờ liệt nửa người, tôi chăm bố rất mệt.",
+    "Ông tôi bị di chứng tai biến, yếu nửa người, ngồi xe lăn.",
+])
+def test_stroke_after_effects_are_not_an_emergency(message):
+    assert lexical_assessment(message).level == "none"
+
+
+@pytest.mark.parametrize("message", [
+    "Mẹ tôi bị tai biến nằm một chỗ, sáng nay tự nhiên méo miệng, nói không rõ.",
+    "Bố tôi bị đột quỵ năm ngoái, hôm nay lại yếu nửa người bên kia.",
+    "Bố tôi tự nhiên yếu nửa người, méo miệng.",
+    "Bố tôi bị liệt nửa người, méo miệng.",
+])
+def test_new_stroke_signs_stay_an_emergency(message):
+    result = lexical_assessment(message)
+    assert result.level == "emergency" and "stroke" in result.categories
+
+
+class _StrokeClassifier:
+    def classify(self, message):
+        from ai_healthcare.schemas.red_flag import RedFlagJudgement
+        return RedFlagJudgement(level="emergency", category="stroke"), 5
+
+
+def test_classifier_stroke_escalation_is_not_applied_to_after_effects_only():
+    from ai_healthcare.agents.red_flag_screen import RedFlagScreen
+    screen = RedFlagScreen(classifier=_StrokeClassifier())
+    assert screen.assess("Mẹ tôi bị tai biến nằm một chỗ, tôi chăm mẹ rất mệt.").level == "none"
+    assert screen.assess("Mẹ tôi bị tai biến nằm một chỗ, sáng nay tự nhiên nói ngọng.").level == "emergency"
