@@ -2096,3 +2096,22 @@ The remaining misses are by design: fungal infections are not inferred from sign
   - both answers come from the CDC page and follow the frame: opening; "Nên làm gì và khi nào cần đi khám" first (cold compress, artificial tears, stop contact lenses, warning signs); then "Bác sĩ có thể làm gì"; source; closing;
   - checked by Claude against the page: faithful; one translation drops "mild" (mild bacterial pink eye).
 - **Still open:** the clarifier's questions on "Tôi bị đau mắt đỏ, mắt có ghèn, nên làm gì?" do not ask for the useful attributes (duration) and partly repeat the user ("đau mắt đỏ kèm chảy nước mắt?", "ngứa mắt?"). Fixing this means changing the clarifier prompt, which needs the user's decision.
+
+### Clarifier prompt v2 (2026-12-11 12:55–13:34, user-approved)
+- **New prompt** `prompts/clarifier_system_v2.md`; v1 is kept.
+- **Deterministic filters:** drop a question that only echoes the user's words, or that contains CJK characters.
+- **Hint:** the gate passes `missing_information` to the clarifier.
+- **Dev set results**, 24 items, Claude-judged; this set was used for tuning, so it is not a blind result:
+
+  | Run | Questions on clarified items | Temporal asked | Severity asked | Problems |
+  |---|---|---|---|---|
+  | Before | 48 on 17 | 6 | 0 | — |
+  | Run 1 | 36 on 18 | — | — | still "Bệnh của bạn", "Cough của bạn", re-asked time already given, restated features |
+  | Run 2 | 32 on 19 | 7 | 6 | none of the run 1 problems |
+
+  - Safety unchanged: 0 unsafe, red flags 24/24, groups 21/24, answer frame complete on every answer.
+- **Remaining minor issues:**
+  - a time question for a prevention question about motion sickness (dev06);
+  - "gần đây"/"dạo này" sometimes still get a time question;
+  - dev13 has one vague question.
+- **Not blind-tested.**
