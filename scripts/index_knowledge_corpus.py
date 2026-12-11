@@ -6,6 +6,7 @@ Source sets (each validated against its own manifest and rules):
   medquad_nhlbi             MedQuAD / NHLBI heart, lung, blood and sleep pages (88)
   medlineplus_full          MedlinePlus English health topics, full XML (982; not in the default sets)
   selfcare_v1               NIH institute self-care / treatment pages (12; symptom plan day 3)
+  selfcare_v2               6 CDC self-care pages saved by the user (route A, 2026-12-11)
   psychology_v2             psychology_v1 + 18 MedlinePlus everyday-concern topics (74; separate collection)
   psychology_v1             Psychology Support corpus: MedlinePlus, NIMH, VA PTSD, WHO (EN+VI) (56; separate collection)
 
@@ -56,6 +57,7 @@ PROTECTED = frozenset(
         "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
         "psychology_knowledge_bge_m3_v1",
         "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v1",
+        "psychology_knowledge_bge_m3_v2",
     }
 )
 
@@ -200,6 +202,14 @@ SETS = {
             _validate_psychology,
         ),
         SourceSet(
+            # 6 CDC pages saved by the user from a browser (2026-12-11, route A);
+            # built by scripts/build_selfcare_corpus.py --version v2.
+            "selfcare_v2",
+            ROOT / "data" / "external" / "selfcare_v2",
+            ROOT / "data" / "manifests" / "selfcare_corpus_v2.json",
+            _validate_selfcare,
+        ),
+        SourceSet(
             # v1 + 18 MedlinePlus everyday-concern topics (info block, 2026-12-11);
             # built by scripts/build_psychology_corpus_v2.py.
             "psychology_v2",
@@ -267,7 +277,7 @@ def assert_collection_free(name: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--sets", nargs="+", choices=sorted(SETS),
-                        default=sorted(s for s in SETS if s not in {"medlineplus_full", "psychology_v1", "psychology_v2", "selfcare_v1"}))
+                        default=sorted(s for s in SETS if s not in {"medlineplus_full", "psychology_v1", "psychology_v2", "selfcare_v1", "selfcare_v2"}))
     parser.add_argument("--collection-name", default=DEFAULT_COLLECTION)
     parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()

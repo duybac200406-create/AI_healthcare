@@ -55,7 +55,7 @@ Dữ liệu cục bộ phải có sẵn. Các file này không nằm trong git v
 - `data/local/medication_sources/medication_store.sqlite3`: RxNorm, OnSIDES, FDA, DDInter.
 - `data/local/medication_sources/label_sections_v1.sqlite3`: các mục nhãn thuốc dành cho bệnh nhân.
 - Các collection Qdrant:
-  - `medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v1` (mặc định từ 11/12; bản cũ `..._medlineplus_v1` vẫn giữ);
+  - `medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v2` (mặc định từ 11/12; các bản cũ vẫn giữ);
   - collection tâm lý `psychology_knowledge_bge_m3_v1`.
 
 `build_runtime` sẽ dừng và báo lỗi nếu thiếu collection hoặc collection rỗng. Đây là hành vi có chủ đích.

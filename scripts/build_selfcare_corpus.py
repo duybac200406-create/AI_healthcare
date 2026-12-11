@@ -107,11 +107,17 @@ _BOILERPLATE = re.compile(
 
 
 class _MainText(HTMLParser):
-    """Text of <main>, one line per block; list items become "- item"."""
+    """Text of the content root, one line per block; list items become "- item".
 
-    def __init__(self) -> None:
+    The root is <main>, or (CDC travel pages, 2026-12-11) the element whose
+    id is in ``root_ids`` when the page has no <main>.
+    """
+
+    def __init__(self, root_ids: frozenset[str] = frozenset()) -> None:
         super().__init__(convert_charrefs=True)
-        self.depth_main = 0
+        self.root_ids = root_ids
+        self.root_tag: str | None = None
+        self.root_depth = 0  # nesting of root_tag inside the root
         self.skip = 0
         self.lines: list[str] = []
         self.current: list[str] = []
@@ -124,10 +130,12 @@ class _MainText(HTMLParser):
         self.current, self.prefix = [], ""
 
     def handle_starttag(self, tag, attrs):
-        if tag == "main":
-            self.depth_main += 1
-        if not self.depth_main:
+        if self.root_tag is None:
+            if tag == "main" or (dict(attrs).get("id") in self.root_ids):
+                self.root_tag, self.root_depth = tag, 1
             return
+        if tag == self.root_tag:
+            self.root_depth += 1
         if tag in _SKIP:
             self.skip += 1
         elif tag in _BLOCK:
@@ -136,18 +144,20 @@ class _MainText(HTMLParser):
                 self.prefix = "- "
 
     def handle_endtag(self, tag):
-        if not self.depth_main:
+        if self.root_tag is None:
             return
         if tag in _SKIP and self.skip:
             self.skip -= 1
         elif tag in _BLOCK:
             self._flush()
-        if tag == "main":
-            self._flush()
-            self.depth_main -= 1
+        if tag == self.root_tag:
+            self.root_depth -= 1
+            if self.root_depth == 0:
+                self._flush()
+                self.root_tag = None
 
     def handle_data(self, data):
-        if self.depth_main and not self.skip:
+        if self.root_tag is not None and not self.skip:
             self.current.append(data)
 
 
@@ -155,6 +165,10 @@ def extract(html: str) -> str:
     parser = _MainText()
     parser.feed(html)
     parser.close()
+    if not parser.lines:  # no <main>: CDC travel pages keep the text in #contentArea
+        parser = _MainText(frozenset({"contentArea"}))
+        parser.feed(html)
+        parser.close()
     kept, seen = [], set()
     started = False  # breadcrumbs and tab menus come before the first long line
     for line in parser.lines:
