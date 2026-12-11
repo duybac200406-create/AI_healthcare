@@ -2083,3 +2083,16 @@ The remaining misses are by design: fungal infections are not inferred from sign
   - the CDC pink-eye page is not used, because anchoring picks the generic Eye Diseases page;
   - the lexicon phrase "ngứa mắt" also matches "ngứa mắt cá chân" (pre-existing);
   - one clarifier question contained Chinese characters ("叮咬"), a known qwen language slip.
+
+### Pink eye on the CDC self-care page (2026-12-11 12:46–12:55)
+- **Lexicon supplement** (`selfcare_supplement_v1.jsonl`, Claude-curated):
+  - pink-eye-specific phrases also name the CDC page;
+  - generic "mắt đỏ" is left out, so that an eye injury does not get pink-eye home care.
+- **Retriever rule:** an anchored self-care page that reaches the 0.62 threshold is expanded ahead of a topic page that scores a little higher.
+- **Checks:**
+  - tests: 1394 passed;
+  - snapshot over 1298 evaluation messages: 0 anchor changes.
+- **Live probe**, 2 dialogues, each with one clarifying round:
+  - both answers come from the CDC page and follow the frame: opening; "Nên làm gì và khi nào cần đi khám" first (cold compress, artificial tears, stop contact lenses, warning signs); then "Bác sĩ có thể làm gì"; source; closing;
+  - checked by Claude against the page: faithful; one translation drops "mild" (mild bacterial pink eye).
+- **Still open:** the clarifier's questions on "Tôi bị đau mắt đỏ, mắt có ghèn, nên làm gì?" do not ask for the useful attributes (duration) and partly repeat the user ("đau mắt đỏ kèm chảy nước mắt?", "ngứa mắt?"). Fixing this means changing the clarifier prompt, which needs the user's decision.
