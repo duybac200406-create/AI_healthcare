@@ -2050,3 +2050,19 @@ The remaining misses are by design: fungal infections are not inferred from sign
 ### Self-care corpus v2 (CDC, prepared)
 - `scripts/build_selfcare_corpus.py --version v2` parses 6 CDC pages that the user saves from a browser into `data/external/selfcare_v2_raw/`.
 - The CDC hosts are allowed in the indexer validator. Nothing has been built yet.
+
+### Route A: CDC self-care pages (2026-12-11 11:09–11:22)
+- **Pages.** The user saved 6 CDC pages from a browser. `selfcare_corpus_v2` is built offline; the travel page has no `<main>`, so the parser falls back to `#contentArea`.
+- **Collection.** New `..._medlineplus_selfcare_v2`: 1138 documents, 4503 chunks; indexing took 2.5 min. Provenance sidecar written.
+- **Comparison** with `..._selfcare_v1` on 374 queries (11:13–11:17):
+  - hit@1 and out-of-scope abstentions identical;
+  - 3 changed documents, all sore-throat complaints now on the CDC page; RJ-10 previously abstained.
+  - **Default switched.**
+- **Audit coverage: 21/35 (60%)**, judged by Claude with the same rubric.
+  - Now covered: sunburn (0.719) and pink eye (0.733).
+  - Still not covered: nasal congestion (the sinus page does not rank), minor burns (0.607), toothache.
+- **Live probes** (symptom tab):
+  - Sunburn: answered from the CDC travel page — cool bath, aloe, stay out of the sun, bandage blisters.
+  - Sore throat: after one clarifying round, the answer still comes from the MedlinePlus "Sore Throat" summary, because lexicon anchoring picks the document by title. The CDC page is used by the Medical RAG path, not by the anchored symptom path.
+  - **Pink eye (problem found):** "Mắt tôi bị đỏ, ngứa, chảy nước mắt" was anchored on "Itching" (skin). The RAG answer was about itchy skin, and the OTC block suggested **calamine** ("tránh mắt"). The OTC itchy-skin group does not check the body site. This is not fixed; it needs the user's decision.
+  - The clarifier asked "Bạn có bị ngứa mắt không?" after the user had already said "ngứa" (an echo; pre-existing).
