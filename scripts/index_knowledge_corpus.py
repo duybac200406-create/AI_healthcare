@@ -133,7 +133,8 @@ def _validate_psychology(doc: MedicalDocument) -> list[str]:
     return problems
 
 
-_SELFCARE_HOSTS = {"www.niddk.nih.gov", "www.niams.nih.gov", "www.nei.nih.gov", "www.nidcd.nih.gov"}
+_SELFCARE_HOSTS = {"www.niddk.nih.gov", "www.niams.nih.gov", "www.nei.nih.gov", "www.nidcd.nih.gov",
+                   "www.cdc.gov", "wwwnc.cdc.gov"}
 
 
 def _validate_selfcare(doc: MedicalDocument) -> list[str]:

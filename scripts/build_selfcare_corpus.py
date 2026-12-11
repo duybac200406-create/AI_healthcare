@@ -46,6 +46,8 @@ INSTITUTES = {
     "www.niams.nih.gov": "NIAMS, National Institutes of Health",
     "www.nei.nih.gov": "NEI, National Institutes of Health",
     "www.nidcd.nih.gov": "NIDCD, National Institutes of Health",
+    "www.cdc.gov": "CDC, Centers for Disease Control and Prevention",
+    "wwwnc.cdc.gov": "CDC, Centers for Disease Control and Prevention",
 }
 LICENSE = "Public domain – U.S. federal government work; attribution required: Source: {org}."
 
@@ -75,6 +77,24 @@ PAGES: tuple[tuple[str, str, str, str], ...] = (
      "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/dry-eye"),
     ("nidcd_balance_disorders", "Balance disorders (dizziness)", "neurology",
      "https://www.nidcd.nih.gov/health/balance-disorders"),
+)
+
+# v2 (2026-12-11, user decision "hướng A"): CDC refuses automated clients, so
+# the user saves these pages from a browser ("Webpage, HTML only") into
+# data/external/selfcare_v2_raw/<suffix>.html; they are only parsed (--version v2).
+PAGES_V2: tuple[tuple[str, str, str, str], ...] = (
+    ("cdc_common_cold", "Manage common cold", "respiratory",
+     "https://www.cdc.gov/common-cold/treatment/index.html"),
+    ("cdc_sore_throat", "Sore throat basics", "respiratory",
+     "https://www.cdc.gov/sore-throat/about/index.html"),
+    ("cdc_sinus_infection", "Sinus infection basics", "respiratory",
+     "https://www.cdc.gov/sinus-infection/about/index.html"),
+    ("cdc_pink_eye_treatment", "How to treat pink eye", "other",
+     "https://www.cdc.gov/conjunctivitis/treatment/index.html"),
+    ("cdc_preventing_sunburn", "Preventing sunburn", "other",
+     "https://www.cdc.gov/skin-cancer/prevention/sunburn.html"),
+    ("cdc_travel_sun_exposure", "Sun exposure (travel health)", "other",
+     "https://wwwnc.cdc.gov/travel/page/sun-exposure"),
 )
 
 _SKIP = {"script", "style", "nav", "footer", "form", "button", "svg", "noscript", "aside", "figure"}
@@ -159,14 +179,27 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--date", required=True, help="source_last_updated (YYYY-MM-DD), the download date")
     parser.add_argument("--offline", action="store_true", help="reuse the HTML already in the raw folder")
+    parser.add_argument("--version", choices=("v1", "v2"), default="v1",
+                        help="v2 = CDC pages saved by the user (always offline)")
     args = parser.parse_args()
+    global RAW_DIR, OUT_DIR, MANIFEST
+    pages = PAGES
+    if args.version == "v2":
+        RAW_DIR = ROOT / "data" / "external" / "selfcare_v2_raw"
+        OUT_DIR = ROOT / "data" / "external" / "selfcare_v2"
+        MANIFEST = ROOT / "data" / "manifests" / "selfcare_corpus_v2.json"
+        pages, args.offline = PAGES_V2, True
+        missing = [f"{p[0]}.html" for p in pages if not (RAW_DIR / f"{p[0]}.html").exists()]
+        if missing:
+            print("missing saved pages in", RAW_DIR, ":", ", ".join(missing), file=sys.stderr)
+            return 1
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     retrieved = datetime.now(timezone.utc)
     sources = []
     with httpx.Client(timeout=30.0, follow_redirects=True,
                       headers={"User-Agent": "Mozilla/5.0 (research prototype)"}) as client:
-        for suffix, title, domain, url in PAGES:
+        for suffix, title, domain, url in pages:
             host = url.split("/")[2]
             org = INSTITUTES[host]
             raw = RAW_DIR / f"{suffix}.html"
@@ -200,7 +233,7 @@ def main() -> int:
             })
             print(f"{doc.document_id}: {len(content)} chars")
     MANIFEST.write_text(json.dumps({
-        "corpus": "selfcare_corpus_v1",
+        "corpus": f"selfcare_corpus_{args.version}",
         "built_at": retrieved.isoformat(),
         "builder": "scripts/build_selfcare_corpus.py",
         "approval": "symptom management plan, user approval 2026-12-10 (sources NIDDK, NIDCR, NIDCD, NEI, NIAMS, CDC, FDA)",
