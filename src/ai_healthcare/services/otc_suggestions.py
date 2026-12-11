@@ -104,16 +104,49 @@ def _mentions_phrase(text: str, phrase: str) -> bool:
     return False
 
 
+# Skin products must never be offered for an eye complaint (live probe
+# 2026-12-11: "Mắt tôi bị đỏ, ngứa, chảy nước mắt" got calamine). When the
+# user's words name the eye and no other body site, or a present symptom is
+# placed in the eye, a group
+# whose products are all for the skin matches only through an explicit
+# Vietnamese skin phrase in the user's own words; generic phrases and English
+# symptom names ("itching") no longer count.
+GENERIC_SKIN_PHRASES = frozenset({"ngứa ngáy"})
+
+
+def _skin_only(group: dict) -> bool:
+    routes = [a["route"] for a in group["allowed"]]
+    return bool(routes) and all(r.startswith("dùng ngoài") for r in routes)
+
+
+def _eye_context(present: list, texts: Iterable[str]) -> bool:
+    from ai_healthcare.services.body_site import eye_only, mentions_eye
+
+    for m in present:
+        vi = " ".join(x for x in (getattr(m, "name_vi", None), getattr(m, "reported_text", None),
+                                  getattr(m, "body_site_text", None)) if x)
+        if mentions_eye(vi) or re.search(r"\beyes?\b", _norm(getattr(m, "name", "") or "")):
+            return True
+    return any(eye_only(t) for t in texts)
+
+
 def match_groups(symptom_output: Any = None, texts: Iterable[str] = (), table: dict | None = None) -> list[dict]:
     """Groups whose keywords match a present symptom (EN name or VI text), or
     the user's own words when no symptom output is available."""
     table = table or load_table()
+    texts = tuple(texts)
     present = [
         m for m in getattr(symptom_output, "symptoms", ()) or ()
         if getattr(m, "polarity", None) == "present"
     ]
+    eye = _eye_context(present, texts)
     found: list[dict] = []
     for group in table["groups"]:
+        if eye and _skin_only(group):
+            explicit = [k for k in group["match"]["vi"] if k not in GENERIC_SKIN_PHRASES]
+            if any(_mentions_phrase(t, k) for t in texts for k in explicit):
+                found.append(group)
+            continue
         en = [_norm(k) for k in group["match"]["en"]]
         vi = group["match"]["vi"]
         hit = False

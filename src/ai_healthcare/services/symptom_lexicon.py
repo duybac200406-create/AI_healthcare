@@ -34,6 +34,10 @@ ONE_WORD_ANCHORS = frozenset({
     "ho", "sốt", "ngứa", "nấc", "nôn", "ói", "ngáy", "xỉu", "ngất", "phù", "trĩ", "sởi", "cúm",
     "zona", "mụn", "hen", "suyễn", "gút", "chàm",
 })
+# A bare "ngứa" in a message about the eye is an itchy eye, not the skin page
+# "Itching" (live probe 2026-12-11: "Mắt tôi bị đỏ, ngứa, chảy nước mắt").
+# Keyed by the matched phrase: only generic words, never "ngứa da".
+EYE_REWRITES = {"ngứa": ("ngứa", "mắt"), "ngứa ngáy": ("ngứa", "mắt")}
 _WORD = re.compile(r"\w+", re.UNICODE)
 _CLAUSE_BREAK = re.compile(r"[.,;:!?\n()]")
 
@@ -131,10 +135,24 @@ class SymptomLexicon:
         return found
 
     def anchors(self, text: str) -> list[SymptomMatch]:
-        """Non-negated, non-trigger matches, one per document, in reading order."""
+        """Non-negated, non-trigger matches, one per document, in reading order.
+
+        In a message about the eye only (``eye_only``), a skin-only match listed
+        of a generic phrase in ``EYE_REWRITES`` is replaced by the eye entry.
+        """
+        from ai_healthcare.services.body_site import eye_only
+
+        eye = eye_only(text)
         seen: set[str] = set()
         out = []
         for m in self.match(text):
+            if eye and m.phrase in EYE_REWRITES:
+                key = EYE_REWRITES[m.phrase]
+                rewritten = [SymptomMatch(" ".join(key), e, m.negated, m.trigger)
+                             for e in self._entries.get(key, ())]
+                if not rewritten:
+                    continue
+                m = rewritten[0]
             if not m.negated and not m.trigger and m.entry.document_id not in seen:
                 seen.add(m.entry.document_id)
                 out.append(m)
