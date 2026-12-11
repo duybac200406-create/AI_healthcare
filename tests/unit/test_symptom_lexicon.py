@@ -206,3 +206,28 @@ def test_lexicon_v2_everyday_phrasing():
     assert [m.entry.title for m in lex.anchors("Tai tôi cứ kêu ù ù suốt")] == ["Tinnitus"]
     assert [m.entry.title for m in lex.anchors("gội đầu là tóc rụng từng nắm")] == ["Hair Loss"]
     assert "Period Pain" in [m.entry.title for m in lex.anchors("tới ngày đèn đỏ là đau quặn bụng dưới")]
+
+
+def _care_lexicon() -> SymptomLexicon:
+    topic = LexiconEntry(english="pink eye", document_id="doc_mplus_pinkeye", title="Pink Eye")
+    care = LexiconEntry(english="pink eye", document_id="doc_selfcare_cdc_pink_eye", title="How to treat pink eye")
+    return SymptomLexicon({("đau", "mắt", "đỏ"): (topic, care)})
+
+
+def test_selfcare_page_above_threshold_wins_over_a_higher_topic_page():
+    inner = _Inner([_hit("doc_mplus_pinkeye", 0, 0.73)])
+    search = _Search({"doc_mplus_pinkeye": [_hit("doc_mplus_pinkeye", 0, 0.73)],
+                      "doc_selfcare_cdc_pink_eye": [_hit("doc_selfcare_cdc_pink_eye", 2, 0.60),
+                                                    _hit("doc_selfcare_cdc_pink_eye", 0, 0.65)]})
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_care_lexicon())
+    out = r.retrieve("đau mắt đỏ", top_k=5, score_threshold=0.62)
+    assert [h.chunk_id for h in out] == ["doc_selfcare_cdc_pink_eye_0", "doc_selfcare_cdc_pink_eye_2"]
+    assert r.last_anchor == "doc_selfcare_cdc_pink_eye"
+
+
+def test_selfcare_page_below_threshold_does_not_win():
+    inner = _Inner([_hit("doc_mplus_pinkeye", 0, 0.73)])
+    search = _Search({"doc_mplus_pinkeye": [_hit("doc_mplus_pinkeye", 0, 0.73)],
+                      "doc_selfcare_cdc_pink_eye": [_hit("doc_selfcare_cdc_pink_eye", 0, 0.61)]})
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_care_lexicon())
+    assert r.retrieve("đau mắt đỏ", top_k=5, score_threshold=0.62) == tuple(inner.hits)

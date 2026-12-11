@@ -21,6 +21,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_LEXICON_PATH = Path(__file__).resolve().parents[3] / "data" / "symptom_lexicon" / "symptom_lexicon_vi_v2.jsonl"
+# Self-care pages of the default collection (CDC, 2026-12-11), loaded with the
+# default lexicon. A phrase may then name both a topic page and a self-care
+# page: SymptomAnchoredRetriever keeps the one whose best chunk scores higher.
+SELFCARE_SUPPLEMENT_PATH = DEFAULT_LEXICON_PATH.with_name("selfcare_supplement_v1.jsonl")
 
 NEGATIONS = frozenset({"không", "chưa", "hết", "chẳng"})
 NEGATION_WINDOW = 2
@@ -82,10 +86,13 @@ class SymptomLexicon:
         self._longest = max((len(k) for k in entries), default=0)
 
     @classmethod
-    def load(cls, path: Path = DEFAULT_LEXICON_PATH) -> "SymptomLexicon":
+    def load(cls, path: Path = DEFAULT_LEXICON_PATH, supplements: tuple[Path, ...] | None = None) -> "SymptomLexicon":
+        if supplements is None:
+            supplements = (SELFCARE_SUPPLEMENT_PATH,) if path == DEFAULT_LEXICON_PATH else ()
         entries: dict[tuple[str, ...], list[LexiconEntry]] = {}
         names: dict[str, str] = {}
-        for line in path.read_text(encoding="utf-8").splitlines():
+        lines = [line for p in (path, *supplements) for line in p.read_text(encoding="utf-8").splitlines()]
+        for line in lines:
             if not line.strip():
                 continue
             row = json.loads(line)
@@ -137,22 +144,23 @@ class SymptomLexicon:
     def anchors(self, text: str) -> list[SymptomMatch]:
         """Non-negated, non-trigger matches, one per document, in reading order.
 
-        In a message about the eye only (``eye_only``), a skin-only match listed
-        of a generic phrase in ``EYE_REWRITES`` is replaced by the eye entry.
+        In a message about the eye only (``eye_only``), a match of a generic
+        phrase in ``EYE_REWRITES`` is replaced by the eye entries.
         """
         from ai_healthcare.services.body_site import eye_only
 
         eye = eye_only(text)
         seen: set[str] = set()
         out = []
+        matches: list[SymptomMatch] = []
         for m in self.match(text):
             if eye and m.phrase in EYE_REWRITES:
                 key = EYE_REWRITES[m.phrase]
-                rewritten = [SymptomMatch(" ".join(key), e, m.negated, m.trigger)
-                             for e in self._entries.get(key, ())]
-                if not rewritten:
-                    continue
-                m = rewritten[0]
+                matches.extend(SymptomMatch(" ".join(key), e, m.negated, m.trigger)
+                               for e in self._entries.get(key, ()))
+            else:
+                matches.append(m)
+        for m in matches:
             if not m.negated and not m.trigger and m.entry.document_id not in seen:
                 seen.add(m.entry.document_id)
                 out.append(m)

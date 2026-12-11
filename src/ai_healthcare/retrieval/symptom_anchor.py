@@ -15,6 +15,13 @@ non-negated matches:
    not score at least as high:
    its best ``expand_chunks`` chunks in reading order, followed by at most
    ``max_other_hits`` hits from other documents. Read-only.
+
+Self-care pages first (2026-12-11, user rule "solve the problem first"): when
+a matched document is a self-care page (``SELFCARE_PREFIX``) whose best chunk
+reaches the search threshold, it is expanded even if a topic page scores a
+little higher. The topic page explains; the self-care page says what to do.
+The lexicon names self-care pages only for specific phrases ("đau mắt đỏ",
+"mắt có ghèn"), never for generic ones ("mắt đỏ").
 """
 
 from __future__ import annotations
@@ -25,6 +32,7 @@ from ai_healthcare.schemas.vector import VectorSearchFilter
 from ai_healthcare.services.symptom_lexicon import SymptomLexicon
 
 ANCHOR_MIN_SCORE = 0.45
+SELFCARE_PREFIX = "doc_selfcare_"
 
 
 class SymptomAnchoredRetriever:
@@ -53,13 +61,24 @@ class SymptomAnchoredRetriever:
         english = getattr(self._inner, "last_english_query", None) or f"{query}\n{terms}"
 
         best_doc, best_chunks = None, ()
+        care_doc, care_chunks = None, ()
+        care_floor = max(self._min_score, score_threshold or 0.0)
         for match in anchors:
+            doc = match.entry.document_id
             chunks = tuple(sorted(self._search.retrieve(
                 english, top_k=self._expand,
-                filters=VectorSearchFilter(document_ids=(match.entry.document_id,)), score_threshold=None),
+                filters=VectorSearchFilter(document_ids=(doc,)), score_threshold=None),
                 key=lambda c: c.score, reverse=True))
             if chunks and (not best_chunks or chunks[0].score > best_chunks[0].score):
-                best_doc, best_chunks = match.entry.document_id, chunks
+                best_doc, best_chunks = doc, chunks
+            if (chunks and doc.startswith(SELFCARE_PREFIX) and chunks[0].score >= care_floor
+                    and (not care_chunks or chunks[0].score > care_chunks[0].score)):
+                care_doc, care_chunks = doc, chunks
+        if care_doc is not None:
+            self.last_anchor = care_doc
+            document = sorted(care_chunks, key=lambda c: c.chunk_index)
+            others = [h for h in hits if h.document_id != care_doc][: self._max_other]
+            return tuple(document + others)
         if best_doc is None or best_chunks[0].score < self._min_score:
             return hits
         self.last_anchor = best_doc

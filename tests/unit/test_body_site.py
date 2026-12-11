@@ -72,4 +72,15 @@ def test_eye_with_other_site_keeps_skin_itch(lexicon):
 
 def test_pronoun_minh_is_not_a_site(lexicon):
     docs = [m.entry.document_id for m in lexicon.anchors("Mắt mình bị đỏ, ngứa")]
-    assert docs == ["doc_mplus_eyediseases"]
+    assert docs == ["doc_mplus_eyediseases", "doc_selfcare_cdc_pink_eye_treatment"]
+
+
+def test_pink_eye_selfcare_page_is_a_candidate(lexicon):
+    docs = [m.entry.document_id for m in lexicon.anchors(PROBE)]
+    assert "doc_selfcare_cdc_pink_eye_treatment" in docs
+    assert lexicon.name_for_title("How to treat pink eye") == "đau mắt đỏ"
+
+
+@pytest.mark.parametrize("text", ["Em mài sắt bị văng mạt vô mắt, giờ mắt đỏ, cộm", "mắt đỏ sau khi bị đánh"])
+def test_generic_red_eye_does_not_offer_pink_eye_selfcare(lexicon, text):
+    assert "doc_selfcare_cdc_pink_eye_treatment" not in [m.entry.document_id for m in lexicon.anchors(text)]
