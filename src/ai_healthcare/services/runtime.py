@@ -57,7 +57,7 @@ PSYCHOLOGY_INFO_PROMPT = REPO_ROOT / "prompts" / "psychology_info_rag_v1.md"
 DEFAULT_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v5.md"  # v5: quote-then-translate (R3)
 # v5 + the fixed problem-first answer frame (contract symptom_lexicon_contract_v1)
 SYMPTOM_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v10.md"
-DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system.md"
+DEFAULT_CLARIFIER_PROMPT = REPO_ROOT / "prompts" / "clarifier_system_v2.md"  # v1: clarifier_system.md
 # Translator pipeline (2026-12-03): the generator writes English claims (v8)
 # and Hunyuan-MT-7B translates them. Off until measured and adopted.
 TRANSLATOR_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v8.md"

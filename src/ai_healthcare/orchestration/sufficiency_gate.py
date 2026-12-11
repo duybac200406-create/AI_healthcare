@@ -241,12 +241,15 @@ class GatedAgent(BaseAgent):
         elif decision.reason_code not in self._CLARIFIABLE:
             return decision
         names = [m.display_name for m in symptom_output.symptoms if m.polarity == "present"]
-        proposed = self._clarifier.decide(
+        kwargs = dict(
             message=context["user_message"],
             symptom_names=names,
             asked=self._asked_questions,
             dialogue=self._dialogue,
         )
+        if decision.reason_code == "insufficient_attributes" and decision.asked:
+            kwargs["missing"] = tuple(decision.asked)
+        proposed = self._clarifier.decide(**kwargs)
         if proposed is None or (final_round and not proposed.allow):
             return decision
         return proposed

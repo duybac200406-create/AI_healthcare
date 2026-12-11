@@ -7,7 +7,11 @@ that would answer the user, and every proposal passes hard checks:
 * every cited evidence id must have been supplied;
 * questions equal or near-equal to ones already asked are dropped;
 * at most ``max_questions`` survive;
-* for a Vietnamese conversation, non-Vietnamese questions are rejected;
+* for a Vietnamese conversation, non-Vietnamese questions are rejected and
+  a question containing CJK characters is dropped;
+* a question whose content words all come from the user's own text only
+  echoes the complaint ("Bạn có bị ngứa mắt không?" after "mắt ... ngứa")
+  and is dropped (live probe 2026-12-11);
 * any failure returns ``None`` and the caller falls back to the deterministic
   gate. The clarifier can never block an answer by itself: round limits are
   enforced by the caller.
@@ -36,6 +40,13 @@ logger = logging.getLogger(__name__)
 _TOKEN = re.compile(r"[a-z0-9]+")
 SIMILARITY_LIMIT = 0.6
 MAX_QUERY_CHARS = 4000
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
+# Folded Vietnamese function and question words: never content.
+FUNCTION_WORDS = frozenset("""
+ban co bi khong la gi nao the va hay hoac kem theo cua minh toi em anh chi nhu thay cam giac
+o tai khi luc da dang van con it rat qua mot cac nhung nay do duoc se chua roi voi cho ve tu den lai
+nua phai khoang bao nhieu lau hien gio thuong xuyen trieu chung tinh trang hon cung tren duoi
+""".split())
 
 
 def _tokens(text: str) -> frozenset[str]:
@@ -59,12 +70,19 @@ def is_repeat(candidate: str, previous: Sequence[str]) -> bool:
     return False
 
 
+def echoes_user(question: str, user_text: str) -> bool:
+    """True when every content word of ``question`` is already in ``user_text``."""
+    content = _tokens(question) - FUNCTION_WORDS
+    return bool(user_text) and bool(content) and content <= _tokens(user_text)
+
+
 def filter_questions(
     output: ClarifierOutput,
     *,
     allowed_ids: frozenset[str],
     asked: Sequence[str],
     max_questions: int,
+    user_text: str = "",
 ) -> tuple[str, ...]:
     kept: list[str] = []
     for question in output.questions:
@@ -72,6 +90,8 @@ def filter_questions(
             continue
         text = strip_evidence_markers(question.text)
         if len(text) < 8 or is_repeat(text, [*asked, *kept]):
+            continue
+        if _CJK.search(text) or echoes_user(text, user_text):
             continue
         kept.append(text)
         if len(kept) == max_questions:
@@ -113,16 +133,18 @@ class EvidenceGroundedClarifier:
         symptom_names: Sequence[str],
         asked: Sequence[str],
         dialogue: str | None = None,
+        missing: Sequence[str] = (),
     ) -> GateDecision | None:
         """Return a decision, or ``None`` to fall back to the deterministic gate.
 
         ``message`` is the user's own text (used for retrieval and language
         detection); ``dialogue`` is what the model reads and may also contain
-        the questions already asked.
+        the questions already asked. ``missing`` lists the attributes the
+        deterministic gate found absent ("temporal", "severity").
         """
 
         try:
-            return self._decide(message, symptom_names, asked, dialogue or message)
+            return self._decide(message, symptom_names, asked, dialogue or message, tuple(missing))
         except Exception as exc:  # network, schema, retrieval: never block
             logger.warning("clarifier unavailable: %s", type(exc).__name__)
             return None
@@ -133,6 +155,7 @@ class EvidenceGroundedClarifier:
         symptom_names: Sequence[str],
         asked: Sequence[str],
         dialogue: str,
+        missing: tuple[str, ...] = (),
     ) -> GateDecision | None:
         query = message
         names = list(dict.fromkeys(symptom_names))
@@ -156,6 +179,7 @@ class EvidenceGroundedClarifier:
         payload = {
             "conversation": dialogue,
             "already_asked": list(asked),
+            "missing_information": list(missing),
             "evidence": [
                 {
                     "evidence_id": e.evidence_id,
@@ -184,6 +208,7 @@ class EvidenceGroundedClarifier:
             allowed_ids=frozenset(e.evidence_id for e in evidence),
             asked=asked,
             max_questions=self._max_questions,
+            user_text=message,
         )
         if not questions:
             # Everything proposed was invalid or a repeat: nothing worth asking.
