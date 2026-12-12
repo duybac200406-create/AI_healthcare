@@ -2294,3 +2294,45 @@ The remaining misses are by design: fungal infections are not inferred from sign
   - reloads per turn rose from 0.47 to 0.73 (L5) and 0.93 (L4). The larger qwen3 left no room, so bge-m3 and Hunyuan were evicted more often;
   - **instability:** Ollama gave bge-m3 a 32768-token context (twice the default, above its trained 8192). Its runner crashed with 0xc0000409, two embedding calls returned HTTP 500 and were retried, and a symptom turn went from 11 s to 22 s.
 - **Decision:** the gain (about 2.5 s median) does not justify the crashes and the extra swaps. `OLLAMA_NUM_PARALLEL` was removed (back to automatic), and the concurrent `translate_many` code was reverted.
+
+## 23. Post-demo retrieval work (2026-12-12, user-approved plan)
+
+Order: step 0 shared measurement → step 1 rerank (bge-reranker-v2-m3, CPU) →
+step 2 query rewriting for follow-ups → step 3 contextual retrieval (new collection).
+
+### Step 0: retrieval gold sets and baseline (done)
+
+- `scripts/build_retrieval_gold.py` builds an English gold set from the local
+  MedQuAD `4_MPlus_Health_Topics_QA` files: question `What is (are) <synonym> ?`
+  where the synonym shares no word (≥3 letters) with the page's Focus; gold is the
+  matching `doc_mplus_*` page. 295 candidates, seed 20261212: dev 150, held-out 145.
+  The held-out file is not committed and has not been opened; its SHA-256 is in
+  `data/evaluation/retrieval_gold_contract_v1.json`, which also fixes the metrics,
+  the limitations and the topic equivalents used for `medical_rag_vi_dev_v2`.
+- Known limitation: 149/150 dev synonyms appear in the gold page itself ("Also
+  called ..."), so the English set measures page selection with a lexical hint,
+  not paraphrase understanding. Questions are templated English, not user text.
+- `scripts/evaluate_retrieval_gold.py` measures the production retriever objects
+  (built by `build_runtime`): English set through the document-expanding stage,
+  `vi_dev_v2` through the full RAG retriever (VI→EN translation included). Reports
+  hold ids and numbers only (`reports/retrieval_gold/`). `--allow-heldout` is
+  required for the held-out set; it will be used once, after dev decisions are fixed.
+
+Baseline `B0_baseline` (collection `..._selfcare_v2`, threshold 0.62, 8 chunks):
+
+| Set | best doc correct | passed 0.62 | gold in top-5 docs | gold in top-20 chunks | MRR (docs) | out-of-scope passed |
+|---|---|---|---|---|---|---|
+| MedQuAD synonyms dev (150, EN) | 0.273 | 0.380 | 0.927 | 0.967 | 0.797 | – |
+| vi_dev_v2 (16 in scope / 14 out) | 0.812 | 1.000 | 0.938 | 0.938 | 0.875 | 12/14 |
+
+Reading (verified numbers, not answer correctness):
+- English set: the dense ranking puts the gold page first for 105/150, yet only 41
+  end as the chosen page, because 62% of these short templated questions score
+  below 0.62. Of the 57 that pass, 41 choose the right page. Gold is in the top-5
+  documents for 92.7%: room for a reranker.
+- vi_dev_v2: 3 misses — DEV-07 snoring instead of sleep apnea (gold rank 2),
+  DEV-12 the adult IBS page instead of the children's MedQuAD page (a defensible
+  choice; the gold is narrow), DEV-15 gold not in the 20 nearest chunks.
+- The 0.62 threshold lets 12 of 14 out-of-scope questions through (their best
+  scores 0.57–0.75 overlap the in-scope 0.63–0.79). Scope is decided later by the
+  RAG prompt's topic check, not by retrieval. A reranker must not raise this number.
