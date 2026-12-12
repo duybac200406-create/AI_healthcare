@@ -2440,3 +2440,30 @@ written before the run. Single run, anchor fix included in every system:
   3. comparisons ("Thế còn viêm phổi thì sao, có lâu hơn không?") are carried
      and the older topic, placed first, wins retrieval.
 - The blind set is spent; a fix needs a new blind set (v2).
+
+### Step 2 v2: resolver redesign, blind v2 PASS (still off by default, user decision pending)
+
+- Redesign from the blind v1 root causes (contract `followup_retrieval_contract_v1.json`, key `v2`):
+  the model (prompt `followup_resolver_system_v4.md`) only copies the subject
+  each user message names, current message last; code keeps a subject only if
+  written verbatim in its own message and not made only of question-aspect words
+  ("phòng ngừa", "biến chứng"…), then decides: the current message names one →
+  no carry-over (covers "thế còn X", comparisons); otherwise carry the most recent
+  earlier message naming one, plus at most 2 later ones. Mode `all` replaces the
+  deterministic referent rule.
+- Dev v2 (`followup_retrieval_vi_dev_v2.jsonl`, dev v1 + 12 switch-back + 10
+  comparisons, templated). Prompts tried on dev: v2 (message number, most recent)
+  lost 3-turn topics (0.33); v3 (one subject) kept the older topic in A→B→follow-up
+  (6 leaks); v4 with separate current field missed new subjects (2 leaks);
+  v4 uniform list: 0.690, 0 leaks, 0.31 s (off: 0.226, 2 leaks).
+- Blind v2 (70, new independent subagent, titles list only, sha256 in the
+  contract, not committed), criteria unchanged from v1, single run:
+
+| Mode | continuation (20) | far (8) | referent (8) | switch (20) | switch back (14) | all (70) | leaks |
+|---|---|---|---|---|---|---|---|
+| off | 0.050 | 0.000 | 0.250 | 0.800 | 0.071 | 0.286 | 2 |
+| all | 0.800 | 0.625 | 0.625 | 0.850 | 0.429 | 0.700 | 1 |
+
+- PASS: continuation gain +0.60, leaks 1 (≤ 1), switch and referent not below
+  off, 0 failures, median 0.35 s. Verified: which page the final turn retrieves.
+  Not verified: Commander routing of follow-ups and the answers themselves.

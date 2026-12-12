@@ -31,6 +31,7 @@ from build_retrieval_gold import EVAL, ROOT, collection_docs  # noqa: E402
 SEED = 20261213
 NAMES = EVAL / "followup_names_v1.json"
 OUT = EVAL / "followup_retrieval_vi_dev_v1.jsonl"
+OUT_V2 = EVAL / "followup_retrieval_vi_dev_v2.jsonl"
 N_TOPICS = 110
 GENERIC = re.compile(
     r"\b(health|healthy|tests?|medicines?|drugs?|safety|care|living|exercise|nutrition|diet|"
@@ -50,6 +51,11 @@ ELLIPTICAL = (
 REFERENT = ("Bệnh này điều trị thế nào?", "Nó có nguy hiểm không?", "Bệnh đó có lây không?")
 SWITCH = ("{Y} điều trị như thế nào?", "Triệu chứng của {y} là gì?", "Thế còn {y} thì sao?",
           "{Y} có nguy hiểm không?")
+
+
+SECOND = ("Còn mẹ tôi thì bị {y}.", "Ngoài ra tôi còn bị {y} nữa.", "Bác sĩ nói tôi bị thêm {y}.")
+COMPARE = ("Thế còn {y} thì sao, có nguy hiểm hơn không?", "Vậy còn {y} có lâu khỏi hơn không?",
+           "Còn {y} thì có dễ chữa bằng không?")
 
 
 def mid(name: str) -> str:
@@ -133,6 +139,22 @@ def stage_build() -> None:
                        rng.choice(SWITCH).format(Y=y["vi"], y=mid(y["vi"]))], y, x)
     OUT.write_text("".join(json.dumps(i, ensure_ascii=False) + "\n" for i in items), encoding="utf-8")
     print(len(items), "items ->", OUT)
+
+    # Dev v2 (2026-12-13, after blind v1): v1 items plus the two shapes v1 lacked.
+    rng2 = random.Random(SEED + 1)
+    pool = names[:]
+    rng2.shuffle(pool)
+    it2 = iter(pool)
+    for _ in range(12):  # A, then B named, then a follow-up on B
+        a, b = next(it2), next(it2)
+        add("switch_back", [first_turn(rng2.choice(FIRST), a), rng2.choice(SECOND).format(y=mid(b["vi"])),
+                            rng2.choice(ELLIPTICAL)], b, a)
+    for _ in range(10):  # names a new subject and compares it with the old one
+        x, y = next(it2), next(it2)
+        add("switch_compare", [first_turn(rng2.choice(FIRST), x),
+                               rng2.choice(COMPARE).format(Y=y["vi"], y=mid(y["vi"]))], y, x)
+    OUT_V2.write_text("".join(json.dumps(i, ensure_ascii=False) + "\n" for i in items), encoding="utf-8")
+    print(len(items), "items ->", OUT_V2)
 
 
 def main() -> int:

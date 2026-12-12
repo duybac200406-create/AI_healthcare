@@ -92,5 +92,40 @@
       "switch_back: the prompt asks for the EARLIEST message naming the topic, so A..B..current is carried and the older topic A wins retrieval (3 leaks).",
       "Comparisons ('Thế còn viêm phổi thì sao, có lâu hơn không?'): the resolver carries; the older topic, placed first, wins retrieval."
     ]
+  },
+  "v2": {
+    "changes_after_blind_v1": "resolver v4 (prompts/followup_resolver_system_v4.md): the model only copies the subject each message names (one list, current message last); code keeps a subject only when written verbatim in its own message and not made only of question-aspect words (ASPECT_WORDS), then decides: current message names one -> no carry-over; else carry the most recent earlier message naming one (+ at most 2 later ones). Mode 'all' (the resolver also handles 'nó', 'thế còn'). v2/v3 prompts tried on dev and rejected (v2: lost 3-turn topics; v3: kept the older topic).",
+    "dev": "followup_retrieval_vi_dev_v2.jsonl = dev v1 + 12 switch_back + 10 switch_compare (templated). Dev v2 result (all, v4): 0.690, 0 leaks, 0.31 s; off 0.226, 2 leaks.",
+    "blind": {
+      "file": "data/evaluation/followup_retrieval_vi_blind_test_v2.jsonl",
+      "author": "new independent subagent 2026-12-13, titles list only; 70 items: continuation 20, continuation_far 8, referent 8, switch 20 (>=10 'thế còn/vậy còn/còn X', >=5 comparisons), switch_back 14",
+      "sha256": "2e824873ef577bcbcf2aa9c0f538ba1b115ed17dcb2001bc21eed219f2f87bab",
+      "status": "Claude has not read it; never committed; single run of off and all",
+      "pass_criteria": "unchanged from v1, written before the run: continuation+continuation_far+switch_back gain >= 0.30 over off; switch leaks <= 1; switch and referent correct not more than 1 item below off; 0 resolver failures; median <= 1.0 s"
+    },
+    "blind_results": {
+      "run": "2026-12-13 single run, reports/followup/*_BLIND2_{off,all}",
+      "off": {
+        "continuation": 0.05,
+        "continuation_far": 0.0,
+        "referent": 0.25,
+        "switch": 0.8,
+        "switch_back": 0.071,
+        "all": 0.286,
+        "leaks": 2
+      },
+      "all": {
+        "continuation": 0.8,
+        "continuation_far": 0.625,
+        "referent": 0.625,
+        "switch": 0.85,
+        "switch_back": 0.429,
+        "all": 0.7,
+        "leaks": 1,
+        "resolver_median_s": 0.345,
+        "failures": 0
+      },
+      "verdict": "PASS: continuation gain +0.60 (0.048 -> 0.643); switch leaks 0 (1 leak in switch_back; total 1 <= 1); switch 0.85 vs 0.80; referent 0.625 vs 0.25; 0 failures; 0.35 s."
+    }
   }
 }
