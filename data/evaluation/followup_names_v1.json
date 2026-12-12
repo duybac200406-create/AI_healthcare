@@ -1,0 +1,697 @@
+[
+ {
+  "doc_id": "doc_mplus_anesthesia",
+  "title": "Anesthesia",
+  "vi": "Gây mê",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_hearingaids",
+  "title": "Hearing Aids",
+  "vi": "Máy trợ thính",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_ehlersdanlossyndrome",
+  "title": "Ehlers-Danlos Syndrome",
+  "vi": "Hội chứng Ehlers-Danlos",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_polymyalgiarheumatica",
+  "title": "Polymyalgia Rheumatica",
+  "vi": "Đau đa cơ dạng thấp",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_poisoning",
+  "title": "Poisoning",
+  "vi": "Ngộ độc",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_opioidoverdose",
+  "title": "Opioid Overdose",
+  "vi": "Quá liều opioid",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_sciatica",
+  "title": "Sciatica",
+  "vi": "Đau thần kinh tọa",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_guillainbarresyndrome",
+  "title": "Guillain-Barre Syndrome",
+  "vi": "Hội chứng Guillain-Barré",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_menopause",
+  "title": "Menopause",
+  "vi": "Mãn kinh",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_coma",
+  "title": "Coma",
+  "vi": "Hôn mê",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_isletcelltransplantation",
+  "title": "Islet Cell Transplantation",
+  "vi": "Cấy ghép tế bào đảo",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_radiationemergencies",
+  "title": "Radiation Emergencies",
+  "vi": "Tình trạng khẩn cấp do bức xạ",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_granulomatosiswithpolyangiitis",
+  "title": "Granulomatosis with Polyangiitis",
+  "vi": "Bệnh u hạt kèm viêm đa mạch",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_coronaryarterydisease",
+  "title": "Coronary Artery Disease",
+  "vi": "Bệnh động mạch vành",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_carbohydrates",
+  "title": "Carbohydrates",
+  "vi": "Carbohydrate",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_obsessivecompulsivedisorder",
+  "title": "Obsessive-Compulsive Disorder",
+  "vi": "Rối loạn ám ảnh cưỡng chế",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_cochlearimplants",
+  "title": "Cochlear Implants",
+  "vi": "Các thiết bị cấy ghép ốc tai",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_urinalysis",
+  "title": "Urinalysis",
+  "vi": "Phân tích nước tiểu",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_adhesions",
+  "title": "Adhesions",
+  "vi": null,
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_rosacea",
+  "title": "Rosacea",
+  "vi": "Bệnh trứng cá đỏ",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_dasheatingplan",
+  "title": "DASH Eating Plan",
+  "vi": "Chế độ ăn uống theo phương pháp DASH",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_hemorrhoids",
+  "title": "Hemorrhoids",
+  "vi": "Trĩ",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_anabolicsteroids",
+  "title": "Anabolic Steroids",
+  "vi": "Steroid đồng hóa",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_pressuresores",
+  "title": "Pressure Sores",
+  "vi": "Loét tì đè",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_spinabifida",
+  "title": "Spina Bifida",
+  "vi": "Tật nứt đốt sống",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_endocarditis",
+  "title": "Endocarditis",
+  "vi": "Viêm nội tâm mạc",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_hodgkinlymphoma",
+  "title": "Hodgkin Lymphoma",
+  "vi": "U lympho Hodgkin",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_delirium",
+  "title": "Delirium",
+  "vi": "Mê sảng",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_lactoseintolerance",
+  "title": "Lactose Intolerance",
+  "vi": "Không dung nạp lactose",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_noise",
+  "title": "Noise",
+  "vi": "Tiếng ồn",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_diabeticfoot",
+  "title": "Diabetic Foot",
+  "vi": "Bàn chân đái tháo đường",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_a1c",
+  "title": "A1C",
+  "vi": null,
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_secondhandsmoke",
+  "title": "Secondhand Smoke",
+  "vi": "Khói thuốc thụ động",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_impetigo",
+  "title": "Impetigo",
+  "vi": "Bệnh chốc lở",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_malaria",
+  "title": "Malaria",
+  "vi": "Sốt rét",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_cesareandelivery",
+  "title": "Cesarean Delivery",
+  "vi": "Phẫu thuật sinh mổ",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_angina",
+  "title": "Angina",
+  "vi": "Đau thắt ngực",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_tuberoussclerosis",
+  "title": "Tuberous Sclerosis",
+  "vi": "Bệnh xơ cứng củ",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_rehabilitation",
+  "title": "Rehabilitation",
+  "vi": "Phục hồi chức năng",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_kawasakidisease",
+  "title": "Kawasaki Disease",
+  "vi": "Bệnh Kawasaki",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_scabies",
+  "title": "Scabies",
+  "vi": "Bệnh ghẻ",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_constipation",
+  "title": "Constipation",
+  "vi": "Táo bón",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_vitamink",
+  "title": "Vitamin K",
+  "vi": "Vitamin K",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_hiatalhernia",
+  "title": "Hiatal Hernia",
+  "vi": "Thoát vị khe thực quản",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_addisondisease",
+  "title": "Addison Disease",
+  "vi": "Bệnh Addison",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_hepatitisc",
+  "title": "Hepatitis C",
+  "vi": "Viêm gan C",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_neuroblastoma",
+  "title": "Neuroblastoma",
+  "vi": "U nguyên bào thần kinh",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_hypoglycemia",
+  "title": "Hypoglycemia",
+  "vi": "Hạ đường huyết",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_hyperthyroidism",
+  "title": "Hyperthyroidism",
+  "vi": "Cường giáp",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_indoorairpollution",
+  "title": "Indoor Air Pollution",
+  "vi": "Ô nhiễm không khí trong nhà",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_alcohol",
+  "title": "Alcohol",
+  "vi": "Cồn",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_thymuscancer",
+  "title": "Thymus Cancer",
+  "vi": "Ung thư tuyến ức",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_phobias",
+  "title": "Phobias",
+  "vi": "Chứng ám ảnh sợ",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_tickbites",
+  "title": "Tick Bites",
+  "vi": "Bị bọ ve cắn",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_safeopioiduse",
+  "title": "Safe Opioid Use",
+  "vi": "Sử dụng opioid một cách an toàn",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_pulmonaryhypertension",
+  "title": "Pulmonary Hypertension",
+  "vi": "Tăng áp phổi",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_blisters",
+  "title": "Blisters",
+  "vi": "Phồng rộp da",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_acutebronchitis",
+  "title": "Acute Bronchitis",
+  "vi": "Viêm phế quản cấp",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_birthcontrol",
+  "title": "Birth Control",
+  "vi": "Phương pháp tránh thai",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_animalbites",
+  "title": "Animal Bites",
+  "vi": "Bị động vật cắn",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_braintumors",
+  "title": "Brain Tumors",
+  "vi": "U não",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_vaginalcancer",
+  "title": "Vaginal Cancer",
+  "vi": "Ung thư âm đạo",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_pancreaticcancer",
+  "title": "Pancreatic Cancer",
+  "vi": "Ung thư tuyến tụy",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_emphysema",
+  "title": "Emphysema",
+  "vi": "Khí phế thũng",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_premenstrualsyndrome",
+  "title": "Premenstrual Syndrome",
+  "vi": "Hội chứng tiền kinh nguyệt",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_medicaid",
+  "title": "Medicaid",
+  "vi": null,
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_osteoporosis",
+  "title": "Osteoporosis",
+  "vi": "Loãng xương",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_thoracicoutletsyndrome",
+  "title": "Thoracic Outlet Syndrome",
+  "vi": "Hội chứng lối thoát ngực",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_foodborneillness",
+  "title": "Foodborne Illness",
+  "vi": "Ngộ độc thực phẩm",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_giantcellarteritis",
+  "title": "Giant Cell Arteritis",
+  "vi": "Viêm động mạch tế bào khổng lồ",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_fibromyalgia",
+  "title": "Fibromyalgia",
+  "vi": "Đau cơ xơ hóa",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_dehydration",
+  "title": "Dehydration",
+  "vi": "Mất nước",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_anaphylaxis",
+  "title": "Anaphylaxis",
+  "vi": "Sốc phản vệ",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_transientischemicattack",
+  "title": "Transient Ischemic Attack",
+  "vi": "Đột quỵ thiếu máu cục bộ thoáng qua",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_intimatepartnerviolence",
+  "title": "Intimate Partner Violence",
+  "vi": "Bạo lực trong mối quan hệ tình cảm",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_barotrauma",
+  "title": "Barotrauma",
+  "vi": "Chấn thương khí áp",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_fifthdisease",
+  "title": "Fifth Disease",
+  "vi": "Bệnh thứ năm",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_malnutrition",
+  "title": "Malnutrition",
+  "vi": "Suy dinh dưỡng",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_gastrointestinalbleeding",
+  "title": "Gastrointestinal Bleeding",
+  "vi": "Xuất huyết tiêu hóa",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_bonegrafts",
+  "title": "Bone Grafts",
+  "vi": "Cấy ghép xương",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_scoliosis",
+  "title": "Scoliosis",
+  "vi": "Vẹo cột sống",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_copingwithdisasters",
+  "title": "Coping with Disasters",
+  "vi": "Đối phó với thảm họa",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_menieresdisease",
+  "title": "Meniere's Disease",
+  "vi": "Bệnh Meniere",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_hyperglycemia",
+  "title": "Hyperglycemia",
+  "vi": "Tăng đường huyết",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_uterinecancer",
+  "title": "Uterine Cancer",
+  "vi": "Ung thư tử cung",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_aplasticanemia",
+  "title": "Aplastic Anemia",
+  "vi": "Thiếu máu bất sản",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_developmentaldisabilities",
+  "title": "Developmental Disabilities",
+  "vi": "Khuyết tật phát triển",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_peripheralarterialdisease",
+  "title": "Peripheral Arterial Disease",
+  "vi": "Bệnh động mạch ngoại biên",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_metabolicsyndrome",
+  "title": "Metabolic Syndrome",
+  "vi": "Hội chứng chuyển hóa",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_triglycerides",
+  "title": "Triglycerides",
+  "vi": "Triglyceride",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_pulmonaryrehabilitation",
+  "title": "Pulmonary Rehabilitation",
+  "vi": "Phục hồi chức năng phổi",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_spinalstenosis",
+  "title": "Spinal Stenosis",
+  "vi": "Hẹp ống sống",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_chroniclymphocyticleukemia",
+  "title": "Chronic Lymphocytic Leukemia",
+  "vi": "Bệnh bạch cầu lympho mạn tính",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_lungcancer",
+  "title": "Lung Cancer",
+  "vi": "Ung thư phổi",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_ebola",
+  "title": "Ebola",
+  "vi": "Ebola",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_livercancer",
+  "title": "Liver Cancer",
+  "vi": "Ung thư gan",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_trigeminalneuralgia",
+  "title": "Trigeminal Neuralgia",
+  "vi": "Đau dây thần kinh tam thoa",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_hemorrhagicfevers",
+  "title": "Hemorrhagic Fevers",
+  "vi": "Các bệnh sốt xuất huyết",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_cellulitis",
+  "title": "Cellulitis",
+  "vi": "Viêm mô tế bào",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_mammography",
+  "title": "Mammography",
+  "vi": "Chụp nhũ ảnh",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_cysticfibrosis",
+  "title": "Cystic Fibrosis",
+  "vi": "Bệnh xơ nang",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_longcovid",
+  "title": "Long COVID",
+  "vi": "Hậu COVID kéo dài",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_mobilityaids",
+  "title": "Mobility Aids",
+  "vi": "Phương tiện hỗ trợ di chuyển",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_potassium",
+  "title": "Potassium",
+  "vi": "Kali",
+  "keep": false
+ },
+ {
+  "doc_id": "doc_mplus_creutzfeldtjakobdisease",
+  "title": "Creutzfeldt-Jakob Disease",
+  "vi": "Bệnh Creutzfeldt-Jakob",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_drymouth",
+  "title": "Dry Mouth",
+  "vi": "Khô miệng",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_wilsondisease",
+  "title": "Wilson Disease",
+  "vi": "Bệnh Wilson",
+  "keep": true
+ },
+ {
+  "doc_id": "doc_mplus_varicoseveins",
+  "title": "Varicose Veins",
+  "vi": "Giãn tĩnh mạch",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_intestinalcancer",
+  "title": "Intestinal Cancer",
+  "vi": "Ung thư ruột non",
+  "keep": true,
+  "reviewed_fix": true
+ },
+ {
+  "doc_id": "doc_mplus_enlargedprostatebph",
+  "title": "Enlarged Prostate (BPH)",
+  "vi": "Phì đại tuyến tiền liệt",
+  "keep": true,
+  "reviewed_fix": true
+ }
+]

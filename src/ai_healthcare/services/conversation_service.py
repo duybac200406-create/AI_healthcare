@@ -59,11 +59,11 @@ from ai_healthcare.services.dialogue import render_dialogue
 from ai_healthcare.services.otc_suggestions import asks_for_treatment, match_groups
 from ai_healthcare.agents.otc_lookup import OtcLookupAgent, OtcLookupOutput
 from ai_healthcare.services.symptom_lexicon import SymptomLexicon
+from ai_healthcare.services.followup import FollowUpResolver, carry_over
 from ai_healthcare.services.input_guard import (
     MAX_USER_MESSAGE_CHARS,
     is_patient_record_request,
     is_prescription_request,
-    mentions_referent,
     unresolved_leading_referent,
     normalize_user_text,
 )
@@ -278,8 +278,12 @@ class ConversationService:
         policy: GatePolicy | None = None,
         assembler: ResponseAssembler | None = None,
         clarifier: Any = None,
+        followup_resolver: FollowUpResolver | None = None,
+        followup_for_referents: bool = False,
     ) -> None:
         self._commander = commander
+        self._followup_resolver = followup_resolver
+        self._followup_for_referents = followup_for_referents
         self._symptom_agent = symptom_agent
         self._rag_agent = medical_rag_agent
         self._medication_agent = medication_agent
@@ -533,11 +537,14 @@ class ConversationService:
         commander_text = effective
         if prior:
             commander_text = render_context(prior, effective)
-            if mentions_referent(text) and not self._names_medicine(text):
-                # "nó", "thuốc đó": the agents also need the antecedent, which is
-                # the user's own previous message. A message that names its own
-                # medicine ("Thế còn amoxicillin…") is a new subject: no carry-over.
-                effective = f"{prior[-1]}\n{text}"
+            # "nó", "thuốc đó": the agents also need the antecedent, which is
+            # the user's own previous message. A message that names its own
+            # medicine ("Thế còn amoxicillin…") is a new subject: no carry-over.
+            # With the follow-up resolver (post-demo step 2), a question that
+            # leaves its topic out ("Có nguy hiểm không?") carries it too.
+            effective = carry_over(prior, text, names_medicine=self._names_medicine,
+                                   resolver=self._followup_resolver,
+                                   resolver_for_referents=self._followup_for_referents)
 
         if not episode and not prior and unresolved_leading_referent(text):
             return self._open_episode(

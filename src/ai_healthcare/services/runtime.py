@@ -37,6 +37,7 @@ from ai_healthcare.retrieval.coping_retriever import CopingRetriever
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
 from ai_healthcare.retrieval.document_expansion import DocumentExpandingRetriever
 from ai_healthcare.retrieval.reranker import CrossEncoderReranker
+from ai_healthcare.services.followup import FollowUpResolver
 from ai_healthcare.retrieval.query_translation import QueryTranslator, TranslatingRetriever
 from ai_healthcare.retrieval.symptom_anchor import SymptomAnchoredRetriever
 from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
@@ -122,6 +123,9 @@ class RuntimeConfig:
     # section 23); a local model directory, None = off (dense strength rule).
     rag_reranker: str | None = None
     rag_rerank_docs: int = 5  # documents re-read by the reranker (one chunk each)
+    # Follow-up resolver (post-demo step 2): off, on (messages without a referent)
+    # or all (also replaces the deterministic referent rule).
+    followup_resolver: str = "off"
     # Symptom lexicon anchoring. from_env turns it on by default: adopted by user
     # decision 2026-12-09 after blind v7 FAIL (contract symptom_lexicon_contract_v2).
     symptom_lexicon: bool = False
@@ -218,6 +222,7 @@ class RuntimeConfig:
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
             rag_reranker=_reranker_path(env("AI_HEALTHCARE_RAG_RERANKER", "off")),
+            followup_resolver=env("AI_HEALTHCARE_FOLLOWUP", "off").strip().lower(),
             rag_rerank_docs=int(env("AI_HEALTHCARE_RAG_RERANK_DOCS", str(cls.rag_rerank_docs))),
             symptom_lexicon=symptom_lexicon,
             rag_consistency_min=_optional_float(env("AI_HEALTHCARE_RAG_CONSISTENCY_MIN", str(cls.rag_consistency_min))),
@@ -483,6 +488,9 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             policy=GatePolicy(max_clarification_rounds=config.max_clarification_rounds),
             medication_agent=medication_agent,
             psychology_agent=psychology_agent,
+            followup_resolver=(FollowUpResolver(provider=llm)
+                               if config.followup_resolver in {"on", "all"} else None),
+            followup_for_referents=config.followup_resolver == "all",
             red_flag_screen=RedFlagScreen(
                 classifier=(
                     RedFlagClassifier(provider=llm)

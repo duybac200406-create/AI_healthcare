@@ -2366,3 +2366,40 @@ Reading (verified numbers, not answer correctness):
 - Verified: page choice on templated English synonym questions. Not verified:
   answer quality, Vietnamese user questions (vi_dev_v2 unchanged, only 16 items),
   memory use in the web server (+~2.3 GB RAM, model loads on the first RAG turn).
+
+### Step 2: follow-up questions without a topic (measured on dev, off by default)
+
+- Gap: the referent rule (user decision 2026-12-02) carries the previous user
+  message only for "nó", "bệnh này", "thế còn"…; "Có nguy hiểm không?" after
+  "Sỏi mật là gì?" reached retrieval and the answer with no topic.
+- `services/followup.py`: a qwen3 call (prompt `followup_resolver_system_v1.md`,
+  32 tokens) returns only the number of the earlier user message that names the
+  topic (0 = none); code validates it and carries that message plus at most 2
+  later user messages, never assistant or model text. Failure = no carry-over.
+  `AI_HEALTHCARE_FOLLOWUP` = off (default) / on (messages without a referent) /
+  all (also replaces the referent rule).
+- Contract `data/evaluation/followup_retrieval_contract_v1.json`; dev set
+  `followup_retrieval_vi_dev_v1.jsonl` (62 templated conversations over 75
+  MedlinePlus topics, names Hunyuan-translated then reviewed: 35 non-disease
+  topics dropped, 35 names corrected, e.g. CLL had become "cấp tính").
+  Script `scripts/evaluate_followup.py` (carry-over + full RAG retriever).
+
+| Mode | continuation (30) | 3 turns (12) | referent (8) | switch (12) | all (62) | leaks | added time |
+|---|---|---|---|---|---|---|---|
+| off | 0.000 | 0.000 | 0.500 | 0.833 | 0.226 | 0 | – |
+| on | 0.567 | 0.667 | 0.500 | 0.833 | 0.629 | 0 | 0.23 s |
+| all | 0.567 | 0.667 | 0.500 | 0.833 | 0.629 | 0 | 0.23 s |
+| all + reranker | 0.600 | 0.667 | 0.500 | 0.833 | 0.645 | 0 | 0.33 s |
+
+- Every continuation was carried; every switch item kept its own topic ("all"
+  carried 1 of 12 switches without a leak; "off"/"on" carry 3 "Thế còn X" ones
+  through the referent rule, also without a leak).
+- All remaining misses had the right topic carried; the page choice failed.
+  Root cause found (not fixed, outside step 2): the symptom lexicon anchors
+  "ung thư" → Cancer and "thiếu máu" → Anemia, and a single anchor always wins
+  (symptom_anchor.py, "the user named it"), so "Ung thư gan có nguy hiểm không?"
+  — single turn too — is answered from the generic Cancer page although dense
+  search ranks Liver Cancer first. Same for aplastic anemia, hiatal hernia → Hernia…
+- Verified: carry-over decisions and retrieval on templated dev data. Not
+  verified: real user follow-ups (no blind set yet), Commander routing of
+  follow-ups, the answers.
