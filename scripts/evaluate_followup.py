@@ -44,9 +44,30 @@ def main() -> int:
     service = runtime.service
     rag = service._rag_agent
     resolver = service._followup_resolver
+    by_title: dict[str, set[str]] = {}
+    if "gold_titles" in Path(args.data).read_text(encoding="utf-8"):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from build_retrieval_gold import collection_docs
+
+        for doc_id, doc in collection_docs().items():
+            if doc["title"]:
+                by_title.setdefault(" ".join(doc["title"].casefold().split()), set()).add(doc_id)
+
+    def ids(titles: list[str]) -> list[str]:
+        out = set()
+        for title in titles:
+            found = by_title.get(" ".join(title.casefold().split()))
+            if not found:
+                raise SystemExit(f"title not in collection (item skipped by no one): {len(title)} chars")
+            out |= found
+        return sorted(out)
+
     rows = []
     for line in Path(args.data).read_text(encoding="utf-8").splitlines():
         item = json.loads(line)
+        if "gold_titles" in item:
+            item["gold_doc_ids"] = ids(item["gold_titles"])
+            item["previous_topic_doc_ids"] = ids(item.get("previous_topic_titles") or [])
         prior, text = tuple(item["turns"][:-1]), item["turns"][-1]
         started = time.perf_counter()
         effective = carry_over(prior, text, names_medicine=service._names_medicine, resolver=resolver,

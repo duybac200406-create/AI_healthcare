@@ -2403,3 +2403,40 @@ Reading (verified numbers, not answer correctness):
 - Verified: carry-over decisions and retrieval on templated dev data. Not
   verified: real user follow-ups (no blind set yet), Commander routing of
   follow-ups, the answers.
+
+### Symptom-anchor fix: a narrower page named by the user keeps the answer (2026-12-13, user request, on)
+
+- `retrieval/symptom_anchor.py::more_specific`: when the normal search's page
+  title contains the anchored symptom page's whole title and more ("Liver Cancer"
+  vs "Cancer", "Aplastic Anemia" vs "Anemia"), the anchor does not replace it.
+- Regression check, page choice only, 370 single-turn questions of the spent
+  sets (depth v1-v7, RAG vi blind v1-v5, vi_dev_v2), same translations both
+  runs: 8 changed — 5 now match their gold (Hepatitis B ×2, Inguinal Hernia,
+  Viral Gastroenteritis, IBS in Children), 1 better topic (Postpartum
+  Depression, labelled out of scope when the page did not exist), 2 neutral
+  (NIDDK "Gas" page; an out-of-scope item wrong before and after). 0 worse.
+- Follow-up dev (mode all): 0.629 → 0.694.
+
+### Step 2 blind result: FAIL (follow-up resolver stays off)
+
+Blind set `followup_retrieval_vi_blind_test_v1.jsonl` (60, independent
+subagent, titles list only, sha256 in the contract, not committed), criteria
+written before the run. Single run, anchor fix included in every system:
+
+| Mode | continuation (22) | far (10) | referent (8) | switch (14) | switch back (6) | all (60) | switch leaks |
+|---|---|---|---|---|---|---|---|
+| off | 0.045 | 0.000 | 0.500 | 0.357 | 0.000 | 0.167 | 5 |
+| on | 0.636 | 0.800 | 0.625 | 0.357 | 0.000 | 0.533 | 9 |
+| all | 0.636 | 0.800 | 0.875 | 0.429 | 0.000 | 0.583 | 7 |
+
+- Met: continuation gain +0.55, switch and referent not below off, 0 failures,
+  0.2 s. Failed: leaks (max 1).
+- Root causes (failing items read after the run):
+  1. production today (off) already leaks 5/14: the referent rule treats
+     "thế còn / vậy còn X" as a reference and carries the old topic even when X
+     is a new one;
+  2. the prompt asks for the *earliest* message naming the topic, so in
+     A → B → follow-up the old topic A is carried too and wins retrieval;
+  3. comparisons ("Thế còn viêm phổi thì sao, có lâu hơn không?") are carried
+     and the older topic, placed first, wins retrieval.
+- The blind set is spent; a fix needs a new blind set (v2).

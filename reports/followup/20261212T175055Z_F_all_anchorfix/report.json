@@ -1,0 +1,666 @@
+{
+ "label": "F_all_anchorfix",
+ "mode": "all",
+ "data": "followup_retrieval_vi_dev_v1.jsonl",
+ "summary": {
+  "continuation": {
+   "items": 30,
+   "correct": 0.633,
+   "passed": 0.967,
+   "carried": 30,
+   "leaks": 0
+  },
+  "continuation_3": {
+   "items": 12,
+   "correct": 0.75,
+   "passed": 0.917,
+   "carried": 12,
+   "leaks": 0
+  },
+  "referent": {
+   "items": 8,
+   "correct": 0.625,
+   "passed": 0.875,
+   "carried": 8,
+   "leaks": 0
+  },
+  "switch": {
+   "items": 12,
+   "correct": 0.833,
+   "passed": 1.0,
+   "carried": 1,
+   "leaks": 0
+  },
+  "all": {
+   "items": 62,
+   "correct": 0.694,
+   "passed": 0.952,
+   "carried": 51,
+   "leaks": 0
+  },
+  "resolver_median_s": 0.2,
+  "resolver_failures": 0
+ },
+ "rows": [
+  {
+   "id": "FU-001",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_neuroblastoma",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.65
+  },
+  {
+   "id": "FU-002",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_vaginalcancer",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-003",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_cancer",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-004",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_bleeding",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-005",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_scoliosis",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-006",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_constipation",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-007",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_premenstrualsyndrome",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-008",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_diabetes",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-009",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_cancer",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-010",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_hypoglycemia",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-011",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_pulmonaryhypertension",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-012",
+   "category": "continuation",
+   "carried": 1,
+   "passed": false,
+   "best_doc": null,
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-013",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_medquad_nhlbi_peripheral_artery_disease",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-014",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_hyperthyroidism",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-015",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_cerebralpalsy",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-016",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_malnutrition",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-017",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_longcovid",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-018",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_angina",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-019",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_drymouth",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-020",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_medquad_nhlbi_varicose_veins",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-021",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_sarcoidosis",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-022",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_malaria",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-023",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_woundsandinjuries",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-024",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_fibromyalgia",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-025",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_blisters",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-026",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_pepticulcer",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-027",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_hiatalhernia",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-028",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_hemorrhoids",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-029",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_creutzfeldtjakobdisease",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-030",
+   "category": "continuation",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_anxiety",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-031",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_addisondisease",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-032",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_myositis",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-033",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": false,
+   "best_doc": null,
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-034",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_menieresdisease",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-035",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_osteoporosis",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-036",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_endocarditis",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-037",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_intestinalcancer",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-038",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_anaphylaxis",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-039",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_ebola",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-040",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_obsessivecompulsivedisorder",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-041",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_kawasakidisease",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-042",
+   "category": "continuation_3",
+   "carried": 2,
+   "passed": true,
+   "best_doc": "doc_mplus_anemia",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-043",
+   "category": "referent",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_trigeminalneuralgia",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-044",
+   "category": "referent",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_braintumors",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-045",
+   "category": "referent",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_medquad_nhlbi_bronchitis",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-046",
+   "category": "referent",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_chroniclymphocyticleukemia",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-047",
+   "category": "referent",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_selfcare_niams_acne_treatment",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.21
+  },
+  {
+   "id": "FU-048",
+   "category": "referent",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_menopause",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-049",
+   "category": "referent",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_pancreaticcancer",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-050",
+   "category": "referent",
+   "carried": 1,
+   "passed": false,
+   "best_doc": null,
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-051",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_wilsondisease",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.18
+  },
+  {
+   "id": "FU-052",
+   "category": "switch",
+   "carried": 1,
+   "passed": true,
+   "best_doc": "doc_mplus_scabies",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-053",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_transientischemicattack",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.18
+  },
+  {
+   "id": "FU-054",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_dehydration",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  },
+  {
+   "id": "FU-055",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_cervicalcancer",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.18
+  },
+  {
+   "id": "FU-056",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_ehlersdanlossyndrome",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.18
+  },
+  {
+   "id": "FU-057",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_delirium",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.18
+  },
+  {
+   "id": "FU-058",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_hepatitis",
+   "correct": false,
+   "leak": false,
+   "resolver_s": 0.18
+  },
+  {
+   "id": "FU-059",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_sciatica",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.18
+  },
+  {
+   "id": "FU-060",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_metabolicsyndrome",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.18
+  },
+  {
+   "id": "FU-061",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_cysticfibrosis",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.2
+  },
+  {
+   "id": "FU-062",
+   "category": "switch",
+   "carried": 0,
+   "passed": true,
+   "best_doc": "doc_mplus_giantcellarteritis",
+   "correct": true,
+   "leak": false,
+   "resolver_s": 0.19
+  }
+ ]
+}

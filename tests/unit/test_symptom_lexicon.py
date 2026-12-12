@@ -231,3 +231,28 @@ def test_selfcare_page_below_threshold_does_not_win():
                       "doc_selfcare_cdc_pink_eye": [_hit("doc_selfcare_cdc_pink_eye", 0, 0.61)]})
     r = SymptomAnchoredRetriever(inner, search=search, lexicon=_care_lexicon())
     assert r.retrieve("đau mắt đỏ", top_k=5, score_threshold=0.62) == tuple(inner.hits)
+
+
+def _titled(doc: str, chunk: int, score: float, title: str):
+    return SimpleNamespace(document_id=doc, chunk_id=f"{doc}_{chunk}", chunk_index=chunk, score=score, title=title)
+
+
+def test_more_specific_titles():
+    # 2026-12-13: "ung thư gan" anchored "ung thư" (Cancer); dense search chose Liver Cancer.
+    from ai_healthcare.retrieval.symptom_anchor import more_specific
+    assert more_specific("Liver Cancer", "Cancer") and more_specific("Hiatal Hernia", "Hernia")
+    assert more_specific("Aplastic Anemia", "Anemia") and more_specific("Fever in Children", "Fevers")
+    assert not more_specific("Cancer", "Cancer") and not more_specific("Enlarged Prostate (BPH)", "Urination")
+    assert not more_specific("Liver Cancer", "") and not more_specific("", "Cancer")
+
+
+def test_narrower_title_rule_end_to_end():
+    inner = _Inner([_titled("doc_fk", 0, 0.70, ""), _titled("doc_fk", 2, 0.66, "Fever in Kids")])
+    search = _Search({"doc_Fever": [_titled("doc_Fever", 0, 0.60, "Fever")]})
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon())
+    assert [h.document_id for h in r.retrieve("sốt", top_k=5)] == ["doc_fk", "doc_fk"]
+    assert r.last_anchor is None
+    # Not narrower: the named symptom's page still wins.
+    inner = _Inner([_titled("doc_o", 0, 0.70, "Common Cold")])
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon())
+    assert [h.document_id for h in r.retrieve("sốt", top_k=5)] == ["doc_Fever"]

@@ -15,6 +15,9 @@ non-negated matches:
    not score at least as high:
    its best ``expand_chunks`` chunks in reading order, followed by at most
    ``max_other_hits`` hits from other documents. Read-only.
+4. Except (2026-12-13): when the normal search's page title contains the whole
+   anchored page title and more ("Liver Cancer" vs "Cancer"), the narrower
+   page the user named keeps the answer.
 
 Self-care pages first (2026-12-11, user rule "solve the problem first"): when
 a matched document is a self-care page (``SELFCARE_PREFIX``) whose best chunk
@@ -26,6 +29,7 @@ The lexicon names self-care pages only for specific phrases ("đau mắt đỏ",
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from ai_healthcare.schemas.vector import VectorSearchFilter
@@ -33,6 +37,20 @@ from ai_healthcare.services.symptom_lexicon import SymptomLexicon
 
 ANCHOR_MIN_SCORE = 0.45
 SELFCARE_PREFIX = "doc_selfcare_"
+
+
+def _words(title: str | None) -> list[str]:
+    return [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in re.findall(r"\w+", (title or "").casefold())]
+
+
+def _title(chunks: tuple[Any, ...]) -> str:
+    return next((c.title for c in chunks if c.title), "")
+
+
+def more_specific(title: str | None, anchor_title: str | None) -> bool:
+    """True when ``title`` contains every word of ``anchor_title`` and at least one more."""
+    words, anchor = _words(title), _words(anchor_title)
+    return bool(anchor) and set(anchor) <= set(words) and len(set(words)) > len(set(anchor))
 
 
 class SymptomAnchoredRetriever:
@@ -84,6 +102,14 @@ class SymptomAnchoredRetriever:
         self.last_anchor = best_doc
         if hits and hits[0].document_id == best_doc:
             return hits  # the normal search already expanded the anchored page
+        top_title = _title(tuple(h for h in hits if h.document_id == hits[0].document_id)) if hits else ""
+        if hits and more_specific(top_title, _title(best_chunks)):
+            # Step 2 finding 2026-12-13: "ung thư gan" matched the symptom word
+            # "ung thư" (Cancer) while the normal search chose Liver Cancer. A page
+            # whose title contains the anchored page's whole title and more is the
+            # narrower topic the user named; it keeps the answer.
+            self.last_anchor = None
+            return hits
         single = len({m.entry.document_id for m in anchors}) == 1
         if not single and hits and max(h.score for h in hits) >= best_chunks[0].score:
             # Dev 2026-12-08: with several matched symptoms a page that passed the
