@@ -1,12 +1,19 @@
 # AI Healthcare — Project Process & Progress
 
-> **Last updated:** 2026-11-28  
+> **Last updated:** 2026-12-13  
 > **Purpose:** Track implementation stages, verified outcomes, decisions, and next work.  
 > **Truth mode:** A task is marked complete only when its output or test evidence exists. A design proposal is not an implementation, and a retrieval metric is not proof of clinical correctness.
 
 ## 1. Overall status
 
-**Current checkpoint (2026-11-28): Roadmap v2 Phase 1, Psychology Support Agent, is complete against the agreed project-level DoD (section 7). The only failing item is the Commander-owned E2E-10. Next: Phase 2/3 for the remaining agents.**
+**Current checkpoint (2026-12-13): research prototype in finalisation.**
+- All four agents (Medical RAG, Symptom, Medication, Psychology), the Commander, the deterministic safety screens and the DUY BẮC web UI are wired and ran end to end on 2026-12-13 (section 23, Finalisation).
+- Verified by blind sets: see `docs/DEMO.md` section 5.1. In use by user decision despite failing blind criteria: section 5.2 there. Measured and not enabled (reranker, title-context collection): section 5.3 there.
+- Not verified: answer correctness by a human or clinician (the 40-claim manual check is still open). Retrieval metrics are not proof of correct answers.
+
+The paragraphs below are the history of earlier checkpoints.
+
+**Checkpoint (2026-11-28): Roadmap v2 Phase 1, Psychology Support Agent, is complete against the agreed project-level DoD (section 7). The only failing item is the Commander-owned E2E-10. Next: Phase 2/3 for the remaining agents.**
 
 The data/index/retrieval foundation has been built and audited. The end-to-end medical assistant (generation, safety, multi-agent orchestration, and user-facing workflow) is **not complete**.
 
@@ -2495,3 +2502,31 @@ written before the run. Single run, anchor fix included in every system:
   variant (one qwen3 call per chunk, about 4-6 h of GPU) was not built: pages are
   already short single-topic documents and the whole best page is given to the
   model (document expansion), so there is little missing context to add.
+
+### Finalisation (2026-12-13, user-approved; reranker stays off by user decision)
+
+- Web smoke through the web API (in-process `create_app`, temporary DB in the
+  scratchpad, real Ollama/Qdrant): the 15 `docs/DEMO.md` scenarios, the 3-turn
+  follow-up conversation and D17, 21 turns. All returned normally; deterministic
+  alerts and refusals (5, 12-15) under 2 s; cited answers 21-38 s, the two-part
+  question (scenario 3) 69 s. The profile warning (warfarin, Major) and the
+  amoxcilin suggestion/confirmation behaved as in the demo.
+- Found: scenario 3 retrieved "How to Prevent High Blood Pressure". Root cause:
+  the narrower-title rule from dea20ac ignored the question ("How to Prevent"
+  contains "High Blood Pressure" and more). Fixed in 90c645a: the added title
+  words (frame words removed, crude suffix strip) must appear in the English
+  query. Checks: scenario 3 → High Blood Pressure; 370 spent single-turn items,
+  1 change (two Acne pages, neutral); follow-up dev v2 0.690 → 0.679, the one
+  difference (FU-079) caused by a different translation ("cervical"), which the
+  old rule would have scored the same. Web turn re-run after the fix: scenario 3
+  answers about "cao huyết áp" (High Blood Pressure) in 36.9 s.
+- Docs: `README.md` is now the project overview (the old Medication Phase 3 README
+  is `docs/medication_phase3_upgrade.md`); `docs/DEMO.md` gained scenario 16
+  (follow-up), the 2026-12-13 re-check, follow-up blind v2 and a "measured, not
+  enabled" table. pytest 1440 passed, 12 skipped.
+- Still open, not blocking the prototype: the 40-claim manual answer check
+  (`data/local/manual_check/rag_claims_check_C_20261212.csv`) has not been
+  returned, so answer correctness after the post-demo work is unverified;
+  follow-up answers are not focused on the asked aspect; the 162 s turn seen
+  earlier is unexplained; an English word ("chills") appeared in a symptom
+  clarification question (scenario 7).
