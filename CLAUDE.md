@@ -61,5 +61,5 @@ Package: `src/ai_healthcare/`.
 
 ## Notes
 
-- `README.md` currently describes the Medication Agent Phase 3 upgrade package, not the project overall; `docs/architecture/` holds the MVP scope and orchestrator contract, `docs/research/` the master process plans.
+- `README.md` is the project overview (2026-12-13); the old Medication Agent Phase 3 package README is `docs/medication_phase3_upgrade.md`. `docs/DEMO.md` is the Vietnamese demo script and results summary; `docs/architecture/` holds the MVP scope and orchestrator contract, `docs/research/` the master process plans.
 - Root-level `*.patch` files are integration packages delivered separately; check whether they're already applied before applying.

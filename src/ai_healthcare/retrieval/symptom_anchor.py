@@ -16,8 +16,10 @@ non-negated matches:
    its best ``expand_chunks`` chunks in reading order, followed by at most
    ``max_other_hits`` hits from other documents. Read-only.
 4. Except (2026-12-13): when the normal search's page title contains the whole
-   anchored page title and more ("Liver Cancer" vs "Cancer"), the narrower
-   page the user named keeps the answer.
+   anchored page title and more ("Liver Cancer" vs "Cancer") and the English
+   query contains one of the added words ("liver"), the narrower page the
+   user named keeps the answer. "How to Prevent High Blood Pressure" does
+   not beat "High Blood Pressure" unless the user asked about prevention.
 
 Self-care pages first (2026-12-11, user rule "solve the problem first"): when
 a matched document is a self-care page (``SELFCARE_PREFIX``) whose best chunk
@@ -47,10 +49,34 @@ def _title(chunks: tuple[Any, ...]) -> str:
     return next((c.title for c in chunks if c.title), "")
 
 
-def more_specific(title: str | None, anchor_title: str | None) -> bool:
-    """True when ``title`` contains every word of ``anchor_title`` and at least one more."""
+# Title words that frame a page rather than narrow its topic ("How to Prevent ...").
+_FRAME_WORDS = frozenset({"a", "an", "and", "the", "of", "in", "on", "for", "to", "with", "about",
+                          "how", "what", "your", "you", "is", "are", "or", "at", "by", "from"})
+
+
+def more_specific(title: str | None, anchor_title: str | None, query: str | None = None) -> bool:
+    """True when ``title`` contains every word of ``anchor_title`` and at least one more.
+
+    With ``query`` (the English query), at least one added content word must also
+    be in the query: the user named the narrower topic. Finding 2026-12-13 (web
+    smoke, demo scenario 3): "tăng huyết áp là gì" chose "How to Prevent High
+    Blood Pressure" over the anchored "High Blood Pressure" though nobody asked
+    about prevention."""
     words, anchor = _words(title), _words(anchor_title)
-    return bool(anchor) and set(anchor) <= set(words) and len(set(words)) > len(set(anchor))
+    if not (anchor and set(anchor) <= set(words) and len(set(words)) > len(set(anchor))):
+        return False
+    if query is None:
+        return True
+    added = {_stem(w) for w in set(words) - set(anchor) - _FRAME_WORDS}
+    return bool(added & {_stem(w) for w in _words(query)})
+
+
+def _stem(word: str) -> str:
+    """Crude suffix strip so "intestinal" meets "intestine" and "children" meets "child"."""
+    for suffix in ("ation", "ion", "ren", "al", "e"):
+        if len(word) - len(suffix) >= 4 and word.endswith(suffix):
+            return word[: -len(suffix)]
+    return word
 
 
 class SymptomAnchoredRetriever:
@@ -103,7 +129,8 @@ class SymptomAnchoredRetriever:
         if hits and hits[0].document_id == best_doc:
             return hits  # the normal search already expanded the anchored page
         top_title = _title(tuple(h for h in hits if h.document_id == hits[0].document_id)) if hits else ""
-        if hits and more_specific(top_title, _title(best_chunks)):
+        asked = english[: -len(terms) - 1] if english.endswith("\n" + terms) else english
+        if hits and more_specific(top_title, _title(best_chunks), asked):
             # Step 2 finding 2026-12-13: "ung thư gan" matched the symptom word
             # "ung thư" (Cancer) while the normal search chose Liver Cancer. A page
             # whose title contains the anchored page's whole title and more is the

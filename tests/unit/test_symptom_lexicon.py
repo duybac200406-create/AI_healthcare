@@ -78,12 +78,12 @@ def _hit(doc: str, chunk: int, score: float):
 
 
 class _Inner:
-    def __init__(self, hits):
-        self.hits, self.calls, self.last_english_query = hits, [], None
+    def __init__(self, hits, english="english query"):
+        self.hits, self.calls, self.last_english_query, self.english = hits, [], None, english
 
     def retrieve(self, query, **kwargs):
         self.calls.append((query, kwargs))
-        self.last_english_query = "english query" + (f"\n{kwargs['english_terms']}" if kwargs.get("english_terms") else "")
+        self.last_english_query = self.english + (f"\n{kwargs['english_terms']}" if kwargs.get("english_terms") else "")
         return self.hits
 
 
@@ -244,14 +244,30 @@ def test_more_specific_titles():
     assert more_specific("Aplastic Anemia", "Anemia") and more_specific("Fever in Children", "Fevers")
     assert not more_specific("Cancer", "Cancer") and not more_specific("Enlarged Prostate (BPH)", "Urination")
     assert not more_specific("Liver Cancer", "") and not more_specific("", "Cancer")
+    # With the query: the added words must be ones the user asked about (web smoke 2026-12-13).
+    assert more_specific("Liver Cancer", "Cancer", "What are the signs of liver cancer?")
+    assert not more_specific("How to Prevent High Blood Pressure", "High Blood Pressure",
+                             "What is hypertension and what should people with high blood pressure monitor?")
+    assert more_specific("How to Prevent High Blood Pressure", "High Blood Pressure",
+                         "How can I prevent high blood pressure?")
+    assert not more_specific("Fever in Kids", "Fever", "How long does a fever last?")
+    # Word forms: dev FU-037 "small intestine cancer" vs the page "Intestinal Cancer".
+    assert more_specific("Intestinal Cancer", "Cancer", "Information about small intestine cancer")
+    assert more_specific("Fever in Children", "Fever", "My child has a fever")
 
 
 def test_narrower_title_rule_end_to_end():
-    inner = _Inner([_titled("doc_fk", 0, 0.70, ""), _titled("doc_fk", 2, 0.66, "Fever in Kids")])
+    inner = _Inner([_titled("doc_fk", 0, 0.70, ""), _titled("doc_fk", 2, 0.66, "Fever in Kids")],
+                   english="My kids have a fever")
     search = _Search({"doc_Fever": [_titled("doc_Fever", 0, 0.60, "Fever")]})
     r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon())
     assert [h.document_id for h in r.retrieve("sốt", top_k=5)] == ["doc_fk", "doc_fk"]
     assert r.last_anchor is None
+    # The narrower page wins only when the user asked about its added words.
+    inner = _Inner([_titled("doc_fk", 0, 0.70, ""), _titled("doc_fk", 2, 0.66, "Fever in Kids")],
+                   english="How long does a fever last")
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon())
+    assert [h.document_id for h in r.retrieve("sốt", top_k=5)] == ["doc_Fever"]
     # Not narrower: the named symptom's page still wins.
     inner = _Inner([_titled("doc_o", 0, 0.70, "Common Cold")])
     r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon())
