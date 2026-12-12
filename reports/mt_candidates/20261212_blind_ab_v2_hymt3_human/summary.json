@@ -1,0 +1,14 @@
+{
+ "evaluation": "Blind A/B v2, Hunyuan-MT-7B vs Hy-MT3-1.8B Q4_K_M (Ollama, fixed chat template); 60 items not shown in v1; order randomised, key kept apart",
+ "items": 60,
+ "sources": {"bakeoff50_unseen": 20, "rag_claims_run_C_unseen": 40},
+ "judge": "user (human), 2026-12-12",
+ "preferred": {"hunyuan": 21, "hymt3": 8, "tie": 30, "both_wrong": 1},
+ "sign_test_p_two_sided": 0.024,
+ "serious_error_items": {"hunyuan": 7, "hymt3": 18, "note": "2 items judged serious for both"},
+ "by_set_preferred": {
+  "bakeoff50_unseen": {"hunyuan": 9, "hymt3": 2, "tie": 9},
+  "rag_claims": {"hunyuan": 12, "hymt3": 6, "tie": 21, "both_wrong": 1}
+ },
+ "decision": "Hy-MT3 not adopted: humans preferred Hunyuan (p 0.024) and Hy-MT3 had 18 vs 7 serious errors, despite near-equal BLEU on MedEV (25.4 vs 26.4)"
+}

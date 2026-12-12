@@ -1,0 +1,393 @@
+{
+ "label": "L1_ollama3_fa_q8",
+ "chat_model": "qwen3:8b",
+ "trace": "D:\\AI Healthcare\\data\\local\\traces\\bench_20261212T111726Z_L1_ollama3_fa_q8.jsonl",
+ "rows": [
+  {
+   "round": 1,
+   "key": "otc_cold",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "sec": 53.8,
+   "ollama_ps": [
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    },
+    {
+     "model": "hf.co/mradermacher/Hunyuan-MT-7B-GGUF:Q4_K_M",
+     "size_gb": 5.03,
+     "vram_gb": 5.03,
+     "num_ctx": 4096
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "med_dose",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "sec": 40.7,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "med_interaction",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "sec": 30.3,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "symptom_throat",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "sec": 12.5,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "rag_kidney_stone",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "sec": 30.1,
+   "ollama_ps": [
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    },
+    {
+     "model": "hf.co/mradermacher/Hunyuan-MT-7B-GGUF:Q4_K_M",
+     "size_gb": 5.03,
+     "vram_gb": 5.03,
+     "num_ctx": 4096
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "rag_diet",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "sec": 20.9,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "symptom_abdomen",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "sec": 13.0,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "psych_sleep",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "sec": 8.4,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "otc_cold",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "sec": 29.3,
+   "ollama_ps": [
+    {
+     "model": "hf.co/mradermacher/Hunyuan-MT-7B-GGUF:Q4_K_M",
+     "size_gb": 5.03,
+     "vram_gb": 5.03,
+     "num_ctx": 4096
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "med_dose",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "sec": 39.8,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "med_interaction",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "sec": 29.5,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "symptom_throat",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "sec": 12.7,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "rag_kidney_stone",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "sec": 30.9,
+   "ollama_ps": [
+    {
+     "model": "hf.co/mradermacher/Hunyuan-MT-7B-GGUF:Q4_K_M",
+     "size_gb": 5.03,
+     "vram_gb": 5.03,
+     "num_ctx": 4096
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "rag_diet",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "sec": 16.3,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "symptom_abdomen",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "sec": 12.6,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "psych_sleep",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "sec": 8.3,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 6.41,
+     "vram_gb": 6.41,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "turns": 16,
+  "failures": 0,
+  "median_sec_warm": 20.88,
+  "max_sec_warm": 40.73,
+  "mean_load_s_warm": 2.8,
+  "loads_per_warm_turn": 0.47,
+  "retries": 0,
+  "errors": 0,
+  "per_model": {
+   "qwen3:8b": {
+    "calls": 88,
+    "loads": 5,
+    "load_s": 32.8,
+    "max_tokens": 7878,
+    "num_ctx": 16384
+   },
+   "bge-m3": {
+    "calls": 46,
+    "loads": 1,
+    "load_s": 2.6,
+    "max_tokens": 993,
+    "num_ctx": null
+   },
+   "hf.co/mradermacher/Hunyuan-MT-7B-GGUF:Q4_K_M": {
+    "calls": 21,
+    "loads": 4,
+    "load_s": 19.8,
+    "max_tokens": 479,
+    "num_ctx": 4096
+   }
+  },
+  "partial_cpu_offload_seen": []
+ }
+}

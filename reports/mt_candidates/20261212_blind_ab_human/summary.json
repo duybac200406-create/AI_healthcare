@@ -1,0 +1,14 @@
+{
+ "evaluation": "Blind A/B, Hunyuan-MT-7B vs vinai-translate-en2vi-v2 (CTranslate2 int8, CPU); order randomised, key kept apart",
+ "items": 60,
+ "sources": {"bakeoff50": 30, "rag_claims_run_C": 30},
+ "judge": "user (human), 2026-12-12",
+ "preferred": {"hunyuan": 23, "vinai": 12, "tie": 24, "both_wrong": 1},
+ "sign_test_p_two_sided": 0.09,
+ "serious_error_items": {"hunyuan": 9, "vinai": 12, "note": "2 items judged serious for both"},
+ "by_set_preferred": {
+  "bakeoff50": {"hunyuan": 9, "vinai": 7, "tie": 14},
+  "rag_claims": {"hunyuan": 14, "vinai": 5, "tie": 10, "both_wrong": 1}
+ },
+ "decision": "VinAI not adopted: humans preferred Hunyuan and VinAI had more serious errors, despite VinAI's higher BLEU on MedEV (48.7 vs 26.4)"
+}

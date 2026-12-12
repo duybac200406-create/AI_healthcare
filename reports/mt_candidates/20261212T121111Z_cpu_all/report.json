@@ -1,0 +1,161 @@
+{
+ "label": "cpu_all",
+ "device": "cpu",
+ "medev_n": 200,
+ "systems": {
+  "hunyuan": {
+   "median_sec": 1.297,
+   "mean_sec": 1.649,
+   "failures": 0
+  },
+  "envit5": {
+   "median_sec": 0.326,
+   "mean_sec": 0.512,
+   "failures": 0,
+   "device": "cpu",
+   "vram_mb_after_load": null,
+   "vram_mb_peak_after_run": null
+  },
+  "vinai_en2vi_v2": {
+   "median_sec": 0.562,
+   "mean_sec": 0.842,
+   "failures": 0,
+   "device": "cpu",
+   "vram_mb_after_load": null,
+   "vram_mb_peak_after_run": null
+  },
+  "opus_en_vi": {
+   "median_sec": 0.115,
+   "mean_sec": 0.157,
+   "failures": 0,
+   "device": "cpu",
+   "vram_mb_after_load": null,
+   "vram_mb_peak_after_run": null
+  }
+ },
+ "summary": {
+  "bakeoff50": {
+   "hunyuan": {
+    "n": 50,
+    "empty": 0,
+    "numbers_missing_items": 0,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 5,
+    "length_suspect_items": 0
+   },
+   "envit5": {
+    "n": 50,
+    "empty": 0,
+    "numbers_missing_items": 0,
+    "han_items": 0,
+    "glossary_violation_items": 1,
+    "english_left_items": 5,
+    "length_suspect_items": 0
+   },
+   "vinai_en2vi_v2": {
+    "n": 50,
+    "empty": 0,
+    "numbers_missing_items": 0,
+    "han_items": 0,
+    "glossary_violation_items": 1,
+    "english_left_items": 5,
+    "length_suspect_items": 0
+   },
+   "opus_en_vi": {
+    "n": 50,
+    "empty": 0,
+    "numbers_missing_items": 0,
+    "han_items": 0,
+    "glossary_violation_items": 1,
+    "english_left_items": 5,
+    "length_suspect_items": 0
+   }
+  },
+  "claims": {
+   "hunyuan": {
+    "n": 208,
+    "empty": 1,
+    "numbers_missing_items": 1,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 26,
+    "length_suspect_items": 4
+   },
+   "envit5": {
+    "n": 208,
+    "empty": 0,
+    "numbers_missing_items": 1,
+    "han_items": 0,
+    "glossary_violation_items": 6,
+    "english_left_items": 24,
+    "length_suspect_items": 24
+   },
+   "vinai_en2vi_v2": {
+    "n": 208,
+    "empty": 0,
+    "numbers_missing_items": 0,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 26,
+    "length_suspect_items": 0
+   },
+   "opus_en_vi": {
+    "n": 208,
+    "empty": 0,
+    "numbers_missing_items": 5,
+    "han_items": 0,
+    "glossary_violation_items": 11,
+    "english_left_items": 13,
+    "length_suspect_items": 33
+   }
+  },
+  "medev": {
+   "hunyuan": {
+    "n": 200,
+    "empty": 0,
+    "numbers_missing_items": 42,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 38,
+    "length_suspect_items": 1,
+    "bleu": 26.38,
+    "chrf": 51.45
+   },
+   "envit5": {
+    "n": 200,
+    "empty": 0,
+    "numbers_missing_items": 39,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 28,
+    "length_suspect_items": 1,
+    "bleu": 44.08,
+    "chrf": 59.41
+   },
+   "vinai_en2vi_v2": {
+    "n": 200,
+    "empty": 0,
+    "numbers_missing_items": 42,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 27,
+    "length_suspect_items": 1,
+    "bleu": 48.7,
+    "chrf": 63.39
+   },
+   "opus_en_vi": {
+    "n": 200,
+    "empty": 0,
+    "numbers_missing_items": 21,
+    "han_items": 0,
+    "glossary_violation_items": 2,
+    "english_left_items": 20,
+    "length_suspect_items": 5,
+    "bleu": 24.93,
+    "chrf": 43.61
+   }
+  }
+ },
+ "translations": "D:\\AI Healthcare\\data\\local\\mt_candidates\\20261212T121111Z_cpu_all.jsonl"
+}

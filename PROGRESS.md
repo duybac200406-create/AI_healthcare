@@ -2181,3 +2181,84 @@ The remaining misses are by design: fungal infections are not inferred from sign
   - dev18: Hunyuan translated "gas" as "nhiên liệu" (fuel), and no filter caught it. This is a translation-tier fault, not caused by the flags.
 - **Decision (user, 2026-12-12):** `AI_HEALTHCARE_RAG_TEXT_FROM_QUOTES` and `AI_HEALTHCARE_RAG_LIST_QUOTES` are on by default; `off` disables each.
 - **Status:** verified as claim survival on dev sets only. This is not proof that the answers are correct; a human check of the shown claims is still pending.
+
+### Step 4: latency measured (done, no configuration change kept)
+- **Tool:** `scripts/benchmark_latency.py` runs 8 synthetic turns twice through the real `ConversationService` with the per-call trace on: 3 Thuốc-tab turns, 2 symptom, 2 RAG, 1 psychology. After each turn it records which models Ollama holds and how much of each is in VRAM. Reports: `reports/latency/<stamp>_<label>/report.json`, numbers only.
+- **Baseline (L0, Ollama as configured: `OLLAMA_MAX_LOADED_MODELS=2`):**
+  - median warm turn 21.3 s, slowest 42 s (paracetamol dose, Thuốc tab), "bị cảm nên uống thuốc gì" 27–34 s;
+  - no retries, no HTTP errors, no partial CPU offload. The 162 s seen on 2026-12-12 was not reproduced;
+  - generation speed qwen3:8b 54 tok/s, Hunyuan 63 tok/s (fully on GPU).
+- **Where the time goes:** 313 s of Ollama calls in 16 turns.
+  - Model reloads take 53 s (17%). A turn that translates loads Hunyuan and evicts qwen3; the next turn's first call (safety classifier) then reloads qwen3, about 8 s.
+  - The rest is generation: Hunyuan 55 s, Medication answer 51 s (4 calls), Medical RAG 50 s (6 calls), Commander 31 s, Symptom 30 s.
+  - qwen3 used up to 7878 tokens (Medication), so num_ctx 8192 was rejected: Ollama truncates silently.
+- **Tried (L1, user-approved, then reverted):** `OLLAMA_MAX_LOADED_MODELS=3`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`.
+  - Median 20.9 s (no real change). Reloads were unchanged at 0.47 per turn, because qwen3 (6.4 GB) + Hunyuan (~4.9 GB) + bge-m3 (0.7 GB) still do not fit beside the desktop's ~1 GB.
+  - qwen3 generation fell to 45 tok/s.
+  - Ollama settings were restored to the original (`MAX_LOADED_MODELS=2`, no flash attention, f16 KV cache).
+- **Conclusion:** with three models on 12 GB the swap cannot be removed by configuration; most latency is generated tokens. Remaining levers change answers and need evaluation first: EN→VI translation by qwen3 instead of Hunyuan (no swap, about 10 s on translating turns), shorter outputs, or fewer LLM calls per turn. Deferred until after the demo.
+
+### Step 4b: small EN→VI translation models (2026-12-12, user request; measured, not adopted yet)
+- **Why:** Hunyuan-MT-7B (4.9 GB) is what evicts qwen3 from VRAM. The user asked for a smaller model that only translates EN→VI.
+- **Candidates:** run with CTranslate2 int8 **on CPU**, so they use no VRAM:
+  - VinAI `vinai-translate-en2vi-v2`: 428 MB, AGPL-3.0;
+  - VietAI `envit5-translation`: 277 MB, OpenRAIL;
+  - Helsinki `opus-mt-en-vi`: 74 MB, Apache-2.0.
+- **Tool:** `scripts/evaluate_mt_candidates.py`. Translations are kept in `data/local/mt_candidates/`; the report under `reports/mt_candidates/` holds numbers only. No LLM judge.
+- **MedEV test**, 200 random medical sentences with human references (research use only, not committed):
+
+  | | Hunyuan | VinAI | envit5 | opus-mt |
+  |---|---|---|---|---|
+  | BLEU | 26.4 | **48.7** | 44.1 | 24.9 |
+  | chrF | 51.5 | **63.4** | 59.4 | 43.6 |
+  | median s/sentence | 1.30 (GPU) | 0.56 (CPU) | 0.33 (CPU) | 0.12 (CPU) |
+
+  MedEV is mostly journal abstracts, not consumer health text, and BLEU penalises Hunyuan's freer wording. The size of the gap is still informative.
+- **Our own 208 claim quotes from run C** (deterministic checks):
+  - **envit5 dropped every sentence after the first** in multi-sentence segments (24 of 208 with a suspect length ratio), so it is unsafe as is.
+  - **opus-mt** made gross errors ("gas" became "xăng", drug names misspelt).
+  - **VinAI:** 0 numbers lost, 0 glossary violations, 0 length suspects. One wrong term: "non-fizzy" became "không gây chóng mặt". It also flattens line breaks, so lists would need translating line by line.
+  - **Hunyuan:** "gas" became "nhiên liệu" again. The glossary check missed it, because "không khí" elsewhere in the sentence contains "khí".
+- **User's blind A/B check** (60 items, Hunyuan vs VinAI, order randomised, key kept apart; graded file `data/local/manual_check/mt_ab_blind_20261212_ket_qua_cham.csv`):
+  - **Better meaning:** Hunyuan 21, VinAI 12, ties 27 (sign test p = 0.16).
+  - **On the system's own claim quotes:** Hunyuan 15, VinAI 6, ties 9 (p = 0.08).
+  - **Serious errors:** Hunyuan 6 items, VinAI 10 (one item counted for both).
+  - **VinAI's serious errors:** "straining during bowel movements" became "căng thẳng trong nhu động ruột"; "HDL (good) cholesterol" with the word order broken; "scope" became "phạm vi"; "airways" left untranslated; "are gone by then" given the wrong time.
+  - **Hunyuan's serious errors:** "decongestants" became a wrong drug class; pulmonary embolism glossed wrongly; risk factors turned into causes; omissions ("listless", hormone names).
+- **Recommendation (pending the user's decision):** do not adopt VinAI; keep Hunyuan. MedEV BLEU pointed the other way: reference-based scores on journal-style text did not predict quality on the system's consumer-health sentences, and the human check decides. The swap latency (about 8–10 s on translating turns) remains.
+- **Blind A/B result (user, 2026-12-12)**, 60 items, Hunyuan vs VinAI (`reports/mt_candidates/20261212_blind_ab_human/summary.json`):
+  - preferred: Hunyuan 23, VinAI 12, tie 24, both wrong 1 (sign test p = 0.09);
+  - serious errors: Hunyuan 9 items, VinAI 12 items;
+  - on our own RAG claims, Hunyuan 14 vs VinAI 5;
+  - VinAI errors: "straining" became "căng thẳng", "don't give" became "không cho trẻ ăn", "by then" became "ngay sau đó", untranslated "airways", "taking" medicine became "lấy";
+  - Hunyuan errors: "decongestants" became "thuốc giảm viêm mũi", PE became "huyết khối tĩnh mạch phổi", "leg" became "đùi", dropped adrenaline/noradrenaline, a risk factor turned into a cause.
+- **Decision:** VinAI is **not adopted**. The human judgement contradicts BLEU on MedEV: BLEU there measured journal-style text, not our answers. Hunyuan stays as the EN→VI translator, and the model-swap latency (about 8–10 s on translating turns) remains.
+
+### Step 4c: Tencent Hy-MT2 / Hy-MT3 1.8B (2026-12-12, user request; measured, not adopted yet)
+- **Rejected models deleted** at the user's request: VinAI, envit5 and opus-mt (about 3.7 GB). The MedEV test split is kept.
+- **New candidates** (Apache-2.0, GGUF Q4_K_M, run in Ollama): Hy-MT2-1.8B (1.13 GB) and Hy-MT3-1.8B (1.35 GB; 1.67 GB in VRAM).
+- **Ollama template fix:** Ollama's automatic chat-template conversion was broken for both, so the user text never reached the model. They were re-created as `hy-mt3-1.8b-fixed:q4_k_m` (and the same for MT2) with the template rewritten from Tencent's `chat_template.jinja`.
+- **Bake-off** (`scripts/evaluate_mt_candidates.py`, same `MedicalTranslator` path as production):
+
+  | | Hunyuan-MT-7B | Hy-MT2-1.8B | Hy-MT3-1.8B |
+  |---|---|---|---|
+  | MedEV BLEU / chrF | 26.4 / 51.4 | 23.9 / 47.7 | 25.4 / 50.5 |
+  | empty (rejected) on bakeoff50 + claims | 1 | 4 | 0 |
+  | median s/segment | 1.23 | 0.30 | 0.34 |
+
+  Hy-MT2 is worse than Hy-MT3 on every measure and was deleted.
+- **Hand read by Claude:**
+  - Hy-MT3 fixes some Hunyuan errors: "gas" became "khí" not "nhiên liệu", adrenaline is kept, "leg" is not turned into "đùi";
+  - Hy-MT3 has its own errors: "straining" became "nhịn đại", "non-fizzy" became "không có cồn", "diet pills" became "thuốc hỗ trợ tiêu hóa", and the compression-stocking range is wrong.
+- **Pipeline latency** with `AI_HEALTHCARE_RAG_TRANSLATOR=hy-mt3-1.8b-fixed:q4_k_m` (L2 vs L0):
+  - median warm turn 17.3 s vs 21.3 s; RAG turns 20.5–21 s vs 28 s; "bị cảm" round 2 16.4 s vs 26.6 s;
+  - reloads per turn are unchanged (0.53), because Ollama still allows only 2 loaded models. qwen3 (7.5 GB) + bge-m3 (0.7 GB) + Hy-MT3 (1.7 GB) now fit in 12 GB, so `OLLAMA_MAX_LOADED_MODELS=3` should remove the swaps (not yet tested).
+- **Next:** the user's fresh blind A/B (60 items not shown before, Hunyuan vs Hy-MT3) in `data/local/manual_check/mt_ab_blind_v2_hymt3_20261212.csv`.
+- **Blind A/B v2 result (user, 2026-12-12)**, 60 unseen items, Hunyuan vs Hy-MT3:
+  - preferred: Hunyuan 21, Hy-MT3 8, tie 30, both wrong 1 (sign test p = 0.024);
+  - serious errors: Hy-MT3 18 items, Hunyuan 7;
+  - Hy-MT3 errors: heart attack became "đột quỵ", angina became "bệnh động mạch vành", vein became "động mạch", sedative became "gây mê", pulmonary became "phế quản", dementia became "Alzheimer", hay fever became "chàm phấn hoa", and one sentence turned into advice to eat unhealthily;
+  - Hunyuan errors: an invented cause, South Asian became "Đông Nam Á", thalassemia became sickle cell, an added route "uống".
+- **Decision:** Hy-MT3 is **not adopted** and is deleted. Hunyuan-MT-7B stays.
+- Lesson: in both rounds, near-equal or better BLEU on MedEV did not predict the human judgement. The 1.8B and 448M models make more meaning-changing medical errors than the 7B model.
+- **Latency with Hy-MT3 and `OLLAMA_MAX_LOADED_MODELS=3` (L3):** median warm turn **8.8 s** (L0 21.3 s), slowest 34.3 s, **0 reloads**. This is the latency floor once all three models stay in VRAM. It needs a translator of about 2 GB or less with Hunyuan's quality, and none of the five models measured so far qualifies.
