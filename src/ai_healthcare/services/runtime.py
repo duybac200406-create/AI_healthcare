@@ -36,6 +36,7 @@ from ai_healthcare.agents.medication_verifier import ClaimVerifier
 from ai_healthcare.retrieval.coping_retriever import CopingRetriever
 from ai_healthcare.retrieval.dense_retriever import DenseRetriever
 from ai_healthcare.retrieval.document_expansion import DocumentExpandingRetriever
+from ai_healthcare.retrieval.reranker import CrossEncoderReranker
 from ai_healthcare.retrieval.query_translation import QueryTranslator, TranslatingRetriever
 from ai_healthcare.retrieval.symptom_anchor import SymptomAnchoredRetriever
 from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
@@ -117,6 +118,10 @@ class RuntimeConfig:
     rag_expand_chunks: int = 8  # depth blind v4 configuration (user decision 2026-12-02)
     # Hits from documents other than the expanded one (v2: 0 = best document only).
     rag_other_hits: int = 0
+    # Cross-encoder that chooses the best document (post-demo step 1, PROGRESS
+    # section 23); a local model directory, None = off (dense strength rule).
+    rag_reranker: str | None = None
+    rag_rerank_docs: int = 5  # documents re-read by the reranker (one chunk each)
     # Symptom lexicon anchoring. from_env turns it on by default: adopted by user
     # decision 2026-12-09 after blind v7 FAIL (contract symptom_lexicon_contract_v2).
     symptom_lexicon: bool = False
@@ -212,6 +217,8 @@ class RuntimeConfig:
             rag_list_quotes=env("AI_HEALTHCARE_RAG_LIST_QUOTES", "on").lower() not in {"off", "0", "false"},
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
+            rag_reranker=_reranker_path(env("AI_HEALTHCARE_RAG_RERANKER", "off")),
+            rag_rerank_docs=int(env("AI_HEALTHCARE_RAG_RERANK_DOCS", str(cls.rag_rerank_docs))),
             symptom_lexicon=symptom_lexicon,
             rag_consistency_min=_optional_float(env("AI_HEALTHCARE_RAG_CONSISTENCY_MIN", str(cls.rag_consistency_min))),
             medication_require_quotes=env("AI_HEALTHCARE_MEDICATION_REQUIRE_QUOTES", "on").lower()
@@ -255,13 +262,26 @@ class Runtime:
                 pass
 
 
+DEFAULT_RERANKER_PATH = str(REPO_ROOT / "data" / "local" / "models" / "bge-reranker-v2-m3")
+
+
+def _reranker_path(value: str) -> str | None:
+    """AI_HEALTHCARE_RAG_RERANKER: off (default), on (the local bge-reranker-v2-m3 copy) or a model directory."""
+    lowered = value.strip().lower()
+    if lowered in {"", "off", "0", "false"}:
+        return None
+    return DEFAULT_RERANKER_PATH if lowered in {"on", "1", "true"} else value.strip()
+
+
 def build_rag_retriever(config: RuntimeConfig, llm, embedder, store) -> UserTextRetriever:
     """Medical RAG retriever: user text only, [symptom anchoring,] then the configured query mode."""
     translator = None if config.rag_query_mode == "original" else QueryTranslator(provider=llm)
     dense = DenseRetriever(embedding_provider=embedder, vector_store=store)
     retriever = TranslatingRetriever(
         DocumentExpandingRetriever(dense, expand_chunks=config.rag_expand_chunks,
-                                   max_other_hits=config.rag_other_hits),
+                                   max_other_hits=config.rag_other_hits,
+                                   reranker=CrossEncoderReranker(config.rag_reranker) if config.rag_reranker else None,
+                                   rerank_docs=config.rag_rerank_docs),
         translator,
         mode=config.rag_query_mode,  # type: ignore[arg-type]
     )

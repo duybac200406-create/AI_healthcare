@@ -2336,3 +2336,33 @@ Reading (verified numbers, not answer correctness):
 - The 0.62 threshold lets 12 of 14 out-of-scope questions through (their best
   scores 0.57–0.75 overlap the in-scope 0.63–0.79). Scope is decided later by the
   RAG prompt's topic check, not by retrieval. A reranker must not raise this number.
+
+### Step 1: cross-encoder rerank of the best document (measured, off by default)
+
+- Model: BAAI/bge-reranker-v2-m3 (Apache-2.0), local copy
+  `data/local/models/bge-reranker-v2-m3` (2.2 GB, git-ignored), fp32 on CPU
+  (`retrieval/reranker.py`); the reranker reads "title\nchunk".
+- It replaces only `DocumentExpandingRetriever._best_document`; the 0.62
+  threshold still decides whether anything is retrieved, so out-of-scope leaks
+  cannot rise. Symptom-lexicon anchored queries keep their own document choice.
+  `AI_HEALTHCARE_RAG_RERANKER` (off/on/path, default off),
+  `AI_HEALTHCARE_RAG_RERANK_DOCS` (default 5).
+- Evaluation now also reports `choice_accuracy_any_threshold` (the chosen page
+  measured with no threshold), because 62% of the templated English questions
+  stay below 0.62 and would hide any change in the choice.
+- Timing (CPU, 12 threads available): about 0.45 s per query–chunk pair;
+  bf16 was 6× slower than fp32; max_length 256 and more threads barely helped.
+
+| Run | EN dev choice (150) | EN dev best doc | VI dev best doc (16) | OOS passed | added time |
+|---|---|---|---|---|---|
+| B0b baseline | 0.667 | 0.273 | 13/16 | 12/14 | – |
+| R1 rerank, 20 nearest chunks | 0.853 | 0.320 | 12/16 | 12/14 | +11.6 s |
+| R2 rerank, best chunk of top 5 docs | 0.840 | 0.320 | 13/16 | 12/14 | +3.1 s |
+
+- R1 rejected (time). R2 on dev: EN 28 better / 2 worse (both lost items chose
+  the same-topic MedQuAD page instead of the MedlinePlus one); VI no item changed.
+- Held-out (145, run once after R2 was fixed, hash checked): choice 0.641 → 0.841,
+  32 better / 3 worse (sign test p = 4e-7); best doc 0.290 → 0.324; +3.0 s median.
+- Verified: page choice on templated English synonym questions. Not verified:
+  answer quality, Vietnamese user questions (vi_dev_v2 unchanged, only 16 items),
+  memory use in the web server (+~2.3 GB RAM, model loads on the first RAG turn).

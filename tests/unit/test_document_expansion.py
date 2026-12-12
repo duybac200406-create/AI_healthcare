@@ -102,3 +102,44 @@ def test_a_short_document_with_the_strongest_chunk_beats_a_long_weaker_one():
     out = DocumentExpandingRetriever(PoolInner(hits, {}), expand_chunks=3, max_other_hits=0).retrieve(
         "q", top_k=8, score_threshold=0.62)
     assert {c.document_id for c in out} == {"stones"}
+
+
+class FakeReranker:
+    """Scores a chunk by its document id; records what it read."""
+
+    def __init__(self, by_doc):
+        self.by_doc, self.seen = by_doc, []
+
+    def score(self, query, passages):
+        self.seen.append(list(passages))
+        return [self.by_doc.get(p.split("|")[0], 0.0) for p in passages]
+
+
+def tagged(doc, index, score):
+    return chunk(doc, index, score).model_copy(update={"title": "", "content": f"{doc}|text {index}"})
+
+
+def test_reranker_chooses_the_document_and_dense_rule_is_not_used():
+    # Post-demo step 1: the dense rule would take "snoring" (higher cosine).
+    hits = (tagged("snoring", 1, 0.70), tagged("apnea", 3, 0.66))
+    inner = Inner(hits, {"apnea": [tagged("apnea", 3, 0.66), tagged("apnea", 0, 0.60)]})
+    reranker = FakeReranker({"snoring": 0.2, "apnea": 0.9})
+    expander = DocumentExpandingRetriever(inner, expand_chunks=2, max_other_hits=0, reranker=reranker)
+    out = expander.retrieve("q", top_k=8, score_threshold=0.62)
+    assert {c.document_id for c in out} == {"apnea"}
+    assert expander.last_rerank_top == 0.9
+
+
+def test_reranker_never_runs_when_the_threshold_removes_everything():
+    reranker = FakeReranker({})
+    expander = DocumentExpandingRetriever(Inner((), {}), expand_chunks=8, reranker=reranker)
+    assert expander.retrieve("q", score_threshold=0.62) == ()
+    assert reranker.seen == []
+
+
+def test_reranker_reads_title_then_chunk():
+    from ai_healthcare.retrieval.reranker import chunk_text
+
+    c = chunk("d", 0, 0.7).model_copy(update={"title": "Gas", "content": "Also called flatulence"})
+    assert chunk_text(c) == "Gas\nAlso called flatulence"
+    assert chunk_text(c.model_copy(update={"title": ""})) == "Also called flatulence"

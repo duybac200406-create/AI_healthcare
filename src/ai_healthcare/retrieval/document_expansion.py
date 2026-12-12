@@ -16,10 +16,14 @@ from ai_healthcare.schemas.vector import VectorSearchFilter
 
 
 class DocumentExpandingRetriever:
-    def __init__(self, inner: Any, *, expand_chunks: int = 8, max_other_hits: int = 4) -> None:
+    def __init__(self, inner: Any, *, expand_chunks: int = 8, max_other_hits: int = 4,
+                 reranker: Any = None, rerank_docs: int = 5) -> None:
         self._inner = inner
         self._expand = max(0, int(expand_chunks))
         self._max_other = max(0, int(max_other_hits))
+        self._reranker = reranker
+        self._rerank_docs = max(1, int(rerank_docs))
+        self.last_rerank_top: float | None = None  # best reranker score of the last choice (evaluation)
 
     def retrieve(self, query: str, *, top_k: int = 5, filters: Any = None,
                  score_threshold: float | None = None) -> tuple[Any, ...]:
@@ -56,6 +60,8 @@ class DocumentExpandingRetriever:
         by_chunk: dict[str, Any] = {}
         for chunk in (*hits, *pool):
             by_chunk.setdefault(chunk.chunk_id, chunk)
+        if self._reranker is not None:
+            return self._reranked_document(query, tuple(by_chunk.values()), hits[0].document_id)
         scores: dict[str, list[float]] = {}
         titles: dict[str, str] = {}
         for chunk in by_chunk.values():
@@ -70,3 +76,22 @@ class DocumentExpandingRetriever:
             return values[0] + 0.01 * min(len(values) - 1, 2) + bonus
 
         return max(sorted(scores), key=lambda d: (strength(d), d == hits[0].document_id))
+
+    def _reranked_document(self, query: str, chunks: tuple[Any, ...], first: str) -> str:
+        """Post-demo step 1: the cross-encoder reorders the nearest documents.
+
+        Each of the ``rerank_docs`` documents with the best dense chunk is read
+        through that chunk only: about 0.5 s per pair on CPU (step 1 timing,
+        PROGRESS section 23), so 20 chunks would add about 9 s to a turn.
+        """
+        from ai_healthcare.retrieval.reranker import chunk_text
+
+        top: dict[str, Any] = {}
+        for chunk in sorted(chunks, key=lambda c: c.score, reverse=True):
+            if chunk.document_id not in top and len(top) < self._rerank_docs:
+                top[chunk.document_id] = chunk
+        candidates = list(top.values())
+        scores = self._reranker.score(query, [chunk_text(c) for c in candidates])
+        best = {c.document_id: value for c, value in zip(candidates, scores)}
+        self.last_rerank_top = max(best.values()) if best else None
+        return max(sorted(best), key=lambda d: (best[d], d == first))

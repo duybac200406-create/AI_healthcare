@@ -46,14 +46,16 @@ def doc_ranking(chunks) -> list[str]:
     return sorted(best, key=lambda d: -best[d])
 
 
-def score_item(gold: set[str], hits, pool) -> dict:
+def score_item(gold: set[str], hits, pool, passed: bool) -> dict:
     ranking = doc_ranking(pool)
     rank = next((i + 1 for i, d in enumerate(ranking) if d in gold), None)
     best = hits[0].document_id if hits else None
+    choice = best in gold if best else False
     return {
-        "passed": bool(hits),
+        "passed": passed,
         "best_doc": best,
-        "best_correct": best in gold if best else False,
+        "choice_correct": choice,
+        "best_correct": passed and choice,
         "top_score": round(max((c.score for c in pool), default=0.0), 4),
         "gold_rank_docs": rank,
         "gold_in_top5_docs": rank is not None and rank <= 5,
@@ -69,6 +71,7 @@ def summarize(rows: list[dict]) -> dict:
     return {
         "items": len(rows), "in_scope": len(scope), "out_of_scope": len(out_scope),
         "best_doc_accuracy": round(sum(r["best_correct"] for r in scope) / n, 3),
+        "choice_accuracy_any_threshold": round(sum(r["choice_correct"] for r in scope) / n, 3),
         "passed_threshold": round(sum(r["passed"] for r in scope) / n, 3),
         "gold_in_top5_docs": round(sum(r["gold_in_top5_docs"] for r in scope) / n, 3),
         "gold_in_top20_chunks": round(sum(r["gold_in_top20_chunks"] for r in scope) / n, 3),
@@ -92,6 +95,7 @@ def run(args: argparse.Namespace) -> Path:
     translating = find_inner(full, "TranslatingRetriever")
     threshold, top_k = rag._score_threshold, rag._top_k
     report: dict = {"label": args.label, "collection": config.collection, "threshold": threshold, "top_k": top_k,
+                    "reranker": config.rag_reranker,
                     "sets": {}}
     for set_name in args.sets.split(","):
         if set_name == HELDOUT and not args.allow_heldout:
@@ -101,6 +105,7 @@ def run(args: argparse.Namespace) -> Path:
         for line in path.read_text(encoding="utf-8").splitlines():
             item = json.loads(line)
             start = time.perf_counter()
+            expander.last_rerank_top = None
             if set_name == "vi_dev_v2":
                 in_scope = bool(item.get("in_scope"))
                 gold = set(item.get("expected_doc_ids") or [])
@@ -111,10 +116,17 @@ def run(args: argparse.Namespace) -> Path:
             else:
                 in_scope = True
                 gold = set(item["gold_doc_ids"])
-                hits = tuple(expander.retrieve(item["question"], top_k=top_k, score_threshold=threshold))
+                # The choice is measured with no threshold, so a reranker is seen on
+                # every item; passing = the dense top score reaches the threshold.
+                hits = tuple(expander.retrieve(item["question"], top_k=top_k, score_threshold=None))
                 pool = tuple(dense.retrieve(item["question"], top_k=20, score_threshold=None))
+            if set_name == "vi_dev_v2":
+                passed = bool(hits)
+            else:
+                passed = threshold is None or max((c.score for c in pool), default=0.0) >= threshold
             row = {"id": item["id"], "in_scope": in_scope, "gold": sorted(gold),
-                   **score_item(gold, hits, pool), "seconds": round(time.perf_counter() - start, 2)}
+                   **score_item(gold, hits, pool, passed), "rerank_top": expander.last_rerank_top,
+                   "seconds": round(time.perf_counter() - start, 2)}
             if "synonym_in_page" in item:
                 row["synonym_in_page"] = item["synonym_in_page"]
             rows.append(row)
