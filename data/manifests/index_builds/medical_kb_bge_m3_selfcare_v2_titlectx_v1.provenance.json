@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.0",
+ "artifact_type": "qdrant_index_build_provenance",
+ "reconstruction_status": "recorded_at_build",
+ "artifact_name": "medical_kb_bge_m3_selfcare_v2_titlectx_v1",
+ "created_at_utc": "2026-12-12T18:19:38.938291+00:00",
+ "audit_code_commit": "91347363c682a4cc6bc36a1bb21ac031046cbae4",
+ "collection": {
+  "name": "medical_kb_bge_m3_selfcare_v2_titlectx_v1",
+  "points_count": 5641,
+  "vector": {
+   "size": 1024,
+   "distance": "Cosine"
+  },
+  "chunks": 4503,
+  "documents": 1138
+ },
+ "build_recipe": {
+  "script": "scripts/build_contextual_collection.py",
+  "source_collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v2",
+  "embedded_text": "page title, section title (when different), chunk content; payload unchanged",
+  "embedding_model": "bge-m3",
+  "batch_size": 16
+ },
+ "embedded_text_sha256": "2e2a04d2dd3fe3be079deb1e05f4f7f5ad1a545c28c1894c448029cf5ffe0a3c"
+}

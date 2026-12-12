@@ -1,0 +1,3417 @@
+{
+ "label": "T1_titlectx",
+ "collection": "medical_kb_bge_m3_selfcare_v2_titlectx_v1",
+ "threshold": 0.62,
+ "top_k": 8,
+ "reranker": null,
+ "sets": {
+  "mplus_synonyms_dev": {
+   "summary": {
+    "items": 150,
+    "in_scope": 150,
+    "out_of_scope": 0,
+    "best_doc_accuracy": 0.253,
+    "choice_accuracy_any_threshold": 0.633,
+    "passed_threshold": 0.353,
+    "gold_in_top5_docs": 0.88,
+    "gold_in_top20_chunks": 0.947,
+    "mrr_docs": 0.762,
+    "out_of_scope_leaks": 0,
+    "median_seconds": 0.1
+   },
+   "rows": [
+    {
+     "id": "MPS-0000071",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_attentiondeficithyperactivitydisorder"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_attentiondeficithyperactivitydisorder",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7443,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.37,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000390",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_gas"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_pleurisy_and_other_pleural_disorders",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5057,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.09,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000727",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_polycysticovarysyndrome"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_polycysticovarysyndrome",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.725,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.08,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000849",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_statins"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_hivmedicines",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.469,
+     "gold_rank_docs": 6,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.16666666666666666,
+     "rerank_top": null,
+     "seconds": 0.09,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000799",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_scleroderma"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_scleroderma",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6442,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000713",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_pinkeye"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_pinkeye",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6793,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000446",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_heartfailure"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_cysticfibrosis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4559,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000195",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_cholesterol"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_hyperglycemia",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6009,
+     "gold_rank_docs": 4,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.25,
+     "rerank_top": null,
+     "seconds": 0.09,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000260",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_dementia"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_dementia",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5151,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.09,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000755",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_psychoticdisorders"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_psychoticdisorders",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6972,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000072",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_autismspectrumdisorder"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_autismspectrumdisorder",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.6082,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000350",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_fainting"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_endoscopy",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4795,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000703",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_peripheralnervedisorders"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_hypersensitivity_pneumonitis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.566,
+     "gold_rank_docs": 3,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.3333333333333333,
+     "rerank_top": null,
+     "seconds": 0.08,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000833",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_sorethroat"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_throatdisorders",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.597,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.08,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000724",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_poisonivyoakandsumac"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_rashes",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5771,
+     "gold_rank_docs": 3,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.3333333333333333,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000080",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_badbreath"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_hemochromatosis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5181,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.08,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000089",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_bileductcancer"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_carcinoidtumors",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5137,
+     "gold_rank_docs": 6,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.16666666666666666,
+     "rerank_top": null,
+     "seconds": 0.08,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000757",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_pulmonaryembolism"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_bloodclots",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7134,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.08,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000381",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_fragilexsyndrome"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_fragilexsyndrome",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5563,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.08,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000783",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_rickets"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_rheumatoidarthritis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6236,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000462",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hepatitisc"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_hepatitisc",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5571,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000311",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_earinfections"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_earinfections",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5845,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.09,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000885",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_tetanusdiphtheriaandpertussisvaccines"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_tetanusdiphtheriaandpertussisvaccines",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5702,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000074",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_autonomicnervoussystemdisorders"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_autonomicnervoussystemdisorders",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6451,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.09,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000919",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_tuberoussclerosis"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_tuberoussclerosis",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5402,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000250",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_cryptosporidiosis"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_cryptosporidiosis",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5792,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.09,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000572",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_lymphedema"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_lymphedema",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6926,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000723",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_pneumonia"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_bronchitis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6263,
+     "gold_rank_docs": 4,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.25,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000592",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_medicines"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_druguseandaddiction",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.756,
+     "gold_rank_docs": 8,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.125,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000609",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_methamphetamine"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_tineainfections",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4529,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.17,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000420",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hantavirusinfections"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_hantavirusinfections",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6387,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.09,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000538",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_kidneydiseases"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_kidneydiseases",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6425,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000391",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_gastroenteritis"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_gastroenteritis",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.6029,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000890",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_thymuscancer"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_thymuscancer",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5364,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000909",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_transientischemicattack"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_transientischemicattack",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5959,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000533",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_juvenilearthritis"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_juvenilearthritis",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5194,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.09,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000615",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_mobilityaids"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_mobilityaids",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.6028,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000433",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_healthoccupations"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_healthoccupations",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6294,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000747",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_pressuresores"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_ulcerativecolitis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5765,
+     "gold_rank_docs": 4,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.25,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000864",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_swallowingdisorders"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_swallowingdisorders",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5792,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000070",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_atrialfibrillation"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_atrialfibrillation",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.623,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000679",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_pagetsdiseaseofbone"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_osteoarthritis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5326,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000332",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_eosinophilicdisorders"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_eosinophilicdisorders",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6237,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000028",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_amyotrophiclateralsclerosis"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_amyotrophiclateralsclerosis",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6765,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000328",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_endometriosis"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_endocarditis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4695,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000046",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_antidepressants"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_antidepressants",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5262,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000772",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_rehabilitation"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_rehabilitation",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6436,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000831",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_sodium"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_sodium",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5575,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000068",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_atherosclerosis"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_atherosclerosis",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7129,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000787",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_rubella"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_measles",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5862,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000552",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_legionnairesdisease"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_legionnairesdisease",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6507,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000069",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_athletesfoot"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_tineainfections",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.509,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000146",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_cankersores"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_cankersores",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5688,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.15,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000005",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_acne"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_niddk_proctitis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4621,
+     "gold_rank_docs": 5,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.2,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000857",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_stroke"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_traumaticbraininjury",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6345,
+     "gold_rank_docs": 7,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.14285714285714285,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000121",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_bowelincontinence"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_bowelincontinence",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.4922,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000330",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_enlargedprostatebph"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_enlargedprostatebph",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7086,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000504",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_indigestion"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_niddk_indigestion",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6085,
+     "gold_rank_docs": 6,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.16666666666666666,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000040",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_animaldiseasesandyourhealth"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_animaldiseasesandyourhealth",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5973,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000526",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_irritablebowelsyndrome"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_irritablebowelsyndrome",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6494,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000101",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_bleeding"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_bleeding",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5966,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000496",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hypoglycemia"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_hypoglycemia",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7002,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000032",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_anaphylaxis"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_anaphylaxis",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7142,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000658",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_obsessivecompulsivedisorder"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_obsessivecompulsivedisorder",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7189,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000613",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_miscarriage"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_abortion",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6255,
+     "gold_rank_docs": 5,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.2,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000451",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_heatillness"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_heatillness",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.4462,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000425",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_headlice"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_diverticulosisanddiverticulitis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5864,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.15,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000655",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_nutritionalsupport"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_nutritionalsupport",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6457,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000095",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_birthcontrol"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_birthcontrol",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6801,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000585",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_measles"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_measles",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5283,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000256",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_deepveinthrombosis"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_deepveinthrombosis",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.654,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000049",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_aorticaneurysm"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_alpha_1_antitrypsin_deficiency",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5007,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000122",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_bowelmovement"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_niddk_fecal_incontinence",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5858,
+     "gold_rank_docs": 3,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.3333333333333333,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000010",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_acutemyeloidleukemia"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_amyotrophiclateralsclerosis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4828,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000104",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_bloodclots"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_disseminated_intravascular_coagulation",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5745,
+     "gold_rank_docs": 3,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.3333333333333333,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000006",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_acousticneuroma"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_acousticneuroma",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6753,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000308",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_ecigarettes"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_ecigarettes",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5634,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000741",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_prematurebabies"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_prematurebabies",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5685,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.15,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000105",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_bloodcounttests"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_bloodcounttests",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5079,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000409",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_gout"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_gout",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6453,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000775",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_respiratorysyncytialvirusinfections"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_respiratorysyncytialvirusinfections",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5867,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000944",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_vasculitis"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_angina",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5942,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000022",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_allergy"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_hypersensitivity_pneumonitis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.635,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000667",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_osteogenesisimperfecta"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_osteogenesisimperfecta",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.654,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000421",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hayfever"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_allergy",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6733,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000714",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_pinworms"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_sickle_cell_disease",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5399,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000482",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hives"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_urinarytractinfections",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5631,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000749",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_progressivesupranuclearpalsy"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_progressivesupranuclearpalsy",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5647,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000903",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_toothdecay"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_disabilities",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4598,
+     "gold_rank_docs": 5,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.2,
+     "rerank_top": null,
+     "seconds": 0.18,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000758",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_pulmonaryfibrosis"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_idiopathic_pulmonary_fibrosis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5655,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000515",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_inhalants"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_inhalants",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5546,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000954",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_vitamind"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_vitamind",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.4936,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000031",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_analdisorders"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_analdisorders",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6317,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000417",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hairloss"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_hairloss",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5947,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000688",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_paralysis"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_cerebralpalsy",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6481,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000026",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_amblyopia"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_amblyopia",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.6197,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000034",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_anemia"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_iron_deficiency_anemia",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6404,
+     "gold_rank_docs": 3,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.3333333333333333,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000078",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_backpain"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_backpain",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.4156,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000863",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_surgery"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_surgery",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5342,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000565",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_lowbloodpressure"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_hypotension",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7556,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000530",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_jaundice"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_isletcelltransplantation",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4742,
+     "gold_rank_docs": 6,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.16666666666666666,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000088",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_bereavement"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_bereavement",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6642,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000625",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_mrsa"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_mrsa",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5989,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000464",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hernia"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_hernia",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5304,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000263",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_dentures"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_dentures",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6462,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000384",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_fungalinfections"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_mycobacterialinfections",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5887,
+     "gold_rank_docs": 3,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.3333333333333333,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000054",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_arrhythmia"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_arrhythmia",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7294,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000574",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_maculardegeneration"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_maculardegeneration",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5695,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000535",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_kawasakidisease"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_kawasakidisease",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5595,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000304",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_drymouth"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_drymouth",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5624,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000471",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_highbloodpressure"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_hypotension",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6093,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000457",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hemorrhagicstroke"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_niddk_hemorrhoids",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6303,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000011",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_addisondisease"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_hypothyroidism",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5769,
+     "gold_rank_docs": 9,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.1111111111111111,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000357",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_fetalalcoholspectrumdisorders"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_fetalalcoholspectrumdisorders",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5794,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000886",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_thalassemia"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_anemia",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6459,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000466",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_heroin"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_diarrhea",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4951,
+     "gold_rank_docs": 12,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.08333333333333333,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000529",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_itching"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_niddk_proctitis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6075,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000521",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_interstitialcystitis"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_interstitialcystitis",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6562,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000795",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_scars"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_scars",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.6107,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000109",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_bloodthinners"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_bloodthinners",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6336,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000549",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_leadpoisoning"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_leadpoisoning",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5665,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000204",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_cirrhosis"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_nhlbi_cystic_fibrosis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5833,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": false
+    },
+    {
+     "id": "MPS-0000098",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_birthmarks"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_moles",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.4597,
+     "gold_rank_docs": 7,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.14285714285714285,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000624",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_mriscans"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_mriscans",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5779,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000369",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_flu"
+     ],
+     "passed": false,
+     "best_doc": "doc_medquad_niddk_whipple_disease",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5226,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000467",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_herpessimplex"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_herpessimplex",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5576,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000932",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_urinarytractinfections"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_urinarytractinfections",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6478,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000152",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_cardiomyopathy"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_cardiomyopathy",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6612,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000355",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_fatigue"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_fatigue",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5388,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000859",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_stuttering"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_stuttering",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5898,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000789",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_safety"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_safety",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5856,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000887",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_thoracicoutletsyndrome"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_thoracicoutletsyndrome",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5586,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000973",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_wilsondisease"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_maculardegeneration",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5266,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000225",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_complementaryandintegrativemedicine"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_canceralternativetherapies",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5606,
+     "gold_rank_docs": 3,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.3333333333333333,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000469",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hiccups"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_hiccups",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5254,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.13,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000600",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_menopause"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_climatechange",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5356,
+     "gold_rank_docs": 14,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": true,
+     "rr": 0.07142857142857142,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000106",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_blooddisorders"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_blooddisorders",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6363,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000492",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hurricanes"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_hurricanes",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5958,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000730",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_posttraumaticstressdisorder"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_posttraumaticstressdisorder",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7317,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000238",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_coronaryarterydisease"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_coronaryarterydisease",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.562,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000980",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_yeastinfections"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_yeastinfections",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.471,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000666",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_osteoarthritis"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_juvenilearthritis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6357,
+     "gold_rank_docs": 5,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.2,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000388",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_gallstones"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_gallstones",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.522,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000840",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_spinalmuscularatrophy"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_spinalmuscularatrophy",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.6045,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000297",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_downsyndrome"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_downsyndrome",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5648,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.11,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000167",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_chagasdisease"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_chagasdisease",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.6101,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.14,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000668",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_osteonecrosis"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_osteonecrosis",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.5892,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000456",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_hemorrhagicfevers"
+     ],
+     "passed": false,
+     "best_doc": "doc_mplus_hemorrhagicfevers",
+     "choice_correct": true,
+     "best_correct": false,
+     "top_score": 0.6052,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000601",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_menstruation"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_menstruation",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7305,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.12,
+     "synonym_in_page": true
+    },
+    {
+     "id": "MPS-0000321",
+     "in_scope": true,
+     "gold": [
+      "doc_mplus_electromagneticfields"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_electromagneticfields",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6317,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.1,
+     "synonym_in_page": true
+    }
+   ]
+  },
+  "vi_dev_v2": {
+   "summary": {
+    "items": 30,
+    "in_scope": 16,
+    "out_of_scope": 14,
+    "best_doc_accuracy": 0.812,
+    "choice_accuracy_any_threshold": 0.812,
+    "passed_threshold": 1.0,
+    "gold_in_top5_docs": 0.938,
+    "gold_in_top20_chunks": 0.938,
+    "mrr_docs": 0.875,
+    "out_of_scope_leaks": 12,
+    "median_seconds": 0.43
+   },
+   "rows": [
+    {
+     "id": "DEV-01",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_niddk_hemorrhoids",
+      "doc_mplus_hemorrhoids"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_hemorrhoids",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7177,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 6.36
+    },
+    {
+     "id": "DEV-02",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_niddk_lactose_intolerance",
+      "doc_medquad_niddk_what_i_need_to_know_about_lactose_intolerance",
+      "doc_mplus_lactoseintolerance"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_niddk_lactose_intolerance",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7633,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.46
+    },
+    {
+     "id": "DEV-03",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_niddk_gallstones",
+      "doc_mplus_gallstones"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_gallstones",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7724,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.42
+    },
+    {
+     "id": "DEV-04",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_atrial_fibrillation",
+      "doc_mplus_atrialfibrillation"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_atrial_fibrillation",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.783,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.54
+    },
+    {
+     "id": "DEV-05",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_varicose_veins",
+      "doc_mplus_varicoseveins"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_varicose_veins",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.73,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.42
+    },
+    {
+     "id": "DEV-06",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_hypotension"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_hypotension",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7618,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.47
+    },
+    {
+     "id": "DEV-07",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_sleep_apnea",
+      "doc_mplus_sleepapnea"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_snoring",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7423,
+     "gold_rank_docs": 2,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 0.5,
+     "rerank_top": null,
+     "seconds": 0.52
+    },
+    {
+     "id": "DEV-08",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_bronchitis"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_bronchitis",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7963,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.59
+    },
+    {
+     "id": "DEV-09",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_thalassemias"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_thalassemias",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6813,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.55
+    },
+    {
+     "id": "DEV-10",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_deep_vein_thrombosis",
+      "doc_mplus_deepveinthrombosis"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_deep_vein_thrombosis",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.72,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.49
+    },
+    {
+     "id": "DEV-11",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_smoking_and_your_heart"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_smoking",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6989,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.39
+    },
+    {
+     "id": "DEV-12",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_niddk_irritable_bowel_syndrome_in_children"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_niddk_irritable_bowel_syndrome_in_children",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7947,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.45
+    },
+    {
+     "id": "DEV-13",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_pneumonia",
+      "doc_mplus_pneumonia"
+     ],
+     "passed": true,
+     "best_doc": "doc_mplus_pneumonia",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.72,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.37
+    },
+    {
+     "id": "DEV-14",
+     "in_scope": true,
+     "gold": [
+      "doc_medlineplus_headache",
+      "doc_medlineplus_migraine"
+     ],
+     "passed": true,
+     "best_doc": "doc_medlineplus_migraine",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.7386,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.41
+    },
+    {
+     "id": "DEV-15",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_niddk_dumping_syndrome"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_heart_palpitations",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6605,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.75
+    },
+    {
+     "id": "DEV-16",
+     "in_scope": true,
+     "gold": [
+      "doc_medquad_nhlbi_heart_valve_disease",
+      "doc_medquad_nhlbi_mitral_valve_prolapse",
+      "doc_mplus_mitralvalveprolapse"
+     ],
+     "passed": true,
+     "best_doc": "doc_medquad_nhlbi_mitral_valve_prolapse",
+     "choice_correct": true,
+     "best_correct": true,
+     "top_score": 0.6503,
+     "gold_rank_docs": 1,
+     "gold_in_top5_docs": true,
+     "gold_in_top20_chunks": true,
+     "rr": 1.0,
+     "rerank_top": null,
+     "seconds": 0.4
+    },
+    {
+     "id": "DEV-17",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_dengue",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7373,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.43
+    },
+    {
+     "id": "DEV-18",
+     "in_scope": false,
+     "gold": [],
+     "passed": false,
+     "best_doc": null,
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5382,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.47
+    },
+    {
+     "id": "DEV-19",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_kidneystones",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7378,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.39
+    },
+    {
+     "id": "DEV-20",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_hepatitis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7268,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.41
+    },
+    {
+     "id": "DEV-21",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_gout",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7001,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.43
+    },
+    {
+     "id": "DEV-22",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_chickenpox",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7626,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.4
+    },
+    {
+     "id": "DEV-23",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_sinusitis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7414,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.41
+    },
+    {
+     "id": "DEV-24",
+     "in_scope": false,
+     "gold": [],
+     "passed": false,
+     "best_doc": null,
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.5632,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.33
+    },
+    {
+     "id": "DEV-25",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_selfcare_cdc_pink_eye_treatment",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7301,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.43
+    },
+    {
+     "id": "DEV-26",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_tuberculosis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6731,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.44
+    },
+    {
+     "id": "DEV-27",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_shingles",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7125,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.39
+    },
+    {
+     "id": "DEV-28",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_psoriasis",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6575,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.37
+    },
+    {
+     "id": "DEV-29",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_cancer",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.6993,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.4
+    },
+    {
+     "id": "DEV-30",
+     "in_scope": false,
+     "gold": [],
+     "passed": true,
+     "best_doc": "doc_mplus_flu",
+     "choice_correct": false,
+     "best_correct": false,
+     "top_score": 0.7339,
+     "gold_rank_docs": null,
+     "gold_in_top5_docs": false,
+     "gold_in_top20_chunks": false,
+     "rr": 0.0,
+     "rerank_top": null,
+     "seconds": 0.5
+    }
+   ]
+  }
+ }
+}

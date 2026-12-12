@@ -2473,3 +2473,25 @@ written before the run. Single run, anchor fix included in every system:
   switched to Appendicitis; ~34 s per turn. Seen, not fixed: the follow-up
   answer opened with "Còn được gọi là: Sỏi mật…" rather than the danger
   (answer generation, not retrieval).
+
+### Step 3: contextual retrieval, cheap variant (measured, not adopted)
+
+- New collection `medical_kb_bge_m3_selfcare_v2_titlectx_v1` (5,641 points,
+  `scripts/build_contextual_collection.py`, provenance sidecar in
+  `data/manifests/index_builds/`): every point copied with the same id and
+  payload; the 4,503 chunk vectors re-embedded from "page title + section title +
+  chunk" (90 s). The default collection was only read. (A first copy with a
+  72-character name was deleted minutes after creation: names are limited to 63.)
+
+| Collection | EN choice | EN gold in top-5 | EN MRR | vi_dev_v2 | follow-up dev v2 (all) |
+|---|---|---|---|---|---|
+| selfcare_v2 (default) | 0.667 | 0.927 | 0.797 | 13/16 | 0.690 |
+| titlectx_v1 | 0.633 | 0.880 | 0.762 | 13/16 | 0.690 |
+| selfcare_v2 + reranker | 0.840 | 0.927 | 0.797 | 13/16 | – |
+| titlectx_v1 + reranker | 0.807 | 0.880 | 0.762 | 14/16 | – |
+
+- The title prefix makes the English set worse and changes nothing in Vietnamese;
+  not adopted, the collection is kept for comparison. The LLM-written context
+  variant (one qwen3 call per chunk, about 4-6 h of GPU) was not built: pages are
+  already short single-topic documents and the whole best page is given to the
+  model (document expansion), so there is little missing context to add.
