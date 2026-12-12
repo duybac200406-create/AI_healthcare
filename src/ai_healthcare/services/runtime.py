@@ -107,6 +107,12 @@ class RuntimeConfig:
     # Each claim must carry verbatim evidence quotes, checked in code
     # (contract medical_rag_faithfulness_v1, R3 fix).
     rag_require_quotes: bool = True
+    # A claim with verified quotes shows the translation of its quotes, never
+    # the generator's own wording (diagnosis 2026-12-12; on since dev run C 2026-12-12).
+    rag_text_from_quotes: bool = True
+    # Accept a list lead joined to items of that same list as a verbatim quote
+    # (on since dev run C 2026-12-12, PROGRESS section 22).
+    rag_list_quotes: bool = True
     # Chunks taken from the best-matching document (depth contract v1, change A); 0 = off.
     rag_expand_chunks: int = 8  # depth blind v4 configuration (user decision 2026-12-02)
     # Hits from documents other than the expanded one (v2: 0 = best document only).
@@ -201,6 +207,9 @@ class RuntimeConfig:
             rag_query_mode=env("AI_HEALTHCARE_RAG_QUERY_MODE", cls.rag_query_mode),
             rag_require_quotes=env("AI_HEALTHCARE_RAG_REQUIRE_QUOTES", "on").lower()
             not in {"off", "0", "false"},
+            rag_text_from_quotes=env("AI_HEALTHCARE_RAG_TEXT_FROM_QUOTES", "on").lower()
+            not in {"off", "0", "false"},
+            rag_list_quotes=env("AI_HEALTHCARE_RAG_LIST_QUOTES", "on").lower() not in {"off", "0", "false"},
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
             symptom_lexicon=symptom_lexicon,
@@ -421,6 +430,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             translator=translator,
             answer_frame=config.symptom_lexicon,
             topic_name=SymptomLexicon.load().name_for_title if config.symptom_lexicon else None,
+            text_from_quotes=config.rag_text_from_quotes,
+            allow_list_quotes=config.rag_list_quotes,
         )
 
         registry = AgentRegistry()

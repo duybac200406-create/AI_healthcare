@@ -2152,3 +2152,32 @@ The remaining misses are by design: fungal infections are not inferred from sign
   - `match_groups` (routing) is unchanged.
 - **Display fix:** the day limit is no longer repeated when the ingredient note already states it.
 - **Tests:** 1420 passed, 12 skipped. No blind set used.
+
+### Step 3: RAG measured per tier (done, user decision: configuration C on)
+- **Tool:** `scripts/evaluate_rag_stages.py` calls the Medical RAG agent directly and records, per item, the retrieved documents, doc-level recall and the claims dropped at each filter (`ClaimAudit` in `agents/medical_rag.py`). Answer text goes only to a file outside the repo. Reports: `reports/rag_stages/<stamp>_<label>/report.json`.
+- **Sets:** `medical_rag_vi_dev_v2` (30, with gold document ids), `symptom_otc_dev_v1` (24), and the probe "bị cảm nên uống thuốc gì". Dev sets only; no blind set used.
+- **Configurations:**
+  - A: unchanged;
+  - B: `text_from_quotes`, where a claim with verified quotes always shows the translation of its English quotes;
+  - C: B plus `list_quotes`, which accepts a quote made of a list lead and an item of that same list.
+- **Retrieval (identical in A/B/C):**
+  - 6/14 by gold document id. That count is too strict, because the gold set predates MedlinePlus: 4 more items retrieved the MedlinePlus page on the same topic, and 2 retrieved a related page (snoring for sleep apnea, adult IBS for IBS in children).
+  - Real misses: DEV-15 (dumping syndrome) retrieved the heart palpitations page and still answered, and DEV-16 (mitral valve prolapse) retrieved nothing. Known, not fixed.
+- **Generation (claims shown / generated):**
+
+  | | A | B | C |
+  |---|---|---|---|
+  | RAG dev | 113/152 (0.74) | 117/151 (0.78) | 127/151 (0.84) |
+  | OTC dev | 74/94 (0.79) | 78/94 (0.83) | 87/94 (0.93) |
+  | dropped by consistency (RAG/OTC) | 11/4 | 2/0 | 2/0 |
+  | dropped as quotes_unverified (RAG/OTC) | 23/13 | 24/13 | 17/3 |
+  | probe "bị cảm" | 2/3 | 3/3 | 3/3 |
+  | median seconds per item | 28.5 | 29.8 | 29.3 |
+
+  B's one failure (DEV-13) was a single Ollama HTTP error.
+- **Hand read by Claude of the 19 claims C adds over B:**
+  - all are faithful to their list, with no item attributed to another list;
+  - DEV-01 has 5 near-duplicate claims, because the model joined the cause, treatment and prevention lists into each claim;
+  - dev18: Hunyuan translated "gas" as "nhiên liệu" (fuel), and no filter caught it. This is a translation-tier fault, not caused by the flags.
+- **Decision (user, 2026-12-12):** `AI_HEALTHCARE_RAG_TEXT_FROM_QUOTES` and `AI_HEALTHCARE_RAG_LIST_QUOTES` are on by default; `off` disables each.
+- **Status:** verified as claim survival on dev sets only. This is not proof that the answers are correct; a human check of the shown claims is still pending.

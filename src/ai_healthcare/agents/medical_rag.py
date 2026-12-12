@@ -1,6 +1,7 @@
 from __future__ import annotations
 from ai_healthcare.providers.base import GenerationConfig, LLMProvider
 import json
+import logging
 from difflib import SequenceMatcher
 import re
 from collections.abc import Sequence
@@ -20,6 +21,8 @@ from ai_healthcare.schemas.medical_response import (
     MedicalRAGOutput,
 )
 from ai_healthcare.schemas.vector import VectorSearchFilter, VectorSearchResult
+
+logger = logging.getLogger(__name__)
 
 
 DEFAULT_MEDICAL_RAG_PROMPT_PATH = (
@@ -88,6 +91,8 @@ class MedicalRAGAgent(BaseAgent):
         translator: Any = None,
         answer_frame: bool = False,
         topic_name: Any = None,
+        text_from_quotes: bool = False,
+        allow_list_quotes: bool = False,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -127,6 +132,18 @@ class MedicalRAGAgent(BaseAgent):
         # topic_name(title) gives the Vietnamese name of a page (symptom lexicon).
         self._answer_frame = answer_frame
         self._topic_name = topic_name
+        # Diagnosis 2026-12-12 ("bị cảm nên uống thuốc gì"): the generator wrote
+        # its own heading as `text` over verbatim quotes; the heading was kept
+        # and then dropped by the consistency check. With this flag, a claim
+        # with verified quotes always shows the translation of its quotes.
+        self._text_from_quotes = text_from_quotes
+        # Accept a list lead joined to items of that list as a verbatim quote
+        # (dev run 2026-12-12; off until measured).
+        self._allow_list_quotes = allow_list_quotes
+        # Reason codes of the last execute() (counts only, never text): read by
+        # scripts/evaluate_rag_stages.py and logged at INFO.
+        self.last_audit: dict[str, Any] = {}
+        self._quotes_as_text = 0
         self._max_query_chars = max_query_chars
         self._require_quotes = require_quotes
         self._generation_schema = MedicalGeneration.model_json_schema()
@@ -340,27 +357,39 @@ class MedicalRAGAgent(BaseAgent):
                 generation_model=self._provider.model,
             )
 
+        audit = ClaimAudit(raw=len(generation.claims))
+        self.last_audit = audit.counts
         candidates: tuple[Any, ...] = generation.claims
         english: dict[int, str] = {}
         if self._translator is not None:
             if self._require_quotes:
                 # Language-independent check first: no time spent translating
                 # claims that would be dropped anyway.
-                candidates = tuple(c for c in candidates if claim_quotes_verified(c, evidence_by_id))
+                candidates = audit.keep(candidates, "quotes_unverified",
+                                        lambda c: claim_quotes_verified(
+                                            c, evidence_by_id, allow_list_items=self._allow_list_quotes))
+            before = len(candidates)
             candidates, english = self._translate(candidates, evidence_by_id)
+            audit.drop("translation_failed", before - len(candidates))
+            audit.counts["text_from_quotes"] = self._quotes_as_text
 
         # A claim containing Han (Chinese) characters is a language failure of
         # the generator and is never shown (user decision 2026-12-01).
-        kept = tuple(
-            claim for claim in candidates
-            if not _has_han(claim.text)
-            and not _echoes_question(claim.text, query)
-            and not (self._require_quotes and _unsupported_advice(claim))
-            and not (self._require_quotes and _weakened_urgency(claim))
-            and not (self._require_quotes and _unquoted_number(claim))
-            and not (self._answer_frame and _frame_defect(claim.text, query))
+        guards = (
+            ("han", lambda c: _has_han(c.text)),
+            ("echoes_question", lambda c: _echoes_question(c.text, query)),
         )
+        if self._require_quotes:
+            guards += (("unsupported_advice", _unsupported_advice),
+                       ("weakened_urgency", _weakened_urgency),
+                       ("unquoted_number", _unquoted_number))
+        if self._answer_frame:
+            guards += (("frame_defect", lambda c: _frame_defect(c.text, query)),)
+        kept = candidates
+        for reason, fails in guards:
+            kept = audit.keep(kept, reason, lambda c, fails=fails: not fails(c))
         if not kept:
+            audit.finish(0, logger)
             return MedicalRAGOutput(
                 status="insufficient_evidence",
                 retrieved_evidence=evidence,
@@ -372,18 +401,15 @@ class MedicalRAGAgent(BaseAgent):
         if self._require_quotes:
             # Keep only claims whose quotes really occur in the evidence they
             # cite; a fabricated or misattributed quote drops the claim.
-            kept = tuple(
-                claim for claim in kept
-                if claim_quotes_verified(claim, evidence_by_id)
-            )
+            kept = audit.keep(kept, "quotes_unverified",
+                              lambda c: claim_quotes_verified(
+                                            c, evidence_by_id, allow_list_items=self._allow_list_quotes))
         if self._consistency is not None:
-            kept = tuple(
-                claim for claim in kept
-                if self._consistency.consistent(
-                    claim.text,
-                    [evidence_by_id[eid].excerpt for eid in claim.evidence_ids if eid in evidence_by_id],
-                )
-            )
+            kept = audit.keep(kept, "consistency", lambda c: self._consistency.consistent(
+                c.text,
+                [evidence_by_id[eid].excerpt for eid in c.evidence_ids if eid in evidence_by_id],
+            ))
+        audit.finish(len(kept), logger)
         if self._require_quotes or self._consistency is not None:
             if not kept:
                 return MedicalRAGOutput(
@@ -442,20 +468,27 @@ class MedicalRAGAgent(BaseAgent):
 
         from ai_healthcare.orchestration.diacritics import has_vietnamese_diacritics
 
-        if self._answer_frame:
+        def quotes_replace_text(c: Any) -> bool:
+            if not any(q.strip() for q in getattr(c, "source_quotes", ())):
+                return False
+            if self._text_from_quotes:
+                return True
             # Dev4 (2026-12-08): the generator often wrote only the section name
             # as `text` while its quotes were verbatim evidence. Round 5: it also
             # added details absent from the page (often the user's own words).
             # In both cases the verified quotes themselves are translated, so
             # nothing is shown beyond what the page says.
-            claims = tuple(
-                c.model_copy(update={"text": " ".join(q.strip() for q in c.source_quotes if q.strip())})
-                if any(q.strip() for q in getattr(c, "source_quotes", ()))
-                and (len(_quote_key(_frame_text(c.text))) < 10
-                     or len(_novel_words(c.text, c.evidence_ids, evidence_by_id or {})) >= _NOVEL_MAX)
-                else c
-                for c in claims
-            )
+            return self._answer_frame and (
+                len(_quote_key(_frame_text(c.text))) < 10
+                or len(_novel_words(c.text, c.evidence_ids, evidence_by_id or {})) >= _NOVEL_MAX)
+
+        replaced = [quotes_replace_text(c) for c in claims]
+        self._quotes_as_text = sum(replaced)
+        claims = tuple(
+            c.model_copy(update={"text": " ".join(q.strip() for q in c.source_quotes if q.strip())})
+            if swap else c
+            for c, swap in zip(claims, replaced)
+        )
         sections = list(dict.fromkeys(c.section.strip() for c in claims
                                       if c.section and c.section.strip() and not has_vietnamese_diacritics(c.section)))
         try:
@@ -483,6 +516,27 @@ class MedicalRAGAgent(BaseAgent):
             english[id(copy)] = claim.text
             translated.append(copy)
         return tuple(translated), english
+
+
+class ClaimAudit:
+    """Counts, per reason code, the generated claims each guard removed
+    (2026-12-12: separate retrieval from generation failures)."""
+
+    def __init__(self, raw: int) -> None:
+        self.counts: dict[str, Any] = {"raw": raw}
+
+    def drop(self, reason: str, n: int) -> None:
+        if n:
+            self.counts[reason] = self.counts.get(reason, 0) + n
+
+    def keep(self, claims: tuple[Any, ...], reason: str, ok: Any) -> tuple[Any, ...]:
+        kept = tuple(c for c in claims if ok(c))
+        self.drop(reason, len(claims) - len(kept))
+        return kept
+
+    def finish(self, kept: int, log: logging.Logger) -> None:
+        self.counts["kept"] = kept
+        log.info("rag claims %s", " ".join(f"{k}={v}" for k, v in self.counts.items()))
 
 
 # Symptom round 5 (2026-12-08): an English claim with this many content words
@@ -687,15 +741,73 @@ def _quote_key(text: str) -> str:
     return "".join(ch for ch in text.casefold() if ch.isalnum())
 
 
-def claim_quotes_verified(claim: Any, evidence_by_id: dict[str, Any], *, min_chars: int = 20) -> bool:
-    """True when the claim has quotes and every quote occurs in an excerpt it cites."""
+def claim_quotes_verified(claim: Any, evidence_by_id: dict[str, Any], *, min_chars: int = 20,
+                          allow_list_items: bool = False) -> bool:
+    """True when the claim has quotes and every quote occurs in an excerpt it cites.
+
+    ``allow_list_items``: also accept a list lead joined to items of that same
+    list ("... at home by: - Drinking enough fluids"), see list_quote_verified."""
     quotes = [q for q in getattr(claim, "source_quotes", ()) if q and q.strip()]
     if not quotes:
         return False
-    excerpts = [_quote_key(evidence_by_id[eid].excerpt) for eid in claim.evidence_ids if eid in evidence_by_id]
+    raw = [evidence_by_id[eid].excerpt for eid in claim.evidence_ids if eid in evidence_by_id]
+    excerpts = [_quote_key(text) for text in raw]
     for quote in quotes:
         key = _quote_key(quote)
-        if len(key) < min_chars or not any(key in excerpt for excerpt in excerpts):
+        if len(key) < min_chars:
+            return False
+        if any(key in excerpt for excerpt in excerpts):
+            continue
+        if allow_list_items and any(list_quote_verified(quote, text) for text in raw):
+            continue
+        return False
+    return True
+
+
+# Dev run 2026-12-12 (MedlinePlus pages are bulleted): the generator quoted a
+# list lead together with one of its items, "You can most often treat your
+# hemorrhoids at home by: - Drinking enough fluids every day.", which is not a
+# contiguous span, so the claim was dropped although every word is verbatim.
+_LIST_SPLIT = re.compile(r"\s+[-•*]\s+|\n")
+_BULLET = re.compile(r"^\s*[-•*]\s+")
+
+
+def list_quote_verified(quote: str, excerpt: str) -> bool:
+    """True when ``quote`` is a list lead (ending with ':') followed by items,
+    each item being one bullet line of ``excerpt`` that comes after the lead,
+    with no other lead line between them (an item of another list never
+    counts). Every piece stays verbatim; only the joining is allowed."""
+    parts = [p.strip() for p in _LIST_SPLIT.split(quote) if p.strip()]
+    if len(parts) < 2 or not parts[0].rstrip().endswith(":"):
+        return False
+    lead_key = _quote_key(parts[0])
+    if len(lead_key) < 10:
+        return False
+    lines = [line for line in excerpt.splitlines() if line.strip()]
+    keys = [_quote_key(line) for line in lines]
+    # The lead may span several lines: find the line where it ends.
+    joined, ends = "", []
+    for key in keys:
+        joined += key
+        ends.append(len(joined))
+    at = joined.find(lead_key)
+    if at < 0:
+        return False
+    lead_end = at + len(lead_key)
+    lead_line = next(i for i, end in enumerate(ends) if end >= lead_end)
+    for item in parts[1:]:
+        item_key = _quote_key(item)
+        if not item_key:
+            return False
+        found = False
+        for j in range(lead_line + 1, len(lines)):
+            is_bullet = bool(_BULLET.match(lines[j]))
+            if is_bullet and item_key in keys[j]:
+                found = True
+                break
+            if lines[j].rstrip().endswith(":"):
+                break  # another (or a nested) list starts: its items are not this lead's
+        if not found:
             return False
     return True
 

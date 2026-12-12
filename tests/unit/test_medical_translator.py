@@ -167,3 +167,79 @@ def test_glossary_covers_the_round5_terms():
     from ai_healthcare.services.medical_translator import GLOSSARY, glossary_violations
     assert glossary_violations("Palpitations are often harmless.", "Đau thắt ngực thường vô hại.", GLOSSARY) == ["palpitations"]
     assert glossary_violations("Vertigo is a spinning feeling.", "Chóng mặt là cảm giác quay cuồng.", GLOSSARY) == []
+
+
+COLD = ("There is no cure for the common cold. Taking over-the-counter pain or cold and cough "
+        "medicines can make you feel better. If you have questions, ask your provider or a pharmacist.")
+COLD_QUOTE = "Taking over-the-counter pain or cold and cough medicines can make you feel better."
+COLD_VI = "Dùng thuốc giảm đau hoặc thuốc cảm, ho không kê đơn có thể giúp bạn dễ chịu hơn."
+HEADING = "Nên uống thuốc gì và khi nào cần đi khám"
+
+
+def test_text_from_quotes_replaces_a_vietnamese_heading_and_audits_reasons():
+    # Diagnosis 2026-12-12: this heading was written as `text` over verbatim
+    # quotes; it stayed untranslated and was dropped by the consistency check.
+    claims = [
+        {"text": HEADING, "evidence_ids": ["E1"], "source_quotes": [COLD_QUOTE], "section": "Nên làm gì"},
+        {"text": "Bad.", "evidence_ids": ["E1"], "source_quotes": ["Not in the evidence at all, sorry."]},
+    ]
+    agent, _, _ = make_agent(make_generation(claims=claims), results=[make_result(content=COLD)],
+                             require_quotes=True, translator=FakeTranslator({COLD_QUOTE: COLD_VI}),
+                             text_from_quotes=True)
+    output = agent.execute(make_task(), {"user_message": "bị cảm nên uống thuốc gì"})
+    assert [(c.text, c.english_text) for c in output.claims] == [(COLD_VI, COLD_QUOTE)]
+    assert agent.last_audit == {"raw": 2, "quotes_unverified": 1, "text_from_quotes": 1, "kept": 1}
+
+
+def test_without_the_flag_the_heading_stays_and_its_drop_is_audited():
+    claims = [{"text": HEADING, "evidence_ids": ["E1"], "source_quotes": [COLD_QUOTE], "section": "Nên làm gì"}]
+    agent, _, _ = make_agent(make_generation(claims=claims), results=[make_result(content=COLD)],
+                             require_quotes=True, translator=FakeTranslator({COLD_QUOTE: COLD_VI}))
+    output = agent.execute(make_task(), {"user_message": "bị cảm nên uống thuốc gì"})
+    # "đi khám" in the heading is advice that the quote does not give.
+    assert output.status == "insufficient_evidence"
+    assert agent.last_audit == {"raw": 1, "text_from_quotes": 0, "unsupported_advice": 1, "kept": 0}
+
+
+HEMORRHOIDS = """Hemorrhoids happen when there is too much pressure on the veins around the anus. This can be caused by:
+- A low-fiber diet.
+- Sitting on the toilet for long periods of time.
+You can most often treat your hemorrhoids at home by:
+- Drinking enough fluids every day.
+- Taking warm baths several times a day to help relieve pain.
+- Using over-the-counter medicines. But be careful:
+- Children should not take aspirin."""
+
+
+def test_list_lead_joined_to_its_own_items_is_verified():
+    from ai_healthcare.agents.medical_rag import list_quote_verified
+    lead = "You can most often treat your hemorrhoids at home by:"
+    assert list_quote_verified(f"{lead} - Drinking enough fluids every day.", HEMORRHOIDS)
+    assert list_quote_verified(f"{lead} - Drinking enough fluids every day. - Taking warm baths several times a day",
+                               HEMORRHOIDS)
+    assert list_quote_verified(f"{lead}\n- Using over-the-counter medicines. But be careful:", HEMORRHOIDS)
+
+
+def test_list_quote_rejects_other_lists_invented_items_and_plain_text():
+    from ai_healthcare.agents.medical_rag import list_quote_verified
+    causes = "Hemorrhoids happen when there is too much pressure on the veins around the anus. This can be caused by:"
+    treat = "You can most often treat your hemorrhoids at home by:"
+    assert list_quote_verified(f"{causes} - A low-fiber diet.", HEMORRHOIDS)
+    assert not list_quote_verified(f"{causes} - Drinking enough fluids every day.", HEMORRHOIDS)  # other list
+    assert not list_quote_verified(f"{treat} - Children should not take aspirin.", HEMORRHOIDS)  # nested list
+    assert not list_quote_verified(f"{treat} - Eating spicy food.", HEMORRHOIDS)  # invented item
+    assert not list_quote_verified("Hemorrhoids are common - Drinking enough fluids every day.", HEMORRHOIDS)
+
+
+def test_list_quotes_flag_keeps_the_claim_in_the_agent():
+    # Not the first item: lead + first item is already contiguous once punctuation is ignored.
+    quote = "You can most often treat your hemorrhoids at home by: - Taking warm baths several times a day to help relieve pain."
+    vi = "Bạn thường có thể tự điều trị trĩ tại nhà bằng cách: tắm nước ấm vài lần mỗi ngày để giảm đau."
+    claims = [{"text": "Drink enough fluids.", "evidence_ids": ["E1"], "source_quotes": [quote], "section": "Nên làm gì"}]
+    for flag, shown in ((False, 0), (True, 1)):
+        agent, _, _ = make_agent(make_generation(claims=claims), results=[make_result(content=HEMORRHOIDS)],
+                                 require_quotes=True, translator=FakeTranslator({quote: vi}),
+                                 text_from_quotes=True, allow_list_quotes=flag)
+        output = agent.execute(make_task(), {"user_message": "bị trĩ nên làm gì"})
+        assert len(output.claims) == shown
+    assert output.claims[0].text == vi
