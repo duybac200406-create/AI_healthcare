@@ -2467,3 +2467,9 @@ written before the run. Single run, anchor fix included in every system:
 - PASS: continuation gain +0.60, leaks 1 (≤ 1), switch and referent not below
   off, 0 failures, median 0.35 s. Verified: which page the final turn retrieves.
   Not verified: Commander routing of follow-ups and the answers themselves.
+- 2026-12-13: `AI_HEALTHCARE_FOLLOWUP=all` made the default (user decision after
+  blind v2 PASS). Live 3-turn check through ConversationService: "Sỏi mật là gì?"
+  → "Có nguy hiểm không?" retrieved Gallstones; "Thế còn viêm ruột thừa thì sao?"
+  switched to Appendicitis; ~34 s per turn. Seen, not fixed: the follow-up
+  answer opened with "Còn được gọi là: Sỏi mật…" rather than the danger
+  (answer generation, not retrieval).

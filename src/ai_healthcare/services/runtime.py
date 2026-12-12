@@ -125,7 +125,7 @@ class RuntimeConfig:
     rag_rerank_docs: int = 5  # documents re-read by the reranker (one chunk each)
     # Follow-up resolver (post-demo step 2): off, on (messages without a referent)
     # or all (also replaces the deterministic referent rule).
-    followup_resolver: str = "off"
+    followup_resolver: str = "all"  # on by user decision 2026-12-13 after blind v2 PASS
     # Symptom lexicon anchoring. from_env turns it on by default: adopted by user
     # decision 2026-12-09 after blind v7 FAIL (contract symptom_lexicon_contract_v2).
     symptom_lexicon: bool = False
@@ -222,7 +222,7 @@ class RuntimeConfig:
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
             rag_reranker=_reranker_path(env("AI_HEALTHCARE_RAG_RERANKER", "off")),
-            followup_resolver=env("AI_HEALTHCARE_FOLLOWUP", "off").strip().lower(),
+            followup_resolver=env("AI_HEALTHCARE_FOLLOWUP", "all").strip().lower(),
             rag_rerank_docs=int(env("AI_HEALTHCARE_RAG_RERANK_DOCS", str(cls.rag_rerank_docs))),
             symptom_lexicon=symptom_lexicon,
             rag_consistency_min=_optional_float(env("AI_HEALTHCARE_RAG_CONSISTENCY_MIN", str(cls.rag_consistency_min))),
