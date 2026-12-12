@@ -2272,3 +2272,25 @@ The remaining misses are by design: fungal infections are not inferred from sign
 - **Impact on the 456 saved Hunyuan translations:** exactly 1 verdict changed, the "nhiên liệu" sentence, now flagged. There were no new false flags.
 - **Known limit:** "hơi" is also an adverb ("hơi đau", slightly painful), so a sentence could pass on that word. Not seen so far.
 - **Tests:** 1427 passed, 12 skipped.
+
+### Reproduction of the 162 s turn through the web UI (2026-12-12)
+- **Setup:** a separate server on port 8011 with the same code (temporary account DB and trace file in the scratchpad), models unloaded first. Thuốc tab, "bị cảm nên uống thuốc gì", 3 new conversations.
+- **Result:** 49.6 s (cold), 41.2 s, 41.1 s. No retries, no HTTP errors, no CPU offload, no waiting outside Ollama (≤ 0.2 s). **162 s was not reproduced; its cause is still unknown.**
+- **Breakdown of a warm turn (41 s):**
+  - model swaps 10 s (qwen3 reload 5.3 s, Hunyuan load 4.8 s);
+  - Medical RAG generation 11.2 s (497 tokens);
+  - Hunyuan translating 4 claims one after another 17 s;
+  - safety + red-flag + symptom + query translation 6 s.
+- **Remaining explanation:** another job using Ollama at the same time, such as an evaluation script or a second chat. Ollama then serves one request at a time and the web turn queues. The trace can show this, because a call's wall time `sec` far exceeds Ollama's own `total_s`.
+
+### Parallel translation (2026-12-12, user-approved test; not adopted, reverted)
+- **Idea:** translate an answer's claims concurrently instead of one after another, with the same prompt per claim.
+- **With Ollama's default parallelism:** no gain, because Hunyuan got one slot (11.7 s vs 11.7 s for 33 claims).
+- **With `OLLAMA_NUM_PARALLEL=2`:**
+  - translation alone: median 11.6 s → 6.9 s per answer;
+  - qwen3 grew to 9.83 GB and stayed fully in VRAM; generation speed was unchanged at 54 tok/s.
+- **Whole pipeline** (`benchmark_latency.py`):
+  - median warm turn: L0 21.3 s, L5 (parallel slots, sequential translation) 22.6 s, L4 (parallel translation) 18.8 s;
+  - reloads per turn rose from 0.47 to 0.73 (L5) and 0.93 (L4). The larger qwen3 left no room, so bge-m3 and Hunyuan were evicted more often;
+  - **instability:** Ollama gave bge-m3 a 32768-token context (twice the default, above its trained 8192). Its runner crashed with 0xc0000409, two embedding calls returned HTTP 500 and were retried, and a symptom turn went from 11 s to 22 s.
+- **Decision:** the gain (about 2.5 s median) does not justify the crashes and the extra swaps. `OLLAMA_NUM_PARALLEL` was removed (back to automatic), and the concurrent `translate_many` code was reverted.
