@@ -214,6 +214,8 @@ def otc_block(result: TurnResult, profile: Any = None, user_text: str = "") -> d
         texts=(user_text,) if result.symptom_output is None else (),
         profile=profile,
         red_flag=result.red_flag_output,
+        # A disease name alone ("cảm lạnh là gì?") is not a request for drugs.
+        condition_texts=(user_text,) if asks_for_treatment(user_text) else (),
     )
     if advice is None:
         return None
@@ -233,7 +235,7 @@ def _otc_lookup_block(result: TurnResult, profile: Any, user_text: str) -> dict[
 
     advice = suggest_otc(result.symptom_output, texts=(user_text,), profile=profile)
     if advice is None and result.symptom_output is not None:
-        advice = suggest_otc(None, texts=(user_text,), profile=profile)
+        advice = suggest_otc(None, texts=(user_text,), profile=profile, condition_texts=(user_text,))
     if advice is None:
         return {"type": "otc", "status": "none", "intro": OTC_NONE, "groups": [],
                 "notice": load_table()["mandatory_notice_vi"], "source": OTC_SOURCE, "primary": True}
@@ -241,24 +243,19 @@ def _otc_lookup_block(result: TurnResult, profile: Any, user_text: str) -> dict[
 
 
 def _render_otc(advice: Any) -> dict[str, Any]:
+    from ai_healthcare.services.otc_suggestions import ingredient_text
+
     groups = [
         {
             "title": f"Cho triệu chứng {g.label_vi}",
-            "items": [
-                " ".join(x for x in (
-                    f"{i.name_vi} ({i.route}).",
-                    i.note or "",
-                    f"Không tự dùng quá {i.max_days} ngày." if i.max_days else "",
-                ) if x)
-                for i in g.ingredients
-            ],
+            "items": [ingredient_text(i) for i in g.ingredients],
             "withheld": [f"Không gợi ý {w}" for w in g.withheld],
             "self_care_only": g.self_care_only,
             "see_doctor": list(g.see_doctor_if),
         }
         for g in advice.groups
     ]
-    return {
+    block = {
         "type": "otc",
         "status": advice.status,
         "intro": advice.eligibility_note,
@@ -266,3 +263,10 @@ def _render_otc(advice: Any) -> dict[str, Any]:
         "notice": advice.notice,
         "source": OTC_SOURCE,
     }
+    if advice.condition_lead:
+        # A disease name ("bị cảm") chose the groups: say which symptoms it
+        # covers and the cited self-care points before the per-symptom lists.
+        block["lead"] = advice.condition_lead
+        block["lead_points"] = list(advice.condition_notes)
+        block["source"] = f"{OTC_SOURCE}; {advice.condition_source}"
+    return block

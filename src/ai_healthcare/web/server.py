@@ -328,6 +328,9 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     logging.getLogger("ai_healthcare").setLevel(logging.INFO)  # reason codes only, never user text
+    from ai_healthcare.services import call_trace
+
+    trace_path = call_trace.enable()  # sizes/tokens/durations per Ollama call, never text
     runtimes: list[Any] = []
 
     def build() -> Any:
@@ -339,6 +342,8 @@ def main() -> None:
     app = create_app(build, store=store, profile_checker=build_profile_checker)
     app.state.warm_up()  # build on the worker thread; fail fast if Ollama/Qdrant are missing
     print(f"DUY BẮC: http://{args.host}:{args.port}", flush=True)
+    if trace_path is not None:
+        print(f"Call trace: {trace_path}", flush=True)
     try:
         uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     finally:

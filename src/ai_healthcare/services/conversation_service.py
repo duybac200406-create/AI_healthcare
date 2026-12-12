@@ -22,6 +22,7 @@ import uuid
 from functools import lru_cache
 from typing import Any, Callable
 
+from ai_healthcare.services import call_trace
 from ai_healthcare.agents.red_flag_screen import RedFlagScreen
 from ai_healthcare.agents.base import BaseAgent
 from ai_healthcare.agents.psychology_support import (
@@ -301,7 +302,12 @@ class ConversationService:
         enforced (user decision 2026-12-11): the Medication agent always takes
         part, first; other tabs leave routing to the Commander."""
         started = time.perf_counter()
-        result = self._handle(state, message, required_agent)
+        with call_trace.turn_scope() as trace:
+            result = self._handle(state, message, required_agent)
+            trace["kind"] = result.kind
+            trace["tab"] = required_agent
+            plan = result.executed_plan or result.proposed_plan
+            trace["agents"] = [t.agent for t in plan.tasks] if plan else []
         elapsed = int((time.perf_counter() - started) * 1000)
         result = result.model_copy(update={"latency_ms": elapsed})
         logger.info(

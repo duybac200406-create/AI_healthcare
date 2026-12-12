@@ -29,6 +29,8 @@ from dataclasses import dataclass
 
 import httpx
 
+from ai_healthcare.services import call_trace
+
 DEFAULT_TRANSLATOR_MODEL = "hf.co/mradermacher/Hunyuan-MT-7B-GGUF:Q4_K_M"
 _PROMPT = "Translate the following segment into Vietnamese, without additional explanation.\n\n{text}"
 # Terminology hint: of three phrasings tried on the bake-off failures, only
@@ -136,7 +138,8 @@ class MedicalTranslator:
             payload["keep_alive"] = self.keep_alive
         for attempt in range(3):
             try:
-                response = self._client.post(f"{self.base_url}/api/chat", json=payload)
+                response = call_trace.timed_post(self._client, f"{self.base_url}/api/chat", payload,
+                                                  endpoint="chat", attempt=attempt + 1)
             except httpx.HTTPError as exc:
                 raise MedicalTranslatorError(f"translator unreachable: {type(exc).__name__}") from exc
             if response.status_code >= 500 and attempt < 2:

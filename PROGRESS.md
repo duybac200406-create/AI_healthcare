@@ -2115,3 +2115,40 @@ The remaining misses are by design: fungal infections are not inferred from sign
   - "gần đây"/"dạo này" sometimes still get a time question;
   - dev13 has one vague question.
 - **Not blind-tested.**
+
+## 22. Diagnosis of "bị cảm nên uống thuốc gì" (2026-12-12)
+
+### Diagnosis (live run with a temporary per-call trace)
+- **Symptom:** in the Thuốc tab, the user saw "no OTC ingredient", a RAG answer without any treatment, and 162 s latency.
+- **OTC block (cause A):** the OTC table matched symptom words only. "cảm" is a disease name, so the Symptom agent returned `no_symptoms` and no group matched.
+- **RAG (cause B): generation failed, retrieval did not.**
+  - Retrieval was correct: the MedlinePlus "Common Cold" treatment chunk (E2) was in the context.
+  - qwen3:8b quoted E2 correctly but wrote a heading of its own as `text`: "Nên uống thuốc gì và khi nào cần đi khám".
+  - The rule that replaces a heading-only `text` with the translated quotes only knows the fixed frame headings. This heading has diacritics, so it was kept untranslated.
+  - The semantic-consistency check then scored it 0.651, below 0.6559, and dropped it. The translated quote scores 0.81.
+- **Latency:** 35–40 s in 3 standalone runs, so 162 s was not reproduced.
+  - About 10 s per turn is model swapping: qwen3:8b (7.0 GB at num_ctx 16384), Hunyuan-MT (4.9 GB) and bge-m3 (0.6 GB) do not fit together in 12 GB.
+  - Unexplained candidates for 162 s: partial CPU offload under VRAM pressure, and the 5/10/15 s sleeps when Ollama answers HTTP 5xx and a call is retried.
+- **Tools considered:**
+  - multica-ai/multica is a workspace for coding agents, with no tracing of LLM calls; not used.
+  - Self-hosted Langfuse needs at least 4 cores and 16 GiB RAM for its 7 containers; this machine has 15.8 GB. Deferred until after the demo.
+
+### Step 1: per-call trace (done)
+- **Module:** `services/call_trace.py`, wired into OllamaProvider, the embedding provider and the Hunyuan translator.
+- **Per-call record:** one JSONL line per HTTP attempt (step, model, status, attempt, tokens, load / prompt / generation seconds).
+- **Per-turn record:** one line per turn from `ConversationService.handle_turn` (kind, tab, agents, retries, errors).
+- **Privacy:** no prompt or response text is written; a test checks this.
+- **Activation:** off by default; the web server turns it on and writes to `data/local/traces/ollama_calls.jsonl`. `AI_HEALTHCARE_TRACE=off` disables it.
+- **Reading it:** `python scripts/summarize_call_trace.py --last N`.
+
+### Step 2: disease names in the OTC lookup (done)
+- **Table:** `data/otc_reference/otc_symptom_groups_v3.json`, which is v2 plus a `conditions` list; v2 is kept.
+- **Mapping:** "cảm lạnh / cảm mạo / bị cảm" map to the existing groups for runny nose and sneezing, nasal congestion, sore throat, cough, and pain or fever, as listed on MedlinePlus Common Cold. No new ingredient is added.
+- **Lead text:** a short lead and cited self-care notes come first (rest and fluids, saline, antibiotics do not help, double analgesic in combination cold medicines, no aspirin for children).
+- **When a disease name counts:**
+  - only when no symptom group matches;
+  - outside the Thuốc tab, only when the user asks what to take;
+  - "cảm thấy", "cảm nắng", "cảm cúm" (influenza deliberately not mapped), "nhạy cảm", "cảm ơn" and negations do not match;
+  - `match_groups` (routing) is unchanged.
+- **Display fix:** the day limit is no longer repeated when the ingredient note already states it.
+- **Tests:** 1420 passed, 12 skipped. No blind set used.

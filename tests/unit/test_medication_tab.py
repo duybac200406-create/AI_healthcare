@@ -120,3 +120,15 @@ def test_with_medication_first_keeps_the_commanders_agents():
     single = CommanderPlan(intent="medical_information", status="ready",
                            tasks=(AgentTask(task_id="task_1", agent="medical_rag", objective="Answer the question."),))
     assert [t.agent for t in with_medication_first(single).tasks] == ["medication", "medical_rag"]
+
+
+def test_common_cold_in_the_medication_tab_lists_cold_symptom_groups():
+    # Live probe 2026-12-12: "bị cảm nên uống thuốc gì" got "no ingredient".
+    text = "bị cảm nên uống thuốc gì"
+    result = _service().handle_turn(ConversationState.new("tab-cold"), text, required_agent="medication")
+    block = otc_block(result, None, text)
+    assert block["primary"] and block["status"] == "suggest"
+    assert block["lead"].startswith("Cảm lạnh") and block["lead_points"]
+    titles = " ".join(g["title"] for g in block["groups"])
+    assert "nghẹt mũi" in titles and "ho" in titles
+    assert "medlineplus.gov/commoncold" in block["source"]

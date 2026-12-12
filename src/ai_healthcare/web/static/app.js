@@ -272,6 +272,12 @@ function renderBlock(block) {
     case "otc": {
       box.classList.add("otc");
       box.append(title(block.status === "none" ? "Thuốc" : "Thuốc không kê đơn có thể tham khảo", "medication"));
+      if (block.lead) box.append(el("p", null, block.lead));
+      if ((block.lead_points || []).length) {
+        const list = el("ul");
+        for (const t of block.lead_points) list.append(el("li", null, t));
+        box.append(list);
+      }
       if (block.intro) box.append(block.status === "none" ? el("p", null, block.intro) : el("div", "notice", block.intro));
       for (const g of block.groups || []) {
         box.append(el("h4", "claim-section", g.title));

@@ -7,6 +7,8 @@ from types import TracebackType
 
 import httpx
 
+from ai_healthcare.services import call_trace
+
 from ai_healthcare.providers.ollama_provider import (
     DEFAULT_BASE_URL,
     OllamaConnectionError,
@@ -106,9 +108,9 @@ class OllamaEmbeddingProvider:
         # model (seen 2026-12-03 when the translator shares the GPU): retry.
         for attempt in range(3):
             try:
-                response = self._client.post(
-                    self.embed_url,
-                    json=payload,
+                response = call_trace.timed_post(
+                    self._client, self.embed_url, payload,
+                    endpoint="embed", attempt=attempt + 1,
                 )
 
             except httpx.TimeoutException as exc:

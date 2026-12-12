@@ -13,6 +13,8 @@ import time
 
 import httpx
 
+from ai_healthcare.services import call_trace
+
 DEFAULT_BASE_URL = "http://127.0.0.1:11434"
 DEFAULT_MODEL = "qwen3:8b"
 NO_THINK_SUFFIX = "/no_think"
@@ -138,7 +140,8 @@ class OllamaProvider:
         # in a row, later items succeeded). Retry server errors a few times.
         for attempt in range(1 + self.server_error_retries):
             try:
-                response = self._client.post(self.chat_url, json=payload)
+                response = call_trace.timed_post(self._client, self.chat_url, payload,
+                                                  endpoint="chat", attempt=attempt + 1)
             except httpx.TimeoutException as exc:
                 raise OllamaTimeoutError(
                     f"Ollama did not respond within {self.timeout}s"

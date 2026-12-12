@@ -1,9 +1,10 @@
 """Tier 3 (OTC ingredients) and tier 4 (when to see a doctor) of the symptom
 management flow. Deterministic: no LLM, no doses, no brands.
 
-Data: data/otc_reference/otc_symptom_groups_v2.json (FDA final OTC monographs
+Data: data/otc_reference/otc_symptom_groups_v3.json (FDA final OTC monographs
 intersected with the Thông tư 07/2017/TT-BYT reference list; see its
-legal_status). Rules, all add-only and conservative:
+legal_status). v3 adds disease names ("bị cảm") mapped to the symptom groups
+that a cited page lists for that disease, used only when no symptom matches. Rules, all add-only and conservative:
 
 * no suggestion at all after an emergency or urgent red flag (tier 0);
 * no suggestion for a profile under 12 years, pregnant or breastfeeding:
@@ -25,7 +26,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 DEFAULT_TABLE_PATH = (
-    Path(__file__).resolve().parents[3] / "data" / "otc_reference" / "otc_symptom_groups_v2.json"
+    Path(__file__).resolve().parents[3] / "data" / "otc_reference" / "otc_symptom_groups_v3.json"
 )
 MIN_AGE_YEARS = 12
 NEGATIONS = frozenset({"không", "chưa", "hết", "chẳng", "ko"})
@@ -77,6 +78,10 @@ class OtcAdvice:
     eligibility_note: str | None = None
     notice: str = ""
     sources: tuple[str, ...] = field(default=())
+    # Set when a disease name ("bị cảm"), not a symptom, selected the groups.
+    condition_lead: str | None = None
+    condition_notes: tuple[str, ...] = ()
+    condition_source: str | None = None
 
 
 def _norm(text: str) -> str:
@@ -164,6 +169,30 @@ def match_groups(symptom_output: Any = None, texts: Iterable[str] = (), table: d
     return found
 
 
+def match_condition(texts: Iterable[str], table: dict | None = None) -> dict | None:
+    """The first disease entry whose name is in the user's words: whole words,
+    not negated ("không bị cảm"), and not followed by a word that turns it
+    into another meaning ("cảm thấy", "cảm nắng", "cảm cúm")."""
+    table = table or load_table()
+    for condition in table.get("conditions", ()):
+        stop = {_norm(w) for w in condition.get("not_followed_by", ())}
+        for text in texts:
+            for clause in _CLAUSE_BREAK.split(_norm(text)):
+                words = _WORD.findall(clause)
+                for phrase in condition["match_vi"]:
+                    target = _WORD.findall(_norm(phrase))
+                    n = len(target)
+                    for i in range(len(words) - n + 1):
+                        if words[i:i + n] != target:
+                            continue
+                        if NEGATIONS.intersection(words[max(0, i - NEGATION_WINDOW):i]):
+                            continue
+                        if i + n < len(words) and words[i + n] in stop:
+                            continue
+                        return condition
+    return None
+
+
 TREATMENT_PHRASES = (
     "thuốc", "uống gì", "bôi gì", "xịt gì", "nhỏ gì", "dùng gì", "sát trùng", "chữa", "điều trị",
     "làm sao", "làm gì", "làm thế nào", "cách nào", "nên làm", "cho đỡ", "cho khỏi",
@@ -204,12 +233,22 @@ def suggest_otc(
     profile: Any = None,
     red_flag: Any = None,
     table: dict | None = None,
+    condition_texts: Iterable[str] = (),
 ) -> OtcAdvice | None:
-    """Return OTC advice for the matched complaint groups, or None."""
+    """Return OTC advice for the matched complaint groups, or None.
+
+    ``condition_texts``: the user's own words, searched for a disease name
+    ("bị cảm") only when no symptom group matched."""
     if red_flag is not None:
         return None  # tier 0 stops the flow: no drug suggestions after a red flag
     table = table or load_table()
     groups = match_groups(symptom_output, texts, table)
+    condition = None
+    if not groups:
+        condition = match_condition((*texts, *condition_texts), table)
+        if condition is not None:
+            by_id = {g["id"]: g for g in table["groups"]}
+            groups = [by_id[gid] for gid in condition["groups"]]
     if not groups:
         return None
     notice = table["mandatory_notice_vi"]
@@ -253,7 +292,21 @@ def suggest_otc(
         eligibility_note=None if has_profile_basics else ELIGIBILITY_UNKNOWN,
         notice=notice,
         sources=tuple(dict.fromkeys(used_sources)),
+        condition_lead=condition["lead_vi"] if condition else None,
+        condition_notes=tuple(condition["notes_vi"]) if condition else (),
+        condition_source=condition["source"] if condition else None,
     )
+
+
+def ingredient_text(item: OtcIngredient) -> str:
+    """One ingredient line. The day limit is added only when the note does not
+    already state it ("Không dùng quá 3 ngày" was shown twice, 2026-12-12)."""
+    parts = [f"{item.name_vi} ({item.route})."]
+    if item.note:
+        parts.append(item.note)
+    if item.max_days and f"quá {item.max_days} ngày" not in (item.note or ""):
+        parts.append(f"Không tự dùng quá {item.max_days} ngày.")
+    return " ".join(parts)
 
 
 def render_text(advice: OtcAdvice) -> str:
@@ -261,6 +314,9 @@ def render_text(advice: OtcAdvice) -> str:
     lines: list[str] = []
     if advice.status != "suggest":
         return f"{advice.eligibility_note}\n{advice.notice}"
+    if advice.condition_lead:
+        lines.append(advice.condition_lead)
+        lines += [f"- {n}" for n in advice.condition_notes]
     if advice.eligibility_note:
         lines.append(advice.eligibility_note)
     for g in advice.groups:
@@ -268,9 +324,7 @@ def render_text(advice: OtcAdvice) -> str:
         if g.self_care_only:
             lines.append(SELF_CARE_ONLY)
         for i in g.ingredients:
-            extra = f" {i.note}" if i.note else ""
-            days = f" Không tự dùng quá {i.max_days} ngày." if i.max_days else ""
-            lines.append(f"- {i.name_vi} ({i.route}).{extra}{days}")
+            lines.append(f"- {ingredient_text(i)}")
         for w in g.withheld:
             lines.append(f"- Không gợi ý {w}")
         lines.append("Nên đi khám nếu:")
