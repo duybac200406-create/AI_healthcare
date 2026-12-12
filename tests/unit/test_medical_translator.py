@@ -169,6 +169,25 @@ def test_glossary_covers_the_round5_terms():
     assert glossary_violations("Vertigo is a spinning feeling.", "Chóng mặt là cảm giác quay cuồng.", GLOSSARY) == []
 
 
+def test_glossary_air_does_not_count_as_gas():
+    """2026-12-12: "nhiên liệu" (fuel) passed because "không khí" contains "khí"."""
+    from ai_healthcare.services.medical_translator import GLOSSARY, glossary_violations
+    src = "You can reduce the amount of gas you have by:\n- Eating more slowly so you swallow less air when you eat"
+    fuel = "Bạn có thể giảm lượng nhiên liệu tiêu thụ bằng cách:\n- Ăn chậm hơn để nuốt ít không khí hơn khi ăn."
+    assert glossary_violations(src, fuel, GLOSSARY) == ["gas"]
+    good_khi = "Bạn có thể giảm lượng khí trong bụng bằng cách:\n- Ăn chậm hơn để nuốt ít không khí hơn khi ăn."
+    assert glossary_violations(src, good_khi, GLOSSARY) == []
+    good_hoi = "Bạn có thể giảm lượng hơi trong bụng bằng cách:\n- Ăn chậm hơn để nuốt ít không khí hơn khi ăn."
+    assert glossary_violations(src, good_hoi, GLOSSARY) == []
+
+
+def test_glossary_matches_whole_words_only():
+    from ai_healthcare.services.medical_translator import GLOSSARY, glossary_violations
+    assert glossary_violations("Hemorrhoids can itch.", "Cảm giác trĩu nặng có thể gây ngứa.", GLOSSARY) == ["hemorrhoids"]
+    assert glossary_violations("Hemorrhoids can itch.", "Bệnh trĩ có thể gây ngứa.", GLOSSARY) == []
+    assert glossary_violations("Hemorrhoids can itch.", "Trĩ có thể gây ngứa.", GLOSSARY) == []
+
+
 COLD = ("There is no cure for the common cold. Taking over-the-counter pain or cold and cough "
         "medicines can make you feel better. If you have questions, ask your provider or a pharmacist.")
 COLD_QUOTE = "Taking over-the-counter pain or cold and cough medicines can make you feel better."

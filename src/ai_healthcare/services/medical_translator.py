@@ -187,13 +187,34 @@ def clean_translation(source: str, output: str) -> str:
     return re.sub(r"\s{2,}", " ", text).strip()
 
 
+# Vietnamese phrases that contain an accepted rendering as a word but mean
+# something else. Seen on 2026-12-12: "gas" rendered as "nhiên liệu" passed
+# because "không khí" (air) elsewhere in the sentence contains "khí".
+# Extend only with phrases seen to cause a false pass.
+FALSE_FRIENDS: dict[str, tuple[str, ...]] = {
+    "khí": ("không khí",),
+}
+
+
+def _word(term: str) -> str:
+    """Whole words only: "trĩ" must not match inside "trĩu"."""
+    return rf"(?<!\w){re.escape(term)}(?!\w)"
+
+
+def _has_rendering(output: str, rendering: str) -> bool:
+    text = output
+    for phrase in FALSE_FRIENDS.get(rendering, ()):
+        text = re.sub(_word(phrase), " ", text)
+    return re.search(_word(rendering), text) is not None
+
+
 def glossary_violations(source: str, output: str, glossary: dict[str, tuple[str, ...]]) -> list[str]:
     """Glossary terms present in the source whose accepted renderings are all absent."""
     src = source.casefold()
     out = unicodedata.normalize("NFC", output).casefold()
     missing = []
     for en, vi in glossary.items():
-        if re.search(rf"\b{re.escape(en)}\b", src) and not any(v in out for v in vi):
+        if re.search(rf"\b{re.escape(en)}\b", src) and not any(_has_rendering(out, v) for v in vi):
             missing.append(en)
     # A longer matched term covers its shorter forms ("risk factors" vs "risk factor").
     return [m for m in missing if not any(m != o and m in o for o in missing)]

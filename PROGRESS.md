@@ -2262,3 +2262,13 @@ The remaining misses are by design: fungal infections are not inferred from sign
 - **Decision:** Hy-MT3 is **not adopted** and is deleted. Hunyuan-MT-7B stays.
 - Lesson: in both rounds, near-equal or better BLEU on MedEV did not predict the human judgement. The 1.8B and 448M models make more meaning-changing medical errors than the 7B model.
 - **Latency with Hy-MT3 and `OLLAMA_MAX_LOADED_MODELS=3` (L3):** median warm turn **8.8 s** (L0 21.3 s), slowest 34.3 s, **0 reloads**. This is the latency floor once all three models stay in VRAM. It needs a translator of about 2 GB or less with Hunyuan's quality, and none of the five models measured so far qualifies.
+
+### Glossary check fix (2026-12-12)
+- **Bug:** `glossary_violations` (`services/medical_translator.py`) matched accepted renderings as substrings. Hunyuan's "giảm lượng **nhiên liệu**" for "gas" passed, because "không **khí**" (air) elsewhere in the sentence contains the accepted "khí".
+- **Fix:**
+  - renderings now match whole words only, so "trĩ" no longer matches inside "trĩu";
+  - `FALSE_FRIENDS` lists phrases that contain a rendering but mean something else. It holds only the observed one, "không khí" for "khí";
+  - a violation still triggers the existing retry with the term stated, and the segment is dropped if it is still wrong.
+- **Impact on the 456 saved Hunyuan translations:** exactly 1 verdict changed, the "nhiên liệu" sentence, now flagged. There were no new false flags.
+- **Known limit:** "hơi" is also an adverb ("hơi đau", slightly painful), so a sentence could pass on that word. Not seen so far.
+- **Tests:** 1427 passed, 12 skipped.
