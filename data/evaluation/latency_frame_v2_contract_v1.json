@@ -61,6 +61,13 @@
     "T1_qwen_translates_selected": "qwen3 translates only the selected sentences in one batched call, no Hunyuan, no swap; estimated RAG turn ~15-20 s; 2026-12-03 bake-off (reports/mt_bakeoff_20261202): Hunyuan 43/50 vs qwen3 37/50 sentences fully correct, so a new user blind A/B is required",
     "T2_hunyuan_live_selected": "Hunyuan translates only the selected sentences live: keeps the chosen translator, keeps the two model swaps (~12 s each today); estimated no faster than F0",
     "T3_hunyuan_cache_partial": "translation cache filled lazily plus overnight prefill (~25-50% of segments per night); misses fall back to T1 or T2, so one answer can mix translators"
+   },
+   "probe_day2": {
+    "selection": "scripts/probe_selection_e.py with prompts/medical_rag_system_v12_draft.md, 12 dev questions (medical_rag_vi_dev_v2) + 4 benchmark questions, clean GPU, 2 runs: generator median 202 output tokens, 4.85-4.87 s (F0 ~12.6 s, ~700 tokens); 0 invalid segment numbers (integer schema; a string schema made qwen3 copy the sentence text); frame order 16/16; direct_answer 15/16",
+    "selection_issues": "qwen3 fills all 6 sections (misplaced claims, e.g. diagnosis under what_to_do); same segment in two sections; question headings selected; list items without their lead; weak direct answer 2/16 (gallstone danger, gout)",
+    "translation": "scripts/probe_translation_e.py, 40 corpus segments, clean GPU, 2 runs: one segment per call 0.79-0.80 s (median 0.57 s), numbered batches of 10 0.69 s but 9/40 lines lost; 0 glossary violations; an earlier 3.38 s/segment run had qwen3 still resident",
+    "offline_estimate": "54,414 segments x 0.8 s = ~12 h of GPU, one segment per call",
+    "turn_estimate": "pre-steps ~5 s + selection ~5 s + assembly/checks <1 s = ~10-11 s vs F0 38 s"
    }
   },
   "B_qwen_writes_vietnamese": {
