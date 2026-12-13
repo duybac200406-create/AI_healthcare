@@ -45,12 +45,23 @@
  },
  "levers": {
   "E_select_sentences_pretranslated": {
-   "class": "architecture change (schema + prompt + offline data); proposed day 1, awaiting the user's decision",
+   "class": "architecture change (schema + prompt + offline data); approved by the user 2026-12-14 after day 1",
    "finding": "probe 2026-12-14, 10 dev questions, 67 claims: of the generator's JSON, `text` is 22% of characters and is discarded in 67/67 claims (TEXT_FROM_QUOTES shows the translation of the quotes), verbatim `source_quotes` are 43%, section 6%, JSON keys and ids 29%. The shown answer is already extractive: translated source sentences.",
    "idea": "evidence is given to qwen3 as numbered segments (the consistency.py sentence split, list items kept); qwen3 outputs only {section, segment ids} per claim in frame v2 order; English text is copied by the code (verbatim by construction); Vietnamese comes from a translation cache built offline by Hunyuan-MT (same translator the user chose in two blind A/Bs) with the existing glossary check",
    "expected": "qwen3 output ~180 tokens instead of ~700 (-75%); no live translation and no model swap when the cache covers the page; RAG answer turn estimated 10-14 s vs F0 38 s",
    "offline_cost": "default collection: 4,503 chunks, 54,414 unique segments, 3.78 M characters (~0.95 M English tokens); Hunyuan at 63 tok/s about 6-20 h of GPU depending on batching; resumable; a cache miss falls back to today's live translation",
-   "risks": "selection quality of qwen3 with ids instead of copied text; a direct answer (section 0) can only be a source sentence, not a synthesised 'yes/no'; segment boundaries vs list items"
+   "risks": "selection quality of qwen3 with ids instead of copied text; a direct answer (section 0) can only be a source sentence, not a synthesised 'yes/no'; segment boundaries vs list items",
+   "probe_2026_12_14": {
+    "selection": "10 dev questions (medical_rag_vi_dev_v2), same evidence as the current agent: generator output 5,613 vs 42,754 characters (0.13); 0 invalid and 0 duplicate ids; direct_answer present 10/10 and on the asked point in the questions read (e.g. DEV-12 'Though there is no cure for IBS, the symptoms can be treated...'); 82/149 sentences shown today are also chosen; median 27 segments chosen (too many despite a 6-15 hint); defects seen: a list item chosen in two sections, a list lead without its items, non-care sentences under when_to_seek_care",
+    "selection_seconds": "wall times in this probe include model swaps (current path loads Hunyuan before every selection call: loads measured 11.7-13.7 s today), so only the output size is compared",
+    "pretranslation": "40 random segments one by one (the way the user blind-checked Hunyuan): 2.92 s/segment, 0 failures, about 52 h for the collection; numbered batch per chunk: about 19.5 h but only 2/6 chunks came back with one line per segment, and batch output has never been checked by the user",
+    "conclusion": "the selection half of E works; pre-translating the whole collection with Hunyuan does not fit the 5 days. The translation path for selected sentences is a user decision (see translation_options)"
+   },
+   "translation_options": {
+    "T1_qwen_translates_selected": "qwen3 translates only the selected sentences in one batched call, no Hunyuan, no swap; estimated RAG turn ~15-20 s; 2026-12-03 bake-off (reports/mt_bakeoff_20261202): Hunyuan 43/50 vs qwen3 37/50 sentences fully correct, so a new user blind A/B is required",
+    "T2_hunyuan_live_selected": "Hunyuan translates only the selected sentences live: keeps the chosen translator, keeps the two model swaps (~12 s each today); estimated no faster than F0",
+    "T3_hunyuan_cache_partial": "translation cache filled lazily plus overnight prefill (~25-50% of segments per night); misses fall back to T1 or T2, so one answer can mix translators"
+   }
   },
   "B_qwen_writes_vietnamese": {
    "class": "model behaviour change (prompt + pipeline)",
@@ -81,7 +92,7 @@
   "blind": "a new set written by an independent subagent that sees only the frame and topic list; sha256 recorded here before the single run; never committed"
  },
  "pass_criteria_proposed": {
-  "note": "proposed by Claude on day 1; to be confirmed by the user before any blind run",
+  "note": "proposed by Claude on day 1; confirmed by the user 2026-12-14 before any change",
   "latency": {
    "median_warm_rag_answered_sec": "<= 0.6 x F0 and <= 20 s",
    "median_first_content_sec_answered": "<= 8 s (needs lever A)",
@@ -111,9 +122,18 @@
   "median_sec_rag_answered_warm": 38.0,
   "median_first_content_sec_warm": 23.2,
   "loads_per_warm_turn": 0.74,
-  "stage_share_warm": {"rag_generate": 0.25, "model_load": 0.17, "translate_en_vi": 0.16, "commander": 0.09,
-                       "medication_generate": 0.07, "symptom_extract": 0.06, "safety_classifier": 0.04,
-                       "clarifier": 0.04, "red_flag_classifier": 0.03, "other": 0.09},
+  "stage_share_warm": {
+   "rag_generate": 0.25,
+   "model_load": 0.17,
+   "translate_en_vi": 0.16,
+   "commander": 0.09,
+   "medication_generate": 0.07,
+   "symptom_extract": 0.06,
+   "safety_classifier": 0.04,
+   "clarifier": 0.04,
+   "red_flag_classifier": 0.03,
+   "other": 0.09
+  },
   "slowest_turn": "rag_iron_anemia 83 s: qwen3 ~1700 output tokens 33 s + Hunyuan 34 s + reloads 13 s",
   "limitation": "the 6 symptom turns end in a clarification question (single-turn benchmark); the symptom answer path is measured through otc_cold (symptom + RAG)"
  }
