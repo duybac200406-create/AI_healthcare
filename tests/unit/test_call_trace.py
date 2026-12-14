@@ -65,3 +65,22 @@ def test_env_off_keeps_tracing_disabled(tmp_path, monkeypatch):
     monkeypatch.setenv(call_trace.ENV_VAR, "off")
     assert call_trace.enable(tmp_path / "t.jsonl") is None
     assert not call_trace.enabled()
+
+
+def test_progress_scope_reports_the_pipeline_module_of_each_first_attempt():
+    from types import SimpleNamespace
+
+    from ai_healthcare.services import call_trace
+    from ai_healthcare.web.progress import progress_label
+
+    seen = []
+    client = SimpleNamespace(post=lambda url, json: SimpleNamespace(status_code=200, json=lambda: {}))
+    with call_trace.progress_scope(seen.append):
+        call_trace.timed_post(client, "http://x", {"model": "m"}, endpoint="chat", attempt=1)
+        call_trace.timed_post(client, "http://x", {"model": "m"}, endpoint="chat", attempt=2)  # retry: silent
+    call_trace.timed_post(client, "http://x", {"model": "m"}, endpoint="chat", attempt=1)  # outside: silent
+    assert len(seen) == 1
+    assert progress_label("agents/medical_rag.py") == "Đang chọn thông tin từ tài liệu"
+    assert progress_label("agents/medication_verifier.py") == "Đang đối chiếu với tài liệu"
+    assert progress_label("agents/medication.py") == "Đang tra cứu thông tin thuốc"
+    assert progress_label("services/medical_translator.py") == "Đang dịch sang tiếng Việt"

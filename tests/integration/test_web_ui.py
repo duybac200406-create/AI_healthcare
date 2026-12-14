@@ -271,3 +271,33 @@ def test_each_profile_warning_is_shown_once_per_conversation_except_emergencies(
     other = _new(client)  # a new conversation shows it again
     third = client.post(f"/api/conversations/{other}/messages", json={"message": "[info] q3"}).json()["reply"]
     assert texts(third) == ["Cảnh báo A", "Cấp cứu B"]
+
+
+def test_streamed_turn_sends_fixed_progress_labels_then_the_same_reply():
+    import json as _json
+    from types import SimpleNamespace
+
+    from ai_healthcare.services import call_trace
+    from ai_healthcare.web.progress import DEFAULT_LABEL
+
+    rig = _rig.Rig()
+    handle = rig.service.handle_turn
+
+    def handle_with_a_model_call(state, message, **kw):
+        client = SimpleNamespace(post=lambda url, json: SimpleNamespace(status_code=200, json=lambda: {}))
+        call_trace.timed_post(client, "http://x", {"model": "m"}, endpoint="chat", attempt=1)
+        return handle(state, message, **kw)
+
+    rig.service.handle_turn = handle_with_a_model_call
+    client = logged_in(build(lambda: rig.service))
+    cid = _new(client)
+    plain = client.post(f"/api/conversations/{cid}/messages", json={"message": "[info] general question"}).json()
+    response = client.post(f"/api/conversations/{cid}/messages",
+                           json={"message": "[info] general question", "stream": True})
+    assert response.headers["content-type"].startswith("application/x-ndjson")
+    events = [_json.loads(line) for line in response.text.splitlines() if line.strip()]
+    assert events[0] == {"type": "progress", "label": DEFAULT_LABEL}
+    assert events[-1]["type"] == "done"
+    assert events[-1]["reply"]["blocks"] == plain["reply"]["blocks"]
+    # Only fixed labels travel before the answer: no user or model text.
+    assert all(set(e) == {"type", "label"} for e in events[:-1])

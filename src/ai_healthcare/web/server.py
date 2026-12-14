@@ -14,6 +14,7 @@ Run (PowerShell, repository root; needs Ollama and Qdrant):
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -22,13 +23,15 @@ from typing import Any, Callable
 from pydantic import ValidationError
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from ai_healthcare.schemas.profile import MedicalProfile
+from ai_healthcare.services import call_trace
 from ai_healthcare.services.input_guard import MAX_USER_MESSAGE_CHARS
 from ai_healthcare.web.presenter import otc_block, present
+from ai_healthcare.web.progress import progress_label
 from ai_healthcare.web.store import DEFAULT_APP_DB, SESSION_TTL, AppStore, AuthError, User
 
 logger = logging.getLogger(__name__)
@@ -248,7 +251,9 @@ def create_app(
             store.save_conversation(user.id, cid, state=conv.state, title=title, messages=messages)
             return {"conversation": {"id": cid, "tab": conv.tab, "title": title}, "reply": reply}
 
-        return JSONResponse(await on_worker(run))
+        if not body.get("stream"):
+            return JSONResponse(await on_worker(run))
+        return StreamingResponse(_streamed(on_worker, run), media_type="application/x-ndjson")
 
     routes = [
         Route("/", index),
@@ -272,6 +277,45 @@ def create_app(
     app = Starlette(routes=routes)
     app.state.warm_up = lambda: worker.submit(service).result()
     return app
+
+
+async def _streamed(on_worker: Callable[[Callable[[], Any]], Any],
+                    run: Callable[[], dict[str, Any]]) -> Any:
+    """NDJSON: ``progress`` lines (fixed step labels) while the turn runs, then
+    one ``done`` line with the same payload as the JSON endpoint. The answer
+    itself is only sent once the whole turn, every check included, is over."""
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
+    last: list[str] = []
+
+    def on_call(module: str) -> None:
+        label = progress_label(module)
+        if not last or last[-1] != label:
+            last.append(label)
+            loop.call_soon_threadsafe(queue.put_nowait, {"type": "progress", "label": label})
+
+    def run_with_progress() -> dict[str, Any]:
+        with call_trace.progress_scope(on_call):
+            return run()
+
+    task = asyncio.ensure_future(on_worker(run_with_progress))
+    while True:
+        getter = asyncio.ensure_future(queue.get())
+        done, _ = await asyncio.wait({getter, task}, return_when=asyncio.FIRST_COMPLETED)
+        if getter in done:
+            yield json.dumps(getter.result(), ensure_ascii=False) + "\n"
+            continue
+        getter.cancel()
+        break
+    while not queue.empty():
+        yield json.dumps(queue.get_nowait(), ensure_ascii=False) + "\n"
+    try:
+        result = task.result()
+    except Exception as exc:  # never leak internals to the page
+        logger.warning("streamed turn failed: %s", type(exc).__name__)
+        yield json.dumps({"type": "error"}) + "\n"
+        return
+    yield json.dumps({"type": "done", **result}, ensure_ascii=False) + "\n"
 
 
 def _not_yet_shown(warnings: list[dict[str, Any]], messages: list[dict[str, Any]]) -> list[dict[str, Any]]:

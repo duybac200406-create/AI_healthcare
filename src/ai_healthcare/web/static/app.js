@@ -358,10 +358,40 @@ function appendTyping() {
   row.append(avatar(), body);
   $("thread").append(row);
   const started = Date.now();
-  const timer = setInterval(() => {
-    label.textContent = `${ASSISTANT} đang tra cứu… ${Math.round((Date.now() - started) / 1000)} giây`;
-  }, 1000);
-  return () => { clearInterval(timer); row.remove(); };
+  let step = `${ASSISTANT} đang tra cứu`;
+  const render = () => { label.textContent = `${step}… ${Math.round((Date.now() - started) / 1000)} giây`; };
+  const timer = setInterval(render, 1000);
+  const stop = () => { clearInterval(timer); row.remove(); };
+  // Progress labels are fixed step names from the server, never answer text.
+  stop.setStep = text => { step = text; render(); };
+  return stop;
+}
+
+// The turn as NDJSON: progress lines, then one "done" line with the reply.
+async function sendStreamed(path, payload, onProgress) {
+  const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                       body: JSON.stringify({ ...payload, stream: true }) });
+  if (response.status === 401) { window.location.href = "/login"; throw new Error("unauthorized"); }
+  if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let cut;
+    while ((cut = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, cut).trim();
+      buffer = buffer.slice(cut + 1);
+      if (!line) continue;
+      const event = JSON.parse(line);
+      if (event.type === "progress") onProgress(event.label);
+      else if (event.type === "done") return event;
+      else throw new Error("turn failed");
+    }
+  }
+  throw new Error("stream ended");
 }
 
 function scrollDown() { const t = $("thread"); t.scrollTop = t.scrollHeight; }
@@ -430,7 +460,8 @@ async function send() {
       const created = await api("/api/conversations", { method: "POST", body: JSON.stringify({ tab: currentTab }) });
       currentId = created.id;
     }
-    const data = await api(`/api/conversations/${currentId}/messages`, { method: "POST", body: JSON.stringify({ message: text, tab: currentTab }) });
+    const data = await sendStreamed(`/api/conversations/${currentId}/messages`, { message: text, tab: currentTab },
+                                    label => stopTyping.setStep(label));
     stopTyping();
     appendAssistant(data.reply);
     $("topTitle").textContent = data.conversation.title;

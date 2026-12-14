@@ -24,7 +24,7 @@ import traceback
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 DEFAULT_TRACE_PATH = Path(__file__).resolve().parents[3] / "data" / "local" / "traces" / "ollama_calls.jsonl"
 ENV_VAR = "AI_HEALTHCARE_TRACE"
@@ -32,6 +32,10 @@ ENV_VAR = "AI_HEALTHCARE_TRACE"
 _lock = threading.Lock()
 _path: Path | None = None
 _turn: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar("call_trace_turn", default=None)
+# Progress listener of the current turn (lever A, 2026-12-15): told the
+# pipeline module of each model call as it starts; never any text.
+_progress: contextvars.ContextVar[Callable[[str], None] | None] = contextvars.ContextVar(
+    "call_trace_progress", default=None)
 # Frames in these packages are plumbing, not the pipeline step that asked for the call.
 _PLUMBING = ("/providers/", "/services/call_trace.py")
 
@@ -137,8 +141,30 @@ def record_call(
         pass
 
 
+@contextmanager
+def progress_scope(callback: Callable[[str], None]) -> Iterator[None]:
+    """Call ``callback(module)`` (e.g. ``agents/medical_rag.py``) when a model call starts."""
+    token = _progress.set(callback)
+    try:
+        yield
+    finally:
+        _progress.reset(token)
+
+
+def _notify_progress() -> None:
+    callback = _progress.get()
+    if callback is None:
+        return
+    try:
+        callback(_step().split(" < ", 1)[0].split(":", 1)[0])
+    except Exception:  # noqa: BLE001 - progress never breaks the pipeline
+        pass
+
+
 def timed_post(client: Any, url: str, payload: dict[str, Any], *, endpoint: str, attempt: int) -> Any:
     """``client.post(url, json=payload)`` with the attempt recorded (also on error)."""
+    if attempt == 1:
+        _notify_progress()
     started = time.perf_counter()
     try:
         response = client.post(url, json=payload)
