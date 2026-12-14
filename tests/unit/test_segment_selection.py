@@ -196,3 +196,20 @@ def test_selection_path_abstains_and_rejects_invalid_json():
 
 def test_assembled_claim_is_a_plain_value():
     assert AssembledClaim("causes", ()) == AssembledClaim("causes", ())
+
+
+def test_a_sentence_referring_back_gets_the_sentence_before_it():
+    page = "Smoking harms the heart. As a result, the arteries narrow. Who smokes?\nThis is common."
+    numbered = number_segments([_evidence(page)])
+    claims = assemble(_gen(("direct_answer", (2,)), ("more_info", (4,))), numbered)
+    assert [[s.number for s in c.segments] for c in claims] == [[1, 2], [4]]  # never a question heading
+
+
+def test_when_to_see_doctor_needs_a_care_instruction():
+    page = ("Doctors diagnose gallstones with blood tests. Call your doctor if the pain lasts. "
+            "Get medical help right away if you have a fever. Also called: Cholelithiasis")
+    numbered = number_segments([_evidence(page)])
+    claims = assemble(_gen(("when_to_see_doctor", (1,)), ("when_to_see_doctor", (2,)),
+                           ("when_to_see_doctor", (3,)), ("causes", (4,))), numbered)
+    assert [(c.section, c.segments[0].number) for c in claims] == [
+        ("when_to_see_doctor", 2), ("when_to_see_doctor", 3), ("more_info", 1)]

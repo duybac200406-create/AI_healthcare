@@ -2530,3 +2530,31 @@ written before the run. Single run, anchor fix included in every system:
   follow-up answers are not focused on the asked aspect; the 162 s turn seen
   earlier is unexplained; an English word ("chills") appeared in a symptom
   clarification question (scenario 7).
+
+## 24. Answer latency with answer frame v2 (2026-12-14/15, 5-day research)
+
+Goal (user, 2026-12-14): shorten answer time while keeping the longer,
+problem-first frame v2. Contract and criteria:
+`data/evaluation/latency_frame_v2_contract_v1.json` (criteria confirmed by the
+user; lever D "shorter answers" rejected).
+
+- **F0 baseline** (`benchmark_latency.py --set v2`, 16 turns x 2): RAG answered
+  median 38.0 s warm, slowest 83.2 s, 0.74 model loads per turn; time went to
+  RAG generation (25 %), model swaps qwen3/Hunyuan (17 %), translation (16 %).
+- **Lever E (designed, measured on dev only):** qwen3 selects numbered evidence
+  segments (prompt `medical_rag_system_v13.md`, integer schema); the code copies
+  them verbatim and shows their Hunyuan translation from an offline cache
+  (`scripts/build_translation_cache.py`, 54,414 segments, 99.3 % ok, built
+  overnight 2026-12-14). Every existing guard runs unchanged. Deterministic
+  repairs: unknown numbers, repeats, question and "Also called" headings, list
+  leads, sentences that refer back, and "Khi nào cần đi khám" only for text that
+  sends the reader to care. Flag `AI_HEALTHCARE_RAG_SELECTION`, default **off**.
+- **Dev results (E4 vs F0):** RAG answered median 38.0 → **7.3 s**, first content
+  23.2 → 8.0 s, slowest 83.2 → 30.5 s, model loads 0.74 → 0 per turn.
+  Dev stage eval: answered OTC 22 → 20, RAG 24 → 25; claim survival OTC 0.915 →
+  0.861 (criterion 0.865: misses by 0.004), RAG 0.837 → 0.822 (passes).
+  Cache: 487/489 segments hit, no live translation.
+- **Not verified:** direct-answer quality, frame order, faithfulness and safety
+  need the blind set and judges. Known issues: section placement is still
+  imperfect; fewer claims per answer (each may hold up to 4 sentences); Hunyuan
+  translates "thalassemia" as sickle cell anemia (also in F0).

@@ -8,8 +8,12 @@ segment's cache key is the same at build time and at answer time.
 
 Deterministic repairs of the selection (probe 2026-12-14):
 - numbers that are not offered are ignored;
-- question headings ("Who is at risk for X?") are never shown;
+- question headings ("Who is at risk for X?") and "Also called" lines are never shown;
+- a "when to see a doctor" claim that does not send the reader to care
+  moves to "more info";
 - a segment selected twice is kept only where it appears first (frame order);
+- a sentence opening with a back-reference ("But", "As a result", "This")
+  gets the sentence before it prepended;
 - a list item selected without its lead gets the lead prepended; a lead
   selected without any of its items is dropped.
 """
@@ -28,6 +32,9 @@ from pydantic import BaseModel, ConfigDict, Field
 SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")  # same as scripts/build_translation_cache.py
 MIN_CHARS = 3
 _BULLET = re.compile(r"^\s*[-•*–]\s+")
+# Openers that refer back to the previous sentence.
+_DEPENDENT = re.compile(r"^(But|However|As a result|Also|This|These|That|Those|It|They|So|Therefore|"
+                        r"In addition|Instead|Otherwise|Even so)\b")
 
 SectionKey = Literal["direct_answer", "what_to_do", "when_to_see_doctor", "causes", "doctor_care", "more_info"]
 # Frame v2 (user decision 2026-12-14), in display order.
@@ -114,7 +121,21 @@ class AssembledClaim:
 
 
 def _question_heading(segment: Segment) -> bool:
-    return segment.text.rstrip().endswith("?")
+    # Also page metadata ("Also called: ..."), never an answer (dev E3, 2026-12-15).
+    return segment.text.rstrip().endswith("?") or segment.text.lower().startswith("also called")
+
+
+# "When to see a doctor" only for text that sends the reader to care (dev E3:
+# the generator filled it with diagnosis and complication sentences).
+_CARE_CUE = re.compile(
+    r"\b(call|see|contact|visit|talk (to|with)|tell|ask|check with)\b.{0,60}"
+    r"\b(doctor|provider|health care|healthcare|nurse|pharmacist|911|emergency|specialist|dentist)"
+    r"|\b(get|seek|need|go for)\b.{0,30}\b(medical|emergency|immediate|urgent) (help|care|attention|treatment)"
+    r"|\b(right away|immediately|emergency room|urgent care|call 911)\b", re.IGNORECASE)
+
+
+def _sends_to_care(claim: "AssembledClaim") -> bool:
+    return bool(_CARE_CUE.search(" ".join(s.text for s in claim.segments)))
 
 
 def assemble(generation: SelectionGeneration, numbered: NumberedEvidence) -> list[AssembledClaim]:
@@ -127,6 +148,15 @@ def assemble(generation: SelectionGeneration, numbered: NumberedEvidence) -> lis
         picked = [numbered.segments[n] for n in dict.fromkeys(claim.segments)
                   if n in numbered.segments and n not in used and not _question_heading(numbered.segments[n])]
         numbers = {s.number for s in picked}
+        # A sentence that refers back ("But ...", "As a result, ...") needs the
+        # sentence before it in the same item (dev E1, 2026-12-15).
+        for seg in list(picked):
+            prev = numbered.segments.get(seg.number - 1)
+            if (_DEPENDENT.match(seg.text) and not seg.bullet and prev is not None
+                    and prev.evidence_id == seg.evidence_id and prev.number not in numbers
+                    and prev.number not in used and not _question_heading(prev) and not prev.bullet):
+                picked.append(prev)
+                numbers.add(prev.number)
         # A list item needs its lead: prepend it unless it is already shown.
         for seg in list(picked):
             if seg.bullet and seg.lead_number and seg.lead_number not in numbers and seg.lead_number not in used:
@@ -139,8 +169,11 @@ def assemble(generation: SelectionGeneration, numbered: NumberedEvidence) -> lis
         if not picked:
             continue
         used.update(s.number for s in picked)
-        out.append(AssembledClaim(claim.section, tuple(picked)))
-    return out
+        assembled = AssembledClaim(claim.section, tuple(picked))
+        if claim.section == "when_to_see_doctor" and not _sends_to_care(assembled):
+            assembled = AssembledClaim("more_info", assembled.segments)
+        out.append(assembled)
+    return sorted(out, key=lambda c: order[c.section])  # stable: a moved claim goes to its new place
 
 
 def keep_translated(claim: AssembledClaim, vi: dict[int, str]) -> AssembledClaim | None:

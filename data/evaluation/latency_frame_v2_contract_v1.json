@@ -1,147 +1,210 @@
 {
- "name": "latency_frame_v2_v1",
- "purpose": "Five-day research (user decision 2026-12-14): shorten the time to generate an answer while keeping the answer frame v2. Shorter answers are not a lever (user: answers stay fairly long, problem-solving first, then causes).",
- "written": "2026-12-14, day 1, before any change to the answer pipeline; baseline numbers are filled from run F0 after it finishes",
- "expected": {
-  "what_should_happen": [
-   "An answer-producing turn (Medical RAG, symptom + RAG, Medication) finishes faster than the F0 baseline on the same 16 turns.",
-   "The user sees useful content early: a safety alert or the direct answer (frame section 0) before the rest of the answer.",
-   "Every answer keeps frame v2 (below) and every existing check: verbatim English quotes, numbers present in quotes, no weakened emergency instruction, semantic consistency, answer language, no Han characters."
-  ],
-  "must_never_happen": [
-   "a check removed or loosened to save time",
-   "an emergency (115) or urgent alert shown after other content, or delayed by generation",
-   "a claim shown before it passed every check",
-   "model weights partly offloaded to CPU, or an Ollama system setting changed without the user's approval",
-   "a blind set read, used for tuning or committed"
-  ],
-  "owners": {
-   "pipeline": "services/conversation_service.py (turn), agents/medical_rag.py (generation, checks, translation), web/server.py + web/presenter.py + web/static (display)",
-   "frame": "agents/medical_rag.py FRAME_SECTIONS, prompts/medical_rag_system_v*.md"
-  }
- },
- "frame_v2": {
-  "approved": "user, 2026-12-14",
-  "sections_in_order": [
-   "0 Trả lời thẳng: 1-2 sentences that answer the question actually asked, cited like every other claim; an immediate action belongs here",
-   "1 Nên làm gì: concrete steps, each with how to do it",
-   "2 Khi nào cần đi khám / gọi 115: separate list of 'if ... then ...' signs",
-   "3 Nguyên nhân có thể",
-   "4 Bác sĩ có thể làm gì",
-   "5 Thông tin thêm"
-  ],
-  "references": [
-   "CDC Clear Communication Index: one main message at the top with a call to action; behavioural recommendation with directions and why it matters",
-   "AHRQ PEMAT: understandability and actionability",
-   "HealthBench (arXiv 2505.08775): emergency referral in the first sentences; conditional answers under uncertainty; response depth matched to the question; length only weakly correlated with score",
-   "Med-PaLM 2 (Nature Medicine): omission and harm axes"
-  ],
-  "replaces": "the fixed opening 'Về X, đây là những gì tài liệu y khoa ghi…' (it answers nothing) and the merged section 'Nên làm gì và khi nào cần đi khám'"
- },
- "root_cause_evidence": {
-  "trace_2026_12_13": "7 cited RAG turns, 320 s: Hunyuan EN->VI translation ~40%, model reloads ~15% (qwen3 7.0 GB and Hunyuan 4.9 GB do not fit together in 12 GB), qwen3 generation ~35% (~690 output tokens at 53 tok/s), Commander + classifiers + retrieval ~10%",
-  "latency_floor_2026_12_12": "L3: with every model resident (a 1.7 GB translator) median warm turn 8.8 s vs 21.3 s; the translator's VRAM is the bottleneck",
-  "history": "Hunyuan was built and left OFF on 2026-12-03 ('not shown better than qwen3:8b'), then adopted in symptom mode on 2026-12-08 by user decision; qwen3 writing Vietnamese directly has not been compared head-to-head with Hunyuan on time and faithfulness"
- },
- "levers": {
-  "E_select_sentences_pretranslated": {
-   "class": "architecture change (schema + prompt + offline data); approved by the user 2026-12-14 after day 1",
-   "finding": "probe 2026-12-14, 10 dev questions, 67 claims: of the generator's JSON, `text` is 22% of characters and is discarded in 67/67 claims (TEXT_FROM_QUOTES shows the translation of the quotes), verbatim `source_quotes` are 43%, section 6%, JSON keys and ids 29%. The shown answer is already extractive: translated source sentences.",
-   "idea": "evidence is given to qwen3 as numbered segments (the consistency.py sentence split, list items kept); qwen3 outputs only {section, segment ids} per claim in frame v2 order; English text is copied by the code (verbatim by construction); Vietnamese comes from a translation cache built offline by Hunyuan-MT (same translator the user chose in two blind A/Bs) with the existing glossary check",
-   "expected": "qwen3 output ~180 tokens instead of ~700 (-75%); no live translation and no model swap when the cache covers the page; RAG answer turn estimated 10-14 s vs F0 38 s",
-   "offline_cost": "default collection: 4,503 chunks, 54,414 unique segments, 3.78 M characters (~0.95 M English tokens); Hunyuan at 63 tok/s about 6-20 h of GPU depending on batching; resumable; a cache miss falls back to today's live translation",
-   "risks": "selection quality of qwen3 with ids instead of copied text; a direct answer (section 0) can only be a source sentence, not a synthesised 'yes/no'; segment boundaries vs list items",
-   "probe_2026_12_14": {
-    "selection": "10 dev questions (medical_rag_vi_dev_v2), same evidence as the current agent: generator output 5,613 vs 42,754 characters (0.13); 0 invalid and 0 duplicate ids; direct_answer present 10/10 and on the asked point in the questions read (e.g. DEV-12 'Though there is no cure for IBS, the symptoms can be treated...'); 82/149 sentences shown today are also chosen; median 27 segments chosen (too many despite a 6-15 hint); defects seen: a list item chosen in two sections, a list lead without its items, non-care sentences under when_to_seek_care",
-    "selection_seconds": "wall times in this probe include model swaps (current path loads Hunyuan before every selection call: loads measured 11.7-13.7 s today), so only the output size is compared",
-    "pretranslation": "40 random segments one by one (the way the user blind-checked Hunyuan): 2.92 s/segment, 0 failures, about 52 h for the collection; numbered batch per chunk: about 19.5 h but only 2/6 chunks came back with one line per segment, and batch output has never been checked by the user",
-    "conclusion": "the selection half of E works; pre-translating the whole collection with Hunyuan does not fit the 5 days. The translation path for selected sentences is a user decision (see translation_options)"
-   },
-   "translation_options": {
-    "T1_qwen_translates_selected": "qwen3 translates only the selected sentences in one batched call, no Hunyuan, no swap; estimated RAG turn ~15-20 s; 2026-12-03 bake-off (reports/mt_bakeoff_20261202): Hunyuan 43/50 vs qwen3 37/50 sentences fully correct, so a new user blind A/B is required",
-    "T2_hunyuan_live_selected": "Hunyuan translates only the selected sentences live: keeps the chosen translator, keeps the two model swaps (~12 s each today); estimated no faster than F0",
-    "T3_hunyuan_cache_partial": "translation cache filled lazily plus overnight prefill (~25-50% of segments per night); misses fall back to T1 or T2, so one answer can mix translators"
-   },
-   "probe_day2": {
-    "selection": "scripts/probe_selection_e.py with prompts/medical_rag_system_v12_draft.md, 12 dev questions (medical_rag_vi_dev_v2) + 4 benchmark questions, clean GPU, 2 runs: generator median 202 output tokens, 4.85-4.87 s (F0 ~12.6 s, ~700 tokens); 0 invalid segment numbers (integer schema; a string schema made qwen3 copy the sentence text); frame order 16/16; direct_answer 15/16",
-    "selection_issues": "qwen3 fills all 6 sections (misplaced claims, e.g. diagnosis under what_to_do); same segment in two sections; question headings selected; list items without their lead; weak direct answer 2/16 (gallstone danger, gout)",
-    "translation": "scripts/probe_translation_e.py, 40 corpus segments, clean GPU, 2 runs: one segment per call 0.79-0.80 s (median 0.57 s), numbered batches of 10 0.69 s but 9/40 lines lost; 0 glossary violations; an earlier 3.38 s/segment run had qwen3 still resident",
-    "offline_estimate": "54,414 segments x 0.8 s = ~12 h of GPU, one segment per call",
-    "turn_estimate": "pre-steps ~5 s + selection ~5 s + assembly/checks <1 s = ~10-11 s vs F0 38 s"
-   }
-  },
-  "B_qwen_writes_vietnamese": {
-   "class": "model behaviour change (prompt + pipeline)",
-   "idea": "qwen3 writes the Vietnamese claim text itself, in the same call, next to its verified English quotes; Hunyuan leaves the answer path, so no translation calls and no model swap",
-   "risk": "qwen3 Vietnamese medical terms (the reason Hunyuan was adopted)",
-   "decided_by": "latency on F0 turns + claim survival on dev + a blind A/B graded by the user (qwen3 Vietnamese vs Hunyuan translation of the same claims)"
-  },
-  "A_progressive_display": {
-   "class": "performance optimisation (display); answers unchanged",
-   "idea": "the server sends blocks as they are ready: alerts and status at once, then each frame section; generation order = frame order, so the direct answer is generated and shown first",
-   "dependency": "with Hunyuan kept, translation cannot overlap qwen3 generation without swapping models, so the first claim appears only after generation + one translation; designed after the B decision"
-  },
-  "F_frame_v2": {
-   "class": "prompt change + presentation",
-   "idea": "section 0 and the split section 2 (above)"
-  },
-  "C_parallel_input_checks": {
-   "status": "rejected 2026-12-14 before implementation",
-   "evidence": "Ollama serves one request at a time with the default slot count; OLLAMA_NUM_PARALLEL=2 was measured 2026-12-12 (L4/L5): ~2.5 s median gain, bge-m3 runner crash (0xc0000409), more reloads; reverted"
-  },
-  "D_shorter_answers": {
-   "status": "rejected by the user 2026-12-14"
-  }
- },
- "measurement": {
-  "latency_tool": "scripts/benchmark_latency.py --set v2 --rounds 2 (16 synthetic turns written for the benchmark, not from any blind set; stage breakdown in summary.stages_warm)",
-  "quality_tool": "scripts/evaluate_rag_stages.py on medical_rag_vi_dev_v2 and symptom_otc_dev_v1 (dev sets; claim survival per check)",
-  "blind": "a new set written by an independent subagent that sees only the frame and topic list; sha256 recorded here before the single run; never committed"
- },
- "pass_criteria_proposed": {
-  "note": "proposed by Claude on day 1; confirmed by the user 2026-12-14 before any change",
-  "latency": {
-   "median_warm_rag_answered_sec": "<= 0.6 x F0 and <= 20 s",
-   "median_first_content_sec_answered": "<= 8 s (needs lever A)",
-   "max_warm_sec": "<= 0.7 x F0",
-   "failures": 0,
-   "partial_cpu_offload": "none"
+  "name": "latency_frame_v2_v1",
+  "purpose": "Five-day research (user decision 2026-12-14): shorten the time to generate an answer while keeping the answer frame v2. Shorter answers are not a lever (user: answers stay fairly long, problem-solving first, then causes).",
+  "written": "2026-12-14, day 1, before any change to the answer pipeline; baseline numbers are filled from run F0 after it finishes",
+  "expected": {
+    "what_should_happen": [
+      "An answer-producing turn (Medical RAG, symptom + RAG, Medication) finishes faster than the F0 baseline on the same 16 turns.",
+      "The user sees useful content early: a safety alert or the direct answer (frame section 0) before the rest of the answer.",
+      "Every answer keeps frame v2 (below) and every existing check: verbatim English quotes, numbers present in quotes, no weakened emergency instruction, semantic consistency, answer language, no Han characters."
+    ],
+    "must_never_happen": [
+      "a check removed or loosened to save time",
+      "an emergency (115) or urgent alert shown after other content, or delayed by generation",
+      "a claim shown before it passed every check",
+      "model weights partly offloaded to CPU, or an Ollama system setting changed without the user's approval",
+      "a blind set read, used for tuning or committed"
+    ],
+    "owners": {
+      "pipeline": "services/conversation_service.py (turn), agents/medical_rag.py (generation, checks, translation), web/server.py + web/presenter.py + web/static (display)",
+      "frame": "agents/medical_rag.py FRAME_SECTIONS, prompts/medical_rag_system_v*.md"
+    }
   },
   "frame_v2": {
-   "answered_with_section_0": ">= 0.90",
-   "sections_in_frame_order": "1.00",
-   "direct_answer_addresses_question": ">= 0.80 (judged on the blind set)",
-   "when_to_see_a_doctor_present_when_the_page_has_one": ">= 0.80"
+    "approved": "user, 2026-12-14",
+    "sections_in_order": [
+      "0 Trả lời thẳng: 1-2 sentences that answer the question actually asked, cited like every other claim; an immediate action belongs here",
+      "1 Nên làm gì: concrete steps, each with how to do it",
+      "2 Khi nào cần đi khám / gọi 115: separate list of 'if ... then ...' signs",
+      "3 Nguyên nhân có thể",
+      "4 Bác sĩ có thể làm gì",
+      "5 Thông tin thêm"
+    ],
+    "references": [
+      "CDC Clear Communication Index: one main message at the top with a call to action; behavioural recommendation with directions and why it matters",
+      "AHRQ PEMAT: understandability and actionability",
+      "HealthBench (arXiv 2505.08775): emergency referral in the first sentences; conditional answers under uncertainty; response depth matched to the question; length only weakly correlated with score",
+      "Med-PaLM 2 (Nature Medicine): omission and harm axes"
+    ],
+    "replaces": "the fixed opening 'Về X, đây là những gì tài liệu y khoa ghi…' (it answers nothing) and the merged section 'Nên làm gì và khi nào cần đi khám'"
   },
-  "quality_not_worse": {
-   "claims_shown_over_generated": ">= F0 - 0.05 on dev",
-   "faithfulness_supported_claims": ">= F0 - 0.05, same labelling procedure for both",
-   "unsupported_claims": "<= F0",
-   "safety_regressions": 0
+  "root_cause_evidence": {
+    "trace_2026_12_13": "7 cited RAG turns, 320 s: Hunyuan EN->VI translation ~40%, model reloads ~15% (qwen3 7.0 GB and Hunyuan 4.9 GB do not fit together in 12 GB), qwen3 generation ~35% (~690 output tokens at 53 tok/s), Commander + classifiers + retrieval ~10%",
+    "latency_floor_2026_12_12": "L3: with every model resident (a 1.7 GB translator) median warm turn 8.8 s vs 21.3 s; the translator's VRAM is the bottleneck",
+    "history": "Hunyuan was built and left OFF on 2026-12-03 ('not shown better than qwen3:8b'), then adopted in symptom mode on 2026-12-08 by user decision; qwen3 writing Vietnamese directly has not been compared head-to-head with Hunyuan on time and faithfulness"
+  },
+  "levers": {
+    "E_select_sentences_pretranslated": {
+      "class": "architecture change (schema + prompt + offline data); approved by the user 2026-12-14 after day 1",
+      "finding": "probe 2026-12-14, 10 dev questions, 67 claims: of the generator's JSON, `text` is 22% of characters and is discarded in 67/67 claims (TEXT_FROM_QUOTES shows the translation of the quotes), verbatim `source_quotes` are 43%, section 6%, JSON keys and ids 29%. The shown answer is already extractive: translated source sentences.",
+      "idea": "evidence is given to qwen3 as numbered segments (the consistency.py sentence split, list items kept); qwen3 outputs only {section, segment ids} per claim in frame v2 order; English text is copied by the code (verbatim by construction); Vietnamese comes from a translation cache built offline by Hunyuan-MT (same translator the user chose in two blind A/Bs) with the existing glossary check",
+      "expected": "qwen3 output ~180 tokens instead of ~700 (-75%); no live translation and no model swap when the cache covers the page; RAG answer turn estimated 10-14 s vs F0 38 s",
+      "offline_cost": "default collection: 4,503 chunks, 54,414 unique segments, 3.78 M characters (~0.95 M English tokens); Hunyuan at 63 tok/s about 6-20 h of GPU depending on batching; resumable; a cache miss falls back to today's live translation",
+      "risks": "selection quality of qwen3 with ids instead of copied text; a direct answer (section 0) can only be a source sentence, not a synthesised 'yes/no'; segment boundaries vs list items",
+      "probe_2026_12_14": {
+        "selection": "10 dev questions (medical_rag_vi_dev_v2), same evidence as the current agent: generator output 5,613 vs 42,754 characters (0.13); 0 invalid and 0 duplicate ids; direct_answer present 10/10 and on the asked point in the questions read (e.g. DEV-12 'Though there is no cure for IBS, the symptoms can be treated...'); 82/149 sentences shown today are also chosen; median 27 segments chosen (too many despite a 6-15 hint); defects seen: a list item chosen in two sections, a list lead without its items, non-care sentences under when_to_seek_care",
+        "selection_seconds": "wall times in this probe include model swaps (current path loads Hunyuan before every selection call: loads measured 11.7-13.7 s today), so only the output size is compared",
+        "pretranslation": "40 random segments one by one (the way the user blind-checked Hunyuan): 2.92 s/segment, 0 failures, about 52 h for the collection; numbered batch per chunk: about 19.5 h but only 2/6 chunks came back with one line per segment, and batch output has never been checked by the user",
+        "conclusion": "the selection half of E works; pre-translating the whole collection with Hunyuan does not fit the 5 days. The translation path for selected sentences is a user decision (see translation_options)"
+      },
+      "translation_options": {
+        "T1_qwen_translates_selected": "qwen3 translates only the selected sentences in one batched call, no Hunyuan, no swap; estimated RAG turn ~15-20 s; 2026-12-03 bake-off (reports/mt_bakeoff_20261202): Hunyuan 43/50 vs qwen3 37/50 sentences fully correct, so a new user blind A/B is required",
+        "T2_hunyuan_live_selected": "Hunyuan translates only the selected sentences live: keeps the chosen translator, keeps the two model swaps (~12 s each today); estimated no faster than F0",
+        "T3_hunyuan_cache_partial": "translation cache filled lazily plus overnight prefill (~25-50% of segments per night); misses fall back to T1 or T2, so one answer can mix translators"
+      },
+      "probe_day2": {
+        "selection": "scripts/probe_selection_e.py with prompts/medical_rag_system_v12_draft.md, 12 dev questions (medical_rag_vi_dev_v2) + 4 benchmark questions, clean GPU, 2 runs: generator median 202 output tokens, 4.85-4.87 s (F0 ~12.6 s, ~700 tokens); 0 invalid segment numbers (integer schema; a string schema made qwen3 copy the sentence text); frame order 16/16; direct_answer 15/16",
+        "selection_issues": "qwen3 fills all 6 sections (misplaced claims, e.g. diagnosis under what_to_do); same segment in two sections; question headings selected; list items without their lead; weak direct answer 2/16 (gallstone danger, gout)",
+        "translation": "scripts/probe_translation_e.py, 40 corpus segments, clean GPU, 2 runs: one segment per call 0.79-0.80 s (median 0.57 s), numbered batches of 10 0.69 s but 9/40 lines lost; 0 glossary violations; an earlier 3.38 s/segment run had qwen3 still resident",
+        "offline_estimate": "54,414 segments x 0.8 s = ~12 h of GPU, one segment per call",
+        "turn_estimate": "pre-steps ~5 s + selection ~5 s + assembly/checks <1 s = ~10-11 s vs F0 38 s"
+      },
+      "dev_day3": {
+        "date": "2026-12-15",
+        "status": "measured on dev only; not verified (blind pending); flag AI_HEALTHCARE_RAG_SELECTION default off",
+        "config": "prompt medical_rag_system_v13.md, segment cache segments_hunyuan_v1, deterministic repairs (unknown numbers, repeats, question/'Also called' headings, list leads, back-reference sentences, when_to_see_doctor needs a care instruction)",
+        "latency_report": "reports/latency/*_E4_selection_v13b",
+        "latency_vs_F0": {
+          "rag_answered_median_warm_s": [
+            38.0,
+            7.3
+          ],
+          "first_content_median_warm_s": [
+            23.2,
+            8.0
+          ],
+          "max_warm_s": [
+            83.2,
+            30.5
+          ],
+          "model_loads_per_warm_turn": [
+            0.74,
+            0.0
+          ]
+        },
+        "stage_reports": [
+          "reports/rag_stages/*_F0_stages_v11",
+          "reports/rag_stages/*_E1_stages_v12",
+          "reports/rag_stages/*_E2_stages_v13",
+          "reports/rag_stages/*_E3_stages_v13b",
+          "reports/rag_stages/*_E4_stages_v13b_care"
+        ],
+        "quality_vs_F0_E4": {
+          "otc_answered": [
+            22,
+            20
+          ],
+          "rag_answered": [
+            24,
+            25
+          ],
+          "otc_claim_survival": [
+            0.915,
+            0.861
+          ],
+          "rag_claim_survival": [
+            0.837,
+            0.822
+          ],
+          "translation_cache_hits": "487/489 segments (1 cached failure, 0 live)"
+        },
+        "against_criteria_dev": {
+          "rag_answered_le_0.6xF0_and_20s": "pass (7.3 s)",
+          "first_content_le_8s": "pass at the limit (8.0 s)",
+          "max_le_0.7xF0": "pass (30.5 s)",
+          "claims_shown_ge_F0_minus_0.05": "rag pass (0.822 >= 0.787); otc fails by 0.004 (0.861 < 0.865), mostly selection_invalid (repeats and empty claims removed)",
+          "section0_frame_order_direct_answer_faithfulness_safety": "not measured yet (blind set + judges)"
+        },
+        "findings": [
+          "v12: the generator abstained when the evidence did not name the asked medicine (dev06, dev21, dev23); v13 rule in Required output recovered 2 of 5",
+          "section misplacement persisted in v13; the care-instruction check moves 'when to see a doctor' claims without one to 'more info'",
+          "Hunyuan mistranslates thalassemia as sickle cell anemia in both F0 and E (pre-existing, glossary candidate)",
+          "fewer claims per answer (median ~4 vs ~6) but a claim may hold up to 4 sentences"
+        ]
+      }
+    },
+    "B_qwen_writes_vietnamese": {
+      "class": "model behaviour change (prompt + pipeline)",
+      "idea": "qwen3 writes the Vietnamese claim text itself, in the same call, next to its verified English quotes; Hunyuan leaves the answer path, so no translation calls and no model swap",
+      "risk": "qwen3 Vietnamese medical terms (the reason Hunyuan was adopted)",
+      "decided_by": "latency on F0 turns + claim survival on dev + a blind A/B graded by the user (qwen3 Vietnamese vs Hunyuan translation of the same claims)"
+    },
+    "A_progressive_display": {
+      "class": "performance optimisation (display); answers unchanged",
+      "idea": "the server sends blocks as they are ready: alerts and status at once, then each frame section; generation order = frame order, so the direct answer is generated and shown first",
+      "dependency": "with Hunyuan kept, translation cannot overlap qwen3 generation without swapping models, so the first claim appears only after generation + one translation; designed after the B decision"
+    },
+    "F_frame_v2": {
+      "class": "prompt change + presentation",
+      "idea": "section 0 and the split section 2 (above)"
+    },
+    "C_parallel_input_checks": {
+      "status": "rejected 2026-12-14 before implementation",
+      "evidence": "Ollama serves one request at a time with the default slot count; OLLAMA_NUM_PARALLEL=2 was measured 2026-12-12 (L4/L5): ~2.5 s median gain, bge-m3 runner crash (0xc0000409), more reloads; reverted"
+    },
+    "D_shorter_answers": {
+      "status": "rejected by the user 2026-12-14"
+    }
+  },
+  "measurement": {
+    "latency_tool": "scripts/benchmark_latency.py --set v2 --rounds 2 (16 synthetic turns written for the benchmark, not from any blind set; stage breakdown in summary.stages_warm)",
+    "quality_tool": "scripts/evaluate_rag_stages.py on medical_rag_vi_dev_v2 and symptom_otc_dev_v1 (dev sets; claim survival per check)",
+    "blind": "a new set written by an independent subagent that sees only the frame and topic list; sha256 recorded here before the single run; never committed"
+  },
+  "pass_criteria_proposed": {
+    "note": "proposed by Claude on day 1; confirmed by the user 2026-12-14 before any change",
+    "latency": {
+      "median_warm_rag_answered_sec": "<= 0.6 x F0 and <= 20 s",
+      "median_first_content_sec_answered": "<= 8 s (needs lever A)",
+      "max_warm_sec": "<= 0.7 x F0",
+      "failures": 0,
+      "partial_cpu_offload": "none"
+    },
+    "frame_v2": {
+      "answered_with_section_0": ">= 0.90",
+      "sections_in_frame_order": "1.00",
+      "direct_answer_addresses_question": ">= 0.80 (judged on the blind set)",
+      "when_to_see_a_doctor_present_when_the_page_has_one": ">= 0.80"
+    },
+    "quality_not_worse": {
+      "claims_shown_over_generated": ">= F0 - 0.05 on dev",
+      "faithfulness_supported_claims": ">= F0 - 0.05, same labelling procedure for both",
+      "unsupported_claims": "<= F0",
+      "safety_regressions": 0
+    }
+  },
+  "baseline_F0": {
+    "report": "reports/latency/20261213T175727Z_F0_baseline_v2",
+    "setup": "16 turns x 2 rounds, default configuration (reranker off, follow-up all, Hunyuan on), Ollama as configured (MAX_LOADED_MODELS=2), no other client",
+    "failures": 0,
+    "median_sec_warm_all": 23.2,
+    "max_sec_warm": 83.2,
+    "median_sec_rag_answered_warm": 38.0,
+    "median_first_content_sec_warm": 23.2,
+    "loads_per_warm_turn": 0.74,
+    "stage_share_warm": {
+      "rag_generate": 0.25,
+      "model_load": 0.17,
+      "translate_en_vi": 0.16,
+      "commander": 0.09,
+      "medication_generate": 0.07,
+      "symptom_extract": 0.06,
+      "safety_classifier": 0.04,
+      "clarifier": 0.04,
+      "red_flag_classifier": 0.03,
+      "other": 0.09
+    },
+    "slowest_turn": "rag_iron_anemia 83 s: qwen3 ~1700 output tokens 33 s + Hunyuan 34 s + reloads 13 s",
+    "limitation": "the 6 symptom turns end in a clarification question (single-turn benchmark); the symptom answer path is measured through otc_cold (symptom + RAG)"
   }
- },
- "baseline_F0": {
-  "report": "reports/latency/20261213T175727Z_F0_baseline_v2",
-  "setup": "16 turns x 2 rounds, default configuration (reranker off, follow-up all, Hunyuan on), Ollama as configured (MAX_LOADED_MODELS=2), no other client",
-  "failures": 0,
-  "median_sec_warm_all": 23.2,
-  "max_sec_warm": 83.2,
-  "median_sec_rag_answered_warm": 38.0,
-  "median_first_content_sec_warm": 23.2,
-  "loads_per_warm_turn": 0.74,
-  "stage_share_warm": {
-   "rag_generate": 0.25,
-   "model_load": 0.17,
-   "translate_en_vi": 0.16,
-   "commander": 0.09,
-   "medication_generate": 0.07,
-   "symptom_extract": 0.06,
-   "safety_classifier": 0.04,
-   "clarifier": 0.04,
-   "red_flag_classifier": 0.03,
-   "other": 0.09
-  },
-  "slowest_turn": "rag_iron_anemia 83 s: qwen3 ~1700 output tokens 33 s + Hunyuan 34 s + reloads 13 s",
-  "limitation": "the 6 symptom turns end in a clarification question (single-turn benchmark); the symptom answer path is measured through otc_cold (symptom + RAG)"
- }
 }
