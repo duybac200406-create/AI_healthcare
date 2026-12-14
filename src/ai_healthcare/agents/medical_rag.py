@@ -15,7 +15,18 @@ from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
 from ai_healthcare.services.dialogue import user_text_only
 from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.evidence import EvidenceReference
+from ai_healthcare.agents.segment_selection import (
+    FRAME_V2_HEADINGS,
+    HEADING,
+    SelectionGeneration,
+    assemble,
+    keep_translated,
+    number_segments,
+    quotes_for,
+    vietnamese_text,
+)
 from ai_healthcare.schemas.medical_response import (
+    GeneratedClaim,
     GroundedClaim,
     MedicalGeneration,
     MedicalRAGOutput,
@@ -93,6 +104,7 @@ class MedicalRAGAgent(BaseAgent):
         topic_name: Any = None,
         text_from_quotes: bool = False,
         allow_list_quotes: bool = False,
+        segment_translator: Any = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -146,8 +158,14 @@ class MedicalRAGAgent(BaseAgent):
         self._quotes_as_text = 0
         self._max_query_chars = max_query_chars
         self._require_quotes = require_quotes
+        # Lever E (contract latency_frame_v2_contract_v1): the generator selects
+        # numbered segments (prompt v12) and a SegmentTranslator supplies the
+        # Vietnamese text from the offline cache. Every guard still runs.
+        self._segments = segment_translator
         self._generation_schema = MedicalGeneration.model_json_schema()
-        if require_quotes:
+        if segment_translator is not None:
+            self._generation_schema = SelectionGeneration.model_json_schema()
+        elif require_quotes:
             self._generation_schema = _require_quotes_in_schema(
                 self._generation_schema, restates=translator is not None)
         self._generation_config = generation_config
@@ -295,6 +313,8 @@ class MedicalRAGAgent(BaseAgent):
                 abstention_reason="insufficient_evidence",
                 generation_model=self._provider.model,
             )
+        if self._segments is not None:
+            return self._execute_selection(query, evidence, generation_evidence)
 
         user_payload = {
             "user_question": query,
@@ -372,7 +392,58 @@ class MedicalRAGAgent(BaseAgent):
             candidates, english = self._translate(candidates, evidence_by_id)
             audit.drop("translation_failed", before - len(candidates))
             audit.counts["text_from_quotes"] = self._quotes_as_text
+        return self._finish(query, candidates, english, evidence, generation_evidence, evidence_by_id,
+                            audit, len(generation.claims))
 
+    def _execute_selection(self, query: str, evidence: tuple[Any, ...],
+                           generation_evidence: tuple[Any, ...]) -> MedicalRAGOutput:
+        """Lever E: select numbered segments, copy them, show their cached translation."""
+        numbered = number_segments(generation_evidence)
+        user_prompt = json.dumps({"user_question": query, "retrieved_evidence": numbered.payload},
+                                 ensure_ascii=False, separators=(",", ":"))
+        raw_output = self._provider.generate_json(
+            self._system_prompt, user_prompt, self._generation_schema, config=self._generation_config)
+        try:
+            generation = SelectionGeneration.model_validate_json(raw_output)
+        except (ValidationError, ValueError, TypeError) as exc:
+            raise MedicalRAGGenerationError(
+                "Model output did not satisfy the SelectionGeneration contract.") from exc
+        if generation.status != "answered" or not generation.claims:
+            status = "conflicting_evidence" if generation.status == "conflicting_evidence" else "insufficient_evidence"
+            return MedicalRAGOutput(status=status, retrieved_evidence=evidence, abstention_reason=status,
+                                    generation_model=self._provider.model)
+        audit = ClaimAudit(raw=len(generation.claims))
+        self.last_audit = audit.counts
+        assembled = assemble(generation, numbered)
+        audit.drop("selection_invalid", len(generation.claims) - len(assembled))
+        vi = self._segments.translate([s for claim in assembled for s in claim.segments])
+        for name, n in getattr(self._segments, "last_counts", {}).items():
+            if n:
+                audit.counts[name] = n
+        candidates: list[Any] = []
+        english: dict[int, str] = {}
+        for claim in assembled:
+            claim = keep_translated(claim, vi)
+            if claim is None:
+                audit.drop("translation_failed", 1)
+                continue
+            generated = GeneratedClaim(
+                text=vietnamese_text(claim, vi),
+                evidence_ids=tuple(dict.fromkeys(s.evidence_id for s in claim.segments)),
+                source_quotes=quotes_for(claim),
+                section=HEADING[claim.section],
+            )
+            english[id(generated)] = " ".join(s.text for s in claim.segments)
+            candidates.append(generated)
+        evidence_by_id = {item.evidence_id: item for item in generation_evidence}
+        return self._finish(query, tuple(candidates), english, evidence, generation_evidence, evidence_by_id,
+                            audit, len(generation.claims))
+
+    def _finish(self, query: str, candidates: tuple[Any, ...], english: dict[int, str],
+                evidence: tuple[Any, ...], generation_evidence: tuple[Any, ...],
+                evidence_by_id: dict[str, Any], audit: ClaimAudit, raw_count: int) -> MedicalRAGOutput:
+        """Every guard, then the answer: shared by the quote path and the
+        segment-selection path (lever E), so no check differs between them."""
         # A claim containing Han (Chinese) characters is a language failure of
         # the generator and is never shown (user decision 2026-12-01).
         guards = (
@@ -395,7 +466,7 @@ class MedicalRAGAgent(BaseAgent):
                 retrieved_evidence=evidence,
                 abstention_reason="insufficient_evidence",
                 generation_model=self._provider.model,
-                dropped_claims=len(generation.claims),
+                dropped_claims=raw_count,
             )
         used_ids = {eid for claim in kept for eid in claim.evidence_ids}
         if self._require_quotes:
@@ -417,22 +488,28 @@ class MedicalRAGAgent(BaseAgent):
                     retrieved_evidence=evidence,
                     abstention_reason="insufficient_evidence",
                     generation_model=self._provider.model,
-                    dropped_claims=len(generation.claims),
+                    dropped_claims=raw_count,
                 )
             used_ids = {eid for claim in kept for eid in claim.evidence_ids}
         citations = tuple(
             item for item in generation_evidence if item.evidence_id in used_ids
         )
+        selection = self._segments is not None
         claims = tuple(
             GroundedClaim(text=(_frame_text(claim.text) if self._answer_frame else claim.text),
                           evidence_ids=claim.evidence_ids,
-                          section=(_frame_section(claim.section) if self._answer_frame
+                          section=(claim.section if selection
+                                   else _frame_section(claim.section) if self._answer_frame
                                    else _vietnamese_section(claim.section)),
                           english_text=english.get(id(claim)))
             for claim in kept
         )
         opening = closing = None
-        if self._answer_frame:
+        if selection:
+            # Frame v2: the direct answer replaces the fixed opening.
+            claims = tuple(sorted(claims, key=lambda c: FRAME_V2_HEADINGS.index(c.section)))
+            closing = FRAME_CLOSING
+        elif self._answer_frame:
             claims = tuple(sorted(claims, key=lambda c: FRAME_SECTIONS.index(c.section)))
             opening = self._opening(claims, evidence_by_id)
             closing = FRAME_CLOSING
@@ -442,7 +519,7 @@ class MedicalRAGAgent(BaseAgent):
             citations=citations,
             retrieved_evidence=evidence,
             generation_model=self._provider.model,
-            dropped_claims=len(generation.claims) - len(kept),
+            dropped_claims=raw_count - len(kept),
             opening=opening,
             closing_note=closing,
         )

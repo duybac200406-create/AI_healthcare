@@ -15,6 +15,7 @@ from qdrant_client import QdrantClient
 
 from ai_healthcare.agents.commander import Commander
 from ai_healthcare.agents.medical_rag import MedicalRAGAgent
+from ai_healthcare.agents.segment_selection import SegmentTranslator, TranslationCache
 from ai_healthcare.services.medical_translator import MedicalTranslator
 from ai_healthcare.agents.medication import MedicationAgent
 from ai_healthcare.agents.playbooks import PlaybookLibrary, PlaybookSelector
@@ -66,6 +67,10 @@ TRANSLATOR_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v8.md"
 # Symptom mode with the translator (user decision 2026-12-08: Hunyuan for EN->VI):
 # v10 frame, English claim text, Vietnamese section strings.
 SYMPTOM_TRANSLATOR_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v11.md"
+# Lever E (latency contract latency_frame_v2_contract_v1): qwen3 selects numbered
+# evidence segments, the Vietnamese comes from the offline Hunyuan cache.
+SELECTION_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v12.md"
+DEFAULT_TRANSLATION_CACHE = REPO_ROOT / "data" / "local" / "translation_cache" / "segments_hunyuan_v1.sqlite3"
 
 
 @dataclass(frozen=True)
@@ -115,6 +120,9 @@ class RuntimeConfig:
     # Accept a list lead joined to items of that same list as a verbatim quote
     # (on since dev run C 2026-12-12, PROGRESS section 22).
     rag_list_quotes: bool = True
+    # Segment selection (lever E); off until measured on dev and blind.
+    rag_selection: bool = False
+    translation_cache: Path = DEFAULT_TRANSLATION_CACHE
     # Chunks taken from the best-matching document (depth contract v1, change A); 0 = off.
     rag_expand_chunks: int = 8  # depth blind v4 configuration (user decision 2026-12-02)
     # Hits from documents other than the expanded one (v2: 0 = best document only).
@@ -162,7 +170,9 @@ class RuntimeConfig:
         translator_model = (None if translator.lower() in {"", "off", "0", "false"}
                             else DEFAULT_TRANSLATOR_MODEL if translator.lower() in {"on", "1", "true"}
                             else translator)
-        default_prompt = (SYMPTOM_TRANSLATOR_RAG_PROMPT if translator_model and symptom_lexicon
+        rag_selection = env("AI_HEALTHCARE_RAG_SELECTION", "off").strip().lower() in {"on", "1", "true"}
+        default_prompt = (SELECTION_RAG_PROMPT if rag_selection
+                          else SYMPTOM_TRANSLATOR_RAG_PROMPT if translator_model and symptom_lexicon
                           else TRANSLATOR_RAG_PROMPT if translator_model
                           else SYMPTOM_RAG_PROMPT if symptom_lexicon else DEFAULT_RAG_PROMPT)
         psychology = env("AI_HEALTHCARE_PSYCHOLOGY_COLLECTION", "off").strip()
@@ -219,6 +229,8 @@ class RuntimeConfig:
             rag_text_from_quotes=env("AI_HEALTHCARE_RAG_TEXT_FROM_QUOTES", "on").lower()
             not in {"off", "0", "false"},
             rag_list_quotes=env("AI_HEALTHCARE_RAG_LIST_QUOTES", "on").lower() not in {"off", "0", "false"},
+            rag_selection=rag_selection,
+            translation_cache=Path(env("AI_HEALTHCARE_TRANSLATION_CACHE", str(DEFAULT_TRANSLATION_CACHE))),
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
             rag_reranker=_reranker_path(env("AI_HEALTHCARE_RAG_RERANKER", "off")),
@@ -457,6 +469,8 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             topic_name=SymptomLexicon.load().name_for_title if config.symptom_lexicon else None,
             text_from_quotes=config.rag_text_from_quotes,
             allow_list_quotes=config.rag_list_quotes,
+            segment_translator=(SegmentTranslator(TranslationCache(config.translation_cache), live=translator)
+                                if config.rag_selection else None),
         )
 
         registry = AgentRegistry()
