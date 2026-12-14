@@ -69,7 +69,7 @@ TRANSLATOR_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v8.md"
 SYMPTOM_TRANSLATOR_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v11.md"
 # Lever E (latency contract latency_frame_v2_contract_v1): qwen3 selects numbered
 # evidence segments, the Vietnamese comes from the offline Hunyuan cache.
-SELECTION_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v12.md"
+SELECTION_RAG_PROMPT = REPO_ROOT / "prompts" / "medical_rag_system_v13.md"  # v12 + dev fixes 2026-12-15
 DEFAULT_TRANSLATION_CACHE = REPO_ROOT / "data" / "local" / "translation_cache" / "segments_hunyuan_v1.sqlite3"
 
 
