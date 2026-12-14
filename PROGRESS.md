@@ -2587,3 +2587,12 @@ user; lever D "shorter answers" rejected).
   was chosen) gave the same picture. Reverted; v13 stays. Remaining causes seen:
   the answering sentence is often absent from the retrieved page or chunks, and
   the 8B generator does not pick it reliably.
+- **Probe: code chooses the direct answer (2026-12-15, dev, not adopted):**
+  `scripts/probe_direct_answer.py`; 50 dev items, one blind subagent judge.
+  Ceiling: the retrieved evidence holds a sentence that directly answers in
+  37/50 items (partial only 12, none 1). Direct answer "yes": generator (v13)
+  **23/50**, bge-m3 cosine 18/50, bge-reranker-v2-m3 14/50 (and 3.6 s per item on
+  CPU). When an answering sentence exists the generator finds it 21/37. No code
+  picker beats the generator, so none is built. The remaining gap splits into
+  selection (about 16 items with an answer present but missed) and retrieval
+  (13 items with no answering sentence in the evidence).
