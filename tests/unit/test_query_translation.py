@@ -100,9 +100,9 @@ def test_runtime_defaults_apply_when_env_is_unset(monkeypatch):
     config = RuntimeConfig.from_env()
     assert config.rag_query_mode == RuntimeConfig.rag_query_mode == "english"
     assert config.rag_score_threshold == RuntimeConfig.rag_score_threshold == 0.62
-    # Symptom mode (lexicon + Hunyuan, prompt v11) is the default since the
-    # user decision of 2026-12-09; with it off the prompt is still v5.
-    assert config.rag_prompt_path.name == "medical_rag_system_v11.md"
+    # Symptom mode (lexicon + Hunyuan) is the default since 2026-12-09, with
+    # segment selection (prompt v13) since 2026-12-15; with it off the prompt is still v5.
+    assert config.rag_prompt_path.name == "medical_rag_system_v13.md"
     monkeypatch.setenv("AI_HEALTHCARE_SYMPTOM_LEXICON", "off")
     monkeypatch.delenv("AI_HEALTHCARE_RAG_TRANSLATOR", raising=False)
     assert RuntimeConfig.from_env().rag_prompt_path.name == "medical_rag_system_v5.md"

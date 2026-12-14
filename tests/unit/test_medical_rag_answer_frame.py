@@ -130,8 +130,10 @@ def test_symptom_mode_uses_the_translator_and_prompt_v11_by_default(monkeypatch)
     monkeypatch.setenv("AI_HEALTHCARE_SYMPTOM_LEXICON", "on")
     monkeypatch.delenv("AI_HEALTHCARE_RAG_TRANSLATOR", raising=False)
     monkeypatch.delenv("AI_HEALTHCARE_RAG_PROMPT_PATH", raising=False)
+    monkeypatch.setenv("AI_HEALTHCARE_RAG_SELECTION", "off")
     cfg = RuntimeConfig.from_env()
     assert cfg.rag_translator_model and cfg.rag_prompt_path == SYMPTOM_TRANSLATOR_RAG_PROMPT
+    monkeypatch.delenv("AI_HEALTHCARE_RAG_SELECTION")
     monkeypatch.setenv("AI_HEALTHCARE_RAG_TRANSLATOR", "off")
     assert RuntimeConfig.from_env().rag_prompt_path == SYMPTOM_RAG_PROMPT
     monkeypatch.setenv("AI_HEALTHCARE_SYMPTOM_LEXICON", "off")
@@ -149,8 +151,11 @@ def test_prompt_v11_keeps_vietnamese_sections_and_english_text():
 
 def test_symptom_mode_is_on_by_default_after_the_user_decision(monkeypatch):
     # User decision 2026-12-09: dev6 configuration adopted although blind v7 failed.
-    from ai_healthcare.services.runtime import RuntimeConfig, SYMPTOM_TRANSLATOR_RAG_PROMPT
-    for name in ("AI_HEALTHCARE_SYMPTOM_LEXICON", "AI_HEALTHCARE_RAG_TRANSLATOR", "AI_HEALTHCARE_RAG_PROMPT_PATH"):
+    # User decision 2026-12-15: segment selection (lever E, prompt v13) on after blind v1.
+    from ai_healthcare.services.runtime import RuntimeConfig, SELECTION_RAG_PROMPT
+    for name in ("AI_HEALTHCARE_SYMPTOM_LEXICON", "AI_HEALTHCARE_RAG_TRANSLATOR", "AI_HEALTHCARE_RAG_PROMPT_PATH",
+                 "AI_HEALTHCARE_RAG_SELECTION"):
         monkeypatch.delenv(name, raising=False)
     cfg = RuntimeConfig.from_env()
-    assert cfg.symptom_lexicon and cfg.rag_translator_model and cfg.rag_prompt_path == SYMPTOM_TRANSLATOR_RAG_PROMPT
+    assert cfg.symptom_lexicon and cfg.rag_translator_model and cfg.rag_selection
+    assert cfg.rag_prompt_path == SELECTION_RAG_PROMPT

@@ -120,7 +120,7 @@ class RuntimeConfig:
     # Accept a list lead joined to items of that same list as a verbatim quote
     # (on since dev run C 2026-12-12, PROGRESS section 22).
     rag_list_quotes: bool = True
-    # Segment selection (lever E); off until measured on dev and blind.
+    # Segment selection (lever E); from_env turns it on (user decision 2026-12-15 after blind v1).
     rag_selection: bool = False
     translation_cache: Path = DEFAULT_TRANSLATION_CACHE
     # Chunks taken from the best-matching document (depth contract v1, change A); 0 = off.
@@ -170,7 +170,10 @@ class RuntimeConfig:
         translator_model = (None if translator.lower() in {"", "off", "0", "false"}
                             else DEFAULT_TRANSLATOR_MODEL if translator.lower() in {"on", "1", "true"}
                             else translator)
-        rag_selection = env("AI_HEALTHCARE_RAG_SELECTION", "off").strip().lower() in {"on", "1", "true"}
+        # On by default in symptom mode with the translator (user decision 2026-12-15
+        # after blind v1); other modes keep their prompts unless asked.
+        rag_selection = env("AI_HEALTHCARE_RAG_SELECTION", "on" if translator_model and symptom_lexicon else "off"
+                            ).strip().lower() in {"on", "1", "true"}
         default_prompt = (SELECTION_RAG_PROMPT if rag_selection
                           else SYMPTOM_TRANSLATOR_RAG_PROMPT if translator_model and symptom_lexicon
                           else TRANSLATOR_RAG_PROMPT if translator_model

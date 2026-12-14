@@ -2572,3 +2572,7 @@ user; lever D "shorter answers" rejected).
   (criterion 0.90) and the direct answer fully answers the question in only
   9–10 of 24 answered items (criterion 0.80; F0 5/32). Most misses pick a context
   sentence instead of the answering one. Adoption is the user's decision.
+- **Decision (user, 2026-12-15):** lever E is on by default in symptom mode
+  (`AI_HEALTHCARE_RAG_SELECTION`, off restores prompt v11 + live translation),
+  accepting the two frame failures; next: fix the choice of the direct-answer
+  sentence and judge it on a new blind set.
