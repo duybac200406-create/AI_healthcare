@@ -2576,3 +2576,14 @@ user; lever D "shorter answers" rejected).
   (`AI_HEALTHCARE_RAG_SELECTION`, off restores prompt v11 + live translation),
   accepting the two frame failures; next: fix the choice of the direct-answer
   sentence and judge it on a new blind set.
+- **Experiment v14 (2026-12-15, dev only, not adopted):** hypothesis: asking the
+  generator for the question kind first (`question_kind` in the schema, prompt
+  `medical_rag_system_v14.md`, kept as the record) makes "Trả lời ngắn gọn"
+  answer the asked point. Blind A/B subagent judge on the 55 dev items, vs E4:
+  direct answer "yes" 18/46 → 20/49 answered (no real change); completeness
+  2.56 → 2.36; RAG claims shown 106 → 80 (answers got thinner, against the
+  user's rule that detailed questions keep the full frame); safety notes 7 → 4.
+  v14b (+ a `treatment` kind and promoting the first claim when no direct answer
+  was chosen) gave the same picture. Reverted; v13 stays. Remaining causes seen:
+  the answering sentence is often absent from the retrieved page or chunks, and
+  the 8B generator does not pick it reliably.
