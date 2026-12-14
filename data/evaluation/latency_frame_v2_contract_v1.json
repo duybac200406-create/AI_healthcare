@@ -206,5 +206,14 @@
     },
     "slowest_turn": "rag_iron_anemia 83 s: qwen3 ~1700 output tokens 33 s + Hunyuan 34 s + reloads 13 s",
     "limitation": "the 6 symptom turns end in a clarification question (single-turn benchmark); the symptom answer path is measured through otc_cold (symptom + RAG)"
+  },
+  "blind_run": {
+    "set": "data/evaluation/latency_frame_v2_blind_test_v1.jsonl (never committed)",
+    "sha256": "acabced62067358fb8324519ca3570d46edeac77f8ef496e94d1edf30b5899db",
+    "recorded": "2026-12-15, before any run",
+    "written_by": "independent subagent; saw only the frame, the corpus description and the kind mix; read no repository file",
+    "items": "32 (30 in scope, 2 out of scope)",
+    "runner": "scripts/evaluate_latency_blind.py --system F0|E (once each)",
+    "judges": "faithfulness: scripts/judge_rag_faithfulness.py score (same procedure for F0 and E); direct answer + safety: two independent subagent judges, systems blinded as A/B"
   }
 }
