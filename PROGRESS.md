@@ -2558,3 +2558,17 @@ user; lever D "shorter answers" rejected).
   need the blind set and judges. Known issues: section placement is still
   imperfect; fewer claims per answer (each may hold up to 4 sentences); Hunyuan
   translates "thalassemia" as sickle cell anemia (also in F0).
+- **Lever A (2026-12-15):** the web send endpoint streams fixed step labels
+  ("Đang kiểm tra an toàn", "Đang tìm tài liệu y khoa", ...) while a turn runs,
+  then the full reply; nothing of an answer is sent before every check.
+  Through the real server (`scripts/benchmark_web_stream.py`, lever E on): first
+  label < 0.01 s, answer median 7.5 s warm, slowest 26.5 s (medication tab).
+- **Blind run (2026-12-15, set written by a subagent, sha256 locked first, run
+  once):** RAG answered median **29.5 → 5.3 s**, slowest 53.9 → 7.8 s; answered
+  22 → 24 of 32, no out-of-scope answer; faithfulness judge 0.974 → 0.969, 0
+  unsupported in both; two blind subagent judges: safety issues F0 2–3 (colchicine
+  called an NSAID, dengue translated as malaria), **E 0**; usefulness equal
+  (≈2.4/5 both); preference split evenly. **Fails:** section 0 present 0.875
+  (criterion 0.90) and the direct answer fully answers the question in only
+  9–10 of 24 answered items (criterion 0.80; F0 5/32). Most misses pick a context
+  sentence instead of the answering one. Adoption is the user's decision.
