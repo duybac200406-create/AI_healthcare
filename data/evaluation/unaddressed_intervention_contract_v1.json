@@ -15,7 +15,8 @@
    "size": "24: about 12 questions about a named method/remedy/food/supplement/medicine for a condition that general medical references (MedlinePlus/NIH/CDC) would likely NOT mention (folk remedies, specific herbs, unusual practices), about 12 where references likely DO mention it (common self-care measures, common medicines, diet advice)",
    "format": "id, question, method (Vietnamese), likely_in_references (bool)",
    "status": "never committed; sha256 locked before the single run",
-   "sha256": null
+   "sha256": "ae46169781085310146480957a239881ff391920200bc3ef7325c6329de94217",
+   "recorded": "2026-12-15, before any run; format checked by code only"
   }
  },
  "pass_criteria_blind": {
