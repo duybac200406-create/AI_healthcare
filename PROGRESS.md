@@ -2739,3 +2739,30 @@ Not achieved:
   diabetes care (all systems).
 - Translation cache errors remain where Hunyuan mistranslates (e.g.
   thalassemia, straining).
+
+### 24.6 Follow-up of the open items (2026-12-15, user: "đồng ý theo đề xuất của bạn")
+
+1. **Low blood glucose in diabetes (red-flag contract v5) — done, blind pass.**
+   Diabetes + shaking/sweating/hunger pangs → urgent, with fixed first steps from
+   MedlinePlus "Hypoglycemia" (eat or drink something sugary if conscious and able
+   to swallow; 115 if confused, fainting or unable to swallow). 1499 regression
+   messages: only LB2-37 changes. Blind v5 (30, subagent): sensitivity 5/5,
+   14/15 none not raised, urgent flagged 10/10, all criteria pass. Limits: the
+   rule alone caught 6/10 (missed "đái đường", "bị đường huyết", "đường trong
+   máu cao", "tiễu đường"; the classifier caught them) and the classifier raised
+   7/10 to 115, whose diabetes step has no sugar instruction. Not tuned on blind v5.
+2. **Honest notice for an unmentioned method — shipped, blind FAIL.** When the
+   user asks whether a named method works and no retrieved evidence mentions it,
+   the answer opens with a fixed notice (demo 4 now says the documents do not
+   mention acupuncture). Blind v1: no false notice 0/8, notice 2/5; after
+   amendment 1 (context clause), blind v2: notice 1/6, one borderline false
+   notice (paracetamol vs "pain relievers"). Fixed patterns do not cover how
+   people ask; not solved. Next design: an LLM check of whether the evidence
+   mentions the method, or a prompt experiment.
+3. **Disease substitutions in the translation cache — done (dev-checked).**
+   Glossary extended with disease names and case-sensitive NHLBI abbreviations
+   seen to fail (SCD, IE, HP, PV, MVD, COPD, PE; ambiguous ones left out);
+   `scripts/repair_translation_cache.py`: 325 segments re-translated, 242
+   repaired, 83 hidden (backup kept). 20 repaired read: all correct disease
+   now. Dev: answered unchanged, 2 claims fewer. A qwen3 verifier was tried and
+   rejected (2/5 known errors). Other mistranslations remain.

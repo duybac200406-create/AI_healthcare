@@ -6,5 +6,14 @@
  "evidence": "cache scan 2026-12-15 (57,250 ok segments): Vietnamese renderings per disease abbreviation read by Claude; a qwen3:8b verifier was tried and rejected (caught 2 of 5 known errors on a 40-item sample)",
  "change": "one coherent change: extend the translator glossary (existing mechanism: a source term whose accepted renderings are all absent triggers one retry, then rejection) with the disease names and the unambiguous NHLBI abbreviations seen to fail; abbreviations are matched case-sensitively and the abbreviation itself is an accepted rendering. Then scripts/repair_translation_cache.py re-translates every cached segment that violates the new glossary: kept when the retry passes, otherwise marked failed (the segment is then not shown, as for the 392 already failed). Ambiguous abbreviations (BPD, SCA, MI, RA, CHD) are not added.",
  "checks": "unit tests for case-sensitive abbreviations; counts of violating, repaired and failed segments; read a sample of 20 repaired segments; dev stage eval answered/survival not worse than E8 beyond noise (answered -1 at most)",
- "not_claimed": "other mistranslations (not disease substitutions, or names outside the glossary) remain"
+ "not_claimed": "other mistranslations (not disease substitutions, or names outside the glossary) remain",
+ "result": {
+  "date": "2026-12-15",
+  "violating": 325,
+  "repaired": 242,
+  "failed_now_hidden": 83,
+  "sample": "20 repaired segments read by Claude: all name the right disease now (e.g. IE was 'Internet Explorer', PV was 'viêm da tiết bã'); one new typo 'tim mạch vàng'",
+  "dev_stage_eval": "E8 -> E9 (reports/rag_stages/*_E9_cache_repair): answered unchanged (RAG 27, OTC 20); RAG claims shown -2 (DEV-09, DEV-20), survival 0.813 -> 0.799",
+  "verdict": "pass (contract checks)"
+ }
 }
