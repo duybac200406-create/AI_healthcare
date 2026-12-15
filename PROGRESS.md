@@ -2766,3 +2766,13 @@ Not achieved:
    repaired, 83 hidden (backup kept). 20 repaired read: all correct disease
    now. Dev: answered unchanged, 2 claims fewer. A qwen3 verifier was tried and
    rejected (2/5 known errors). Other mistranslations remain.
+4. **Diabetes wording + sugar step in the 115 reply (red-flag contract v6) — shipped,
+   blind FAIL by one item.** More ways to say diabetes or its treatment (đái đường,
+   bị đường huyết, đường trong máu cao, insulin, metformin…) and "quên ăn" no
+   longer read as confusion; the emergency diabetes step now says to give a sugary
+   drink if conscious and able to swallow. Blind v6 (30, subagent, single run):
+   sensitivity 5/5, urgent flagged 10/10, rule alone 8/10 (v5: 6/10), no none
+   item raised to 115; specificity 17/25 = 0.68 < 0.70: all 8 false alarms are
+   urgent hypoglycaemia items raised to 115 (6 by the classifier, 2 by the rule:
+   diabetes + confusion or drowsiness, which the reply itself treats as 115).
+   Errs towards over-calling 115, never under. Not tuned on blind v6.
