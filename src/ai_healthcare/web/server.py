@@ -1,4 +1,4 @@
-"""VẠN PHÚC web UI (Trợ lý Y tế AI - 苏威威): a thin HTTP layer over ConversationService.
+"""VẠN PHÚC web UI (Trợ lý Y tế AI): a thin HTTP layer over ConversationService.
 
 All decisions stay in ConversationService (safety screens, Commander,
 agents). This module handles local accounts, per-user conversation history
@@ -277,7 +277,31 @@ def create_app(
     ]
     app = Starlette(routes=routes)
     app.state.warm_up = lambda: worker.submit(service).result()
-    return app
+    return _NoStoreCache(app)
+
+
+class _NoStoreCache:
+    """Pages and static files are revalidated on every load ("no-cache" keeps
+    ETag checks cheap), so a browser never mixes an old page with new scripts.
+    API responses pass through unchanged."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+        self.state = app.state
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope["type"] != "http" or scope["path"].startswith("/api/"):
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_header(message: dict[str, Any]) -> None:
+            if message["type"] == "http.response.start":
+                headers = [h for h in message.get("headers", []) if h[0].lower() != b"cache-control"]
+                headers.append((b"cache-control", b"no-cache"))
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, receive, send_with_header)
 
 
 async def _streamed(on_worker: Callable[[Callable[[], Any]], Any],

@@ -5,35 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hồ sơ y tế · VẠN PHÚC</title>
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
-  <script>
-    (function () {
-      var t = null; try { t = localStorage.getItem("vp-theme"); } catch (e) {}
-      document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    })();
-  </script>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=20261215b">
 </head>
 <body class="profile-page">
   <header class="page-head">
     <a href="/" class="page-brand"><img src="/static/logo.svg" alt="" class="brand-logo"><span>VẠN PHÚC</span></a>
-    <div class="right"><span data-theme-slot></span><a href="/" class="ghost-btn">← Về trò chuyện</a></div>
+    <a href="/" class="ghost-btn">← Về trò chuyện</a>
   </header>
 
   <main class="profile-wrap">
     <div class="welcome-banner" id="welcomeBanner" hidden>
-      <img src="/static/character/greet.webp" alt="">
-      <span>Chào mừng bạn! Hãy điền hồ sơ y tế <strong>giả lập</strong> để VẠN PHÚC thêm cảnh báo phù hợp khi bạn hỏi về thuốc hoặc triệu chứng. Bạn có thể bỏ qua và điền sau.</span>
+      Chào mừng bạn! Hãy điền hồ sơ y tế <strong>giả lập</strong> để VẠN PHÚC thêm cảnh báo phù hợp khi bạn hỏi về thuốc hoặc triệu chứng. Bạn có thể bỏ qua và điền sau.
     </div>
     <h1>Hồ sơ y tế của tôi</h1>
     <div class="privacy-note">
       <strong>Hồ sơ được dùng thế nào?</strong> Hồ sơ <em>không</em> được gửi cho mô hình AI. Sau mỗi câu trả lời, một bước kiểm tra cố định đối chiếu hồ sơ với thuốc hoặc triệu chứng bạn hỏi và <strong>chỉ thêm cảnh báo</strong> (dị ứng, tương tác thuốc, mang thai…), không bao giờ kết luận "an toàn với bạn". Mục để trống nghĩa là "chưa ghi", không phải "không có". Chỉ nhập dữ liệu giả lập.
     </div>
 
-    <nav class="stepper" id="stepper" aria-label="Các mục của hồ sơ"></nav>
-
     <form id="profileForm" novalidate>
-      <section class="card" id="sec-basic" data-step="Cơ bản">
-        <h2><span class="n">1</span>Thông tin cơ bản</h2>
+      <section class="card">
+        <h2>Thông tin cơ bản</h2>
         <div class="grid-2">
           <label class="field"><span>Ngày sinh</span><input type="date" id="dob"></label>
           <label class="field"><span>Giới tính</span>
@@ -46,8 +37,8 @@
         </div>
       </section>
 
-      <section class="card" id="sec-allergies" data-step="Dị ứng">
-        <h2><span class="n">2</span>Dị ứng thuốc</h2>
+      <section class="card">
+        <h2>Dị ứng thuốc</h2>
         <p class="hint">Nhập tên thuốc hoặc hoạt chất (ví dụ: penicillin, amoxicillin, aspirin), bấm <strong>Đối chiếu</strong> rồi chọn kết quả đúng.</p>
         <div class="item-entry" data-list="allergies">
           <input placeholder="Tên thuốc gây dị ứng" maxlength="80">
@@ -57,8 +48,8 @@
         <div class="chips" id="allergies"></div>
       </section>
 
-      <section class="card" id="sec-meds" data-step="Thuốc đang dùng">
-        <h2><span class="n">3</span>Thuốc đang dùng</h2>
+      <section class="card">
+        <h2>Thuốc đang dùng</h2>
         <p class="hint">Dùng để kiểm tra tương tác thuốc (nguồn DDInter). Không tìm thấy tương tác trong dữ liệu không có nghĩa là không có tương tác.</p>
         <div class="item-entry" data-list="current_medications">
           <input placeholder="Tên thuốc đang dùng" maxlength="80">
@@ -68,8 +59,8 @@
         <div class="chips" id="current_medications"></div>
       </section>
 
-      <section class="card" id="sec-chronic" data-step="Bệnh mạn tính">
-        <h2><span class="n">4</span>Bệnh mạn tính</h2>
+      <section class="card">
+        <h2>Bệnh mạn tính</h2>
         <p class="hint">Chỉ để bạn ghi nhớ; phiên bản này chưa dùng mục này để cảnh báo.</p>
         <div class="item-entry">
           <input id="conditionInput" placeholder="Ví dụ: tăng huyết áp" maxlength="80">
@@ -86,7 +77,6 @@
       <p class="saved" id="saved" role="status"></p>
     </form>
   </main>
-  <script src="/static/ui.js"></script>
-  <script src="/static/profile.js"></script>
+  <script src="/static/profile.js?v=20261215b"></script>
 </body>
 </html>

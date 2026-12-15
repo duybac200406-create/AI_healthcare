@@ -3,38 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Đăng nhập · VẠN PHÚC · Trợ lý Y tế AI - 苏威威</title>
+  <title>Đăng nhập · VẠN PHÚC · Trợ lý Y tế AI</title>
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
-  <script>
-    (function () {
-      var t = null; try { t = localStorage.getItem("vp-theme"); } catch (e) {}
-      document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    })();
-  </script>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=20261215b">
 </head>
 <body class="auth-page">
-  <div class="auth-top" data-theme-slot></div>
   <main class="auth-wrap">
     <section class="auth-hero">
-      <div class="stagger">
-        <div class="auth-brand">
-          <img src="/static/logo.svg" alt="" class="auth-logo">
-          <h1><span class="gradient-text">VẠN PHÚC</span></h1>
-        </div>
-        <p class="auth-tagline">Trợ lý Y tế AI - 苏威威</p>
-        <ul class="auth-points">
-          <li>Hỏi đáp sức khỏe có trích nguồn</li>
-          <li>Tra cứu thuốc theo nhãn FDA, cảnh báo theo hồ sơ của bạn</li>
-          <li>Lắng nghe và hỗ trợ khi bạn căng thẳng</li>
-        </ul>
-      </div>
-      <figure class="auth-figure"><img src="/static/character/greet.webp" alt="Nhân vật VẠN PHÚC vẫy tay chào"></figure>
+      <img src="/static/character/bust-greet.webp" alt="Bác sĩ VẠN PHÚC vẫy tay chào" class="auth-doctor">
+      <h1><span class="gradient-text">VẠN PHÚC</span></h1>
+      <p class="auth-tagline">Trợ lý Y tế AI</p>
+      <ul class="auth-points">
+        <li>Hỏi đáp sức khỏe có trích nguồn</li>
+        <li>Tra cứu thuốc theo nhãn FDA, cảnh báo theo hồ sơ của bạn</li>
+        <li>Lắng nghe và hỗ trợ khi bạn căng thẳng</li>
+      </ul>
     </section>
 
-    <section class="auth-card" id="card">
+    <section class="auth-card">
       <div class="auth-tabs" role="tablist">
-        <span class="tab-pill" id="authPill"></span>
         <button type="button" class="auth-tab" id="tabLogin" role="tab" aria-selected="true">Đăng nhập</button>
         <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Đăng ký</button>
       </div>
@@ -62,7 +49,6 @@
       <p class="auth-note">Bản thử nghiệm nghiên cứu chạy trên máy cục bộ. Chỉ nhập <strong>dữ liệu giả lập</strong>, không nhập thông tin y tế thật.</p>
     </section>
   </main>
-  <script src="/static/ui.js"></script>
-  <script src="/static/login.js"></script>
+  <script src="/static/login.js?v=20261215b"></script>
 </body>
 </html>

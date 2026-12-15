@@ -24,7 +24,6 @@ async function api(path, options = {}) {
 function renderChips(list) {
   const box = $(list);
   box.replaceChildren();
-  updateStepper();
   if (!state[list].length) { box.append(el("span", "chips-empty", "Chưa ghi")); return; }
   state[list].forEach((item, index) => {
     const chip = el("span", "chip");
@@ -109,24 +108,12 @@ async function save(event) {
     current_medications: state.current_medications,
     chronic_conditions: state.chronic_conditions,
   };
-  VP.markField($("dob"), "");
-  if (body.date_of_birth && body.date_of_birth > new Date().toISOString().slice(0, 10)) {
-    VP.markField($("dob"), "Ngày sinh không thể ở tương lai.");
-    VP.jumpTo($("dob"));
-    return;
-  }
   $("save").disabled = true;
   try {
     await api("/api/profile", { method: "PUT", body: JSON.stringify(body) });
     $("saved").textContent = "Đã lưu hồ sơ.";
-    VP.toast("Đã lưu hồ sơ y tế của bạn.", { face: "/static/character/success.webp" });
-    updateStepper();
   } catch (error) {
     $("error").textContent = "Chưa lưu được: hãy kiểm tra ngày sinh (không ở tương lai) và mục mang thai/cho con bú (chỉ khi giới tính là Nữ).";
-    // Lucian UX/UI Prompt #244 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#244 (adapted)
-    const card = $("sec-basic");
-    card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 1600);
-    VP.jumpTo($("dob"));
   } finally {
     $("save").disabled = false;
   }
@@ -148,46 +135,6 @@ $("addCondition").addEventListener("click", () => {
 $("conditionInput").addEventListener("keydown", event => {
   if (event.key === "Enter") { event.preventDefault(); $("addCondition").click(); }
 });
-// ---------------------------------------------------------------- stepper
-// Lucian UX/UI Prompt #042 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#042 (adapted)
-const SECTIONS = [...document.querySelectorAll(".card[data-step]")];
-function filled(section) {
-  switch (section.id) {
-    case "sec-basic": return Boolean($("dob").value || $("sex").value);
-    case "sec-allergies": return state.allergies.length > 0;
-    case "sec-meds": return state.current_medications.length > 0;
-    default: return state.chronic_conditions.length > 0;
-  }
-}
-function updateStepper() {
-  for (const button of document.querySelectorAll("#stepper button")) {
-    button.classList.toggle("done", filled($(button.dataset.target)));
-  }
-}
-function buildStepper() {
-  const nav = $("stepper");
-  SECTIONS.forEach((section, i) => {
-    const button = el("button");
-    button.type = "button"; button.dataset.target = section.id;
-    button.append(el("span", "n", String(i + 1)), el("span", "lbl", section.dataset.step));
-    button.addEventListener("click", () => section.scrollIntoView({ behavior: VP.reduced() ? "auto" : "smooth", block: "start" }));
-    nav.append(button);
-  });
-  const mark = id => { for (const b of nav.children) b.classList.toggle("current", b.dataset.target === id); };
-  mark(SECTIONS[0].id);
-  if ("IntersectionObserver" in window) {
-    const seen = new Map();
-    const io = new IntersectionObserver(entries => {
-      for (const e of entries) seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
-      const best = SECTIONS.map(s => [s.id, seen.get(s.id) || 0]).sort((a, b) => b[1] - a[1])[0];
-      if (best[1] > 0) mark(best[0]);
-    }, { threshold: [0, .25, .5, .75, 1], rootMargin: "-120px 0px -30% 0px" });
-    SECTIONS.forEach(s => io.observe(s));
-  }
-}
-$("dob").addEventListener("change", updateStepper);
-$("sex").addEventListener("change", updateStepper);
 $("sex").addEventListener("change", syncFemaleOnly);
 $("profileForm").addEventListener("submit", save);
-buildStepper();
 load();
