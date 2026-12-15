@@ -15,6 +15,7 @@ from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
 from ai_healthcare.services.dialogue import user_text_only
 from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.evidence import EvidenceReference
+from ai_healthcare.agents.unaddressed_intervention import notice as unaddressed_notice
 from ai_healthcare.agents.segment_selection import (
     FRAME_V2_HEADINGS,
     HEADING,
@@ -506,9 +507,12 @@ class MedicalRAGAgent(BaseAgent):
         )
         opening = closing = None
         if selection:
-            # Frame v2: the direct answer replaces the fixed opening.
+            # Frame v2: the direct answer replaces the fixed opening. When the
+            # user asks about a method the evidence never mentions, a fixed
+            # notice says so (contract unaddressed_intervention_contract_v1).
             claims = tuple(sorted(claims, key=lambda c: FRAME_V2_HEADINGS.index(c.section)))
             closing = FRAME_CLOSING
+            opening = unaddressed_notice(query, self._english_query(), evidence)
         elif self._answer_frame:
             claims = tuple(sorted(claims, key=lambda c: FRAME_SECTIONS.index(c.section)))
             opening = self._opening(claims, evidence_by_id)
@@ -523,6 +527,18 @@ class MedicalRAGAgent(BaseAgent):
             opening=opening,
             closing_note=closing,
         )
+
+    def _english_query(self) -> str | None:
+        """The English query of the last search, from the retriever chain."""
+        node = self._retriever
+        for _ in range(8):
+            if node is None:
+                return None
+            english = getattr(node, "last_english_query", None)
+            if isinstance(english, str) and english:
+                return english
+            node = getattr(node, "_inner", None)
+        return None
 
     def _opening(self, claims: tuple[Any, ...], evidence_by_id: dict[str, Any]) -> str:
         """Fixed opening naming the most-cited page; never the user's words."""

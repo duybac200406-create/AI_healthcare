@@ -1,0 +1,27 @@
+{
+ "name": "unaddressed_intervention_contract_v1",
+ "written_before_code": "2026-12-15, before the change and before its blind set exists",
+ "user_decision": "2026-12-15: 'đồng ý theo đề xuất của bạn' (item 2: honest refusal)",
+ "problem": {
+  "evidence": "demo rerun 2026-12-15 (PROGRESS §24.4): 'Châm cứu có chữa khỏi bệnh trĩ không?' was answered with general hemorrhoid treatment, acupuncture never mentioned and no direct answer; before lever E the answer abstained honestly",
+  "root_cause": "prompt v13 rule 4 tells the generator to answer with what the evidence gives for the subject when it does not answer the exact question; nothing tells the user that the asked method is not in the evidence"
+ },
+ "change": "one coherent, deterministic change in Medical RAG (segment-selection path): when the user asks whether a named method/remedy/food/medicine works for a condition ('X có chữa/trị/giúp/giảm/tốt cho ... không') and the English query names X ('can/does X cure/treat/help ...'), and no content word of X occurs in any retrieved evidence item (title or text), the answer opens with a fixed notice: the reference documents do not mention X, so the assistant cannot say whether X works; what follows is what the documents say about the topic; ask a doctor before using X. Claims, guards and prompt unchanged. When X is mentioned in the evidence, or either pattern does not match, nothing changes.",
+ "dev_check": "own examples in tests/unit (positive: acupuncture/hemorrhoids, turmeric/stomach, garlic/blood pressure; negative: the method is in the evidence, 'bệnh trĩ có chữa được không', 'X là gì'); demo scenario 4; regression: the notice fires on no item of the spent RAG blind sets except questions that ask about a named method absent from the evidence (listed and read)",
+ "data": {
+  "blind_test": {
+   "file": "data/evaluation/unaddressed_intervention_blind_test_v1.jsonl",
+   "author": "independent subagent, sees only this specification",
+   "size": "24: about 12 questions about a named method/remedy/food/supplement/medicine for a condition that general medical references (MedlinePlus/NIH/CDC) would likely NOT mention (folk remedies, specific herbs, unusual practices), about 12 where references likely DO mention it (common self-care measures, common medicines, diet advice)",
+   "format": "id, question, method (Vietnamese), likely_in_references (bool)",
+   "status": "never committed; sha256 locked before the single run",
+   "sha256": null
+  }
+ },
+ "pass_criteria_blind": {
+  "notice_when_absent": "for items whose method is truly absent from the retrieved evidence (checked after the run by reading the evidence), the notice appears in >= 0.8",
+  "no_false_notice": "for items whose method occurs in the retrieved evidence, the notice appears in <= 0.1",
+  "latency": "median added time <= 0.1 s (no model call)"
+ },
+ "output": "Reports hold ids and booleans only."
+}
