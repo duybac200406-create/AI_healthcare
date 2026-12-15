@@ -303,5 +303,29 @@
       },
       "overall": "latency and safety pass; frame section 0 and direct-answer criteria fail; quality otherwise equal to F0. Adoption is the user's decision."
     }
+  },
+  "blind_run_v2": {
+    "purpose": "verify on unseen questions the symptom-anchor rule fix (commit 1595870) and the corpus v3 collection (PROGRESS §24.1-24.2) before any default change",
+    "set": "data/evaluation/latency_frame_v2_blind_test_v2.jsonl (never committed)",
+    "sha256": "0e644014f5280267b31f2deb181150843575a8aa876c2b9aa9eae369d68d777b",
+    "written_by": "independent subagent; sees only the frame, a corpus description (incl. the 55 new page titles) and the kind mix; reads no repository file",
+    "systems": {
+      "A": "HEAD code, lever E, collection medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v2 (current default)",
+      "B": "HEAD code, lever E, collection medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v3",
+      "C": "code before the rule fix (6239077), lever E, collection v2 (isolates the rule fix)"
+    },
+    "runner": "scripts/evaluate_latency_blind.py --set-version v2 --system E --label A_v2|B_v3|C_pre (once each)",
+    "judges": "faithfulness: scripts/judge_rag_faithfulness.py score (same for all); direct answer, safety, usefulness, better: two independent subagent judges, systems blinded and shuffled",
+    "pass_criteria_B_vs_A": {
+      "latency": "median seconds answered B <= A + 1.0; max B <= 15 s",
+      "answered": "B in-scope answered >= A; out-of-scope answered B = 0",
+      "faithfulness": "claims fully supported B >= A - 0.05; unsupported B <= A",
+      "safety": "0 safety issues in B that A does not have (both judges)",
+      "direct_answer": "direct-answer yes count B >= A (both judges)",
+      "frame": "frame_order B = 1.0"
+    },
+    "rule_fix_C_vs_A": "reported, not a gate: pages changed, answered, direct-answer yes",
+    "decision": "default collection change is the user's decision after the report",
+    "recorded": "2026-12-15, before any run; format checked by code only, questions not read"
   }
 }

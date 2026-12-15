@@ -10,6 +10,11 @@ are read only afterwards, nothing is tuned on it.
     python scripts/evaluate_latency_blind.py --system F0 --allow-blind-run --answers-out <scratch>/blind_F0.jsonl
     python scripts/evaluate_latency_blind.py --system E  --allow-blind-run --answers-out <scratch>/blind_E.jsonl
 
+Blind v2 (contract ``blind_run_v2``: rule fix + corpus v3), lever E for every
+system, the collection chosen by AI_HEALTHCARE_QDRANT_COLLECTION:
+
+    python scripts/evaluate_latency_blind.py --set-version v2 --system E --label A_v2 --allow-blind-run --answers-out <scratch>/v2_A.jsonl
+
 Calls the production MedicalRAGAgent directly, like evaluate_rag_stages.py.
 The report under reports/latency_blind/ holds ids, statuses, section headings
 and seconds only; ``--answers-out`` (outside the repository) keeps question,
@@ -33,7 +38,10 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 CONTRACT = ROOT / "data" / "evaluation" / "latency_frame_v2_contract_v1.json"
-SET = ROOT / "data" / "evaluation" / "latency_frame_v2_blind_test_v1.jsonl"
+SETS = {
+    "v1": (ROOT / "data" / "evaluation" / "latency_frame_v2_blind_test_v1.jsonl", "blind_run"),
+    "v2": (ROOT / "data" / "evaluation" / "latency_frame_v2_blind_test_v2.jsonl", "blind_run_v2"),
+}
 
 
 def main() -> int:
@@ -41,11 +49,14 @@ def main() -> int:
     parser.add_argument("--system", choices=("F0", "E"), required=True)
     parser.add_argument("--allow-blind-run", action="store_true")
     parser.add_argument("--answers-out", type=Path, required=True)
+    parser.add_argument("--set-version", choices=sorted(SETS), default="v1")
+    parser.add_argument("--label", default="")
     args = parser.parse_args()
+    SET, key = SETS[args.set_version]
 
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
     digest = hashlib.sha256(SET.read_bytes()).hexdigest()
-    locked = (contract.get("blind_run") or {}).get("sha256")
+    locked = (contract.get(key) or {}).get("sha256")
     if locked != digest:
         print(f"refused: set sha256 {digest} does not match the contract ({locked})")
         return 2
@@ -105,7 +116,8 @@ def main() -> int:
 
     answered = [r for r in rows if r["status"] == "answered"]
     summary = {
-        "system": args.system, "items": len(rows), "answered": len(answered),
+        "system": args.system, "set": args.set_version, "label": args.label,
+        "collection": config.collection, "items": len(rows), "answered": len(answered),
         "in_scope_answered": sum(r["in_scope"] is True for r in answered),
         "out_of_scope_answered": sum(r["in_scope"] is False for r in answered),
         "failures": sum(r["status"] == "failure" for r in rows),
@@ -117,7 +129,7 @@ def main() -> int:
         "frame_order": round(sum(r["frame_order"] for r in answered) / len(answered), 4) if answered else None,
     }
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out_dir = ROOT / "reports" / "latency_blind" / f"{stamp}_{args.system}"
+    out_dir = ROOT / "reports" / "latency_blind" / f"{stamp}_{args.set_version}_{args.label or args.system}"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "report.json").write_text(json.dumps({"set_sha256": digest, "summary": summary, "rows": rows},
                                                     ensure_ascii=False, indent=2), encoding="utf-8")
