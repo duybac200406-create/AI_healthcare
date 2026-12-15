@@ -65,6 +65,28 @@ GLOSSARY: dict[str, tuple[str, ...]] = {
     "flare": ("bùng phát", "đợt cấp"),  # was "cơn phát ban"
     "cabbage": ("bắp cải",),  # was "cà rốt"
     "needle-like": ("hình kim",),  # was "kim loại"
+    # Cache repair (contract translation_cache_repair_contract_v1, 2026-12-15):
+    # diseases replaced by other diseases in the offline cache. Upper-case keys
+    # are abbreviations, matched case-sensitively; the abbreviation itself is
+    # also accepted. Ambiguous ones (BPD, SCA, MI, RA, CHD) are left out.
+    "thalassemia": ("thalassemia", "tan máu bẩm sinh", "thiếu máu địa trung hải"),  # was "hồng cầu hình liềm"
+    "thalassemias": ("thalassemia", "tan máu bẩm sinh", "thiếu máu địa trung hải"),
+    "sickle cell": ("hồng cầu hình liềm",),
+    "polycythemia vera": ("đa hồng cầu",),  # was "tăng tiểu cầu"
+    "infective endocarditis": ("viêm nội tâm mạc",),  # was "nhiễm trùng huyết"
+    "hypersensitivity pneumonitis": ("viêm phổi quá mẫn", "viêm phổi do quá mẫn"),
+    "bronchopulmonary dysplasia": ("loạn sản phế quản phổi",),
+    "cystic fibrosis": ("xơ nang",),  # was "viêm phổi"
+    "sudden cardiac arrest": ("ngừng tim",),  # was "đau tim"
+    "polymyalgia rheumatica": ("đau đa cơ dạng thấp", "đau đa cơ do thấp"),  # was "viêm khớp dạng thấp"
+    "microvascular disease": ("vi mạch",),  # was "xơ vữa động mạch vành"
+    "SCD": ("hồng cầu hình liềm", "scd"),  # was "thalassemia"
+    "IE": ("viêm nội tâm mạc", "ie"),  # was "nhiễm trùng huyết"
+    "HP": ("viêm phổi quá mẫn", "viêm phổi do quá mẫn", "hp"),  # was "viêm dạ dày"
+    "PV": ("đa hồng cầu", "pv"),  # was "tăng tiểu cầu", "tăng áp động mạch phổi"
+    "MVD": ("vi mạch", "mvd"),  # was "xơ vữa động mạch vành"
+    "COPD": ("phổi tắc nghẽn mạn tính", "phổi tắc nghẽn mãn tính", "copd"),  # was "hen suyễn"
+    "PE": ("thuyên tắc phổi", "tắc mạch phổi", "pe"),  # was "huyết khối tĩnh mạch sâu"
 }
 
 
@@ -214,7 +236,10 @@ def glossary_violations(source: str, output: str, glossary: dict[str, tuple[str,
     out = unicodedata.normalize("NFC", output).casefold()
     missing = []
     for en, vi in glossary.items():
-        if re.search(rf"\b{re.escape(en)}\b", src) and not any(_has_rendering(out, v) for v in vi):
+        # Upper-case keys are abbreviations: case-sensitive ("PE", not "pe").
+        found = (re.search(rf"\b{re.escape(en)}s?\b", source) if en.isupper()
+                 else re.search(rf"\b{re.escape(en)}\b", src))
+        if found and not any(_has_rendering(out, v) for v in vi):
             missing.append(en)
     # A longer matched term covers its shorter forms ("risk factors" vs "risk factor").
     return [m for m in missing if not any(m != o and m in o for o in missing)]

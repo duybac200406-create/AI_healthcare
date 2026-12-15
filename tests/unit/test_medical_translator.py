@@ -262,3 +262,24 @@ def test_list_quotes_flag_keeps_the_claim_in_the_agent():
         output = agent.execute(make_task(), {"user_message": "bị trĩ nên làm gì"})
         assert len(output.claims) == shown
     assert output.claims[0].text == vi
+
+
+# Cache repair contract (2026-12-15): disease substitutions and abbreviations.
+def test_abbreviation_is_matched_case_sensitively():
+    from ai_healthcare.services.medical_translator import GLOSSARY
+    assert glossary_violations("People with SCD may have pain.", "Người mắc bệnh thalassemia có thể bị đau.",
+                               GLOSSARY) == ["SCD"]
+    assert glossary_violations("People with SCD may have pain.", "Người mắc bệnh hồng cầu hình liềm có thể bị đau.",
+                               GLOSSARY) == []
+    assert glossary_violations("Use a pe test, i.e. this one.", "Dùng xét nghiệm này.", GLOSSARY) == []
+
+
+def test_abbreviation_kept_in_the_output_is_accepted():
+    from ai_healthcare.services.medical_translator import GLOSSARY
+    assert glossary_violations("Signs of PE include:", "Các dấu hiệu của PE gồm:", GLOSSARY) == []
+
+
+def test_thalassemia_must_not_become_sickle_cell():
+    from ai_healthcare.services.medical_translator import GLOSSARY
+    assert glossary_violations("This form of thalassemia causes anemia.",
+                               "Dạng bệnh hồng cầu hình liềm này gây thiếu máu.", GLOSSARY) == ["thalassemia"]
