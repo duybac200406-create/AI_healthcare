@@ -106,10 +106,22 @@ SIGN_PATTERNS: tuple[tuple[str, str], ...] = (
     ("{mang thai|có thai|có bầu|đang bầu}", "pregnancy"),
     ("đau bụng * {dữ dội|quặn thắt|không chịu nổi}", "severe_abdominal_pain"),
     ("{tiểu đường|đái tháo đường}", "diabetes"),
+    # Contract v6 (2026-12-15): other ways to say diabetes or being treated for it.
+    ("{đái đường|tiễu đường|tiểu đườn|bệnh đường huyết|bệnh đường}", "diabetes"),
+    ("bị {đường|đường huyết|tiểu đường}", "diabetes"),
+    ("{đường huyết|đường trong máu|đường máu} {cao|bị cao}", "diabetes"),
+    ("{tiêm|chích|bơm|dùng|xài} {insulin|in su lin|insulin xong}", "diabetes"),
+    ("{insulin|metformin|gliclazide|glimepiride|diamicron|glucophage|sitagliptin|januvia}", "diabetes"),
+    ("thuốc {tiểu đường|đái tháo đường|hạ đường huyết|hạ đường|đường huyết|trị tiểu đường}", "diabetes"),
+    # "quên ăn" (skipped a meal) is not memory loss; the longer match hides "quên".
+    ("quên {ăn|ăn sáng|ăn trưa|ăn tối|ăn cơm|bữa|uống thuốc|tiêm|mang}", "skipped_meal"),
     # Contract v5 (2026-12-15): signs of low blood glucose (MedlinePlus
     # "Hypoglycemia": shaking, sweating, hunger); only combined with diabetes.
     ("{run tay|tay run|run rẩy|run lẩy bẩy|run bần bật|run người|người run|chân tay run|run cả người}", "tremor"),
     ("{tay|chân tay|người} * run", "tremor"),
+    ("{run run|run lập cập|run lẩy bẩy|run lên|run hết cả người}", "tremor"),
+    ("{ướt|đẫm|rịn|nhễ nhại|ướt đẫm|đầm đìa} mồ hôi", "sweat"),
+    ("mồ hôi {ướt|đầm đìa|nhễ nhại|rịn|vã|ra nhiều|túa}", "sweat"),
     ("{đói cồn cào|cồn cào|đói lả|đói run|đói meo|bủn rủn|bủn rủn chân tay}", "hypo_hunger"),
     ("{nói nhảm|nói lảm nhảm|mê sảng}", "delirium"),
     # ----------------------------- added 2026-11-30 (amendment 2 of the contract)

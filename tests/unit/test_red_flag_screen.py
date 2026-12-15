@@ -389,3 +389,34 @@ def test_diabetic_confusion_stays_an_emergency():
 def test_other_urgent_replies_have_no_hypoglycaemia_steps():
     output, _ = RedFlagScreen().screen("Mắt tôi vàng, nước tiểu như nước trà.")
     assert "đường huyết" not in output.answer_text
+
+
+# Contract v6 (2026-12-15): other ways to say diabetes; sugar step at 115.
+@pytest.mark.parametrize("message", [
+    "Ông nội bị đái đường, giờ đang run run, ướt đẫm mồ hôi.",
+    "Chồng tôi chích insulin xong quên ăn, giờ run tay vã mồ hôi.",
+    "Mẹ uống metformin với gliclazide, chiều nay bủn rủn chân tay, đói cồn cào.",
+    "Tôi bị đường huyết cao, sáng nay người run, mồ hôi rịn ra.",
+])
+def test_other_diabetes_wording_with_hypoglycaemia_signs(message):
+    result = lexical_assessment(message)
+    assert result.level == "urgent" and "diabetes" in result.categories, message
+
+
+def test_skipped_meal_is_not_memory_loss():
+    result = lexical_assessment("Tôi bị tiểu đường, quên ăn sáng nên giờ run tay.")
+    assert result.level == "urgent"
+
+
+def test_emergency_diabetes_reply_has_the_sugar_step():
+    output, _ = RedFlagScreen().screen("Mẹ tôi tiểu đường, đang run tay rồi lơ mơ, gọi không tỉnh.")
+    assert output.status == "emergency" and "nước đường" in output.answer_text
+
+
+@pytest.mark.parametrize("message", [
+    "Insulin là gì vậy?",
+    "Metformin uống trước hay sau ăn?",
+    "Bố tôi bị đường huyết cao, nên ăn gì?",
+])
+def test_diabetes_words_alone_stay_quiet(message):
+    assert lexical_assessment(message).level == "none"

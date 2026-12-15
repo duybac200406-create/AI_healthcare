@@ -80,7 +80,10 @@ FIRST_STEPS: dict[str, str] = {
     "child_danger": "Đưa trẻ đến cấp cứu nhi ngay; trẻ nhỏ có thể chuyển nặng rất nhanh.",
     "abdomen": "Không ăn uống gì cho đến khi được bác sĩ khám.",
     "pregnancy": "Đến ngay cơ sở cấp cứu sản khoa gần nhất.",
-    "diabetes": "Nếu người bệnh còn tỉnh và nuốt được, báo ngay cho nhân viên y tế kết quả đường huyết đã đo.",
+    # Contract v6: the sugar instruction (MedlinePlus "Hypoglycemia").
+    "diabetes": ("Nếu người bệnh còn tỉnh và nuốt được, cho uống ngay nước đường hoặc nước trái cây trong lúc chờ; "
+                 "nếu lơ mơ, bất tỉnh hoặc không nuốt được, không cho ăn uống gì. "
+                 "Báo cho nhân viên cấp cứu kết quả đường huyết nếu đã đo."),
     "other": "",
 }
 
