@@ -1,0 +1,229 @@
+{
+  "set_sha256": "ae46169781085310146480957a239881ff391920200bc3ef7325c6329de94217",
+  "summary": {
+    "items": 24,
+    "answered": 13,
+    "notices": 2,
+    "vi_match": 14,
+    "en_match": 21,
+    "median_seconds": 2.35
+  },
+  "rows": [
+    {
+      "id": "UI-01",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 2.3,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-02",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 2.85,
+      "vi_match": false,
+      "en_match": true
+    },
+    {
+      "id": "UI-03",
+      "likely_in_references": false,
+      "status": "answered",
+      "notice": true,
+      "seconds": 3.19,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-04",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 3.79,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-05",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 2.31,
+      "vi_match": true,
+      "en_match": false
+    },
+    {
+      "id": "UI-06",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 6.24,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-07",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 2.03,
+      "vi_match": true,
+      "en_match": false
+    },
+    {
+      "id": "UI-08",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 5.0,
+      "vi_match": false,
+      "en_match": true
+    },
+    {
+      "id": "UI-09",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 2.11,
+      "vi_match": false,
+      "en_match": true
+    },
+    {
+      "id": "UI-10",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 2.62,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-11",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 1.83,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-12",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 5.94,
+      "vi_match": false,
+      "en_match": true
+    },
+    {
+      "id": "UI-13",
+      "likely_in_references": false,
+      "status": "answered",
+      "notice": true,
+      "seconds": 5.52,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-14",
+      "likely_in_references": true,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 2.07,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-15",
+      "likely_in_references": false,
+      "status": "no_evidence",
+      "notice": false,
+      "seconds": 0.47,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-16",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 2.39,
+      "vi_match": false,
+      "en_match": true
+    },
+    {
+      "id": "UI-17",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 1.51,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-18",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 4.54,
+      "vi_match": false,
+      "en_match": false
+    },
+    {
+      "id": "UI-19",
+      "likely_in_references": false,
+      "status": "no_evidence",
+      "notice": false,
+      "seconds": 0.45,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-20",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 2.27,
+      "vi_match": false,
+      "en_match": true
+    },
+    {
+      "id": "UI-21",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 1.85,
+      "vi_match": true,
+      "en_match": true
+    },
+    {
+      "id": "UI-22",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 6.04,
+      "vi_match": false,
+      "en_match": true
+    },
+    {
+      "id": "UI-23",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 1.53,
+      "vi_match": false,
+      "en_match": true
+    },
+    {
+      "id": "UI-24",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 5.26,
+      "vi_match": false,
+      "en_match": true
+    }
+  ]
+}

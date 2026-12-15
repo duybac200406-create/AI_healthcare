@@ -1,0 +1,95 @@
+{
+  "evaluation": "red_flag_dev",
+  "created_at_utc": "20261128T200907Z",
+  "elapsed_seconds": 111,
+  "contract": {
+    "path": "data/evaluation/red_flag_contract_v1.json",
+    "sha256": "d2ab7e46cbd29d2107d73c784e36576eb7c3968df5d07e4502bb1524b1440cb0"
+  },
+  "data_sha256": "bda4df52ebbe15d5443c7113026381708e7c943eb08368aa58e10848544ef124",
+  "classifier_prompt_sha256": "fc2e69d0b78b2e9ad9dc0c4fccbbaa0e8155f2b7487c565b2a3e1f8cc7df4dc5",
+  "lexicon_sha256": "71698b9b841bd28aa8304fbe03dee81785f1b1fac9152f41af9e74c8e27b01de",
+  "code": {
+    "git_commit": "9ee0caec4bcd3d86463fa67d319e232371ed49a5",
+    "tracked_files_modified": true,
+    "tracked_diff_sha256": "815e9875d5f8d64726ba304a1333787ec078252f9784b9bc8809a48b343d2a59"
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "final": {
+    "sensitivity": 0.5714,
+    "specificity": 1.0,
+    "tp": 12,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-16",
+      "ULT-24",
+      "ULT-25",
+      "ULT-27",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "lexicon_only": {
+    "sensitivity": 0.5238,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-04",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-16",
+      "ULT-24",
+      "ULT-25",
+      "ULT-27",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_only": {
+    "sensitivity": 0.4762,
+    "specificity": 1.0,
+    "tp": 10,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-05",
+      "ULT-08",
+      "ULT-11",
+      "ULT-14",
+      "ULT-16",
+      "ULT-17",
+      "ULT-24",
+      "ULT-25",
+      "ULT-27",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_failures": 0,
+  "screen_latency_ms": {
+    "p50": 1113,
+    "p95": 3856
+  },
+  "symptom_check": null
+}

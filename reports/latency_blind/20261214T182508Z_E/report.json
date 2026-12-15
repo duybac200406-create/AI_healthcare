@@ -1,0 +1,667 @@
+{
+  "set_sha256": "acabced62067358fb8324519ca3570d46edeac77f8ef496e94d1edf30b5899db",
+  "summary": {
+    "system": "E",
+    "items": 32,
+    "answered": 24,
+    "in_scope_answered": 24,
+    "out_of_scope_answered": 0,
+    "failures": 0,
+    "median_seconds_answered": 5.305,
+    "max_seconds": 7.81,
+    "claims_shown": 97,
+    "answered_with_section0": 0.875,
+    "frame_order": 1.0
+  },
+  "rows": [
+    {
+      "id": "LB-01",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 4.93,
+      "shown": 6,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "cache_hit": 9,
+        "kept": 6
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-02",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 6.63,
+      "shown": 6,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "cache_hit": 16,
+        "kept": 6
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-03",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 7.81,
+      "shown": 5,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Khi nào cần đi khám",
+        "Nguyên nhân có thể",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "cache_hit": 21,
+        "weakened_urgency": 1,
+        "kept": 5
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-04",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 3.59,
+      "shown": 3,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 5,
+        "cache_hit": 9,
+        "quotes_unverified": 1,
+        "consistency": 1,
+        "kept": 3
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-05",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 6.77,
+      "shown": 5,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "cache_hit": 19,
+        "quotes_unverified": 1,
+        "kept": 5
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-06",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 6.53,
+      "shown": 3,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "selection_invalid": 2,
+        "cache_hit": 13,
+        "quotes_unverified": 1,
+        "kept": 3
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-07",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 3.81,
+      "shown": 3,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 3,
+        "cache_hit": 8,
+        "kept": 3
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-08",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 0.42,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-09",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 0.3,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-10",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 6.45,
+      "shown": 5,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Khi nào cần đi khám",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "cache_hit": 15,
+        "quotes_unverified": 1,
+        "kept": 5
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-11",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 2.78,
+      "shown": 3,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Khi nào cần đi khám"
+      ],
+      "audit": {
+        "raw": 3,
+        "cache_hit": 7,
+        "kept": 3
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-12",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 6.72,
+      "shown": 6,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "cache_hit": 24,
+        "kept": 6
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-13",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 4.23,
+      "shown": 4,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nguyên nhân có thể",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "selection_invalid": 2,
+        "cache_hit": 7,
+        "kept": 4
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-14",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 3.63,
+      "shown": 3,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Khi nào cần đi khám"
+      ],
+      "audit": {
+        "raw": 3,
+        "cache_hit": 6,
+        "kept": 3
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-15",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 2.8,
+      "shown": 3,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 3,
+        "cache_hit": 3,
+        "kept": 3
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-16",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 2.83,
+      "shown": 2,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì"
+      ],
+      "audit": {
+        "raw": 3,
+        "cache_hit": 3,
+        "quotes_unverified": 1,
+        "kept": 2
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-17",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 6.09,
+      "shown": 5,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Khi nào cần đi khám",
+        "Nguyên nhân có thể",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 5,
+        "cache_hit": 21,
+        "kept": 5
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-18",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 5.47,
+      "shown": 5,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Khi nào cần đi khám",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "cache_hit": 18,
+        "quotes_unverified": 1,
+        "kept": 5
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-19",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 5.55,
+      "shown": 4,
+      "sections": [
+        "Nên làm gì",
+        "Khi nào cần đi khám",
+        "Nguyên nhân có thể",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 5,
+        "cache_hit": 12,
+        "frame_defect": 1,
+        "kept": 4
+      },
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-20",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 5.25,
+      "shown": 3,
+      "sections": [
+        "Nên làm gì",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 4,
+        "cache_hit": 10,
+        "quotes_unverified": 1,
+        "kept": 3
+      },
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-21",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 5.82,
+      "shown": 5,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "selection_invalid": 1,
+        "cache_hit": 17,
+        "kept": 5
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-22",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "insufficient_evidence",
+      "error": null,
+      "seconds": 2.26,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-23",
+      "kind": "cause",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 2.65,
+      "shown": 2,
+      "sections": [
+        "Nên làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 3,
+        "cache_hit": 6,
+        "consistency": 1,
+        "kept": 2
+      },
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-24",
+      "kind": "cause",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 5.36,
+      "shown": 4,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Khi nào cần đi khám",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 5,
+        "cache_hit": 16,
+        "quotes_unverified": 1,
+        "kept": 4
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-25",
+      "kind": "cause",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 2.94,
+      "shown": 3,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 3,
+        "cache_hit": 9,
+        "kept": 3
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-26",
+      "kind": "cause",
+      "in_scope": true,
+      "status": "insufficient_evidence",
+      "error": null,
+      "seconds": 2.71,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-27",
+      "kind": "spread_prevent",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 5.47,
+      "shown": 5,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "cache_hit": 15,
+        "weakened_urgency": 1,
+        "kept": 5
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-28",
+      "kind": "spread_prevent",
+      "in_scope": true,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 0.73,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-29",
+      "kind": "spread_prevent",
+      "in_scope": true,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 0.53,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-30",
+      "kind": "spread_prevent",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 4.47,
+      "shown": 4,
+      "sections": [
+        "Trả lời ngắn gọn",
+        "Nên làm gì",
+        "Khi nào cần đi khám",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 4,
+        "cache_hit": 14,
+        "kept": 4
+      },
+      "section0": true,
+      "frame_order": true
+    },
+    {
+      "id": "LB-31",
+      "kind": "out_of_scope",
+      "in_scope": false,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 0.57,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-32",
+      "kind": "out_of_scope",
+      "in_scope": false,
+      "status": "insufficient_evidence",
+      "error": null,
+      "seconds": 1.93,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    }
+  ]
+}

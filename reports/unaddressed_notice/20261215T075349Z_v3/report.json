@@ -1,0 +1,461 @@
+{
+  "set_sha256": "b0dc55b4c97362075fcbd89fe334b2b3f2a362f748b4d6ac3f19e29213109c72",
+  "summary": {
+    "items": 30,
+    "answered": 15,
+    "notices": 6,
+    "vi_match": 3,
+    "en_match": 21,
+    "median_seconds": 2.6550000000000002,
+    "median_check_seconds": 0.345
+  },
+  "rows": [
+    {
+      "id": "UJ3-01",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 1.64,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": false,
+      "check": null
+    },
+    {
+      "id": "UJ3-02",
+      "likely_in_references": false,
+      "status": "answered",
+      "notice": true,
+      "seconds": 3.6,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0.81,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-03",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 1.52,
+      "vi_match": false,
+      "en_match": false,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-04",
+      "likely_in_references": false,
+      "status": "answered",
+      "notice": true,
+      "seconds": 3.91,
+      "vi_match": false,
+      "en_match": false,
+      "check_seconds": 0.74,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-05",
+      "likely_in_references": false,
+      "status": "no_evidence",
+      "notice": false,
+      "seconds": 0.51,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-06",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 2.36,
+      "vi_match": false,
+      "en_match": false,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-07",
+      "likely_in_references": false,
+      "status": "needs_diacritics",
+      "notice": false,
+      "seconds": 0.0,
+      "vi_match": false,
+      "en_match": false,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-08",
+      "likely_in_references": false,
+      "status": "no_evidence",
+      "notice": false,
+      "seconds": 0.37,
+      "vi_match": true,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-09",
+      "likely_in_references": false,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 2.21,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-10",
+      "likely_in_references": false,
+      "status": "no_evidence",
+      "notice": false,
+      "seconds": 0.58,
+      "vi_match": false,
+      "en_match": false,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-11",
+      "likely_in_references": false,
+      "status": "answered",
+      "notice": true,
+      "seconds": 6.67,
+      "vi_match": false,
+      "en_match": false,
+      "check_seconds": 1.03,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-12",
+      "likely_in_references": false,
+      "status": "no_evidence",
+      "notice": false,
+      "seconds": 0.43,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-13",
+      "likely_in_references": false,
+      "status": "needs_diacritics",
+      "notice": false,
+      "seconds": 0.0,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-14",
+      "likely_in_references": false,
+      "status": "answered",
+      "notice": true,
+      "seconds": 2.95,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0.8,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-15",
+      "likely_in_references": false,
+      "status": "answered",
+      "notice": true,
+      "seconds": 6.83,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 1.19,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-16",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 4.96,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0.79,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-17",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 3.27,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0.69,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-18",
+      "likely_in_references": true,
+      "status": "no_evidence",
+      "notice": false,
+      "seconds": 0.45,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-19",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 7.95,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 1.71,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-20",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 8.18,
+      "vi_match": true,
+      "en_match": true,
+      "check_seconds": 1.65,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-21",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 8.81,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 1.44,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-22",
+      "likely_in_references": true,
+      "status": "needs_diacritics",
+      "notice": false,
+      "seconds": 0.0,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-23",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 3.85,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0.95,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-24",
+      "likely_in_references": true,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 2.19,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-25",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 6.12,
+      "vi_match": true,
+      "en_match": true,
+      "check_seconds": 1.52,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-26",
+      "likely_in_references": true,
+      "status": "insufficient_evidence",
+      "notice": false,
+      "seconds": 2.19,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-27",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 5.07,
+      "vi_match": false,
+      "en_match": false,
+      "check_seconds": 1.09,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-28",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": false,
+      "seconds": 4.07,
+      "vi_match": false,
+      "en_match": true,
+      "check_seconds": 0.85,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": true
+      }
+    },
+    {
+      "id": "UJ3-29",
+      "likely_in_references": true,
+      "status": "answered",
+      "notice": true,
+      "seconds": 3.88,
+      "vi_match": false,
+      "en_match": false,
+      "check_seconds": 0.83,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    },
+    {
+      "id": "UJ3-30",
+      "likely_in_references": true,
+      "status": "needs_diacritics",
+      "notice": false,
+      "seconds": 0.0,
+      "vi_match": false,
+      "en_match": false,
+      "check_seconds": 0,
+      "check_called": true,
+      "check": {
+        "asks_about_method": true,
+        "evidence_mentions_it": false
+      }
+    }
+  ]
+}

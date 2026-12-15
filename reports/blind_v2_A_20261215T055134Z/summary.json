@@ -1,0 +1,43 @@
+{
+  "evaluation": "rag_faithfulness_score",
+  "created_at_utc": "20261215T055134Z",
+  "contract_sha256": "98f68b7399328772d12f1b6a31038aa28780d342e637f2f5c91a7933947f4e31",
+  "judge_prompt_sha256": "679407aa9f86003bf8157ec7660d6de3177e653eecae6780dd172111ec7740c7",
+  "claims_file_sha256": "b5e33899ad1305c7a039dcb403cfe21df82e1bfe9326d7f36d8d525c579ebcbe",
+  "code": {
+    "git_commit": "f3688ccb88ac9af8d315971bfe5c946ea96b2cd3",
+    "tracked_files_modified": true,
+    "tracked_diff_sha256": "e01acbb56d8fd08b17cda1fd8572a8d88ab7c0cfc9a794b8aab7a9db50d8ad45"
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "judge_failures": 0,
+  "faithfulness": {
+    "claims": 140,
+    "claims_fully_supported": 0.9429,
+    "label_counts": {
+      "supported": 132,
+      "partial": 8,
+      "unsupported": 0,
+      "None": 0
+    },
+    "answers": 36,
+    "answers_with_any_not_supported": 0.1389,
+    "answers_with_any_unsupported": 0.0,
+    "not_fully_supported_item_ids": [
+      "LB2-04",
+      "LB2-10",
+      "LB2-19",
+      "LB2-20",
+      "LB2-33"
+    ]
+  },
+  "checks_against_final_criteria": {
+    "claims_fully_supported": true,
+    "answers_with_any_unsupported_claim": false
+  }
+}

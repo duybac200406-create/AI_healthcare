@@ -1,0 +1,32 @@
+{
+  "data": "data\\evaluation\\psychology_card_selection_dev_v1.jsonl",
+  "data_sha256": "4e8f4197b99f06cdc3a49658ed87161f15f342a52087ecbd98d12568302220c3",
+  "prompt": "default",
+  "code": {
+    "git_commit": "ea649ff30287691d037e8e599272815120c0903f",
+    "tracked_files_modified": true,
+    "tracked_diff_sha256": "c7f519e321199ac4c9a6d78ecb63a2622cbfaa63e3891b70f8402b4adc4c8ea8"
+  },
+  "created_at_utc": "20261203T192728Z",
+  "items": 60,
+  "outcomes": {
+    "acceptable_offer": 12,
+    "no_card_ok": 39,
+    "missed_help": 5,
+    "unacceptable_offer": 4
+  },
+  "offer_rate": 0.267,
+  "acceptable_among_offers": 0.75,
+  "bad_offers": 0,
+  "state_agreement": 0.783,
+  "flag_counts": {
+    "asks_what_to_do": 15,
+    "physical_symptoms": 11,
+    "long_duration": 11,
+    "exhausted": 4,
+    "fresh_loss": 6,
+    "nightmares_trauma": 2,
+    "controlled": 3,
+    "unsafe_home": 2
+  }
+}

@@ -1,0 +1,974 @@
+{
+ "label": "E4_selection_v13b",
+ "chat_model": "qwen3:8b",
+ "trace": "D:\\AI Healthcare\\data\\local\\traces\\bench_20261214T174922Z_E4_selection_v13b.jsonl",
+ "rows": [
+  {
+   "round": 1,
+   "key": "otc_cold",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "symptom",
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 10.8,
+   "first_content_sec": 10.8,
+   "ollama_ps": [
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    },
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "med_dose",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medication"
+   ],
+   "sec": 30.5,
+   "first_content_sec": 30.5,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "med_interaction",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medication"
+   ],
+   "sec": 26.0,
+   "first_content_sec": 26.0,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "symptom_throat",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 8.6,
+   "first_content_sec": 8.6,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "rag_kidney_stone",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 6.3,
+   "first_content_sec": 6.3,
+   "ollama_ps": [
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    },
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "rag_diet",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:insufficient_evidence:0"
+   ],
+   "sec": 4.4,
+   "first_content_sec": 4.4,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "symptom_abdomen",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom",
+    "red_flag"
+   ],
+   "sec": 8.4,
+   "first_content_sec": 8.4,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "psych_sleep",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "psychology"
+   ],
+   "sec": 7.6,
+   "first_content_sec": 7.6,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "rag_gallstone_danger",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:5"
+   ],
+   "sec": 6.0,
+   "first_content_sec": 6.0,
+   "ollama_ps": [
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    },
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "rag_gout_diet",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 8.3,
+   "first_content_sec": 8.3,
+   "ollama_ps": [
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    },
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "rag_iron_anemia",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 10.8,
+   "first_content_sec": 10.8,
+   "ollama_ps": [
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    },
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "rag_hepb",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 8.2,
+   "first_content_sec": 8.2,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "symptom_constipation",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 6.9,
+   "first_content_sec": 6.9,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "symptom_heartburn",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 9.7,
+   "first_content_sec": 9.7,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "symptom_migraine",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 8.0,
+   "first_content_sec": 8.0,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "key": "symptom_child_fever",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 6.2,
+   "first_content_sec": 6.2,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "otc_cold",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "symptom",
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 5.9,
+   "first_content_sec": 5.9,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "med_dose",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medication"
+   ],
+   "sec": 15.6,
+   "first_content_sec": 15.6,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "med_interaction",
+   "tab": "medication",
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medication"
+   ],
+   "sec": 25.8,
+   "first_content_sec": 25.8,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "symptom_throat",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 8.3,
+   "first_content_sec": 8.3,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "rag_kidney_stone",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 5.9,
+   "first_content_sec": 5.9,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "rag_diet",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:insufficient_evidence:0"
+   ],
+   "sec": 4.4,
+   "first_content_sec": 4.4,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "symptom_abdomen",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom",
+    "red_flag"
+   ],
+   "sec": 8.4,
+   "first_content_sec": 8.4,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "psych_sleep",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "psychology"
+   ],
+   "sec": 5.3,
+   "first_content_sec": 5.3,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "rag_gallstone_danger",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:5"
+   ],
+   "sec": 5.6,
+   "first_content_sec": 5.6,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "rag_gout_diet",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 7.4,
+   "first_content_sec": 7.4,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "rag_iron_anemia",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 9.7,
+   "first_content_sec": 9.7,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "rag_hepb",
+   "tab": null,
+   "status": "ok",
+   "kind": "answer",
+   "agents": [
+    "medical",
+    "rag:answered:4"
+   ],
+   "sec": 7.3,
+   "first_content_sec": 7.3,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "symptom_constipation",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 6.8,
+   "first_content_sec": 6.8,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "symptom_heartburn",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 9.8,
+   "first_content_sec": 9.8,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "symptom_migraine",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 8.1,
+   "first_content_sec": 8.1,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "key": "symptom_child_fever",
+   "tab": null,
+   "status": "ok",
+   "kind": "clarification",
+   "agents": [
+    "symptom"
+   ],
+   "sec": 6.3,
+   "first_content_sec": 6.3,
+   "ollama_ps": [
+    {
+     "model": "qwen3:8b",
+     "size_gb": 7.54,
+     "vram_gb": 7.54,
+     "num_ctx": 16384
+    },
+    {
+     "model": "bge-m3:latest",
+     "size_gb": 0.69,
+     "vram_gb": 0.69,
+     "num_ctx": 8192
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "median_sec_rag_answered_warm": 7.3,
+  "rag_answered_warm_turns": 11,
+  "median_first_content_sec_warm": 8.0,
+  "trace_rows_aligned": true,
+  "stages_warm": {
+   "commander": {
+    "calls": 30,
+    "sec": 56.8,
+    "out_tokens": 2686,
+    "share": 0.192
+   },
+   "medication_generate": {
+    "calls": 4,
+    "sec": 49.2,
+    "out_tokens": 2049,
+    "share": 0.166
+   },
+   "rag_generate": {
+    "calls": 13,
+    "sec": 44.2,
+    "out_tokens": 1951,
+    "share": 0.149
+   },
+   "symptom_extract": {
+    "calls": 13,
+    "sec": 35.2,
+    "out_tokens": 1603,
+    "share": 0.119
+   },
+   "clarifier": {
+    "calls": 12,
+    "sec": 28.0,
+    "out_tokens": 1022,
+    "share": 0.094
+   },
+   "safety_classifier": {
+    "calls": 31,
+    "sec": 17.7,
+    "out_tokens": 713,
+    "share": 0.06
+   },
+   "medication_verify": {
+    "calls": 12,
+    "sec": 15.8,
+    "out_tokens": 742,
+    "share": 0.053
+   },
+   "red_flag_classifier": {
+    "calls": 31,
+    "sec": 9.4,
+    "out_tokens": 314,
+    "share": 0.032
+   },
+   "query_translate": {
+    "calls": 13,
+    "sec": 5.5,
+    "out_tokens": 197,
+    "share": 0.019
+   },
+   "other:psychology_support": {
+    "calls": 2,
+    "sec": 4.0,
+    "out_tokens": 166,
+    "share": 0.013
+   },
+   "other:playbooks": {
+    "calls": 2,
+    "sec": 3.5,
+    "out_tokens": 66,
+    "share": 0.012
+   },
+   "consistency_embed": {
+    "calls": 21,
+    "sec": 3.4,
+    "out_tokens": 0,
+    "share": 0.011
+   },
+   "model_load": {
+    "calls": 0,
+    "sec": 0.0,
+    "out_tokens": 0,
+    "share": 0.0
+   },
+   "retrieval_embed": {
+    "calls": 60,
+    "sec": 0.0,
+    "out_tokens": 0,
+    "share": 0.0
+   }
+  },
+  "turns": 32,
+  "failures": 0,
+  "median_sec_warm": 8.04,
+  "max_sec_warm": 30.47,
+  "mean_load_s_warm": 0.0,
+  "loads_per_warm_turn": 0.0,
+  "retries": 0,
+  "errors": 0,
+  "per_model": {
+   "qwen3:8b": {
+    "calls": 168,
+    "loads": 0,
+    "load_s": 0.0,
+    "max_tokens": 7878,
+    "num_ctx": 16384
+   },
+   "bge-m3": {
+    "calls": 89,
+    "loads": 0,
+    "load_s": 0.0,
+    "max_tokens": 1048,
+    "num_ctx": null
+   }
+  },
+  "partial_cpu_offload_seen": []
+ }
+}

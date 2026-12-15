@@ -1,0 +1,1038 @@
+{
+  "label": "A1_stream_E4",
+  "summary": {
+    "turns": 32,
+    "warm_turns": 16,
+    "median_first_progress_s_warm": 0.0,
+    "max_first_progress_s_warm": 0.01,
+    "median_answer_s_warm": 7.54,
+    "max_answer_s_warm": 26.5,
+    "failures": 0
+  },
+  "rows": [
+    {
+      "round": 1,
+      "turn": "otc_cold",
+      "first_progress_s": 0.04,
+      "answer_s": 21.14,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.04
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          7.6
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          8.85
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          12.29
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          15.66
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          19.91
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "med_dose",
+      "first_progress_s": 0.0,
+      "answer_s": 30.68,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.64
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          1.12
+        ],
+        [
+          "Đang tra cứu thông tin thuốc",
+          15.06
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          26.04
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "med_interaction",
+      "first_progress_s": 0.01,
+      "answer_s": 26.59,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.01
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.53
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.87
+        ],
+        [
+          "Đang tra cứu thông tin thuốc",
+          6.24
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          22.94
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "symptom_throat",
+      "first_progress_s": 0.0,
+      "answer_s": 8.63,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.53
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.85
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.66
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          6.46
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          6.48
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "rag_kidney_stone",
+      "first_progress_s": 0.0,
+      "answer_s": 6.45,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.6
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.94
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.7
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.28
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          6.06
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "rag_diet",
+      "first_progress_s": 0.0,
+      "answer_s": 4.48,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.57
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.9
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.65
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.25
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "symptom_abdomen",
+      "first_progress_s": 0.01,
+      "answer_s": 8.52,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.01
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.6
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.96
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.68
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          6.72
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          6.75
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "psych_sleep",
+      "first_progress_s": 0.0,
+      "answer_s": 7.78,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.57
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.9
+        ],
+        [
+          "Đang chuẩn bị lời khuyên",
+          2.74
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "rag_gallstone_danger",
+      "first_progress_s": 0.0,
+      "answer_s": 6.14,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.57
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.9
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.59
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.03
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          5.71
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "rag_gout_diet",
+      "first_progress_s": 0.0,
+      "answer_s": 8.44,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.56
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.91
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.57
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.01
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          7.55
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "rag_iron_anemia",
+      "first_progress_s": 0.0,
+      "answer_s": 10.94,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.64
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.96
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          3.98
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          4.55
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          9.83
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "rag_hepb",
+      "first_progress_s": 0.0,
+      "answer_s": 8.37,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.69
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          1.03
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.7
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.14
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          7.4
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "symptom_constipation",
+      "first_progress_s": 0.0,
+      "answer_s": 6.96,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.65
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.99
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.77
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          5.27
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          5.32
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "symptom_heartburn",
+      "first_progress_s": 0.01,
+      "answer_s": 10.09,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.01
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.57
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.9
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.69
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          6.58
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          6.63
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "symptom_migraine",
+      "first_progress_s": 0.0,
+      "answer_s": 7.99,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.59
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.92
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.71
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          5.0
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          5.05
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "turn": "symptom_child_fever",
+      "first_progress_s": 0.0,
+      "answer_s": 6.21,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.56
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.89
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.86
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          3.65
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          3.69
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "otc_cold",
+      "first_progress_s": 0.0,
+      "answer_s": 6.02,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.58
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          0.91
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          1.67
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          2.29
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "med_dose",
+      "first_progress_s": 0.0,
+      "answer_s": 18.72,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.6
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.95
+        ],
+        [
+          "Đang tra cứu thông tin thuốc",
+          3.67
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          15.04
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "med_interaction",
+      "first_progress_s": 0.0,
+      "answer_s": 26.5,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.54
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.89
+        ],
+        [
+          "Đang tra cứu thông tin thuốc",
+          6.13
+        ],
+        [
+          "Đang đối chiếu với tài liệu",
+          22.85
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "symptom_throat",
+      "first_progress_s": 0.0,
+      "answer_s": 8.42,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.52
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.84
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.64
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          6.55
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          6.58
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "rag_kidney_stone",
+      "first_progress_s": 0.0,
+      "answer_s": 5.94,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.56
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.88
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.59
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.14
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "rag_diet",
+      "first_progress_s": 0.0,
+      "answer_s": 4.49,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.57
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.91
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.66
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.26
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "symptom_abdomen",
+      "first_progress_s": 0.0,
+      "answer_s": 8.55,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.59
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.96
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.69
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          6.74
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          6.79
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "psych_sleep",
+      "first_progress_s": 0.0,
+      "answer_s": 5.46,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.6
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.94
+        ],
+        [
+          "Đang chuẩn bị lời khuyên",
+          2.79
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "rag_gallstone_danger",
+      "first_progress_s": 0.0,
+      "answer_s": 5.76,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.57
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.89
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.61
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.05
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "rag_gout_diet",
+      "first_progress_s": 0.0,
+      "answer_s": 7.64,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.58
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.91
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.59
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.07
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "rag_iron_anemia",
+      "first_progress_s": 0.0,
+      "answer_s": 9.92,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.63
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.97
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          4.02
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          4.6
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "rag_hepb",
+      "first_progress_s": 0.0,
+      "answer_s": 7.44,
+      "end": "done",
+      "kind": "answer",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.7
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          1.03
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          2.69
+        ],
+        [
+          "Đang chọn thông tin từ tài liệu",
+          3.15
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "symptom_constipation",
+      "first_progress_s": 0.0,
+      "answer_s": 6.89,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.63
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.97
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.73
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          5.23
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          5.26
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "symptom_heartburn",
+      "first_progress_s": 0.01,
+      "answer_s": 10.11,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.01
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.59
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.93
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.74
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          6.63
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          6.66
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "symptom_migraine",
+      "first_progress_s": 0.0,
+      "answer_s": 8.02,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.0
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.58
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.92
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.72
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          5.0
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          5.04
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "turn": "symptom_child_fever",
+      "first_progress_s": 0.01,
+      "answer_s": 6.3,
+      "end": "done",
+      "kind": "clarification",
+      "labels": [
+        [
+          "Đang kiểm tra an toàn",
+          0.01
+        ],
+        [
+          "Đang kiểm tra dấu hiệu nguy hiểm",
+          0.58
+        ],
+        [
+          "Đang hiểu câu hỏi",
+          0.92
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          2.91
+        ],
+        [
+          "Đang tìm tài liệu y khoa",
+          3.73
+        ],
+        [
+          "Đang phân tích triệu chứng",
+          3.77
+        ]
+      ]
+    }
+  ]
+}

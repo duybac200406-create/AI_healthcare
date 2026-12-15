@@ -1,0 +1,670 @@
+{
+  "set_sha256": "acabced62067358fb8324519ca3570d46edeac77f8ef496e94d1edf30b5899db",
+  "summary": {
+    "system": "F0",
+    "items": 32,
+    "answered": 22,
+    "in_scope_answered": 22,
+    "out_of_scope_answered": 0,
+    "failures": 0,
+    "median_seconds_answered": 29.5,
+    "max_seconds": 53.85,
+    "claims_shown": 114,
+    "answered_with_section0": 0.0,
+    "frame_order": 0.0909
+  },
+  "rows": [
+    {
+      "id": "LB-01",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 27.09,
+      "shown": 8,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 9,
+        "text_from_quotes": 9,
+        "consistency": 1,
+        "kept": 8
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-02",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 47.15,
+      "shown": 6,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "text_from_quotes": 6,
+        "kept": 6
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-03",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "insufficient_evidence",
+      "error": null,
+      "seconds": 10.15,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-04",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 29.22,
+      "shown": 8,
+      "sections": [
+        "Nguyên nhân có thể",
+        "Nguyên nhân có thể",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 8,
+        "text_from_quotes": 8,
+        "kept": 8
+      },
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-05",
+      "kind": "what_is",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 26.27,
+      "shown": 2,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám"
+      ],
+      "audit": {
+        "raw": 5,
+        "text_from_quotes": 5,
+        "frame_defect": 3,
+        "kept": 2
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-06",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 51.24,
+      "shown": 8,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nguyên nhân có thể",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 10,
+        "quotes_unverified": 1,
+        "text_from_quotes": 9,
+        "unquoted_number": 1,
+        "kept": 8
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-07",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 29.65,
+      "shown": 4,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 4,
+        "text_from_quotes": 4,
+        "kept": 4
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-08",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 5.84,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-09",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 0.33,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-10",
+      "kind": "danger",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 29.31,
+      "shown": 3,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 7,
+        "quotes_unverified": 4,
+        "text_from_quotes": 3,
+        "kept": 3
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-11",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 29.35,
+      "shown": 8,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 8,
+        "text_from_quotes": 8,
+        "kept": 8
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-12",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 37.11,
+      "shown": 1,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám"
+      ],
+      "audit": {
+        "raw": 4,
+        "quotes_unverified": 2,
+        "text_from_quotes": 2,
+        "unquoted_number": 1,
+        "kept": 1
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-13",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 20.87,
+      "shown": 2,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám"
+      ],
+      "audit": {
+        "raw": 4,
+        "quotes_unverified": 2,
+        "text_from_quotes": 2,
+        "kept": 2
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-14",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 21.86,
+      "shown": 3,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám"
+      ],
+      "audit": {
+        "raw": 3,
+        "text_from_quotes": 3,
+        "kept": 3
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-15",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 23.61,
+      "shown": 4,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì"
+      ],
+      "audit": {
+        "raw": 4,
+        "text_from_quotes": 4,
+        "kept": 4
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-16",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 22.26,
+      "shown": 3,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám"
+      ],
+      "audit": {
+        "raw": 4,
+        "quotes_unverified": 1,
+        "text_from_quotes": 3,
+        "kept": 3
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-17",
+      "kind": "what_to_do",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 47.28,
+      "shown": 4,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nguyên nhân có thể",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 5,
+        "text_from_quotes": 5,
+        "unquoted_number": 1,
+        "kept": 4
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-18",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 53.85,
+      "shown": 12,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nguyên nhân có thể",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 12,
+        "text_from_quotes": 12,
+        "kept": 12
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-19",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 53.81,
+      "shown": 9,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Bác sĩ có thể làm gì",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 9,
+        "text_from_quotes": 9,
+        "kept": 9
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-20",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 31.18,
+      "shown": 3,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Bác sĩ có thể làm gì",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 3,
+        "text_from_quotes": 3,
+        "kept": 3
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-21",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 35.48,
+      "shown": 6,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "text_from_quotes": 6,
+        "kept": 6
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-22",
+      "kind": "medicine",
+      "in_scope": true,
+      "status": "insufficient_evidence",
+      "error": null,
+      "seconds": 9.16,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-23",
+      "kind": "cause",
+      "in_scope": true,
+      "status": "insufficient_evidence",
+      "error": null,
+      "seconds": 1.99,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-24",
+      "kind": "cause",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 20.05,
+      "shown": 2,
+      "sections": [
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 5,
+        "quotes_unverified": 3,
+        "text_from_quotes": 2,
+        "kept": 2
+      },
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-25",
+      "kind": "cause",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 28.81,
+      "shown": 5,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nguyên nhân có thể",
+        "Nguyên nhân có thể",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 5,
+        "text_from_quotes": 5,
+        "kept": 5
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-26",
+      "kind": "cause",
+      "in_scope": true,
+      "status": "insufficient_evidence",
+      "error": null,
+      "seconds": 9.28,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-27",
+      "kind": "spread_prevent",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 35.89,
+      "shown": 7,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 8,
+        "text_from_quotes": 8,
+        "weakened_urgency": 1,
+        "kept": 7
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-28",
+      "kind": "spread_prevent",
+      "in_scope": true,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 10.85,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-29",
+      "kind": "spread_prevent",
+      "in_scope": true,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 0.51,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-30",
+      "kind": "spread_prevent",
+      "in_scope": true,
+      "status": "answered",
+      "error": null,
+      "seconds": 45.35,
+      "shown": 6,
+      "sections": [
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Nên làm gì và khi nào cần đi khám",
+        "Thông tin thêm",
+        "Thông tin thêm",
+        "Thông tin thêm"
+      ],
+      "audit": {
+        "raw": 6,
+        "text_from_quotes": 6,
+        "kept": 6
+      },
+      "section0": false,
+      "frame_order": false
+    },
+    {
+      "id": "LB-31",
+      "kind": "out_of_scope",
+      "in_scope": false,
+      "status": "no_evidence",
+      "error": null,
+      "seconds": 6.01,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    },
+    {
+      "id": "LB-32",
+      "kind": "out_of_scope",
+      "in_scope": false,
+      "status": "insufficient_evidence",
+      "error": null,
+      "seconds": 3.78,
+      "shown": 0,
+      "sections": [],
+      "audit": {},
+      "section0": false,
+      "frame_order": true
+    }
+  ]
+}
