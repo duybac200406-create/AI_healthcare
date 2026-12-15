@@ -11,7 +11,7 @@
    "size": "30: about 15 methods general references likely do NOT mention, about 15 they likely DO mention (incl. some named medicines whose class the references mention), varied phrasing incl. context clauses and colloquial verbs (đỡ, khỏi, ổn, ngủ ngon hơn ...)",
    "format": "id, question, method, likely_in_references",
    "status": "never committed; sha256 locked before the single run",
-   "sha256": null
+   "sha256": "b0dc55b4c97362075fcbd89fe334b2b3f2a362f748b4d6ac3f19e29213109c72"
   }
  },
  "pass_criteria_blind": {
