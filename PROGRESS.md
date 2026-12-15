@@ -2803,3 +2803,10 @@ Not achieved:
 - Removed from git (kept in history): `PROJECT_HANDOFF.md` (October handoff brief, superseded by README and this file), `docs/PHASE_3C_6_*` (five pilot-phase notes, unreferenced) and `training/conversation_adapter/` (QLoRA code; fine-tuning dropped for the Hunyuan translator, artefacts deleted on 2026-12-12).
 - `.gitignore`: two pasted shell lines replaced by `*.zip`; training entries removed.
 - Kept on purpose: blind sets (never committed), `reports/`, older prompts that earlier reports cite, `docs/reports/PHASE 1.docx`, the medication stores and raw openFDA files (10.4 GB, needed only to rebuild the store; delete after the project ends), Hunyuan and the Qdrant volume.
+
+### Branches and merge (2026-12-15, user requests)
+- PR #2 merged `feat/healthcare-assistant-integration` into `main` with a merge commit (e7d7310, 332 commits, no conflicts); the branch was then deleted locally and on GitHub. Work continues on `main`.
+- Metric-only reports from 2026-11-30 to 2026-12-15 committed (f477235); they contain no question or answer text. The blind, hidden and held-out test sets, and the two `symptom_vi_user_test_*` reports that quote the user's hidden set, stay local and are listed in `.git/info/exclude` (not pushed).
+- Deleted, fully contained in `main`: `feat/red-flag` (local) and `feat/section-sentence-chunker-v2` (GitHub).
+- Deleted at the user's request, not merged: `feat/adaptive-symptom-intake-v2` (8 commits of 2026-11-18: five more symptom attributes and an open-ended sufficiency gate; `main` took another direction and uses none of it). Kept as the local, unpushed tag `archive/adaptive-symptom-intake-v2` (fb33f29); it is lost if this working copy is deleted.
+- GitHub now has only `main`.
