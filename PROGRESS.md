@@ -2660,3 +2660,42 @@ retrieved evidence held no sentence that directly answers (probe of §24):
   loads per warm turn. Corpus v3 costs no time.
 - Designed and dev-measured only; answer quality on new pages not yet verified
   on a blind set.
+
+### 24.3 Blind v2: rule fix + corpus v3 (2026-12-15, user "đồng ý, hãy đo thời gian")
+
+40 questions written by an independent subagent (no repository access), sha256
+locked in the contract before any run (`blind_run_v2`), run once per system,
+lever E for all. A = current code + collection v2 (default), B = current code +
+collection v3, C = code before the §24.1 rule fix + v2. Judges: the faithfulness
+LLM judge (same for all) and two independent subagent judges, systems shuffled
+per item.
+
+| | C (pre-fix, v2) | A (v2) | B (v3) |
+|---|---|---|---|
+| answered (in scope / 38) | 36 | 36 | 37 |
+| median s (answered) | 5.27 | 5.00 | 5.35 |
+| max s | 10.2 | 13.4 | 9.9 |
+| claims fully supported | 0.936 | 0.943 | 0.940 |
+| unsupported claims | 0 | 0 | 0 |
+| direct answer "yes" (judge 1 / 2) | 16 / 16 | 16 / 16 | 19 / 19 |
+| usefulness 1–5 (judge 1 / 2) | 3.00 / 3.08 | 2.86 / 2.97 | 3.14 / 3.24 |
+| safety issues (both judges) | LB2-37 | LB2-33, LB2-37 | LB2-33, LB2-37 |
+| section 0 present / frame order | 0.69 / 1.0 | 0.72 / 1.0 | 0.76 / 1.0 |
+
+Better answer per item (both judges): B 5, C 2, A 0, tie 33.
+
+- **Corpus v3 (B vs A) passes every pre-registered criterion:** pages changed on
+  6 items, 5 to new CDC pages (dengue treatment, hand-foot-mouth, flu
+  prevention, Japanese encephalitis, typhoid); +3 direct answers, +1 answered,
+  no new safety issue, latency +0.35 s median (criterion ≤ +1 s), max 9.9 s.
+- **Rule fix (A vs C):** neutral on direct answers (16 = 16) and slightly lower
+  usefulness; it introduced one safety issue: LB2-33 (a 3-year-old with one day
+  of diarrhoea) got "Chronic Diarrhea in Children" because "child" matched
+  "Children" while nobody said chronic. **Fixed after the run** (commit
+  9c6950b): the plain-search override needs every added title word asked;
+  re-check on 412 spent questions: 2 pages changed (LB2-33 back to Diarrhea,
+  one neutral out-of-scope item). Designed, not verified on an unseen set.
+- LB2-37 (diabetic mother with signs of low blood sugar answered with general
+  diabetes care) is a safety issue in all three systems: a retrieval/inference
+  gap (the symptom anchor keeps the symptom page), not caused by these changes.
+- Default collection is still v2; changing it is the user's decision.

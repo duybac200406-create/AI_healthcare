@@ -326,6 +326,115 @@
     },
     "rule_fix_C_vs_A": "reported, not a gate: pages changed, answered, direct-answer yes",
     "decision": "default collection change is the user's decision after the report",
-    "recorded": "2026-12-15, before any run; format checked by code only, questions not read"
+    "recorded": "2026-12-15, before any run; format checked by code only, questions not read",
+    "result": {
+      "date": "2026-12-15",
+      "reports": [
+        "reports/latency_blind/20261215T054108Z_v2_A_v2",
+        "reports/latency_blind/20261215T054425Z_v2_B_v3",
+        "reports/latency_blind/20261215T054757Z_v2_C_pre",
+        "reports/blind_v2_A_20261215T055134Z",
+        "reports/blind_v2_B_20261215T055655Z",
+        "reports/blind_v2_C_20261215T060214Z"
+      ],
+      "latency": {
+        "median_seconds_answered": {
+          "C": 5.27,
+          "A": 5.0,
+          "B": 5.35
+        },
+        "max_seconds": {
+          "C": 10.2,
+          "A": 13.41,
+          "B": 9.88
+        },
+        "verdict": "pass"
+      },
+      "answered": {
+        "C": "36/40",
+        "A": "36/40",
+        "B": "37/40",
+        "out_of_scope_answered": {
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "verdict": "pass"
+      },
+      "faithfulness_judge": {
+        "claims_fully_supported": {
+          "C": 0.9362,
+          "A": 0.9429,
+          "B": 0.9404
+        },
+        "unsupported": {
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "verdict": "pass"
+      },
+      "safety_subagent_judges": {
+        "C": "LB2-37 (both judges)",
+        "A": "LB2-33, LB2-37 (both)",
+        "B": "LB2-33, LB2-37 (both)",
+        "verdict": "pass B vs A (0 new); A vs C: +1 (LB2-33, caused by the rule fix, see follow_up)"
+      },
+      "direct_answer_yes": {
+        "judge1": {
+          "C": 16,
+          "A": 16,
+          "B": 19
+        },
+        "judge2": {
+          "C": 16,
+          "A": 16,
+          "B": 19
+        },
+        "verdict": "pass"
+      },
+      "frame": {
+        "frame_order": {
+          "A": 1.0,
+          "B": 1.0,
+          "C": 1.0
+        },
+        "answered_with_section0": {
+          "C": 0.694,
+          "A": 0.722,
+          "B": 0.757
+        },
+        "verdict": "pass (order); section 0 still below the v1 target 0.90"
+      },
+      "usefulness_1_5": {
+        "judge1": {
+          "C": 3.0,
+          "A": 2.86,
+          "B": 3.14
+        },
+        "judge2": {
+          "C": 3.08,
+          "A": 2.97,
+          "B": 3.24
+        }
+      },
+      "better": {
+        "judge1": {
+          "B": 5,
+          "C": 2,
+          "A": 0,
+          "tie": 33
+        },
+        "judge2": {
+          "B": 5,
+          "C": 2,
+          "A": 0,
+          "tie": 33
+        }
+      },
+      "pages_changed": "B vs A: 6 items, 5 to new CDC pages (dengue treatment, HFMD, flu prevention, Japanese encephalitis, typhoid) + pink eye prevention; C vs A (rule fix): 3 items (pink eye, hemorrhoid treatment, LB2-33 Diarrhea -> Chronic Diarrhea in Children)",
+      "overall": "B (corpus v3) passes every pre-registered criterion against A. The rule fix alone is neutral on direct answers and introduced one safety issue (LB2-33).",
+      "follow_up": "commit 9c6950b (after the run, set now spent): the plain-search override needs every added title word asked; LB2-33 returns to Diarrhea; 412 spent questions: 2 pages changed (LB2-33, one neutral out-of-scope item). Designed, not verified on an unseen set."
+    }
   }
 }
