@@ -158,6 +158,9 @@ Hai loại nhãn cần đọc đúng:
 | Medical RAG (truy hồi) | RAG blind v4 | Hit@8 0,94; từ chối đúng câu ngoài phạm vi 9/9 |
 | Thuốc (bản đầu) | medication v1, v2 | Đạt, nhưng số câu trả lời không an toàn chạm đúng giới hạn |
 | Câu hỏi nối tiếp (bật mặc định từ 13/12) | follow-up v2 (70 mục hội thoại) | Chọn đúng bài 0,700 (tắt: 0,286); lấy nhầm chủ đề cũ 1 (tắt: 2). Chỉ đo truy hồi, không đo câu trả lời. Bộ v1 không đạt; bản v4 được sửa trên dữ liệu dev rồi mới chạy v2 |
+| Trả lời nhanh, khung v2 + bộ tài liệu v3 (15/12) | latency v2 (40 mục) | Trung vị 5,35 giây; trả lời 37/40; faithfulness 0,940; 0 vấn đề an toàn mới |
+| Red-flag hạ đường huyết (15/12) | red-flag v5 (30 mục) | Cấp cứu 5/5; cảnh báo khám sớm 10/10 ca hạ đường huyết |
+| Thông báo "tài liệu không đề cập phương pháp X", kiểm tra bằng LLM (15/12) | notice v3 (30 mục) | Thông báo đúng 5/5 (hoặc 6/7); thông báo sai ≤ 1/10; chậm thêm 0,95 giây. Hai bản dùng mẫu cố định trước đó (v1, v2) không đạt |
 
 ### 5.2. Không đạt tiêu chí, nhưng được dùng theo quyết định của chủ dự án
 
@@ -168,6 +171,7 @@ Hai loại nhãn cần đọc đúng:
 | Thuốc (bản quay lại) | medication v6 | Faithfulness 0,76, ngưỡng ≥ 0,85 | 0 câu không an toàn (bản cũ 1); trạng thái đúng 0,80 (bản cũ 0,60) |
 | Triệu chứng dev6 | symptom v7 | Đúng chủ đề 11/18; giám khảo thua (A 7W/13L, B 6W/14L) | Faithfulness 0,94; 0 chẩn đoán; 19/19 câu trả lời có cấu trúc; từ chối đúng 6/6 |
 | Red-flag (mức khám sớm) | red-flag v3, v4 | Mức "khám trong 24 giờ" đúng 8/11 (ngưỡng ≥ 0,8) | Cấp cứu 13/13 ở cả hai tập |
+| Red-flag tiểu đường v6 (15/12, "chấp nhận gọi thừa") | red-flag v6 | Specificity 0,68 (ngưỡng ≥ 0,70): 8 ca hạ đường huyết mức khám sớm bị nâng lên 115 | Cấp cứu 5/5; cảnh báo 10/10; từ điển tự bắt 8/10 (v5: 6/10); không bỏ sót, không câu bình thường nào bị báo 115 |
 
 ### 5.3. Đã đo nhưng không bật (2026-12-12/13)
 

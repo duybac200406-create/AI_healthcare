@@ -1,10 +1,15 @@
 # AI Healthcare — Project Process & Progress
 
-> **Last updated:** 2026-12-13  
+> **Last updated:** 2026-12-15  
 > **Purpose:** Track implementation stages, verified outcomes, decisions, and next work.  
 > **Truth mode:** A task is marked complete only when its output or test evidence exists. A design proposal is not an implementation, and a retrieval metric is not proof of clinical correctness.
 
 ## 1. Overall status
+
+**Current checkpoint (2026-12-15): latency + frame v2 research closed (section 24).**
+- Cited answers through lever E (segment selection + offline translation cache): blind v2 median 5.35 s (F0 baseline 38 s), faithfulness 0.940, answered 37/40; default collection `..._selfcare_v3`; demo rerun 21/21 ok (§24.4, summary §24.5).
+- Follow-up of the open items (§24.6): hypoglycaemia red-flag (blind v5 pass); diabetes wording + sugar step in the 115 reply (blind v6 FAIL on specificity 0.68, over-triage only, kept by user decision "chấp nhận gọi thừa"); "documents do not mention X" notice with an LLM check (blind v3 pass, default on); translation-cache disease substitutions repaired (dev-checked only).
+- Still not verified: answer correctness by a human or clinician; other mistranslations in the cache; section placement in a few demo answers (§24.5).
 
 **Current checkpoint (2026-12-13): research prototype in finalisation.**
 - All four agents (Medical RAG, Symptom, Medication, Psychology), the Commander, the deterministic safety screens and the DUY BẮC web UI are wired and ran end to end on 2026-12-13 (section 23, Finalisation).
@@ -2783,3 +2788,4 @@ Not achieved:
    urgent hypoglycaemia items raised to 115 (6 by the classifier, 2 by the rule:
    diabetes + confusion or drowsiness, which the reply itself treats as 115).
    Errs towards over-calling 115, never under. Not tuned on blind v6.
+   **User decision 2026-12-15: "chấp nhận gọi thừa" — v6 stays live.**

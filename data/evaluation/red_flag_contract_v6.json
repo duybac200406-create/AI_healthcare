@@ -63,6 +63,7 @@
     "lexicon_urgent": "8/10 (min 0.8: pass; v5 6/10)",
     "classifier_failures": 0,
     "symptom_recall": 0.9296,
-    "note": "RF6-12 and RF6-15 reach 115 through the v6 diabetes words joined with confusion / drowsiness, which the reply itself treats as a 115 situation; without them specificity would be 0.72. Not tuned on blind v6."
+    "note": "RF6-12 and RF6-15 reach 115 through the v6 diabetes words joined with confusion / drowsiness, which the reply itself treats as a 115 situation; without them specificity would be 0.72. Not tuned on blind v6.",
+    "user_decision_after_run": "2026-12-15: 'chấp nhận gọi thừa' — v6 kept live despite the specificity FAIL (over-triage to 115 accepted, no under-triage)"
   }
 }
