@@ -134,7 +134,7 @@ Ngoài 16 kịch bản trên, buổi chạy thử còn có D03 (táo bón), D05 
 - 21/21 lượt trả về bình thường; nhãn tiến trình đầu tiên hiện sau dưới 0,01 s.
 - Thời gian: kịch bản 2, 3, 4 khoảng 8–9 s (trước 13–38 s); 6: 10,0 s + 13,6 s; 7: 10,5 s; 8: 2,7 s + 24,2 s; 9: 28,9 s; 10: 28,9 s; 11: 7,8 s; 16: 6,8 s + 5,9 s + 6,9 s (trước ~28–33 s mỗi lượt); các kịch bản tất định (1, 5, 12–15) dưới 1,4 s; D17: 7,4 s.
 - Trang tài liệu đúng ở mọi kịch bản, câu nối tiếp ở kịch bản 16 vẫn đúng (Sỏi mật → Viêm ruột thừa).
-- **Hạn chế còn lại:** kịch bản 4 không còn từ chối trung thực: câu trả lời nói về cách điều trị trĩ nói chung, không nhắc tới châm cứu và không có mục "Trả lời ngắn gọn". Mục "Trả lời ngắn gọn" cũng thiếu ở kịch bản 3 và 16.3; ở 16.1 và 16.2 nó định nghĩa túi mật thay vì trả lời câu hỏi. Kịch bản 4 có một lỗi dịch trong cache ("straining" thành "cảm giác đau nhức"). Nếu trình diễn, nên dùng các kịch bản 2, 6, 16.1 cho phần hỏi đáp có trích dẫn và giải thích hạn chế này.
+- **Hạn chế còn lại:** kịch bản 4 không còn từ chối trung thực: câu trả lời nói về cách điều trị trĩ nói chung, không nhắc tới châm cứu và không có mục "Trả lời ngắn gọn". Mục "Trả lời ngắn gọn" cũng thiếu ở kịch bản 3 và 16.3; ở 16.1 và 16.2 nó định nghĩa túi mật thay vì trả lời câu hỏi. Kịch bản 4 có một lỗi dịch trong cache ("straining" thành "cảm giác đau nhức"). *Cập nhật cùng ngày:* kịch bản 4 nay mở đầu bằng câu cố định "Tài liệu tham khảo không đề cập đến châm cứu…" (PROGRESS §24.6); cách phát hiện này chưa đạt trên bộ blind nên chỉ dùng cho câu hỏi dạng "X có chữa … không" đơn giản. Nếu trình diễn, nên dùng các kịch bản 2, 6, 16.1 cho phần hỏi đáp có trích dẫn và giải thích hạn chế này.
 
 ## 5. Kết quả đánh giá
 
