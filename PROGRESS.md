@@ -2699,3 +2699,43 @@ Better answer per item (both judges): B 5, C 2, A 0, tie 33.
   diabetes care) is a safety issue in all three systems: a retrieval/inference
   gap (the symptom anchor keeps the symptom page), not caused by these changes.
 - Default collection is still v2; changing it is the user's decision.
+
+### 24.4 Default collection v3 and demo rerun (2026-12-15, user decision)
+
+- Collection `..._selfcare_v3` is the default (`runtime.py`, CLAUDE.md, DEMO.md);
+  v2 and older collections are kept unchanged.
+- 16 demo scenarios + D17 rerun through the streamed web API
+  (`scripts/run_demo_web.py`, report `reports/demo_web/20261215T061844Z_demo_v3`):
+  21/21 turns done, first progress label < 0.01 s; cited answers 6–14 s (before
+  13–38 s), medication 24–29 s, deterministic turns < 1.4 s. Pages correct in
+  every scenario, follow-up of scenario 16 still correct.
+- **Regressions/limits seen:** scenario 4 ("châm cứu có chữa khỏi bệnh trĩ
+  không") no longer refuses honestly: it answers general hemorrhoid treatment
+  without mentioning acupuncture and without "Trả lời ngắn gọn"; section 0 also
+  missing in scenarios 3 and 16.3; in 16.1/16.2 it defines the gallbladder,
+  and "có nguy hiểm không" gets a definition. A cache translation error
+  ("straining" → "cảm giác đau nhức"). These are lever E selection limits
+  (§24 blind v1 fails), not caused by corpus v3.
+
+### 24.5 Summary of the latency + frame v2 research (2026-12-14/15)
+
+Done and verified on blind sets:
+- Answer time: RAG median 29.5–38 s → about 5 s (blind v1 5.3 s, blind v2
+  5.0–5.35 s), slowest 54–83 s → under 14 s; no model swaps per turn; the web UI
+  shows a progress label at once. Medication answers stay 24–29 s (not in scope).
+- Faithfulness kept (0 unsupported claims in every blind run), safety improved
+  over F0 in blind v1 (0 vs 2–3 issues), frame order 1.0.
+- Corpus v3 (+55 public-domain pages) improves direct answers (19 vs 16) and
+  coverage at no time cost (blind v2).
+Done, not verified on an unseen set: the symptom-anchor rule fix with its
+LB2-33 correction (9c6950b); the rule fix alone was neutral on blind v2.
+Not achieved:
+- "Trả lời ngắn gọn" answering the asked point: blind v1 9–10/24, blind v2
+  19/37 (target 0.80); section 0 present 0.72–0.88 (target 0.90). Prompt v14
+  and code pickers did not help; remaining gap is selection by the 8B model
+  and missing answering sentences in the corpus.
+- Honest refusal when the page does not address the asked claim (demo 4).
+- LB2-37: signs of low blood sugar in a diabetic answered with general
+  diabetes care (all systems).
+- Translation cache errors remain where Hunyuan mistranslates (e.g.
+  thalassemia, straining).

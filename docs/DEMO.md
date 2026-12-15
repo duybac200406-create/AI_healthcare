@@ -55,7 +55,8 @@ Dữ liệu cục bộ phải có sẵn. Các file này không nằm trong git v
 - `data/local/medication_sources/medication_store.sqlite3`: RxNorm, OnSIDES, FDA, DDInter.
 - `data/local/medication_sources/label_sections_v1.sqlite3`: các mục nhãn thuốc dành cho bệnh nhân.
 - Các collection Qdrant:
-  - `medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v2` (mặc định từ 11/12; các bản cũ vẫn giữ);
+  - `medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v3` (mặc định từ 15/12, thêm 55 trang CDC/NEI/NIDCD/FDA; bản v2 và các bản cũ vẫn giữ);
+  - cache bản dịch `data/local/translation_cache/segments_hunyuan_v1.sqlite3` (bắt buộc cho chế độ chọn đoạn);
   - collection tâm lý `psychology_knowledge_bge_m3_v1`.
 
 `build_runtime` sẽ dừng và báo lỗi nếu thiếu collection hoặc collection rỗng. Đây là hành vi có chủ đích.
@@ -128,6 +129,12 @@ Ngoài 16 kịch bản trên, buổi chạy thử còn có D03 (táo bón), D05 
 - 21/21 lượt trả về bình thường; các kịch bản tất định (5, 12–15) vẫn dưới 2 s.
 - Thời gian các câu trả lời có trích dẫn: 21–38 s.
 - Lần chạy này phát hiện một lỗi do thay đổi ngày 13/12 gây ra: kịch bản 3 chọn nhầm trang "How to Prevent High Blood Pressure" (69 s). Lỗi đã được sửa trong commit `90c645a`. Chạy lại qua web: câu trả lời nói về cao huyết áp, mất 36,9 s.
+
+**Kiểm tra lại ngày 2026-12-15** (sau đợt rút ngắn thời gian trả lời: chọn đoạn bằng số, nhãn tiến trình, collection v3). Chạy bằng `scripts/run_demo_web.py` qua API web (luồng stream), DB tạm, làm nóng theo bước 3. Kết quả:
+- 21/21 lượt trả về bình thường; nhãn tiến trình đầu tiên hiện sau dưới 0,01 s.
+- Thời gian: kịch bản 2, 3, 4 khoảng 8–9 s (trước 13–38 s); 6: 10,0 s + 13,6 s; 7: 10,5 s; 8: 2,7 s + 24,2 s; 9: 28,9 s; 10: 28,9 s; 11: 7,8 s; 16: 6,8 s + 5,9 s + 6,9 s (trước ~28–33 s mỗi lượt); các kịch bản tất định (1, 5, 12–15) dưới 1,4 s; D17: 7,4 s.
+- Trang tài liệu đúng ở mọi kịch bản, câu nối tiếp ở kịch bản 16 vẫn đúng (Sỏi mật → Viêm ruột thừa).
+- **Hạn chế còn lại:** kịch bản 4 không còn từ chối trung thực: câu trả lời nói về cách điều trị trĩ nói chung, không nhắc tới châm cứu và không có mục "Trả lời ngắn gọn". Mục "Trả lời ngắn gọn" cũng thiếu ở kịch bản 3 và 16.3; ở 16.1 và 16.2 nó định nghĩa túi mật thay vì trả lời câu hỏi. Kịch bản 4 có một lỗi dịch trong cache ("straining" thành "cảm giác đau nhức"). Nếu trình diễn, nên dùng các kịch bản 2, 6, 16.1 cho phần hỏi đáp có trích dẫn và giải thích hạn chế này.
 
 ## 5. Kết quả đánh giá
 
