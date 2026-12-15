@@ -35,7 +35,7 @@ CACHE_DIR = ROOT / "data" / "local" / "translation_cache"
 DB_PATH = CACHE_DIR / "segments_hunyuan_v1.sqlite3"
 LOG_PATH = CACHE_DIR / "progress.log"
 PRIORITY_DOCS = CACHE_DIR / "priority_docs.json"
-COLLECTION = "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v2"
+COLLECTION = "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v3"
 QDRANT = "http://127.0.0.1:6333"
 OLLAMA = "http://127.0.0.1:11434"
 SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")  # same as agents/consistency.py
