@@ -57,7 +57,7 @@ REPLIES: dict[SocialKind, str] = {
     ),
     "farewell": "Chào bạn, chúc bạn nhiều sức khỏe.",
     "about": (
-        "Mình là DUY BẮC, trợ lý y tế AI (bản nghiên cứu). Mình có thể: giải "
+        "Mình là VẠN PHÚC, trợ lý y tế AI (bản nghiên cứu). Mình có thể: giải "
         "thích thông tin y khoa chung từ tài liệu công khai, gợi ý hướng xử "
         "lý ban đầu khi bạn mô tả triệu chứng, tra cứu thông tin thuốc, và "
         "hỗ trợ tâm lý ban đầu. Mình không chẩn đoán, không kê đơn và không "

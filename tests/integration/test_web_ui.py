@@ -51,10 +51,10 @@ def test_pages_require_login_and_static_assets_are_served():
     anonymous = TestClient(build(lambda: None))
     assert anonymous.get("/", follow_redirects=False).headers["location"] == "/login"
     assert anonymous.get("/api/conversations").status_code == 401
-    assert "DUY BẮC" in anonymous.get("/login").text
+    assert "VẠN PHÚC" in anonymous.get("/login").text
     client, _ = make_client()
     page = client.get("/")
-    assert page.status_code == 200 and "DUY BẮC" in page.text
+    assert page.status_code == 200 and "VẠN PHÚC" in page.text
     for asset in ("app.js", "styles.css", "logo.svg", "login.js", "profile.js"):
         assert client.get(f"/static/{asset}").status_code == 200
 

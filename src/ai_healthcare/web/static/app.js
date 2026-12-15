@@ -1,9 +1,9 @@
-// DUY BẮC web UI. All text from the server is inserted with textContent
+// VẠN PHÚC web UI. All text from the server is inserted with textContent
 // (never innerHTML), so user and model text cannot inject markup. Only the
 // constant icon markup below is parsed as SVG.
 "use strict";
 
-const ASSISTANT = "DUY BẮC";
+const ASSISTANT = "VẠN PHÚC";
 
 const ICONS = {
   health: '<path d="M6 3v5a4 4 0 0 0 8 0V3M6 3H5m1 0h1m7 0h-1m1 0h1M10 12v3a5 5 0 0 0 10 0v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>',

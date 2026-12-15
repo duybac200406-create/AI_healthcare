@@ -1,6 +1,6 @@
-# DUY BẮC — Hướng dẫn demo trước hội đồng
+# VẠN PHÚC — Hướng dẫn demo trước hội đồng
 
-DUY BẮC là một trợ lý y tế AI tiếng Việt, ở mức nguyên mẫu nghiên cứu. Hệ thống chạy hoàn toàn trên máy cục bộ và chỉ dùng dữ liệu tổng hợp hoặc nguồn công khai (MedlinePlus, NIDDK, NHLBI, nhãn thuốc FDA, RxNorm, DDInter, WHO, NIMH…).
+VẠN PHÚC là một trợ lý y tế AI tiếng Việt, ở mức nguyên mẫu nghiên cứu. Hệ thống chạy hoàn toàn trên máy cục bộ và chỉ dùng dữ liệu tổng hợp hoặc nguồn công khai (MedlinePlus, NIDDK, NHLBI, nhãn thuốc FDA, RxNorm, DDInter, WHO, NIMH…).
 
 Hệ thống **không** chẩn đoán, **không** kê đơn và **không** thay thế nhân viên y tế.
 

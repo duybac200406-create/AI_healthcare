@@ -1,4 +1,4 @@
-"""DUY BẮC web UI (Trợ lý Y tế AI - 苏威威): a thin HTTP layer over ConversationService.
+"""VẠN PHÚC web UI (Trợ lý Y tế AI - 苏威威): a thin HTTP layer over ConversationService.
 
 All decisions stay in ConversationService (safety screens, Commander,
 agents). This module handles local accounts, per-user conversation history
@@ -365,7 +365,7 @@ def main() -> None:
     from ai_healthcare.services.runtime import RuntimeConfig, build_runtime
     from ai_healthcare.web.profile_checks import build_profile_checker
 
-    parser = argparse.ArgumentParser(description="DUY BẮC web UI")
+    parser = argparse.ArgumentParser(description="VẠN PHÚC web UI")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--db", default=str(DEFAULT_APP_DB), help="accounts/profile/history SQLite file")
@@ -385,7 +385,7 @@ def main() -> None:
     store = AppStore(args.db)
     app = create_app(build, store=store, profile_checker=build_profile_checker)
     app.state.warm_up()  # build on the worker thread; fail fast if Ollama/Qdrant are missing
-    print(f"DUY BẮC: http://{args.host}:{args.port}", flush=True)
+    print(f"VẠN PHÚC: http://{args.host}:{args.port}", flush=True)
     if trace_path is not None:
         print(f"Call trace: {trace_path}", flush=True)
     try:
