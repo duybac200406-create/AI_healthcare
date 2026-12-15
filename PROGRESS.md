@@ -2597,7 +2597,7 @@ user; lever D "shorter answers" rejected).
   selection (about 16 items with an answer present but missed) and retrieval
   (13 items with no answering sentence in the evidence).
 
-### 24.1 Retrieval diagnosis for the direct answer (2026-12-16, user chose option 1)
+### 24.1 Retrieval diagnosis for the direct answer (2026-12-15, user chose option 1)
 
 Dev only (55 items), read-only; scripts in the scratchpad. Of the 13 items whose
 retrieved evidence held no sentence that directly answers (probe of §24):
@@ -2618,7 +2618,7 @@ retrieved evidence held no sentence that directly answers (probe of §24):
   page 0.601 vs Headache 0.520).
 - Time: retrieval with anchoring 0.4–0.7 s per item (first call 10.9 s, model
   load), not a latency lever.
-- **Rule fix (2026-12-16, user-approved, `retrieval/symptom_anchor.py`):** (R1) the
+- **Rule fix (2026-12-15, user-approved, `retrieval/symptom_anchor.py`):** (R1) the
   self-care page preference is skipped when the question asks how it spreads,
   what it is, why, whether it is dangerous or how to prevent it; (R2) a plain
   search on the user's words (no appended symptom terms, ~30 ms) may keep a
@@ -2631,3 +2631,32 @@ retrieved evidence held no sentence that directly answers (probe of §24):
   sets: 9 pages changed, read by Claude: 7 better (e.g. type 2 diabetes,
   gestational diabetes, childhood leukemia, hemorrhoid treatment, pink eye ×2),
   2 neutral, 0 worse. Not yet verified on a blind set.
+
+### 24.2 Self-care corpus v3 in a new collection (2026-12-15, user-approved "bổ sung tài liệu song song")
+
+- **Corpus** (`scripts/build_selfcare_corpus.py --version v3`, manifest
+  `data/manifests/selfcare_corpus_v3.json`): 55 public-domain pages — 50 CDC,
+  NEI pink eye, NIDCD ear infections in children and tinnitus, FDA children's
+  cough/cold medicine and acetaminophen overuse. robots.txt respected (NIAMS
+  excluded: it disallows AI agents; FDA crawl-delay 30 s). US phone lines
+  (911/988/1-800) dropped, share/print tails cut, pages under 1000 characters
+  skipped (none).
+- **Collection** `medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v3`:
+  1193 documents (v2's 1138 + 55), 4760 chunks, 5953 points; provenance
+  `data/manifests/index_builds/knowledge_niddk_nhlbi_medlineplus_selfcare_v3.provenance.json`.
+  v2 is untouched, now in the index script's protected list. **Not the default.**
+- **Translation cache:** 3228 new segments translated by Hunyuan (0.8 s each,
+  10 failed the glossary check and are skipped at answer time, as before).
+- **Dev stage eval, E7 (v2) → E8 (v3):** OTC unchanged (20 answered, survival
+  0.861). RAG answered 26 → 27, gold-document recall 6/14 → 7/14, survival
+  0.812 → 0.813. Pages changed on 3 items only: DEV-18 (hand, foot and mouth
+  disease) no_evidence → answered from the new CDC page; DEV-20 hepatitis →
+  CDC hepatitis B prevention; DEV-08 Acute Bronchitis → Bronchitis (the gold
+  page). Median per item 5.6 → 6.0 s; the max 18.2 s is DEV-01, the first item
+  (model load), same page as before.
+- **Latency benchmark (set v2, 16 turns × 2), E4 → E8** (E8 also includes the
+  §24.1 rule fix): warm median 8.04 → 7.42 s, RAG answered warm median 7.3 →
+  6.1 s, max 30.5 → 31.0 s (med_interaction, not RAG), 0 failures, 0 model
+  loads per warm turn. Corpus v3 costs no time.
+- Designed and dev-measured only; answer quality on new pages not yet verified
+  on a blind set.
