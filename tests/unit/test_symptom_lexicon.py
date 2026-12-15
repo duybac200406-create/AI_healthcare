@@ -93,6 +93,8 @@ class _Search:
 
     def retrieve(self, query, *, top_k, filters, score_threshold):
         self.queries.append(query)
+        if filters is None:  # plain search on the user's words (key None)
+            return self.by_doc.get(None, [])[:top_k]
         return self.by_doc.get(filters.document_ids[0], [])[:top_k]
 
 
@@ -111,7 +113,8 @@ def test_anchor_replaces_a_neighbouring_document_and_keeps_reading_order():
     out = r.retrieve("Mấy hôm nay tôi bị ù tai", top_k=5, score_threshold=0.62)
     assert [h.chunk_index for h in out] == [0, 3]
     assert inner.calls[0][1]["english_terms"] == "Symptoms: tinnitus"
-    assert search.queries == ["english query\nSymptoms: tinnitus"]
+    # Anchor search with the terms, then the plain search on the user's words (2026-12-16).
+    assert search.queries == ["english query\nSymptoms: tinnitus", "english query"]
     assert r.last_anchor == "doc_Tinnitus"
 
 
@@ -254,6 +257,9 @@ def test_more_specific_titles():
     # Word forms: dev FU-037 "small intestine cancer" vs the page "Intestinal Cancer".
     assert more_specific("Intestinal Cancer", "Cancer", "Information about small intestine cancer")
     assert more_specific("Fever in Children", "Fever", "My child has a fever")
+    # Word family by prefix (dev 2026-12-16): "colon cancer" names "Colorectal Cancer".
+    assert more_specific("Colorectal Cancer", "Cancer", "What are the early signs of colon cancer?")
+    assert not more_specific("Colorectal Cancer", "Cancer", "What are the early signs of cancer?")
 
 
 def test_narrower_title_rule_end_to_end():
@@ -272,3 +278,36 @@ def test_narrower_title_rule_end_to_end():
     inner = _Inner([_titled("doc_o", 0, 0.70, "Common Cold")])
     r = SymptomAnchoredRetriever(inner, search=search, lexicon=_lexicon())
     assert [h.document_id for h in r.retrieve("sốt", top_k=5)] == ["doc_Fever"]
+
+
+def test_selfcare_preference_is_skipped_when_the_question_does_not_ask_what_to_do():
+    # Dev 2026-12-16: "đau mắt đỏ lây qua đường nào" got the treatment page.
+    inner = _Inner([_hit("doc_mplus_pinkeye", 0, 0.73)])
+    search = _Search({"doc_mplus_pinkeye": [_hit("doc_mplus_pinkeye", 0, 0.73)],
+                      "doc_selfcare_cdc_pink_eye": [_hit("doc_selfcare_cdc_pink_eye", 0, 0.65)]})
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=_care_lexicon())
+    assert r.retrieve("đau mắt đỏ lây qua đường nào", top_k=5, score_threshold=0.62) == tuple(inner.hits)
+    out = r.retrieve("đau mắt đỏ phải làm sao", top_k=5, score_threshold=0.62)
+    assert out[0].document_id == "doc_selfcare_cdc_pink_eye"
+
+
+def test_a_plain_search_naming_a_narrower_page_beats_the_anchor():
+    # Dev 2026-12-16: "ung thư đại tràng" + "Symptoms: cancer" pulled the normal
+    # search to Cancer; the plain search found Colorectal Cancer.
+    cancer = [_titled("doc_cancer", 0, 0.68, "Cancer")]
+    colo = [_titled("doc_colo", 1, 0.64, "Colorectal Cancer"), _titled("doc_colo", 0, 0.60, "Colorectal Cancer")]
+    lex = SymptomLexicon({("ung", "thư"): (LexiconEntry(english="cancer", document_id="doc_cancer", title="Cancer"),)})
+    inner = _Inner([_titled("doc_other", 0, 0.70, "Other")], english="What are the early signs of colon cancer?")
+    search = _Search({"doc_cancer": cancer, "doc_colo": colo, None: colo[:1]})
+    r = SymptomAnchoredRetriever(inner, search=search, lexicon=lex)
+    out = r.retrieve("ung thư đại tràng có dấu hiệu sớm nào", top_k=5, score_threshold=0.62)
+    assert [h.chunk_id for h in out] == ["doc_colo_0", "doc_colo_1"] and r.last_anchor is None
+    inner.english = "What are the early signs of cancer?"
+    out = r.retrieve("ung thư có dấu hiệu sớm nào", top_k=5, score_threshold=0.62)
+    assert out[0].document_id == "doc_cancer"
+
+
+def test_a_comparison_of_kinds_keeps_the_broad_page():
+    from ai_healthcare.retrieval.symptom_anchor import _names_several_kinds
+    assert _names_several_kinds("Bronchitis", "What is the difference between chronic bronchitis and acute bronchitis?")
+    assert not _names_several_kinds("Cancer", "What are the early signs of colon cancer?")

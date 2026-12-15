@@ -2618,3 +2618,16 @@ retrieved evidence held no sentence that directly answers (probe of §24):
   page 0.601 vs Headache 0.520).
 - Time: retrieval with anchoring 0.4–0.7 s per item (first call 10.9 s, model
   load), not a latency lever.
+- **Rule fix (2026-12-16, user-approved, `retrieval/symptom_anchor.py`):** (R1) the
+  self-care page preference is skipped when the question asks how it spreads,
+  what it is, why, whether it is dangerous or how to prevent it; (R2) a plain
+  search on the user's words (no appended symptom terms, ~30 ms) may keep a
+  narrower page the user named ("colon cancer" → Colorectal Cancer, word family
+  by 4-letter prefix), except when the broad page's name occurs twice (a
+  comparison of kinds); "I/need/know" added to title frame words. Dev: pages
+  changed only on the 2 targeted items (DEV-25 → Pink Eye, DEV-29 → Colorectal
+  Cancer), answers now address them; retrieval median 0.45 → 0.47 s; dev stage
+  eval otherwise unchanged. Regression check on 340 questions of spent blind
+  sets: 9 pages changed, read by Claude: 7 better (e.g. type 2 diabetes,
+  gestational diabetes, childhood leukemia, hemorrhoid treatment, pink eye ×2),
+  2 neutral, 0 worse. Not yet verified on a blind set.

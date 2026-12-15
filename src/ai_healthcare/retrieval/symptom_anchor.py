@@ -21,7 +21,9 @@ non-negated matches:
    user named keeps the answer. "How to Prevent High Blood Pressure" does
    not beat "High Blood Pressure" unless the user asked about prevention.
 
-Self-care pages first (2026-12-11, user rule "solve the problem first"): when
+Self-care pages first (2026-12-11, user rule "solve the problem first"; since
+2026-12-16 only when the question does not ask how it spreads, what it is, why,
+whether it is dangerous or how to prevent it): when
 a matched document is a self-care page (``SELFCARE_PREFIX``) whose best chunk
 reaches the search threshold, it is expanded even if a topic page scores a
 little higher. The topic page explains; the self-care page says what to do.
@@ -39,6 +41,12 @@ from ai_healthcare.services.symptom_lexicon import SymptomLexicon
 
 ANCHOR_MIN_SCORE = 0.45
 SELFCARE_PREFIX = "doc_selfcare_"
+# Questions that do not ask what to do (2026-12-16, dev DEV-25 "đau mắt đỏ lây qua
+# đường nào" got the pink-eye treatment page): the self-care preference is skipped
+# and the anchors compete on score like any other page.
+_NOT_ASKING_WHAT_TO_DO = re.compile(
+    r"\b(lây|là gì|là bệnh gì|nghĩa là gì|vì sao|tại sao|nguyên nhân|do đâu|nguy hiểm|biến chứng|"
+    r"phòng ngừa|phòng tránh|cách phòng|di truyền)\b", re.IGNORECASE)
 
 
 def _words(title: str | None) -> list[str]:
@@ -51,7 +59,9 @@ def _title(chunks: tuple[Any, ...]) -> str:
 
 # Title words that frame a page rather than narrow its topic ("How to Prevent ...").
 _FRAME_WORDS = frozenset({"a", "an", "and", "the", "of", "in", "on", "for", "to", "with", "about",
-                          "how", "what", "your", "you", "is", "are", "or", "at", "by", "from"})
+                          "how", "what", "your", "you", "is", "are", "or", "at", "by", "from",
+                          # "What I need to know about ..." (NIDDK) frames, it does not narrow.
+                          "i", "need", "know", "basics", "facts", "information"})
 
 
 def more_specific(title: str | None, anchor_title: str | None, query: str | None = None) -> bool:
@@ -68,7 +78,27 @@ def more_specific(title: str | None, anchor_title: str | None, query: str | None
     if query is None:
         return True
     added = {_stem(w) for w in set(words) - set(anchor) - _FRAME_WORDS}
-    return bool(added & {_stem(w) for w in _words(query)})
+    asked = {_stem(w) for w in _words(query)}
+    if added & asked:
+        return True
+    # Same word family by its first letters (dev 2026-12-16: "colon cancer" vs
+    # the page "Colorectal Cancer"); only inside the narrower-title case above.
+    prefix = {w[:_PREFIX] for w in asked if len(w) > _PREFIX}
+    return any(len(w) > _PREFIX and w[:_PREFIX] in prefix for w in added)
+
+
+_PREFIX = 4
+
+
+def _names_several_kinds(anchor_title: str | None, query: str | None) -> bool:
+    """The broad page's name occurs twice or more in the query: the user compares
+    kinds ("chronic bronchitis and acute bronchitis", dev DEV-08 2026-12-16), so
+    the broad page that covers them all keeps the answer."""
+    words = [w for w in _words(anchor_title) if w not in _FRAME_WORDS]
+    if not words or not query:
+        return False
+    asked = _words(query)
+    return min(asked.count(w) for w in words) >= 2
 
 
 def _stem(word: str) -> str:
@@ -118,7 +148,7 @@ class SymptomAnchoredRetriever:
             if (chunks and doc.startswith(SELFCARE_PREFIX) and chunks[0].score >= care_floor
                     and (not care_chunks or chunks[0].score > care_chunks[0].score)):
                 care_doc, care_chunks = doc, chunks
-        if care_doc is not None:
+        if care_doc is not None and not _NOT_ASKING_WHAT_TO_DO.search(query):
             self.last_anchor = care_doc
             document = sorted(care_chunks, key=lambda c: c.chunk_index)
             others = [h for h in hits if h.document_id != care_doc][: self._max_other]
@@ -126,10 +156,22 @@ class SymptomAnchoredRetriever:
         if best_doc is None or best_chunks[0].score < self._min_score:
             return hits
         self.last_anchor = best_doc
+        asked = english[: -len(terms) - 1] if english.endswith("\n" + terms) else english
+        # The appended symptom terms can pull the normal search to the anchored
+        # page itself (dev 2026-12-16: "colon cancer" + "Symptoms: cancer" gave
+        # Cancer). A plain search on the user's own words gets the same chance.
+        plain = tuple(self._search.retrieve(asked, top_k=top_k, filters=filters,
+                                            score_threshold=score_threshold)) if asked else ()
+        if plain and plain[0].document_id != best_doc and not _names_several_kinds(
+                _title(best_chunks), asked) and more_specific(_title(plain[:1]), _title(best_chunks), asked):
+            self.last_anchor = None
+            doc = plain[0].document_id
+            chunks = self._search.retrieve(asked, top_k=self._expand,
+                                           filters=VectorSearchFilter(document_ids=(doc,)), score_threshold=None)
+            return tuple(sorted(chunks, key=lambda c: c.chunk_index))
         if hits and hits[0].document_id == best_doc:
             return hits  # the normal search already expanded the anchored page
         top_title = _title(tuple(h for h in hits if h.document_id == hits[0].document_id)) if hits else ""
-        asked = english[: -len(terms) - 1] if english.endswith("\n" + terms) else english
         if hits and more_specific(top_title, _title(best_chunks), asked):
             # Step 2 finding 2026-12-13: "ung thư gan" matched the symptom word
             # "ung thư" (Cancer) while the normal search chose Liver Cancer. A page
