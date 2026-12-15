@@ -24,7 +24,8 @@
    "size": "24, same mix as v1; the writer is asked to vary phrasing including a context clause before the method in about a third of the items",
    "format": "id, question, method (Vietnamese), likely_in_references (bool)",
    "status": "never committed; sha256 locked before the single run",
-   "sha256": null
+   "sha256": "285762400b5cbcd3c390fa5aace53f806170abf148c6b933123b83388fe87bf7",
+   "recorded": "2026-12-15, before any run; format checked by code only"
   }
  },
  "pass_criteria_blind": {
