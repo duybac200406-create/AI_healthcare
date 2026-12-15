@@ -165,12 +165,14 @@ class MethodChecker:
                     for e in evidence]
         if not excerpts:
             return None
-        raw = self._provider.generate_json(
-            METHOD_CHECK_SYSTEM, json.dumps({"question": text, "excerpts": excerpts}, ensure_ascii=False),
-            METHOD_CHECK_SCHEMA, config=self._config)
-        try:
+        try:  # the notice is optional: a failed check never fails the answer
+            raw = self._provider.generate_json(
+                METHOD_CHECK_SYSTEM, json.dumps({"question": text, "excerpts": excerpts}, ensure_ascii=False),
+                METHOD_CHECK_SCHEMA, config=self._config)
             out = json.loads(raw)
-        except (TypeError, ValueError):
+        except Exception:
+            return None
+        if not isinstance(out, dict):
             return None
         self.last = {k: out.get(k) for k in ("asks_about_method", "evidence_mentions_it")}
         method = " ".join(str(out.get("method") or "").split()).strip(" ,.?")

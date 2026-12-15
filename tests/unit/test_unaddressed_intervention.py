@@ -148,3 +148,10 @@ def test_llm_not_called_without_evidence():
 def test_llm_bad_output_gives_no_notice(reply):
     c, _ = _checker(reply)
     assert c.notice("Châm cứu có chữa khỏi bệnh trĩ không?", _EV) is None
+
+
+def test_llm_provider_error_gives_no_notice():
+    class Boom:
+        def generate_json(self, *a, **k):
+            raise RuntimeError("ollama down")
+    assert MethodChecker(Boom()).notice("Châm cứu có chữa khỏi bệnh trĩ không?", _EV) is None
