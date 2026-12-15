@@ -85,3 +85,66 @@ def test_method_after_a_context_clause(question, method):
 
 def test_generic_medicine_word_is_dropped():
     assert asked_method_en("Does taking antacid medication help heartburn?") == ("antacid",)
+
+
+# ---------------------------------------------------------------- contract v2
+import json as _json
+
+from ai_healthcare.agents.unaddressed_intervention import MethodChecker
+
+
+class _FakeProvider:
+    def __init__(self, reply):
+        self.reply = reply
+        self.calls = []
+
+    def generate_json(self, system, user, schema, *, config=None):
+        self.calls.append((system, user, schema, config))
+        return self.reply if isinstance(self.reply, str) else _json.dumps(self.reply)
+
+
+_EV = [SimpleNamespace(title="Hemorrhoids", excerpt="Eat more fiber and drink fluids.")]
+
+
+def _checker(reply):
+    p = _FakeProvider(reply)
+    return MethodChecker(p), p
+
+
+def test_llm_notice_when_method_absent():
+    c, p = _checker({"asks_about_method": True, "method": "Châm cứu", "evidence_mentions_it": False})
+    out = c.notice("Châm cứu có chữa khỏi bệnh trĩ không?", _EV)
+    assert out is not None and out.startswith("Tài liệu tham khảo không đề cập đến châm cứu")
+    assert len(p.calls) == 1 and p.calls[0][3].temperature == 0
+
+
+def test_llm_no_notice_when_evidence_mentions_it():
+    c, _ = _checker({"asks_about_method": True, "method": "uống nước", "evidence_mentions_it": True})
+    assert c.notice("Uống nước có giúp đỡ táo bón không?", _EV) is None
+
+
+def test_llm_no_notice_when_not_a_method_question():
+    c, _ = _checker({"asks_about_method": False, "method": "", "evidence_mentions_it": False})
+    assert c.notice("Bệnh trĩ có chữa được không?", _EV) is None
+
+
+def test_llm_method_must_be_verbatim_in_question():
+    c, _ = _checker({"asks_about_method": True, "method": "acupuncture", "evidence_mentions_it": False})
+    assert c.notice("Châm cứu có chữa khỏi bệnh trĩ không?", _EV) is None
+
+
+@pytest.mark.parametrize("question", ["Sỏi mật là gì?", "Bị trĩ nên ăn gì?"])
+def test_llm_not_called_without_yes_no(question):
+    c, p = _checker({"asks_about_method": True, "method": "x", "evidence_mentions_it": False})
+    assert c.notice(question, _EV) is None and p.calls == []
+
+
+def test_llm_not_called_without_evidence():
+    c, p = _checker({"asks_about_method": True, "method": "Châm cứu", "evidence_mentions_it": False})
+    assert c.notice("Châm cứu có chữa khỏi bệnh trĩ không?", []) is None and p.calls == []
+
+
+@pytest.mark.parametrize("reply", ["not json", '{"asks_about_method": "yes"}'])
+def test_llm_bad_output_gives_no_notice(reply):
+    c, _ = _checker(reply)
+    assert c.notice("Châm cứu có chữa khỏi bệnh trĩ không?", _EV) is None

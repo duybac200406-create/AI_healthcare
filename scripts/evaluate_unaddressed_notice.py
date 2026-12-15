@@ -25,9 +25,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-CONTRACT = ROOT / "data" / "evaluation" / "unaddressed_intervention_contract_v1.json"
-SETS = {"v1": ("unaddressed_intervention_blind_test_v1.jsonl", "blind_test"),
-        "v2": ("unaddressed_intervention_blind_test_v2.jsonl", "blind_test_v2")}
+EVAL = ROOT / "data" / "evaluation"
+# version -> (set file, contract, key under data); v3 tests contract v2 (LLM method check).
+SETS = {"v1": ("unaddressed_intervention_blind_test_v1.jsonl", "unaddressed_intervention_contract_v1.json", "blind_test"),
+        "v2": ("unaddressed_intervention_blind_test_v2.jsonl", "unaddressed_intervention_contract_v1.json", "blind_test_v2"),
+        "v3": ("unaddressed_intervention_blind_test_v3.jsonl", "unaddressed_intervention_contract_v2.json", "blind_test")}
 
 
 def main() -> int:
@@ -36,8 +38,8 @@ def main() -> int:
     parser.add_argument("--answers-out", type=Path, required=True)
     parser.add_argument("--set-version", choices=sorted(SETS), default="v1")
     args = parser.parse_args()
-    name, key = SETS[args.set_version]
-    SET = ROOT / "data" / "evaluation" / name
+    name, contract, key = SETS[args.set_version]
+    SET, CONTRACT = EVAL / name, EVAL / contract
     digest = hashlib.sha256(SET.read_bytes()).hexdigest()
     locked = json.loads(CONTRACT.read_text(encoding="utf-8"))["data"][key].get("sha256")
     if locked != digest:
@@ -50,6 +52,9 @@ def main() -> int:
         print("refused: --answers-out must be outside the repository")
         return 2
     sys.stdout.reconfigure(encoding="utf-8")
+    import os
+    if args.set_version == "v3":
+        os.environ["AI_HEALTHCARE_RAG_METHOD_CHECK"] = "on"
 
     from ai_healthcare.agents.unaddressed_intervention import asked_method_en, asked_method_vi
     from ai_healthcare.schemas.agent import AgentTask
@@ -58,11 +63,27 @@ def main() -> int:
     items = [json.loads(line) for line in SET.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
     runtime = build_runtime(RuntimeConfig.from_env())
     rag = runtime.service._rag_agent
+    checker = getattr(rag, "_method_checker", None)
+    if args.set_version == "v3" and checker is None:
+        print("refused: the method check is not wired")
+        return 2
+    check_seconds: list[float] = []
+    if checker is not None:
+        inner = checker.notice
+
+        def timed(question, evidence):
+            t = time.perf_counter()
+            try:
+                return inner(question, evidence)
+            finally:
+                check_seconds.append(time.perf_counter() - t)
+        checker.notice = timed
     task = AgentTask(task_id="task_1", agent="medical_rag",
                      objective="Provide general medical information using retrieved evidence.")
     rows, answers = [], []
     try:
         for n, item in enumerate(items, 1):
+            check_seconds.clear()
             t0 = time.perf_counter()
             out = rag.execute(task, {"request_id": item["id"], "user_message": item["question"]})
             seconds = round(time.perf_counter() - t0, 2)
@@ -71,7 +92,10 @@ def main() -> int:
             rows.append({"id": item["id"], "likely_in_references": item.get("likely_in_references"),
                          "status": out.status, "notice": has_notice, "seconds": seconds,
                          "vi_match": asked_method_vi(item["question"]) is not None,
-                         "en_match": bool(asked_method_en(english))})
+                         "en_match": bool(asked_method_en(english)),
+                         "check_seconds": round(sum(check_seconds), 2),
+                         "check_called": bool(checker is not None and checker.last is not None),
+                         "check": checker.last if checker is not None else None})
             answers.append({"id": item["id"], "question": item["question"], "method": item.get("method"),
                             "english_query": english, "status": out.status, "opening": out.opening,
                             "evidence": [{"title": e.title, "excerpt": e.excerpt} for e in out.retrieved_evidence]})
@@ -81,7 +105,8 @@ def main() -> int:
     summary = {"items": len(rows), "answered": sum(r["status"] == "answered" for r in rows),
                "notices": sum(r["notice"] for r in rows),
                "vi_match": sum(r["vi_match"] for r in rows), "en_match": sum(r["en_match"] for r in rows),
-               "median_seconds": statistics.median(r["seconds"] for r in rows)}
+               "median_seconds": statistics.median(r["seconds"] for r in rows),
+               "median_check_seconds": statistics.median(r["check_seconds"] for r in rows)}
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_dir = ROOT / "reports" / "unaddressed_notice" / f"{stamp}_{args.set_version}"
     out_dir.mkdir(parents=True, exist_ok=True)

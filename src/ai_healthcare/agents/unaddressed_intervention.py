@@ -118,3 +118,64 @@ def notice(question: str, english_query: str | None, evidence: Iterable[Any]) ->
     if mentioned(words, texts):
         return None
     return NOTICE.format(method=method_vi[0].lower() + method_vi[1:])
+
+
+# ---------------------------------------------------------------- contract v2
+# One qwen3 call decides whether a yes/no question asks about a method and
+# whether the evidence mentions it (patterns missed most phrasings in blind
+# v1/v2). The method must occur verbatim in the question.
+_YES_NO = re.compile(r"\bcó\b.*\b(?:không|ko|khong|hông|hok)\b", re.IGNORECASE | re.DOTALL)
+METHOD_CHECK_SYSTEM = (
+    "You read a Vietnamese health question and English reference excerpts. Answer only JSON.\n"
+    "asks_about_method: true only when the user asks whether a specific remedy, practice, food, drink, supplement, "
+    "medicine or self-care measure helps, treats, cures, prevents or is good for a condition or symptom. False for "
+    "questions about whether a disease can be cured in general, side effects, doses, what something is, causes, "
+    "danger, contagion or when to see a doctor.\n"
+    "method: the shortest phrase naming that remedy or measure, copied exactly from the question (same words and "
+    "accents); empty when asks_about_method is false.\n"
+    "evidence_mentions_it: true when any excerpt names that method, a synonym, its English name, or the general "
+    "class it belongs to (for example 'pain relievers' covers paracetamol, 'fluids' covers water, 'physical activity' "
+    "covers walking). False when no excerpt mentions it in any of these ways."
+)
+METHOD_CHECK_SCHEMA = {
+    "type": "object",
+    "properties": {"asks_about_method": {"type": "boolean"}, "method": {"type": "string"},
+                   "evidence_mentions_it": {"type": "boolean"}},
+    "required": ["asks_about_method", "method", "evidence_mentions_it"],
+}
+
+
+class MethodChecker:
+    def __init__(self, provider: Any, *, max_chars_per_item: int = 1200) -> None:
+        from ai_healthcare.providers.base import GenerationConfig
+
+        self._provider = provider
+        self._config = GenerationConfig(temperature=0, num_predict=80)
+        self._max = max_chars_per_item
+        self.last: dict[str, Any] | None = None
+
+    def notice(self, question: str, evidence: Iterable[Any]) -> str | None:
+        import json
+
+        self.last = None
+        text = " ".join(question.split())
+        if not _YES_NO.search(text):
+            return None
+        excerpts = [{"title": getattr(e, "title", ""), "text": (getattr(e, "excerpt", "") or "")[: self._max]}
+                    for e in evidence]
+        if not excerpts:
+            return None
+        raw = self._provider.generate_json(
+            METHOD_CHECK_SYSTEM, json.dumps({"question": text, "excerpts": excerpts}, ensure_ascii=False),
+            METHOD_CHECK_SCHEMA, config=self._config)
+        try:
+            out = json.loads(raw)
+        except (TypeError, ValueError):
+            return None
+        self.last = {k: out.get(k) for k in ("asks_about_method", "evidence_mentions_it")}
+        method = " ".join(str(out.get("method") or "").split()).strip(" ,.?")
+        if not (out.get("asks_about_method") is True and out.get("evidence_mentions_it") is False and method):
+            return None
+        if method.casefold() not in text.casefold():  # never show words the user did not write
+            return None
+        return NOTICE.format(method=method[0].lower() + method[1:])

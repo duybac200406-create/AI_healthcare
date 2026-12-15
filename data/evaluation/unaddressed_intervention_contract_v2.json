@@ -1,0 +1,24 @@
+{
+ "name": "unaddressed_intervention_contract_v2",
+ "written_before_code": "2026-12-15, before the change and before its blind set exists",
+ "user_decision": "2026-12-15: 'đồng ý 2 quyết định của bạn' (redo item 2 with an LLM check)",
+ "problem": "contract v1 (fixed patterns): blind v1 notice 2/5, blind v2 notice 1/6 when the method is absent; patterns do not cover how people ask, and 'pain relievers' vs paracetamol gave a misleading notice",
+ "change": "one coherent change: for a yes/no question (Vietnamese 'có ... không') in the segment-selection path, one extra qwen3:8b call (schema-constrained, temperature 0) reads the question and the retrieved evidence and returns {asks_about_method, method, evidence_mentions_it}. method must occur verbatim in the question (checked in code), otherwise no notice. evidence_mentions_it counts the method itself, a synonym or English name, or the general class it belongs to ('pain relievers' covers paracetamol, 'fluids' covers water). The fixed notice text is unchanged. Flag AI_HEALTHCARE_RAG_METHOD_CHECK (on/off); the pattern notice of v1 is used when off. Default on only if blind v3 passes.",
+ "data": {
+  "blind_test": {
+   "file": "data/evaluation/unaddressed_intervention_blind_test_v3.jsonl",
+   "author": "independent subagent, sees only the specification",
+   "size": "30: about 15 methods general references likely do NOT mention, about 15 they likely DO mention (incl. some named medicines whose class the references mention), varied phrasing incl. context clauses and colloquial verbs (đỡ, khỏi, ổn, ngủ ngon hơn ...)",
+   "format": "id, question, method, likely_in_references",
+   "status": "never committed; sha256 locked before the single run",
+   "sha256": null
+  }
+ },
+ "pass_criteria_blind": {
+  "notice_when_absent": ">= 0.8 of answered items whose method is absent from the evidence (labelled after the run by reading the evidence; a class name counts as mentioned)",
+  "no_false_notice": "<= 0.1 of answered items whose method or its class is in the evidence",
+  "latency": "median added seconds on yes/no questions <= 1.5; no call on other questions",
+  "no_regression": "dev stage eval answered unchanged"
+ },
+ "output": "Reports hold ids, booleans and seconds only."
+}

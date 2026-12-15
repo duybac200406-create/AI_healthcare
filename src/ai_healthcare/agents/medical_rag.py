@@ -106,6 +106,7 @@ class MedicalRAGAgent(BaseAgent):
         text_from_quotes: bool = False,
         allow_list_quotes: bool = False,
         segment_translator: Any = None,
+        method_checker: Any = None,
     ) -> None:
         model_name = getattr(provider, "model", None)
         if not isinstance(model_name, str) or not model_name.strip():
@@ -131,6 +132,7 @@ class MedicalRAGAgent(BaseAgent):
             raise TypeError("generation_config must be a GenerationConfig or None.")
         self._provider = provider
         self._retriever = retriever
+        self._method_checker = method_checker
         self._top_k = top_k
         self._score_threshold = score_threshold
         # Optional SemanticConsistency (depth contract v4): drops a claim whose
@@ -512,7 +514,8 @@ class MedicalRAGAgent(BaseAgent):
             # notice says so (contract unaddressed_intervention_contract_v1).
             claims = tuple(sorted(claims, key=lambda c: FRAME_V2_HEADINGS.index(c.section)))
             closing = FRAME_CLOSING
-            opening = unaddressed_notice(query, self._english_query(), evidence)
+            opening = (self._method_checker.notice(query, evidence) if self._method_checker is not None
+                       else unaddressed_notice(query, self._english_query(), evidence))
         elif self._answer_frame:
             claims = tuple(sorted(claims, key=lambda c: FRAME_SECTIONS.index(c.section)))
             opening = self._opening(claims, evidence_by_id)

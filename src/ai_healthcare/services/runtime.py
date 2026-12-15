@@ -15,6 +15,7 @@ from qdrant_client import QdrantClient
 
 from ai_healthcare.agents.commander import Commander
 from ai_healthcare.agents.medical_rag import MedicalRAGAgent
+from ai_healthcare.agents.unaddressed_intervention import MethodChecker
 from ai_healthcare.agents.segment_selection import SegmentTranslator, TranslationCache
 from ai_healthcare.services.medical_translator import MedicalTranslator
 from ai_healthcare.agents.medication import MedicationAgent
@@ -124,6 +125,9 @@ class RuntimeConfig:
     rag_list_quotes: bool = True
     # Segment selection (lever E); from_env turns it on (user decision 2026-12-15 after blind v1).
     rag_selection: bool = False
+    # Contract unaddressed_intervention_v2: one qwen3 call checks whether a
+    # yes/no question's method is in the evidence (off by default until blind v3).
+    rag_method_check: bool = False
     translation_cache: Path = DEFAULT_TRANSLATION_CACHE
     # Chunks taken from the best-matching document (depth contract v1, change A); 0 = off.
     rag_expand_chunks: int = 8  # depth blind v4 configuration (user decision 2026-12-02)
@@ -235,6 +239,7 @@ class RuntimeConfig:
             not in {"off", "0", "false"},
             rag_list_quotes=env("AI_HEALTHCARE_RAG_LIST_QUOTES", "on").lower() not in {"off", "0", "false"},
             rag_selection=rag_selection,
+            rag_method_check=env("AI_HEALTHCARE_RAG_METHOD_CHECK", "off").strip().lower() == "on",
             translation_cache=Path(env("AI_HEALTHCARE_TRANSLATION_CACHE", str(DEFAULT_TRANSLATION_CACHE))),
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),
@@ -476,6 +481,7 @@ def build_runtime(config: RuntimeConfig | None = None) -> Runtime:
             allow_list_quotes=config.rag_list_quotes,
             segment_translator=(SegmentTranslator(TranslationCache(config.translation_cache), live=translator)
                                 if config.rag_selection else None),
+            method_checker=MethodChecker(rag_llm) if config.rag_selection and config.rag_method_check else None,
         )
 
         registry = AgentRegistry()
