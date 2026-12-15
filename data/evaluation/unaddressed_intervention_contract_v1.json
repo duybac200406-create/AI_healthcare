@@ -50,5 +50,15 @@
   "change": "after blind v1 (FAIL on recall): the method is the last clause before 'có ...' (split at thì/mà/nên/vậy, and at a comma only after a context clause with bị/khi/nếu/lúc/đang); 'ngâm', 'xông', 'tập' stay part of the method; 'medication(s)', 'drug(s)' are generic and 'when/while/after/before' are stop words in the English method; up to 8 words",
   "regression": "2160 questions of all other evaluation sets: still 0 matches",
   "criteria": "same as pass_criteria_blind, on a new set"
+ },
+ "blind_result_v2": {
+  "date": "2026-12-15",
+  "report": "reports/unaddressed_notice/20261215T065657Z_v2",
+  "answered": "15/24 (9 abstained)",
+  "labels_after_run": "method absent from the evidence in 6 answered items (UJ-01, 02, 03, 05, 09, 19), present in 9",
+  "notice_when_absent": "1/6 = 0.17 FAIL",
+  "no_false_notice": "1/9 (UJ-06: the page says 'pain relievers' but never names paracetamol; literally true, misleading) = 0.11, borderline FAIL",
+  "misses": "verbs outside the pattern ('thì có đỡ không', 'có khỏi nhanh hơn không', 'có ngủ ngon hơn không'); English query not in 'does X help' form; a side word of the method ('face') occurs in the evidence",
+  "verdict": "FAIL. Fixed patterns do not cover how people ask; not tuned further on blind sets. The notice ships (it fires rarely and was right in 3 of 4 blind cases) but item 2 is not solved; a different design is needed (an LLM check of whether the evidence mentions the method, or a prompt experiment)"
  }
 }
