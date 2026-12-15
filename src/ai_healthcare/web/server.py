@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
@@ -370,6 +371,9 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--db", default=str(DEFAULT_APP_DB), help="accounts/profile/history SQLite file")
     args = parser.parse_args()
+    for stream in (sys.stdout, sys.stderr):  # the name has letters outside cp1252
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     logging.getLogger("ai_healthcare").setLevel(logging.INFO)  # reason codes only, never user text
     from ai_healthcare.services import call_trace

@@ -12,6 +12,10 @@ const ICONS = {
   talk: '<path d="M20 12a7 7 0 0 1-10.4 6.1L4 19.5l1.4-4.6A7 7 0 1 1 20 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 15.2s-3-1.7-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.6-3 3.6Z" fill="currentColor"/>',
   trash: '<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
   alert: '<path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.9"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  retry: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  plug: '<g class="l"><path d="M3 12h5M8 7v10h3a4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g><g class="r"><path d="M21 12h-4M17 8v8h-2a3 3 0 0 1 0-6h2M13 10.5h-1.5M13 13.5h-1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 };
 
@@ -27,15 +31,19 @@ function icon(name, size = 18) {
 const TABS = [
   { id: "health", label: "Hỏi đáp sức khỏe", desc: "Kiến thức về bệnh, phòng ngừa, xét nghiệm – có trích nguồn.",
     placeholder: "Hỏi về một bệnh, cách phòng ngừa, xét nghiệm…",
+    figure: "/static/character/hero.webp",
     examples: ["Bệnh tăng huyết áp có nguy hiểm không?", "Thiếu máu do thiếu sắt có biểu hiện gì?", "Hen phế quản khác COPD như thế nào?"] },
   { id: "symptom", label: "Triệu chứng", desc: "Mô tả triệu chứng, nhận gợi ý mức độ và thông tin tham khảo.",
     placeholder: "Mô tả triệu chứng: ở đâu, từ khi nào, mức độ…",
+    figure: "/static/character/guide.webp",
     examples: ["Tôi bị đau đầu âm ỉ từ sáng, hơi buồn nôn", "Con tôi sốt 38,5 độ từ tối qua", "Tôi ho khan kéo dài hai tuần nay"] },
   { id: "medication", label: "Thuốc", desc: "Công dụng, liều, tác dụng phụ, tương tác – theo nhãn thuốc FDA.",
     placeholder: "Hỏi về một thuốc: công dụng, liều, tác dụng phụ, tương tác…",
+    figure: "/static/character/success.webp",
     examples: ["Paracetamol uống tối đa bao nhiêu một ngày?", "Uống ibuprofen cùng aspirin được không?", "Metformin có tác dụng phụ gì?"] },
   { id: "talk", label: "Tâm sự", desc: "Một người bạn lắng nghe khi bạn căng thẳng, buồn hay cô đơn.",
     placeholder: "Chia sẻ điều bạn đang cảm thấy…",
+    figure: "/static/character/care.webp",
     examples: ["Dạo này mình áp lực công việc quá", "Mình thấy cô đơn khi sống xa nhà", "Làm sao để bớt lo âu trước kỳ thi?"] },
 ];
 const TAB_BY_ID = Object.fromEntries(TABS.map(t => [t.id, t]));
@@ -62,9 +70,55 @@ async function api(path, options = {}) {
 }
 
 // ---------------------------------------------------------------- tabs
+// Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 (adapted)
+function placePill() {
+  const pill = document.querySelector("#tabs .tab-pill");
+  const on = document.querySelector('#tabs .tab[aria-selected="true"]');
+  if (!pill || !on) return;
+  pill.style.width = on.offsetWidth + "px";
+  pill.style.height = on.offsetHeight + "px";
+  pill.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+}
+
+function showFigure() {
+  const img = $("heroImg");
+  const next = TAB_BY_ID[currentTab].figure;
+  if (!img || img.getAttribute("src") === next) return;
+  if (VP.reduced()) { img.src = next; return; }
+  img.classList.add("out");
+  setTimeout(() => {
+    img.src = next;
+    img.onload = () => img.classList.remove("out");
+  }, 220);
+}
+
+// Rotating example in the empty input.
+// Lucian UX/UI Prompt #233 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#233 (adapted)
+let hintTimer = null;
+function rotateHints() {
+  clearTimeout(hintTimer);
+  const input = $("input");
+  const tab = TAB_BY_ID[currentTab];
+  input.placeholder = tab.placeholder;
+  if (VP.reduced()) return;
+  const lines = [tab.placeholder, ...tab.examples.map(e => `Ví dụ: ${e}`)];
+  let n = 0, pos = 0;
+  const tick = () => {
+    if (document.activeElement === input || input.value) { input.placeholder = tab.placeholder; hintTimer = setTimeout(tick, 1200); return; }
+    const line = lines[n];
+    if (pos < line.length) {
+      pos += 1; input.placeholder = line.slice(0, pos);
+      hintTimer = setTimeout(tick, 28);
+    } else {
+      hintTimer = setTimeout(() => { n = (n + 1) % lines.length; pos = 0; tick(); }, 2600);
+    }
+  };
+  hintTimer = setTimeout(tick, 2600);
+}
+
 function renderTabs() {
   const tabs = $("tabs");
-  tabs.replaceChildren();
+  tabs.replaceChildren(el("span", "tab-pill"));
   for (const tab of TABS) {
     const button = el("button", "tab");
     button.type = "button";
@@ -74,7 +128,9 @@ function renderTabs() {
     button.addEventListener("click", () => selectTab(tab.id));
     tabs.append(button);
   }
-  $("input").placeholder = TAB_BY_ID[currentTab].placeholder;
+  requestAnimationFrame(placePill);
+  showFigure();
+  rotateHints();
 
   const examples = $("examples");
   examples.replaceChildren();
@@ -93,6 +149,12 @@ function renderTabs() {
     const ico = el("div", "ico"); ico.append(icon(tab.id, 20));
     card.append(ico, el("div", "ft", tab.label), el("div", "fd", tab.desc));
     card.addEventListener("click", () => selectTab(tab.id));
+    // Lucian UX/UI Prompt #228 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#228 (adapted)
+    card.addEventListener("pointermove", event => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - r.left}px`);
+      card.style.setProperty("--my", `${event.clientY - r.top}px`);
+    });
     features.append(card);
   }
 }
@@ -170,7 +232,11 @@ function claimsList(claims, sources = [], label = "") {
     for (const n of claim.refs) {
       const ref = el("button", "ref", String(n));
       ref.type = "button"; ref.title = "Xem nguồn";
-      ref.addEventListener("click", () => openRefs(sources, label, n));
+      ref.addEventListener("click", () => {
+        for (const old of document.querySelectorAll("li.cited")) old.classList.remove("cited");
+        item.classList.add("cited");
+        openRefs(sources, label, n);
+      });
       item.append(ref);
     }
     list.append(item);
@@ -314,9 +380,11 @@ function renderBlock(block) {
   return box;
 }
 
-function avatar() {
-  const img = el("img", "avatar"); img.src = "/static/logo.svg"; img.alt = "";
-  return img;
+function avatar(thinking = false) {
+  const wrap = el("span", "avatar-wrap" + (thinking ? " thinking" : ""));
+  const img = el("img", "avatar"); img.src = "/static/character/avatar-96.webp"; img.alt = "";
+  wrap.append(img);
+  return wrap;
 }
 
 function appendUser(text) {
@@ -325,14 +393,45 @@ function appendUser(text) {
   $("thread").append(row);
 }
 
-function appendAssistant(reply) {
+// Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 (adapted)
+function copyButton(body) {
+  const button = el("button", "copy-btn");
+  button.type = "button";
+  const ic = el("span", "ic");
+  const base = icon("copy", 14); base.classList.add("base");
+  const done = icon("check", 14); done.classList.add("done");
+  ic.append(base, done);
+  const label = el("span", null, "Sao chép");
+  button.append(ic, label);
+  button.addEventListener("click", async () => {
+    const text = [...body.querySelectorAll(".block")].map(b => b.innerText.trim()).filter(Boolean).join("\n\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      button.classList.add("copied"); label.textContent = "Đã chép";
+      setTimeout(() => { button.classList.remove("copied"); label.textContent = "Sao chép"; }, 1800);
+    } catch (error) {
+      VP.toast("Không sao chép được trên trình duyệt này.", { kind: "error" });
+    }
+  });
+  return button;
+}
+
+function appendAssistant(reply, animate = false) {
   const row = el("div", "msg assistant");
   const body = el("div", "assistant-body");
   body.append(el("div", "who", ASSISTANT));
-  for (const block of reply.blocks || []) body.append(renderBlock(block));
+  let delay = 0;
+  for (const block of reply.blocks || []) {
+    const node = renderBlock(block);
+    // Emergency and urgent blocks are shown at once, never animated.
+    if (animate && block.type !== "alert") {
+      node.classList.add("reveal"); node.style.animationDelay = `${delay}ms`; delay += 90;
+    }
+    body.append(node);
+  }
   const meta = reply.meta || {};
+  const line = el("div", "meta");
   if (meta.agent_labels && meta.agent_labels.length) {
-    const line = el("div", "meta");
     meta.agents.forEach((agent, i) => {
       const chip = el("span", "chip-agent");
       const key = { medical_rag: "health", symptom: "symptom", medication: "medication", psychology_support: "talk" }[agent];
@@ -341,30 +440,73 @@ function appendAssistant(reply) {
       line.append(chip);
     });
     if (meta.latency_ms) line.append(el("span", null, `${(meta.latency_ms / 1000).toFixed(1)} giây`));
+  }
+  if ((reply.blocks || []).length) line.append(copyButton(body));
+  if (line.childElementCount) {
+    if (animate) { line.classList.add("reveal"); line.style.animationDelay = `${delay}ms`; }
     body.append(line);
   }
   row.append(avatar(), body);
   $("thread").append(row);
 }
 
+// Steps of the running turn: each fixed progress label from the server is a step.
+// Lucian UX/UI Prompt #454 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#454 (adapted)
 function appendTyping() {
   const row = el("div", "msg assistant");
   const body = el("div", "assistant-body");
-  const bubble = el("div", "typing");
-  const dots = el("span", "dots"); dots.append(el("span"), el("span"), el("span"));
-  const label = el("span", null, `${ASSISTANT} đang tra cứu…`);
-  bubble.append(dots, label);
-  body.append(el("div", "who", ASSISTANT), bubble);
-  row.append(avatar(), body);
+  const card = el("div", "steps");
+  card.setAttribute("role", "status");
+  const list = el("ol");
+  const foot = el("div", "foot");
+  const time = el("span", "time", "0 giây");
+  foot.append(el("span", "pulse"), el("span", null, `${ASSISTANT} đang làm việc cho bạn`), time);
+  card.append(list, foot);
+  body.append(el("div", "who", ASSISTANT), card);
+  row.append(avatar(true), body);
   $("thread").append(row);
+  let current = null;
+  const addStep = text => {
+    if (current && current.dataset.label === text) return;
+    if (current) { current.classList.remove("run"); current.classList.add("done"); }
+    const li = el("li", "run");
+    li.dataset.label = text;
+    const ic = el("span", "ic");
+    const ck = el("span", "ck"); ck.append(icon("check", 12));
+    ic.append(el("span", "spin"), ck);
+    li.append(ic, el("span", "tx", text));
+    list.append(li);
+    while (list.children.length > 5) list.firstElementChild.remove();
+    current = li;
+    scrollDown();
+  };
+  addStep("Đã nhận câu hỏi");
   const started = Date.now();
-  let step = `${ASSISTANT} đang tra cứu`;
-  const render = () => { label.textContent = `${step}… ${Math.round((Date.now() - started) / 1000)} giây`; };
-  const timer = setInterval(render, 1000);
+  const timer = setInterval(() => { time.textContent = `${Math.round((Date.now() - started) / 1000)} giây`; }, 1000);
   const stop = () => { clearInterval(timer); row.remove(); };
   // Progress labels are fixed step names from the server, never answer text.
-  stop.setStep = text => { step = text; render(); };
+  stop.setStep = addStep;
   return stop;
+}
+
+// Lucian UX/UI Prompt #090 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#090 (adapted)
+function appendError(text) {
+  const row = el("div", "msg assistant");
+  const body = el("div", "assistant-body");
+  const card = el("div", "error-card");
+  card.setAttribute("role", "alert");
+  const plug = icon("plug", 46); plug.classList.add("plug");
+  const txt = el("div", "txt");
+  txt.append(el("b", null, `Không kết nối được máy chủ ${ASSISTANT}`),
+             el("small", null, "Hãy kiểm tra máy chủ, Ollama và Qdrant đang chạy, rồi thử lại."));
+  const retry = el("button", "retry-btn");
+  retry.type = "button";
+  retry.append(icon("retry", 15), el("span", null, "Thử lại"));
+  retry.addEventListener("click", () => { row.remove(); send(text); });
+  card.append(plug, txt, retry);
+  body.append(el("div", "who", ASSISTANT), card);
+  row.append(avatar(), body);
+  $("thread").append(row);
 }
 
 // The turn as NDJSON: progress lines, then one "done" line with the reply.
@@ -410,6 +552,7 @@ async function refreshHistory() {
     del.addEventListener("click", async event => {
       event.stopPropagation();
       await api(`/api/conversations/${c.id}`, { method: "DELETE" });
+      VP.toast("Đã xóa cuộc trò chuyện.");
       if (c.id === currentId) newChat(); else refreshHistory();
     });
     item.append(ico, el("span", "t", c.title), del);
@@ -445,14 +588,22 @@ function newChat() {
 }
 
 // ---------------------------------------------------------------- send
-async function send() {
+// `retryText` resends a failed turn without repeating the user's bubble.
+async function send(retryText) {
   const input = $("input");
-  const text = input.value.trim();
+  const retry = typeof retryText === "string";
+  const text = retry ? retryText : input.value.trim();
   if (!text || busy) return;
   busy = true; $("send").disabled = true;
-  input.value = ""; autosize();
+  if (!retry) {
+    input.value = ""; autosize(); updateCounter();
+    // Lucian UX/UI Prompt #005 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#005 (adapted)
+    const button = $("send");
+    button.classList.remove("fly"); void button.offsetWidth; button.classList.add("fly");
+    setTimeout(() => button.classList.remove("fly"), 750);
+  }
   setMode(true);
-  appendUser(text);
+  if (!retry) appendUser(text);
   const stopTyping = appendTyping();
   scrollDown();
   try {
@@ -463,12 +614,12 @@ async function send() {
     const data = await sendStreamed(`/api/conversations/${currentId}/messages`, { message: text, tab: currentTab },
                                     label => stopTyping.setStep(label));
     stopTyping();
-    appendAssistant(data.reply);
+    appendAssistant(data.reply, true);
     $("topTitle").textContent = data.conversation.title;
     refreshHistory();
   } catch (error) {
     stopTyping();
-    appendAssistant({ blocks: [{ type: "text", level: "warning", text: `Không kết nối được máy chủ ${ASSISTANT}. Vui lòng thử lại.` }] });
+    appendError(text);
   } finally {
     busy = false; $("send").disabled = false;
     scrollDown(); input.focus();
@@ -496,10 +647,82 @@ $("logout").addEventListener("click", async () => {
   window.location.href = "/login";
 });
 $("clearHistory").addEventListener("click", async () => {
-  if (!confirm("Xóa toàn bộ lịch sử trò chuyện của tài khoản này? Không thể hoàn tác.")) return;
+  const ok = await VP.confirmDialog({ title: "Xóa toàn bộ lịch sử?",
+    text: "Mọi cuộc trò chuyện của tài khoản này sẽ bị xóa và không thể hoàn tác.", ok: "Xóa hết" });
+  if (!ok) return;
   await api("/api/conversations", { method: "DELETE" });
+  VP.toast("Đã xóa toàn bộ lịch sử trò chuyện.");
   newChat();
 });
+
+// Lucian UX/UI Prompt #467 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#467 (adapted)
+function updateCounter() {
+  const input = $("input"), counter = $("counter");
+  const n = input.value.length, max = Number(input.maxLength) || 8000;
+  counter.textContent = `${n.toLocaleString("vi-VN")}/${max.toLocaleString("vi-VN")}`;
+  counter.classList.toggle("show", n > max * 0.7);
+  counter.classList.toggle("warn", n > max * 0.9 && n < max);
+  counter.classList.toggle("full", n >= max);
+}
+$("input").addEventListener("input", updateCounter);
+window.addEventListener("resize", placePill);
+
+// Aurora of the welcome screen: five soft lights drifting, one following the cursor.
+// Lucian UX/UI Prompt #319 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#319 (adapted)
+(function aurora() {
+  const canvas = $("aurora"), cx = canvas.getContext("2d"), S = canvas.width;
+  const PAL = {
+    light: { bg: [244, 248, 251], mode: "source-over", a: .55, c: ["#5eead4", "#7dd3fc", "#a5b4fc", "#6ee7b7", "#fde68a"] },
+    dark: { bg: [7, 16, 27], mode: "lighter", a: .7, c: ["#0d9488", "#0e7490", "#4338ca", "#047857", "#b45309"] },
+  };
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const B = [0, 1, 2, 3, 4].map(i => ({ bx: .2 + (i * .37) % .7, by: .25 + (i * .53) % .6, r: .42 + (i % 3) * .1, ph: i * 1.7, sp: .12 + i * .025 }));
+  let ptr = null, follow = { x: .5, y: .5 }, t = 0, last = 0, raf = 0;
+  const pal = () => PAL[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
+  function draw() {
+    const p = pal();
+    cx.globalCompositeOperation = "source-over";
+    cx.fillStyle = `rgb(${p.bg.join(",")})`; cx.fillRect(0, 0, S, S);
+    cx.globalCompositeOperation = p.mode;
+    B.forEach((b, i) => {
+      let x = b.bx + Math.sin(t * b.sp + b.ph) * .18, y = b.by + Math.cos(t * b.sp * .8 + b.ph * 1.3) * .16;
+      if (ptr) { x += (ptr.x - x) * .15; y += (ptr.y - y) * .15; }
+      if (i === 0) { x = follow.x; y = follow.y; }
+      const c = rgb(p.c[i]).join(",");
+      const g = cx.createRadialGradient(x * S, y * S, 0, x * S, y * S, b.r * S);
+      g.addColorStop(0, `rgba(${c},${p.a})`); g.addColorStop(1, `rgba(${c},0)`);
+      cx.fillStyle = g; cx.fillRect(0, 0, S, S);
+    });
+  }
+  function frame(now) {
+    raf = 0;
+    if (!document.body.classList.contains("welcome-mode") || document.hidden) return;
+    const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; t += dt;
+    const aim = ptr || { x: .3 + Math.sin(t * .21) * .15, y: .35 + Math.cos(t * .17) * .12 };
+    const k = 1 - Math.pow(.15, dt);
+    follow.x += (aim.x - follow.x) * k; follow.y += (aim.y - follow.y) * k;
+    draw();
+    raf = requestAnimationFrame(frame);
+  }
+  function run() {
+    if (VP.reduced()) { draw(); return; }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  // fine film grain, drawn once
+  const n = document.createElement("canvas"); n.width = n.height = 96;
+  const nc = n.getContext("2d"), d = nc.createImageData(96, 96);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  nc.putImageData(d, 0, 0); $("grain").style.backgroundImage = `url(${n.toDataURL()})`;
+  document.querySelector(".main").addEventListener("pointermove", event => {
+    const r = canvas.getBoundingClientRect();
+    ptr = { x: (event.clientX - r.left) / r.width, y: (event.clientY - r.top) / r.height };
+  });
+  document.querySelector(".main").addEventListener("pointerleave", () => { ptr = null; });
+  document.addEventListener("vp-theme", () => { draw(); run(); });
+  document.addEventListener("visibilitychange", run);
+  new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  run();
+})();
 
 async function loadAccount() {
   const me = await api("/api/me");
