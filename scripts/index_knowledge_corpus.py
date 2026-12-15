@@ -136,7 +136,7 @@ def _validate_psychology(doc: MedicalDocument) -> list[str]:
 
 
 _SELFCARE_HOSTS = {"www.niddk.nih.gov", "www.niams.nih.gov", "www.nei.nih.gov", "www.nidcd.nih.gov",
-                   "www.cdc.gov", "wwwnc.cdc.gov"}
+                   "www.cdc.gov", "wwwnc.cdc.gov", "www.fda.gov"}  # FDA: approved list 2026-12-10, used from v3
 
 
 def _validate_selfcare(doc: MedicalDocument) -> list[str]:
@@ -210,6 +210,14 @@ SETS = {
             _validate_selfcare,
         ),
         SourceSet(
+            # 2026-12-16: CDC/NEI/NIDCD/FDA pages on spread, prevention and home care;
+            # built by scripts/build_selfcare_corpus.py --version v3.
+            "selfcare_v3",
+            ROOT / "data" / "external" / "selfcare_v3",
+            ROOT / "data" / "manifests" / "selfcare_corpus_v3.json",
+            _validate_selfcare,
+        ),
+        SourceSet(
             # v1 + 18 MedlinePlus everyday-concern topics (info block, 2026-12-11);
             # built by scripts/build_psychology_corpus_v2.py.
             "psychology_v2",
@@ -277,7 +285,7 @@ def assert_collection_free(name: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--sets", nargs="+", choices=sorted(SETS),
-                        default=sorted(s for s in SETS if s not in {"medlineplus_full", "psychology_v1", "psychology_v2", "selfcare_v1", "selfcare_v2"}))
+                        default=sorted(s for s in SETS if s not in {"medlineplus_full", "psychology_v1", "psychology_v2", "selfcare_v1", "selfcare_v2", "selfcare_v3"}))
     parser.add_argument("--collection-name", default=DEFAULT_COLLECTION)
     parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()
