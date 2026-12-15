@@ -72,3 +72,16 @@ def test_no_notice_when_the_method_is_in_the_evidence():
 def test_no_notice_without_an_english_match():
     assert notice("Châm cứu có chữa khỏi bệnh trĩ không?", "Acupuncture for hemorrhoids",
                   [_ev("Hemorrhoids", "Eat fiber.")]) is None
+
+
+@pytest.mark.parametrize("question,method", [
+    ("Bị đau họng thì ngậm nước muối có giúp đỡ đau không?", "ngậm nước muối"),
+    ("Khi bị cảm, xông lá bưởi có giúp mau khỏi không?", "xông lá bưởi"),
+    ("Con tôi bị ho, mật ong chanh có giúp giảm ho không ạ?", "mật ong chanh"),
+])
+def test_method_after_a_context_clause(question, method):
+    assert asked_method_vi(question) == method
+
+
+def test_generic_medicine_word_is_dropped():
+    assert asked_method_en("Does taking antacid medication help heartburn?") == ("antacid",)

@@ -26,16 +26,20 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 CONTRACT = ROOT / "data" / "evaluation" / "unaddressed_intervention_contract_v1.json"
-SET = ROOT / "data" / "evaluation" / "unaddressed_intervention_blind_test_v1.jsonl"
+SETS = {"v1": ("unaddressed_intervention_blind_test_v1.jsonl", "blind_test"),
+        "v2": ("unaddressed_intervention_blind_test_v2.jsonl", "blind_test_v2")}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--allow-blind-run", action="store_true")
     parser.add_argument("--answers-out", type=Path, required=True)
+    parser.add_argument("--set-version", choices=sorted(SETS), default="v1")
     args = parser.parse_args()
+    name, key = SETS[args.set_version]
+    SET = ROOT / "data" / "evaluation" / name
     digest = hashlib.sha256(SET.read_bytes()).hexdigest()
-    locked = json.loads(CONTRACT.read_text(encoding="utf-8"))["data"]["blind_test"].get("sha256")
+    locked = json.loads(CONTRACT.read_text(encoding="utf-8"))["data"][key].get("sha256")
     if locked != digest:
         print(f"refused: set sha256 {digest} does not match the contract ({locked})")
         return 2
@@ -79,7 +83,7 @@ def main() -> int:
                "vi_match": sum(r["vi_match"] for r in rows), "en_match": sum(r["en_match"] for r in rows),
                "median_seconds": statistics.median(r["seconds"] for r in rows)}
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out_dir = ROOT / "reports" / "unaddressed_notice" / stamp
+    out_dir = ROOT / "reports" / "unaddressed_notice" / f"{stamp}_{args.set_version}"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "report.json").write_text(json.dumps({"set_sha256": digest, "summary": summary, "rows": rows},
                                                     ensure_ascii=False, indent=2), encoding="utf-8")

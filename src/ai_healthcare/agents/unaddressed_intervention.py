@@ -26,9 +26,13 @@ _VI_QUESTION = re.compile(
     re.IGNORECASE,
 )
 # Action verbs before the method itself ("uống nghệ" -> "nghệ").
-_VI_LEAD = re.compile(r"^(?:việc\s+)?(?:uống|ăn|dùng|sử dụng|xông|đắp|bôi|thoa|xoa|ngâm|chườm|nhai)\s+", re.I)
+_VI_LEAD = re.compile(r"^(?:việc\s+)?(?:uống|ăn|dùng|sử dụng|đắp|bôi|thoa|xoa|chườm|nhai)\s+", re.I)
 # A disease or the person as subject is not a method ("Bệnh trĩ có chữa được không").
 _VI_NOT_METHOD = re.compile(r"^(?:bệnh|chứng|bị|tôi|em|con|cháu|mẹ|bố|ba|ông|bà|anh|chị|người)\b", re.I)
+_CLAUSE = re.compile(r"\s(?:thì|mà|nên|vậy)\s", re.I)
+# A comma ends a context clause only when that clause describes the situation
+# ("Khi bị cảm, ..."), not inside a list ("lá bưởi, lá chanh").
+_CONTEXT = re.compile(r"\b(?:bị|khi|nếu|lúc|đang)\b", re.I)
 _REST_FILLER = {"được", "khỏi", "hẳn", "dứt", "điểm", "dứt điểm", "hoàn toàn", "triệt", "để"}
 
 _EN_QUESTION = re.compile(
@@ -41,7 +45,7 @@ _EN_QUESTION = re.compile(
 )
 _EN_STOP = {"the", "a", "an", "of", "for", "with", "and", "or", "to", "in", "on", "my", "your", "some",
             "taking", "eating", "drinking", "using", "applying", "doing", "having", "regular", "daily",
-            "plenty", "lots", "lot", "much", "more", "enough", "extra", "large", "amounts", "amount", "every", "day"}
+            "plenty", "lots", "lot", "much", "more", "enough", "extra", "large", "amounts", "amount", "every", "day", "when", "while", "after", "before"}
 # Other names the documents use for the same medicine.
 _EN_SYNONYMS = {"paracetamol": ("acetaminophen", "tylenol"), "acetaminophen": ("paracetamol",),
                 "panadol": ("acetaminophen", "paracetamol"), "efferalgan": ("acetaminophen", "paracetamol"),
@@ -50,7 +54,7 @@ _EN_SYNONYMS = {"paracetamol": ("acetaminophen", "tylenol"), "acetaminophen": ("
 # Generic words that say nothing about which method ("betel leaves", "lemon
 # water"): dropped when another word remains.
 _EN_GENERIC = {"water", "leaves", "leaf", "juice", "tea", "oil", "powder", "extract", "supplement",
-               "supplements", "food", "foods", "drink", "drinks", "medicine", "medicines", "pills", "pill",
+               "supplements", "food", "foods", "drink", "drinks", "medicine", "medicines", "medication", "medications", "drug", "drugs", "pills", "pill",
                "remedy", "remedies", "home", "natural", "herbal", "fresh", "hot", "cold", "warm", "raw"}
 _PREFIX = 5
 
@@ -68,11 +72,17 @@ def asked_method_vi(question: str) -> str | None:
     rest = [w for w in match.group("rest").split() if w.casefold() not in _REST_FILLER]
     if not rest:  # "X có chữa được không": X is the condition, not a method
         return None
-    method = match.group("method").strip(" ,")
+    # The method is the last clause before "có ...": "Bị ợ nóng thì uống thuốc
+    # kháng axit", "Khi bị cảm cúm, nghỉ ngơi ..." (notice blind v1 misses).
+    method = _CLAUSE.split(match.group("method"))[-1]
+    head, comma, tail = method.rpartition(",")
+    if comma and _CONTEXT.search(head):
+        method = tail
+    method = method.strip(" ,")
     if _VI_NOT_METHOD.match(method):
         return None
     method = _VI_LEAD.sub("", method).strip()
-    return method if 0 < len(method.split()) <= 6 else None
+    return method if 0 < len(method.split()) <= 8 else None
 
 
 def asked_method_en(english_query: str | None) -> tuple[str, ...]:

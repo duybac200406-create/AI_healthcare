@@ -17,6 +17,14 @@
    "status": "never committed; sha256 locked before the single run",
    "sha256": "ae46169781085310146480957a239881ff391920200bc3ef7325c6329de94217",
    "recorded": "2026-12-15, before any run; format checked by code only"
+  },
+  "blind_test_v2": {
+   "file": "data/evaluation/unaddressed_intervention_blind_test_v2.jsonl",
+   "author": "independent subagent, sees only this specification",
+   "size": "24, same mix as v1; the writer is asked to vary phrasing including a context clause before the method in about a third of the items",
+   "format": "id, question, method (Vietnamese), likely_in_references (bool)",
+   "status": "never committed; sha256 locked before the single run",
+   "sha256": null
   }
  },
  "pass_criteria_blind": {
@@ -35,5 +43,11 @@
   "latency": "no model call, pass",
   "misses": "all 3 misses put a context clause before the method ('Bị ợ nóng thì uống ...', 'Bị trào ngược ..., kê cao ...', 'Khi bị cảm cúm, nghỉ ngơi ...'); the Vietnamese pattern took the clause start ('Bị', 'Khi') as the method and rejected it",
   "verdict": "FAIL on recall; no false notice. Fix (clause split) needs a new blind set (v2)"
+ },
+ "amendment_1": {
+  "date": "2026-12-15",
+  "change": "after blind v1 (FAIL on recall): the method is the last clause before 'có ...' (split at thì/mà/nên/vậy, and at a comma only after a context clause with bị/khi/nếu/lúc/đang); 'ngâm', 'xông', 'tập' stay part of the method; 'medication(s)', 'drug(s)' are generic and 'when/while/after/before' are stop words in the English method; up to 8 words",
+  "regression": "2160 questions of all other evaluation sets: still 0 matches",
+  "criteria": "same as pass_criteria_blind, on a new set"
  }
 }
