@@ -2596,3 +2596,25 @@ user; lever D "shorter answers" rejected).
   picker beats the generator, so none is built. The remaining gap splits into
   selection (about 16 items with an answer present but missed) and retrieval
   (13 items with no answering sentence in the evidence).
+
+### 24.1 Retrieval diagnosis for the direct answer (2026-12-16, user chose option 1)
+
+Dev only (55 items), read-only; scripts in the scratchpad. Of the 13 items whose
+retrieved evidence held no sentence that directly answers (probe of §24):
+- **Ranking can fix about 3:** the user named a specific condition and the
+  normal search found its page, but the symptom anchor replaced it: "ung thư đại
+  tràng" → Cancer instead of Colorectal Cancer, "gàu" → Itching instead of
+  Dandruff; "đau mắt đỏ lây qua đường nào" → the self-care treatment page instead
+  of Pink Eye (self-care pages win by rule, but this is not a "what to do" question).
+- **Corpus gaps, about 4:** the right page was retrieved whole (these pages have
+  2–7 chunks, expansion takes 8) but does not state the answer (pneumonia spread,
+  psoriasis not contagious, TB treatment length only partly).
+- **Medical inference, about 6:** first-person descriptions of tinea, athlete's
+  foot, dumping syndrome, a cold; the normal search does not find the condition
+  page either, and the symptom anchor keeps them on the symptom page by design
+  (no diagnosis from neighbouring disease pages).
+- No score threshold separates good from bad anchor overrides: the normal
+  search often scores higher when it is wrong (headache → opioid treatment
+  page 0.601 vs Headache 0.520).
+- Time: retrieval with anchoring 0.4–0.7 s per item (first call 10.9 s, model
+  load), not a latency lever.
