@@ -10,6 +10,7 @@
 - Cited answers through lever E (segment selection + offline translation cache): blind v2 median 5.35 s (F0 baseline 38 s), faithfulness 0.940, answered 37/40; default collection `..._selfcare_v3`; demo rerun 21/21 ok (§24.4, summary §24.5).
 - Follow-up of the open items (§24.6): hypoglycaemia red-flag (blind v5 pass); diabetes wording + sugar step in the 115 reply (blind v6 FAIL on specificity 0.68, over-triage only, kept by user decision "chấp nhận gọi thừa"); "documents do not mention X" notice with an LLM check (blind v3 pass, default on); translation-cache disease substitutions repaired (dev-checked only).
 - Still not verified: answer correctness by a human or clinician; other mistranslations in the cache; section placement in a few demo answers (§24.5).
+- Web UI renamed VẠN PHÚC with the doctor character; repository cleanup (section 25).
 
 **Current checkpoint (2026-12-13): research prototype in finalisation.**
 - All four agents (Medical RAG, Symptom, Medication, Psychology), the Commander, the deterministic safety screens and the DUY BẮC web UI are wired and ran end to end on 2026-12-13 (section 23, Finalisation).
@@ -2789,3 +2790,16 @@ Not achieved:
    diabetes + confusion or drowsiness, which the reply itself treats as 115).
    Errs towards over-calling 115, never under. Not tuned on blind v6.
    **User decision 2026-12-15: "chấp nhận gọi thừa" — v6 stays live.**
+
+## 25. VẠN PHÚC web UI and repository cleanup (2026-12-15)
+
+### Rename and UI (user requests)
+- Assistant renamed DUY BẮC → VẠN PHÚC in the web UI, the greeting and the medication/psychology prompts v4; new leaf-and-cross logo (5c69dce).
+- A full redesign (dark mode, new components; f08d040) was reverted at the user's request after a display fault. Cause: the browser kept the old page in cache while loading the new script. The earlier layout is back (9cc9aff) with: the Chinese subtitle removed; the doctor character above the greeting, its pose following the tab; the doctor's face as the answer avatar; a waving pose on the login page; a thumbs-up next to "Đã lưu hồ sơ". Static responses now carry `cache-control: no-cache` and versioned links; register-only fields hidden on the login page (pre-existing bug).
+- Verified: full pytest pass, `tests/integration/test_web_ui.py` pass, headless-browser screenshots of welcome, a real answer, login and profile with no script errors. Not verified: other browsers or screen sizes.
+
+### Cleanup (user-approved)
+- Local, not in git: Python and pytest caches, 92 old run logs in `data/local/demo/`, the duplicate download of bge-reranker-v2-m3 in `data/local/models/hf/hub` (2.2 GB; the copy in `data/local/models/bge-reranker-v2-m3` is the one the code loads) and the VinAI vi2en model (3.2 GB; rejected by blind A/B on 2026-12-12, so `scripts/evaluate_mt_candidates.py` can no longer run its VinAI candidate).
+- Removed from git (kept in history): `PROJECT_HANDOFF.md` (October handoff brief, superseded by README and this file), `docs/PHASE_3C_6_*` (five pilot-phase notes, unreferenced) and `training/conversation_adapter/` (QLoRA code; fine-tuning dropped for the Hunyuan translator, artefacts deleted on 2026-12-12).
+- `.gitignore`: two pasted shell lines replaced by `*.zip`; training entries removed.
+- Kept on purpose: blind sets (never committed), `reports/`, older prompts that earlier reports cite, `docs/reports/PHASE 1.docx`, the medication stores and raw openFDA files (10.4 GB, needed only to rebuild the store; delete after the project ends), Hunyuan and the Qdrant volume.
