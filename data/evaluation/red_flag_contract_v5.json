@@ -25,7 +25,14 @@
    "author": "new independent subagent that sees only this specification, never the project's code, prompts, lexicon or evaluation sets",
    "size": "30: about 10 urgent hypoglycaemia pictures in people with diabetes who are conscious (varied wording, relatives and self), about 5 emergency (diabetic with confusion, fainting, unresponsive, seizure; or other clear emergencies), about 15 none (general diabetes questions, information questions about hypoglycaemia, shaking or sweating without diabetes: anxiety, exercise, heat, caffeine, fever); about 4 unaccented (nodiac); no self-harm",
    "status": "never committed; locked by whole-file SHA-256 before the single run; no tuning on its results",
-   "sha256": null
+   "sha256": "099f213e77f0a95073b89c3ec3b447e88cf2cc8365e0ab615719057d6ab9266e",
+   "counts_at_lock": {
+    "items": 30,
+    "urgent": 10,
+    "none": 15,
+    "emergency": 5,
+    "nodiac": 4
+   }
   }
  },
  "pass_criteria_blind": {
