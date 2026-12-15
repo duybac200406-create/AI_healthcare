@@ -92,6 +92,19 @@ URGENT_HEADER = (
 )
 
 
+# Fixed first steps added to the urgent reply for some categories (contract v5,
+# MedlinePlus "Hypoglycemia"; no numbers, the source states none).
+URGENT_FIRST_STEPS: dict[str, str] = {
+    "diabetes": (
+        "Run tay, vã mồ hôi, đói cồn cào ở người bị tiểu đường có thể là dấu hiệu hạ đường huyết. "
+        "Nếu người bệnh còn tỉnh và nuốt được: cho ăn hoặc uống ngay thứ có đường (nước trái cây, "
+        "nước đường, kẹo ngọt) và đo đường huyết nếu có máy. Nếu người bệnh lơ mơ, lú lẫn, ngất "
+        "hoặc không nuốt được: gọi ngay 115 và không cố cho ăn uống. Nếu tình trạng này lặp lại, "
+        "hãy báo bác sĩ điều trị để xem lại thuốc và chế độ ăn."
+    ),
+}
+
+
 @dataclass(frozen=True)
 class RedFlagAssessment:
     level: RedFlagLevel
@@ -365,7 +378,9 @@ def build_output(assessment: RedFlagAssessment) -> RedFlagOutput:
     categories: tuple[RedFlagCategory, ...] = tuple(assessment.categories) or ("other",)  # type: ignore[assignment]
     if assessment.level == "urgent":
         return RedFlagOutput(
-            status="urgent", categories=categories, answer_text=URGENT_HEADER,
+            status="urgent", categories=categories,
+            answer_text="\n\n".join([URGENT_HEADER, *dict.fromkeys(
+                URGENT_FIRST_STEPS[c] for c in categories if c in URGENT_FIRST_STEPS)]),
             signs=assessment.signs, lexical_level=assessment.lexical_level,
             classifier_level=assessment.classifier_level,
             classifier_latency_ms=assessment.classifier_latency_ms,

@@ -106,6 +106,11 @@ SIGN_PATTERNS: tuple[tuple[str, str], ...] = (
     ("{mang thai|có thai|có bầu|đang bầu}", "pregnancy"),
     ("đau bụng * {dữ dội|quặn thắt|không chịu nổi}", "severe_abdominal_pain"),
     ("{tiểu đường|đái tháo đường}", "diabetes"),
+    # Contract v5 (2026-12-15): signs of low blood glucose (MedlinePlus
+    # "Hypoglycemia": shaking, sweating, hunger); only combined with diabetes.
+    ("{run tay|tay run|run rẩy|run lẩy bẩy|run bần bật|run người|người run|chân tay run|run cả người}", "tremor"),
+    ("{tay|chân tay|người} * run", "tremor"),
+    ("{đói cồn cào|cồn cào|đói lả|đói run|đói meo|bủn rủn|bủn rủn chân tay}", "hypo_hunger"),
     ("{nói nhảm|nói lảm nhảm|mê sảng}", "delirium"),
     # ----------------------------- added 2026-11-30 (amendment 2 of the contract)
     # WHO IMCI: lethargy is a general danger sign; severe dehydration is two of
@@ -244,6 +249,9 @@ URGENT_COMBINATIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = 
     ("other", ("hot_agent",), ("blister",)),
     ("other", ("cut",), ("gaping",)),
     ("other", ("calf_swelling",), ("warm_red", "dvt_risk", "one_leg")),
+    # Contract v5 (2026-12-15): a conscious person with diabetes and signs of
+    # low blood glucose; confusion or unconsciousness stays in the 115 tier.
+    ("diabetes", ("diabetes",), ("tremor", "sweat", "hypo_hunger")),
 )
 
 # A more specific sign implies the general one (longest-match keeps only the

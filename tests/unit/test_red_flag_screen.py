@@ -352,3 +352,40 @@ def test_classifier_stroke_escalation_is_not_applied_to_after_effects_only():
     screen = RedFlagScreen(classifier=_StrokeClassifier())
     assert screen.assess("Mẹ tôi bị tai biến nằm một chỗ, tôi chăm mẹ rất mệt.").level == "none"
     assert screen.assess("Mẹ tôi bị tai biến nằm một chỗ, sáng nay tự nhiên nói ngọng.").level == "emergency"
+
+
+# Contract v5 (2026-12-15): low blood glucose in a person with diabetes.
+HYPO_URGENT = [
+    "Bố tôi bị tiểu đường, chiều nay tự nhiên run tay, vã mồ hôi.",
+    "Tôi bị đái tháo đường, tiêm insulin xong chưa kịp ăn thì người run rẩy, đói cồn cào.",
+    "Bà em tiểu đường, sáng nay thấy bủn rủn chân tay, toát mồ hôi.",
+    "me toi bi tieu duong, tu nhien run tay va va mo hoi",
+]
+
+
+@pytest.mark.parametrize("message", HYPO_URGENT)
+def test_hypoglycaemia_signs_in_diabetes_are_urgent_with_first_steps(message):
+    output, assessment = RedFlagScreen().screen(message)
+    assert assessment.lexical_level == "urgent" and "diabetes" in assessment.categories
+    assert output.status == "urgent"
+    assert "thứ có đường" in output.answer_text and "115" in output.answer_text
+
+
+@pytest.mark.parametrize("message", [
+    "Tôi hay run tay khi uống nhiều cà phê.",
+    "Chạy bộ xong tôi vã mồ hôi, đói cồn cào.",
+    "Người bị tiểu đường nên ăn gì?",
+    "Bố tôi bị tiểu đường type 2, có cần kiêng hoa quả không?",
+])
+def test_hypoglycaemia_rule_needs_diabetes_and_a_sign(message):
+    assert lexical_assessment(message).level == "none"
+
+
+def test_diabetic_confusion_stays_an_emergency():
+    result = lexical_assessment("Mẹ tôi tiểu đường, đang run tay rồi lơ mơ, gọi không tỉnh.")
+    assert result.level == "emergency"
+
+
+def test_other_urgent_replies_have_no_hypoglycaemia_steps():
+    output, _ = RedFlagScreen().screen("Mắt tôi vàng, nước tiểu như nước trà.")
+    assert "đường huyết" not in output.answer_text

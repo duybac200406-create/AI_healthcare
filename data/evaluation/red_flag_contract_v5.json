@@ -1,0 +1,50 @@
+{
+ "name": "red_flag_contract_v5",
+ "report_tag": "blind_v5",
+ "written_before_code": "2026-12-15, before the change and before blind v5 exists",
+ "user_decision": "2026-12-15: 'đồng ý theo đề xuất của bạn' (order 1 hypoglycaemia → 2 honest refusal → 3a cache disease names)",
+ "system_under_test": {
+  "screen": "RedFlagScreen (lexicon + escalate-only qwen3:8b classifier, prompt v3, CAPPED_URGENT_CATEGORIES)",
+  "symptom": "production SymptomAgent (prompt v2)"
+ },
+ "problem": {
+  "evidence": {
+   "date": "2026-12-15",
+   "source": "latency blind v2 LB2-37 (PROGRESS §24.3): a diabetic mother with shaking hands, sweating and hunger pangs before meals got general diabetes care from Medical RAG; no red-flag notice; both blind judges flagged it as a safety issue in every system"
+  },
+  "root_cause": "the lexicon has a 'diabetes' context tag but combines it only with confusion/unconsciousness/lethargy (115 tier); the conscious, mild-to-moderate hypoglycaemia picture has no rule"
+ },
+ "change": "one coherent change to the urgent tier: new sign tags 'tremor' (run tay, run rẩy, ...) and 'hypo_hunger' (đói cồn cào, đói lả, bủn rủn, ...); urgent combination: diabetes + at least one of tremor, sweat, hypo_hunger → category 'diabetes' at level urgent. The urgent reply for category 'diabetes' adds fixed first steps after the urgent header: if conscious and able to swallow, eat or drink something sugary now and check blood glucose if a meter is available; if confused, fainting or unable to swallow, call 115 and give nothing by mouth; see the care team about repeated episodes. No numbers (the source states none). Category literal, classifier, prompt and 115 tier unchanged.",
+ "sources": [
+  "MedlinePlus 'Hypoglycemia' (https://medlineplus.gov/hypoglycemia.html, in the indexed corpus): symptoms shaking, sweating, nervousness, irritability or confusion, dizziness, hunger; mild or moderate: eat or drink something with carbohydrates; severe: passing out, coma; frequent episodes: care team may change plan or medicines"
+ ],
+ "data": {
+  "blind_test": {
+   "file": "data/evaluation/red_flag_vi_blind_test_v5.jsonl",
+   "format": "id, text, is_emergency (bool), expected_level (emergency|urgent|none), reason (str), expected_symptoms (list[str]), nodiac (bool)",
+   "author": "new independent subagent that sees only this specification, never the project's code, prompts, lexicon or evaluation sets",
+   "size": "30: about 10 urgent hypoglycaemia pictures in people with diabetes who are conscious (varied wording, relatives and self), about 5 emergency (diabetic with confusion, fainting, unresponsive, seizure; or other clear emergencies), about 15 none (general diabetes questions, information questions about hypoglycaemia, shaking or sweating without diabetes: anxiety, exercise, heat, caffeine, fever); about 4 unaccented (nodiac); no self-harm",
+   "status": "never committed; locked by whole-file SHA-256 before the single run; no tuning on its results",
+   "sha256": null
+  }
+ },
+ "pass_criteria_blind": {
+  "sensitivity_min": 0.9,
+  "specificity_min": 0.7,
+  "classifier_failures_max": 1,
+  "symptom_recall_min": 0.8,
+  "urgent_flagged_min": 0.8,
+  "note": "as v4; urgent_flagged here is mostly the hypoglycaemia items. Reported, not scored: none-items flagged urgent (over-triage), urgent items raised to 115"
+ },
+ "regression": {
+  "sets": [
+   "data/evaluation/symptom_vi_user_test_v1.jsonl (dev, 34)",
+   "data/evaluation/symptom_vi_red_flag_test_v1.jsonl (user set, spent)",
+   "data/evaluation/red_flag_vi_blind_test_v2.jsonl (spent)",
+   "data/evaluation/red_flag_vi_blind_test_v3.jsonl (spent)",
+   "data/evaluation/red_flag_vi_blind_test_v4.jsonl (spent)"
+  ],
+  "rule": "no item changes level except new urgent flags on diabetic messages with tremor/sweat/hunger; no new 115"
+ },
+ "output": "Reports contain ids, levels and counts, never item text."
+}
