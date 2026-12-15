@@ -18,7 +18,7 @@
    "author": "new independent subagent that sees only this specification, never the project's code, prompts, lexicon or evaluation sets",
    "size": "30: about 10 urgent hypoglycaemia pictures in conscious people with diabetes, written with VARIED ways to say diabetes or its treatment (colloquial, regional, drug names, typos), about 5 emergency, about 15 none (incl. people mentioning diabetes words without hypoglycaemia signs, and shaking/sweating without diabetes); about 4 unaccented",
    "status": "never committed; locked by whole-file SHA-256 before the single run; no tuning on its results",
-   "sha256": null,
+   "sha256": "3ae15d7306fffc60e58cbb5d30832a766225140f175de267f9682da67754838d",
    "counts_at_lock": {
     "items": 30,
     "urgent": 10,
