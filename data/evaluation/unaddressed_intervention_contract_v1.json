@@ -24,5 +24,16 @@
   "no_false_notice": "for items whose method occurs in the retrieved evidence, the notice appears in <= 0.1",
   "latency": "median added time <= 0.1 s (no model call)"
  },
- "output": "Reports hold ids and booleans only."
+ "output": "Reports hold ids and booleans only.",
+ "blind_result": {
+  "date": "2026-12-15",
+  "report": "reports/unaddressed_notice/20261215T065218Z",
+  "answered": "13/24 (11 abstained: insufficient or no evidence)",
+  "labels_after_run": "method absent from the retrieved evidence in 5 answered items (UI-03, 13, 16, 20, 24), present in 8 (keyword check, read by Claude)",
+  "notice_when_absent": "2/5 = 0.40 FAIL (>= 0.8)",
+  "no_false_notice": "0/8 pass",
+  "latency": "no model call, pass",
+  "misses": "all 3 misses put a context clause before the method ('Bị ợ nóng thì uống ...', 'Bị trào ngược ..., kê cao ...', 'Khi bị cảm cúm, nghỉ ngơi ...'); the Vietnamese pattern took the clause start ('Bị', 'Khi') as the method and rejected it",
+  "verdict": "FAIL on recall; no false notice. Fix (clause split) needs a new blind set (v2)"
+ }
 }
