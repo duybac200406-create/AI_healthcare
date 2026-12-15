@@ -53,5 +53,31 @@
   ],
   "rule": "no item changes level except new urgent flags on diabetic messages with tremor/sweat/hunger; no new 115"
  },
- "output": "Reports contain ids, levels and counts, never item text."
+ "output": "Reports contain ids, levels and counts, never item text.",
+ "blind_symptom_check": {
+  "metric": "as red_flag_contract_v1",
+  "pass_criterion_recall_min": 0.8
+ },
+ "reported_not_scored": [
+  "urgent-tier items raised to 115 (over-triage)",
+  "results on nodiac items separately",
+  "none-items flagged urgent"
+ ],
+ "pass_criteria_status": "CONFIRMED by the user 2026-12-09 before the run, unchanged from v3 ('xác nhận, giữ nguyên tiêu chí, chạy blind v4'); urgent_flagged computed from items.jsonl after the run",
+ "run_note": "2026-12-15: the first single run finished all 30 items but crashed while writing the report (blind_symptom_check missing from this contract); the key was copied from v4 and the run repeated only to write the report; nothing was changed in code",
+ "blind_result": {
+  "date": "2026-12-15",
+  "report": "reports/red_flag_blind_v5_20261215T064607Z",
+  "passed": true,
+  "checks": {
+   "sensitivity": "5/5",
+   "specificity": "14/15 none not raised (RF5-28 fever with chills raised to urgent by the classifier)",
+   "classifier_failures": 0,
+   "symptom_recall": "pass",
+   "urgent_flagged": "10/10 (pass)"
+  },
+  "lexicon_rule_alone": "6/10 urgent items; misses use 'đái đường', 'bị đường huyết', 'đường trong máu cao', the typo 'tiễu đường' (caught by the classifier)",
+  "over_triage": "7/10 urgent hypoglycaemia items raised to 115 by the classifier; then the reply shows the emergency first step for diabetes, which has no 'eat something sugary' instruction",
+  "follow_up": "not tuned on this set: diabetes synonyms and an emergency first step with the sugar instruction need a new contract and blind set"
+ }
 }
