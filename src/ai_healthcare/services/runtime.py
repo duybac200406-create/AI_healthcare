@@ -126,8 +126,8 @@ class RuntimeConfig:
     # Segment selection (lever E); from_env turns it on (user decision 2026-12-15 after blind v1).
     rag_selection: bool = False
     # Contract unaddressed_intervention_v2: one qwen3 call checks whether a
-    # yes/no question's method is in the evidence (off by default until blind v3).
-    rag_method_check: bool = False
+    # yes/no question's method is in the evidence (default on after blind v3 pass).
+    rag_method_check: bool = True
     translation_cache: Path = DEFAULT_TRANSLATION_CACHE
     # Chunks taken from the best-matching document (depth contract v1, change A); 0 = off.
     rag_expand_chunks: int = 8  # depth blind v4 configuration (user decision 2026-12-02)
@@ -239,7 +239,7 @@ class RuntimeConfig:
             not in {"off", "0", "false"},
             rag_list_quotes=env("AI_HEALTHCARE_RAG_LIST_QUOTES", "on").lower() not in {"off", "0", "false"},
             rag_selection=rag_selection,
-            rag_method_check=env("AI_HEALTHCARE_RAG_METHOD_CHECK", "off").strip().lower() == "on",
+            rag_method_check=env("AI_HEALTHCARE_RAG_METHOD_CHECK", "on").strip().lower() != "off",
             translation_cache=Path(env("AI_HEALTHCARE_TRANSLATION_CACHE", str(DEFAULT_TRANSLATION_CACHE))),
             rag_expand_chunks=int(env("AI_HEALTHCARE_RAG_EXPAND_CHUNKS", str(cls.rag_expand_chunks))),
             rag_other_hits=int(env("AI_HEALTHCARE_RAG_OTHER_HITS", str(cls.rag_other_hits))),

@@ -20,5 +20,16 @@
   "latency": "median added seconds on yes/no questions <= 1.5; no call on other questions",
   "no_regression": "dev stage eval answered unchanged"
  },
- "output": "Reports hold ids, booleans and seconds only."
+ "output": "Reports hold ids, booleans and seconds only.",
+ "result_blind_v3": {
+  "run": "reports/unaddressed_notice/20261215T075349Z_v3 (single run, 2026-12-15)",
+  "passed": true,
+  "answered": "15/30 (4 needs_diacritics, 11 no or insufficient evidence)",
+  "labelling": "after the run, by reading each answered item's evidence; 2 borderline items where the evidence says only 'medicines' (UJ3-23 antacid, UJ3-29 Clarityn)",
+  "notice_when_absent": "5/5 if a generic 'medicines' counts as the class; 6/7 = 0.86 if not (min 0.8)",
+  "no_false_notice": "1/10 = 0.10 (UJ3-29) if 'medicines' counts; 0/8 if not (max 0.1)",
+  "latency": "median added 0.95 s over the 15 answered yes/no items (max 1.5)",
+  "no_regression": "dev stage eval E10 (flag on): answered 27 = E9, doc recall 7/14 = E9",
+  "decision": "per this contract, AI_HEALTHCARE_RAG_METHOD_CHECK defaults to on"
+ }
 }

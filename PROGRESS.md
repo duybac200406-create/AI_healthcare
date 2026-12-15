@@ -2757,8 +2757,15 @@ Not achieved:
    mention acupuncture). Blind v1: no false notice 0/8, notice 2/5; after
    amendment 1 (context clause), blind v2: notice 1/6, one borderline false
    notice (paracetamol vs "pain relievers"). Fixed patterns do not cover how
-   people ask; not solved. Next design: an LLM check of whether the evidence
-   mentions the method, or a prompt experiment.
+   people ask; not solved by patterns. **Redone with an LLM check (contract
+   unaddressed_intervention v2) — blind v3 pass, default on.** On a yes/no
+   question one qwen3 call (temperature 0, schema) says whether a method is asked
+   and whether the evidence names it, a synonym or its class; the method must be
+   verbatim in the question; a failed call gives no notice. Blind v3 (30,
+   subagent, single run; 15 answered): notice 5/5 absent methods (6/7 if a bare
+   "medicines" is not a class), false notice 1/10 (0/8), added median 0.95 s;
+   dev E10 answered 27 = E9. Limit: only answered items are covered, and
+   "medicines" alone is a borderline class.
 3. **Disease substitutions in the translation cache — done (dev-checked).**
    Glossary extended with disease names and case-sensitive NHLBI abbreviations
    seen to fail (SCD, IE, HP, PV, MVD, COPD, PE; ambiguous ones left out);
