@@ -58,6 +58,7 @@ PROTECTED = frozenset(
         "psychology_knowledge_bge_m3_v1",
         "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v1",
         "psychology_knowledge_bge_m3_v2",
+        "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v2",
     }
 )
 

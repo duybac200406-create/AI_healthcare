@@ -13,6 +13,7 @@ a segment already in the cache is skipped. The progress log holds counts only.
     python scripts/build_translation_cache.py --priority      # docs retrieved for dev/benchmark/demo questions
     python scripts/build_translation_cache.py --all           # every remaining segment
     python scripts/build_translation_cache.py --stats
+    python scripts/build_translation_cache.py --all --collection <name>   # another collection, same cache
 """
 
 from __future__ import annotations
@@ -197,6 +198,7 @@ def keep_awake() -> None:
 
 
 def main() -> int:
+    global COLLECTION
     sys.stdout.reconfigure(encoding="utf-8")
     keep_awake()
     parser = argparse.ArgumentParser()
@@ -204,7 +206,9 @@ def main() -> int:
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--stats", action="store_true")
     parser.add_argument("--limit", type=int, default=0, help="translate at most N segments (smoke test)")
+    parser.add_argument("--collection", default=COLLECTION, help="Qdrant collection to read segments from")
     args = parser.parse_args()
+    COLLECTION = args.collection
     db = open_db()
     try:
         if args.priority:
