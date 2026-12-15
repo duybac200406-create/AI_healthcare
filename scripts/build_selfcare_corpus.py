@@ -186,7 +186,7 @@ def extract(html: str) -> str:
     return "\n".join(kept)
 
 
-# Corpus v3 (2026-12-16, user decision: add documents in parallel to the
+# Corpus v3 (2026-12-15, user decision: add documents in parallel to the
 # retrieval rule fix): how diseases spread, prevention, treatment length and
 # home care, which MedlinePlus summaries often omit. U.S. federal pages only
 # (public domain); NIAMS is excluded because its robots.txt disallows AI agents.
@@ -319,7 +319,7 @@ def main() -> int:
     parser.add_argument("--date", required=True, help="source_last_updated (YYYY-MM-DD), the download date")
     parser.add_argument("--offline", action="store_true", help="reuse the HTML already in the raw folder")
     parser.add_argument("--version", choices=("v1", "v2", "v3"), default="v1",
-                        help="v2 = CDC pages saved by the user (always offline); v3 = federal pages 2026-12-16")
+                        help="v2 = CDC pages saved by the user (always offline); v3 = federal pages 2026-12-15")
     args = parser.parse_args()
     global RAW_DIR, OUT_DIR, MANIFEST
     pages = PAGES

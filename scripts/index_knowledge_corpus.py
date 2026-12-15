@@ -211,7 +211,7 @@ SETS = {
             _validate_selfcare,
         ),
         SourceSet(
-            # 2026-12-16: CDC/NEI/NIDCD/FDA pages on spread, prevention and home care;
+            # 2026-12-15: CDC/NEI/NIDCD/FDA pages on spread, prevention and home care;
             # built by scripts/build_selfcare_corpus.py --version v3.
             "selfcare_v3",
             ROOT / "data" / "external" / "selfcare_v3",
