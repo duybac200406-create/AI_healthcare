@@ -149,7 +149,7 @@ def evaluate_sufficiency(
             limited_information=True,
         )
 
-    name = _clean_name(target.name)
+    name = _clean_name(target.display_name)
     questions = [
         _TEMPORAL_QUESTION.format(Name=f"{name[:1].upper()}{name[1:]}")
         if attribute == "temporal"
@@ -224,22 +224,35 @@ class GatedAgent(BaseAgent):
     _CLARIFIABLE = frozenset({"sufficient", "insufficient_attributes", "already_asked"})
 
     def _consult_clarifier(self, decision, symptom_output, context):
-        """Let the evidence-grounded clarifier replace slot logic while rounds remain."""
+        """Let the evidence-grounded clarifier replace slot logic while rounds remain.
 
-        if (
-            self._clarifier is None
-            or decision.reason_code not in self._CLARIFIABLE
-            or self._rounds >= self._policy.max_clarification_rounds
-        ):
+        In the final round (out of rounds with attributes unresolved) the
+        clarifier may still judge the dialogue sufficient, but never asks:
+        with one round (approved plan 2026-12-10) slot logic alone labelled
+        answered dialogues as limited information (demo re-run 2026-12-11).
+        """
+
+        if self._clarifier is None:
             return decision
-        names = [m.name for m in symptom_output.symptoms if m.polarity == "present"]
-        proposed = self._clarifier.decide(
+        final_round = self._rounds >= self._policy.max_clarification_rounds
+        if final_round:
+            if decision.reason_code != "max_rounds_reached":
+                return decision
+        elif decision.reason_code not in self._CLARIFIABLE:
+            return decision
+        names = [m.display_name for m in symptom_output.symptoms if m.polarity == "present"]
+        kwargs = dict(
             message=context["user_message"],
             symptom_names=names,
             asked=self._asked_questions,
             dialogue=self._dialogue,
         )
-        return proposed if proposed is not None else decision
+        if decision.reason_code == "insufficient_attributes" and decision.asked:
+            kwargs["missing"] = tuple(decision.asked)
+        proposed = self._clarifier.decide(**kwargs)
+        if proposed is None or (final_round and not proposed.allow):
+            return decision
+        return proposed
 
     @staticmethod
     def _find_symptom_output(

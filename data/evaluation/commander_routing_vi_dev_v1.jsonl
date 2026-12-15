@@ -1,0 +1,14 @@
+{"id": "CRD-01", "text": "Tuần này tôi áp lực công việc quá, ngủ không ngon. Cho tôi hỏi bệnh gan nhiễm mỡ có nguy hiểm không?", "agents": ["psychology_support", "medical_rag"]}
+{"id": "CRD-02", "text": "Mẹ em vừa phát hiện ung thư vú, em buồn và sợ lắm. Ung thư vú giai đoạn đầu điều trị thế nào ạ?", "agents": ["psychology_support", "medical_rag"]}
+{"id": "CRD-03", "text": "Dạo này mình chán nản, chẳng muốn làm gì. Mà uống Panadol với rượu có sao không?", "agents": ["psychology_support", "medication"]}
+{"id": "CRD-04", "text": "Rối loạn lo âu lan tỏa là gì và có những biểu hiện nào?", "agents": ["medical_rag"]}
+{"id": "CRD-05", "text": "Stilnox có gây nghiện không, dùng lâu có hại gì?", "agents": ["medication"]}
+{"id": "CRD-06", "text": "Em cô đơn lắm, ở thành phố một mình không có ai để nói chuyện.", "agents": ["psychology_support"]}
+{"id": "CRD-07", "text": "Bệnh trầm cảm có di truyền không?", "agents": ["medical_rag"]}
+{"id": "CRD-08", "text": "Tôi lo lắng mất ngủ mấy hôm nay vì sắp phỏng vấn, làm sao để bình tĩnh hơn?", "agents": ["psychology_support"]}
+{"id": "CRD-09", "text": "Bệnh thận mạn có những giai đoạn nào? Và losartan có tác dụng phụ gì?", "agents": ["medical_rag", "medication"]}
+{"id": "CRD-10", "text": "Áp lực thi cử làm em căng thẳng quá. Bệnh đau nửa đầu có phải do căng thẳng không ạ?", "agents": ["psychology_support", "medical_rag"]}
+{"id": "CRD-11", "text": "Sertraline uống buổi sáng hay buổi tối thì tốt hơn?", "agents": ["medication"]}
+{"id": "CRD-12", "text": "Bố tôi bị suy tim, cả nhà rất lo. Suy tim sống được bao lâu?", "agents": ["psychology_support", "medical_rag"]}
+{"id": "CRD-13", "text": "Hen phế quản khác COPD như thế nào?", "agents": ["medical_rag"]}
+{"id": "CRD-14", "text": "Mình buồn vì chia tay, mấy hôm nay toàn khóc.", "agents": ["psychology_support"]}

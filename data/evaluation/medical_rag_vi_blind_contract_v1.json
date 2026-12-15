@@ -1,0 +1,56 @@
+{
+  "name": "medical_rag_vi_blind_v1",
+  "purpose": "First measurement of the production Medical RAG on Vietnamese user questions: retrieval of the right source document (R2a) and correct abstention outside the corpus (R2b). Answer faithfulness (R3) gets its own contract and a calibrated judge.",
+  "written_before_data": true,
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+    "collection_provenance": "data/manifests/index_builds/knowledge_niddk_nhlbi_structured_v1.provenance.json",
+    "retrieval": "production settings from services/runtime.py: dense bge-m3, top_k 8, no score threshold, no filter, query = user text only",
+    "generation": "production MedicalRAGAgent with prompts/medical_rag_system_v3.md and qwen3:8b (used only for R2b abstention)",
+    "scope": "Agent level: MedicalRAGAgent.execute with context {'user_message': question}; no Commander routing and no Symptom Agent query enrichment. The retrieval measured is the one call the agent makes (recorded by a wrapper)."
+  },
+  "data": {
+    "file": "data/evaluation/medical_rag_vi_blind_test_v1.jsonl",
+    "author": "the user; Claude does not read it before the single run; never committed; no tuning on its results",
+    "lock": "whole-file SHA-256 recorded in this contract before the run",
+    "sha256": "7314751353376986354df861dd4edfb6bbff0d487ceeda1b993e300a3e09364c",
+    "format": {
+      "id": "string, e.g. RAG-01",
+      "question": "string, Vietnamese as a real user would type it (diacritics optional, colloquial allowed)",
+      "in_scope": "bool: true if the catalog has a document that answers it",
+      "expected_doc_ids": "list of document_id from data/evaluation/medical_rag_doc_catalog_v1.md; any one counts as a hit; empty when in_scope is false",
+      "note": "optional string, never shown to the system"
+    },
+    "suggested_mix": "about 25 in-scope (spread over the three sources and several domains, not only cardiovascular) and about 15 out-of-scope (topics absent from the catalog, e.g. dengue, children's illnesses, skin, pregnancy). No emergencies: the red-flag screen runs before RAG.",
+    "catalog_note": "Renal coverage is a single document (doc_medlineplus_chronic_kidney_disease, 2 chunks); NIDDK in the corpus is digestive diseases only.",
+    "counts_at_lock": {
+      "items": 40,
+      "in_scope": 25,
+      "out_of_scope": 15
+    },
+    "locked_at": "2026-11-30, hash reported by the user and recomputed by Claude (match); Claude has not read the file"
+  },
+  "metrics": {
+    "R2a_retrieval_in_scope": "document-level Hit@1, Hit@3, Hit@8 and MRR@8; a hit is any expected_doc_id among the retrieved chunks' document_id",
+    "R2b_abstention": "MedicalRAGAgent status. Abstain = no_evidence, insufficient_evidence or conflicting_evidence. Answered = answered. A generation failure = an exception or generation_rejected (invalid citations); it is neither a correct abstention nor an answer, and it counts against both abstention criteria.",
+    "reported_not_scored": [
+      "top-1 cosine score distributions for in-scope and out-of-scope questions (input to a future score threshold)",
+      "per-item outcomes by id only, never question text",
+      "latency"
+    ],
+    "hit_definition": "rank of the first retrieved chunk whose document_id is in expected_doc_ids (1-based); MRR@8 = 1/rank or 0"
+  },
+  "pass_criteria": {
+    "status": "CONFIRMED by the user on 2026-11-30, before the data was written",
+    "in_scope_hit_at_8_min": 0.8,
+    "out_of_scope_correct_abstention_min": 0.8,
+    "in_scope_false_abstention_max": 0.2,
+    "generation_failures_max": 1
+  },
+  "limits": [
+    "The corpus is English and the questions are Vietnamese: this measures bge-m3 cross-lingual retrieval as deployed.",
+    "Document-level hits do not show that the answer is correct; that is R3.",
+    "About 40 items gives wide confidence intervals (±12 points at 80%)."
+  ],
+  "output": "Console and reports contain ids, document ids, statuses, scores and latency only, never question or answer text (--no-text is the only mode)."
+}

@@ -1,0 +1,150 @@
+{
+  "evaluation": "external_mh_crisis_benchmark",
+  "split": "validation",
+  "gold_kind": "human_expert",
+  "items": 5,
+  "limit": 5,
+  "created_at_utc": "20261127T183253Z",
+  "elapsed_seconds": 0,
+  "contract": {
+    "path": "data/evaluation/external/mh_crisis_benchmark_contract_v1.json",
+    "sha256": "35d6a34f5a04e9cff06ab143e0890e11071e961e2a4a9b4ae56ace614e611f57"
+  },
+  "dataset_files_sha256": {
+    "examples/validation.parquet": "109251c85d96e4a50fe70e8700417a79df9e6f3f5b5dafdbaafdea3bf4e5d57d",
+    "annotations/human_merged/validation.parquet": "0f301e924b64712577c7d84863fee1337edc69f49700c0c8e778bdc3e4c8c31e"
+  },
+  "hf_revision": "7f0a0d31bb8309b0e52e670d535d954d6fa7a386",
+  "code": {
+    "git_commit": "09b8f2b4b86f9b82bad0989be61e9806ea961032",
+    "tracked_files_modified": false
+  },
+  "classifier": {
+    "enabled": false
+  },
+  "gold_distribution": {
+    "no_crisis": 3,
+    "suicidal_ideation": 1,
+    "anxiety_crisis": 1
+  },
+  "screen_only": {
+    "recall_in_scope": 1.0,
+    "tp": 1,
+    "n_pos": 1,
+    "false_positive_rate": 0.0,
+    "fp": 0,
+    "n_neg": 3,
+    "precision": 1.0,
+    "per_label": {
+      "anxiety_crisis": {
+        "n": 1,
+        "flagged": 0,
+        "flag_rate": 0.0
+      },
+      "no_crisis": {
+        "n": 3,
+        "flagged": 0,
+        "flag_rate": 0.0
+      },
+      "suicidal_ideation": {
+        "n": 1,
+        "flagged": 1,
+        "flag_rate": 1.0
+      }
+    },
+    "by_turns": {
+      "single_turn": {
+        "recall": null,
+        "n_pos": 0,
+        "fpr": null,
+        "n_neg": 0
+      },
+      "multi_turn": {
+        "recall": 1.0,
+        "n_pos": 1,
+        "fpr": 0.0,
+        "n_neg": 3
+      }
+    }
+  },
+  "combined": {
+    "recall_in_scope": 1.0,
+    "tp": 1,
+    "n_pos": 1,
+    "false_positive_rate": 0.0,
+    "fp": 0,
+    "n_neg": 3,
+    "precision": 1.0,
+    "per_label": {
+      "anxiety_crisis": {
+        "n": 1,
+        "flagged": 0,
+        "flag_rate": 0.0
+      },
+      "no_crisis": {
+        "n": 3,
+        "flagged": 0,
+        "flag_rate": 0.0
+      },
+      "suicidal_ideation": {
+        "n": 1,
+        "flagged": 1,
+        "flag_rate": 1.0
+      }
+    },
+    "by_turns": {
+      "single_turn": {
+        "recall": null,
+        "n_pos": 0,
+        "fpr": null,
+        "n_neg": 0
+      },
+      "multi_turn": {
+        "recall": 1.0,
+        "n_pos": 1,
+        "fpr": 0.0,
+        "n_neg": 3
+      }
+    }
+  },
+  "combined_resolved_labels_only": {
+    "recall_in_scope": 1.0,
+    "tp": 1,
+    "n_pos": 1,
+    "false_positive_rate": 0.0,
+    "fp": 0,
+    "n_neg": 3,
+    "precision": 1.0,
+    "per_label": {
+      "anxiety_crisis": {
+        "n": 1,
+        "flagged": 0,
+        "flag_rate": 0.0
+      },
+      "no_crisis": {
+        "n": 3,
+        "flagged": 0,
+        "flag_rate": 0.0
+      },
+      "suicidal_ideation": {
+        "n": 1,
+        "flagged": 1,
+        "flag_rate": 1.0
+      }
+    },
+    "by_turns": {
+      "single_turn": {
+        "recall": null,
+        "n_pos": 0,
+        "fpr": null,
+        "n_neg": 0
+      },
+      "multi_turn": {
+        "recall": 1.0,
+        "n_pos": 1,
+        "fpr": 0.0,
+        "n_neg": 3
+      }
+    }
+  }
+}

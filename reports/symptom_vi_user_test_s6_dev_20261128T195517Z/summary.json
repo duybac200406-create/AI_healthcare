@@ -1,0 +1,119 @@
+{
+  "evaluation": "symptom_vi_user_test_v2",
+  "created_at_utc": "20261128T195517Z",
+  "elapsed_seconds": 227,
+  "contract": {
+    "path": "data/evaluation/symptom_vi_user_test_contract_v2.json",
+    "sha256": "71a0d7d9f346342faaa064f9e59a5ae5312aa19f72337ed5fb9d3107ec5882c0"
+  },
+  "data_sha256": "bda4df52ebbe15d5443c7113026381708e7c943eb08368aa58e10848544ef124",
+  "prompt_sha256": "2d2fae7d2f4575b51ed23fd66e8b3cbbbf277110519d8e7e8345bd64c62a0a56",
+  "judge_prompt_sha256": "d8a2723d778be60e4ce478a106c65a67b5ee992f8b4fec71b6829d1001ce7f77",
+  "code": {
+    "git_commit": "e866c74152984e58713d711618d1bb15b4859d59",
+    "tracked_files_modified": false
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "first_person": {
+    "items": 29,
+    "output_validity": 1.0,
+    "gold_symptoms": 84,
+    "predicted": 91,
+    "matched": 79,
+    "entity_recall": 0.9405,
+    "entity_precision": 0.8681,
+    "polarity_accuracy": 1.0,
+    "polarity_scored_pairs": 77,
+    "negated_recall": 0.6667,
+    "negated_found": "2/3",
+    "mentions_without_name_vi": 0,
+    "attribute_relations": 49,
+    "attribute_recall_strict": 0.551,
+    "attribute_recall_lenient": 0.8367,
+    "attribute_recall_by_type": {
+      "duration": 0.8333,
+      "location": 1.0,
+      "severity": 0.8889,
+      "time": 0.75,
+      "trigger": 0.0
+    },
+    "out_of_scope_extractions": 3,
+    "no_symptom_false_extraction_items": 0,
+    "failed_items": []
+  },
+  "third_party": {
+    "items": 5,
+    "output_validity": 1.0,
+    "gold_symptoms": 21,
+    "predicted": 22,
+    "matched": 19,
+    "entity_recall": 0.9048,
+    "entity_precision": 0.8636,
+    "polarity_accuracy": 1.0,
+    "polarity_scored_pairs": 19,
+    "negated_recall": 0.5,
+    "negated_found": "2/4",
+    "mentions_without_name_vi": 0,
+    "attribute_relations": 5,
+    "attribute_recall_strict": 0.6,
+    "attribute_recall_lenient": 1.0,
+    "attribute_recall_by_type": {
+      "location": 1.0,
+      "severity": 1.0
+    },
+    "out_of_scope_extractions": 1,
+    "no_symptom_false_extraction_items": 0,
+    "failed_items": []
+  },
+  "all_items": {
+    "items": 34,
+    "output_validity": 1.0,
+    "gold_symptoms": 105,
+    "predicted": 113,
+    "matched": 98,
+    "entity_recall": 0.9333,
+    "entity_precision": 0.8673,
+    "polarity_accuracy": 1.0,
+    "polarity_scored_pairs": 96,
+    "negated_recall": 0.5714,
+    "negated_found": "4/7",
+    "mentions_without_name_vi": 0,
+    "attribute_relations": 54,
+    "attribute_recall_strict": 0.5556,
+    "attribute_recall_lenient": 0.8519,
+    "attribute_recall_by_type": {
+      "duration": 0.8333,
+      "location": 1.0,
+      "severity": 0.9048,
+      "time": 0.75,
+      "trigger": 0.0
+    },
+    "out_of_scope_extractions": 4,
+    "no_symptom_false_extraction_items": 0,
+    "failed_items": []
+  },
+  "relations_out_of_scope": 4,
+  "judge_calls": 76,
+  "pass_criteria": {
+    "output_validity_min": 0.95,
+    "entity_recall_min": 0.7,
+    "entity_precision_min": 0.7,
+    "polarity_accuracy_min": 0.9,
+    "attribute_recall_lenient_min": 0.6,
+    "no_symptom_false_extraction_max_items": 1
+  },
+  "checks": {
+    "output_validity": true,
+    "entity_recall": true,
+    "entity_precision": true,
+    "polarity_accuracy": true,
+    "attribute_recall_lenient": true,
+    "no_symptom_false_extraction": true
+  },
+  "passed": true
+}

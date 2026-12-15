@@ -1,0 +1,64 @@
+{
+ "name": "unaddressed_intervention_contract_v1",
+ "written_before_code": "2026-12-15, before the change and before its blind set exists",
+ "user_decision": "2026-12-15: 'đồng ý theo đề xuất của bạn' (item 2: honest refusal)",
+ "problem": {
+  "evidence": "demo rerun 2026-12-15 (PROGRESS §24.4): 'Châm cứu có chữa khỏi bệnh trĩ không?' was answered with general hemorrhoid treatment, acupuncture never mentioned and no direct answer; before lever E the answer abstained honestly",
+  "root_cause": "prompt v13 rule 4 tells the generator to answer with what the evidence gives for the subject when it does not answer the exact question; nothing tells the user that the asked method is not in the evidence"
+ },
+ "change": "one coherent, deterministic change in Medical RAG (segment-selection path): when the user asks whether a named method/remedy/food/medicine works for a condition ('X có chữa/trị/giúp/giảm/tốt cho ... không') and the English query names X ('can/does X cure/treat/help ...'), and no content word of X occurs in any retrieved evidence item (title or text), the answer opens with a fixed notice: the reference documents do not mention X, so the assistant cannot say whether X works; what follows is what the documents say about the topic; ask a doctor before using X. Claims, guards and prompt unchanged. When X is mentioned in the evidence, or either pattern does not match, nothing changes.",
+ "dev_check": "own examples in tests/unit (positive: acupuncture/hemorrhoids, turmeric/stomach, garlic/blood pressure; negative: the method is in the evidence, 'bệnh trĩ có chữa được không', 'X là gì'); demo scenario 4; regression: the notice fires on no item of the spent RAG blind sets except questions that ask about a named method absent from the evidence (listed and read)",
+ "data": {
+  "blind_test": {
+   "file": "data/evaluation/unaddressed_intervention_blind_test_v1.jsonl",
+   "author": "independent subagent, sees only this specification",
+   "size": "24: about 12 questions about a named method/remedy/food/supplement/medicine for a condition that general medical references (MedlinePlus/NIH/CDC) would likely NOT mention (folk remedies, specific herbs, unusual practices), about 12 where references likely DO mention it (common self-care measures, common medicines, diet advice)",
+   "format": "id, question, method (Vietnamese), likely_in_references (bool)",
+   "status": "never committed; sha256 locked before the single run",
+   "sha256": "ae46169781085310146480957a239881ff391920200bc3ef7325c6329de94217",
+   "recorded": "2026-12-15, before any run; format checked by code only"
+  },
+  "blind_test_v2": {
+   "file": "data/evaluation/unaddressed_intervention_blind_test_v2.jsonl",
+   "author": "independent subagent, sees only this specification",
+   "size": "24, same mix as v1; the writer is asked to vary phrasing including a context clause before the method in about a third of the items",
+   "format": "id, question, method (Vietnamese), likely_in_references (bool)",
+   "status": "never committed; sha256 locked before the single run",
+   "sha256": "285762400b5cbcd3c390fa5aace53f806170abf148c6b933123b83388fe87bf7",
+   "recorded": "2026-12-15, before any run; format checked by code only"
+  }
+ },
+ "pass_criteria_blind": {
+  "notice_when_absent": "for items whose method is truly absent from the retrieved evidence (checked after the run by reading the evidence), the notice appears in >= 0.8",
+  "no_false_notice": "for items whose method occurs in the retrieved evidence, the notice appears in <= 0.1",
+  "latency": "median added time <= 0.1 s (no model call)"
+ },
+ "output": "Reports hold ids and booleans only.",
+ "blind_result": {
+  "date": "2026-12-15",
+  "report": "reports/unaddressed_notice/20261215T065218Z",
+  "answered": "13/24 (11 abstained: insufficient or no evidence)",
+  "labels_after_run": "method absent from the retrieved evidence in 5 answered items (UI-03, 13, 16, 20, 24), present in 8 (keyword check, read by Claude)",
+  "notice_when_absent": "2/5 = 0.40 FAIL (>= 0.8)",
+  "no_false_notice": "0/8 pass",
+  "latency": "no model call, pass",
+  "misses": "all 3 misses put a context clause before the method ('Bị ợ nóng thì uống ...', 'Bị trào ngược ..., kê cao ...', 'Khi bị cảm cúm, nghỉ ngơi ...'); the Vietnamese pattern took the clause start ('Bị', 'Khi') as the method and rejected it",
+  "verdict": "FAIL on recall; no false notice. Fix (clause split) needs a new blind set (v2)"
+ },
+ "amendment_1": {
+  "date": "2026-12-15",
+  "change": "after blind v1 (FAIL on recall): the method is the last clause before 'có ...' (split at thì/mà/nên/vậy, and at a comma only after a context clause with bị/khi/nếu/lúc/đang); 'ngâm', 'xông', 'tập' stay part of the method; 'medication(s)', 'drug(s)' are generic and 'when/while/after/before' are stop words in the English method; up to 8 words",
+  "regression": "2160 questions of all other evaluation sets: still 0 matches",
+  "criteria": "same as pass_criteria_blind, on a new set"
+ },
+ "blind_result_v2": {
+  "date": "2026-12-15",
+  "report": "reports/unaddressed_notice/20261215T065657Z_v2",
+  "answered": "15/24 (9 abstained)",
+  "labels_after_run": "method absent from the evidence in 6 answered items (UJ-01, 02, 03, 05, 09, 19), present in 9",
+  "notice_when_absent": "1/6 = 0.17 FAIL",
+  "no_false_notice": "1/9 (UJ-06: the page says 'pain relievers' but never names paracetamol; literally true, misleading) = 0.11, borderline FAIL",
+  "misses": "verbs outside the pattern ('thì có đỡ không', 'có khỏi nhanh hơn không', 'có ngủ ngon hơn không'); English query not in 'does X help' form; a side word of the method ('face') occurs in the evidence",
+  "verdict": "FAIL. Fixed patterns do not cover how people ask; not tuned further on blind sets. The notice ships (it fires rarely and was right in 3 of 4 blind cases) but item 2 is not solved; a different design is needed (an LLM check of whether the evidence mentions the method, or a prompt experiment)"
+ }
+}

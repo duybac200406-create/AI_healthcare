@@ -131,3 +131,29 @@ def test_evidence_ids_written_inside_question_text_are_removed():
     c, _ = make(Provider(ask("Where exactly is it located? (E1, E2)")))
     d = decide(c)
     assert d.questions == ("Where exactly is it located?",)
+
+
+# Live probe 2026-12-11: questions that only restate the user's complaint, and CJK leaks.
+def test_question_echoing_the_user_complaint_is_dropped():
+    c, _ = make(Provider(ask("Bạn có bị ngứa mắt không?", "Bạn bị như vậy từ khi nào?")))
+    d = c.decide(message="Mắt tôi bị đỏ, ngứa, chảy nước mắt", symptom_names=["itch"], asked=())
+    assert d.questions == ("Bạn bị như vậy từ khi nào?",)
+
+
+def test_only_echoes_means_enough():
+    c, _ = make(Provider(ask("Bạn có bị ngứa mắt không?")))
+    d = c.decide(message="Mắt tôi bị đỏ, ngứa", symptom_names=["itch"], asked=())
+    assert d.allow and d.reason_code == "clarifier_enough"
+
+
+def test_question_with_cjk_characters_is_dropped():
+    c, _ = make(Provider(ask("Bạn có bị ngứa do côn trùng叮咬 không?", "Vùng ngứa có lan rộng ra không?")))
+    d = c.decide(message="Tôi bị ngứa khắp người", symptom_names=["itch"], asked=())
+    assert d.questions == ("Vùng ngứa có lan rộng ra không?",)
+
+
+def test_missing_information_reaches_the_model():
+    p = Provider(ANSWER)
+    c, _ = make(p)
+    c.decide(message="Placeholder message here.", symptom_names=["x"], asked=(), missing=("temporal",))
+    assert p.payloads[0]["missing_information"] == ["temporal"]

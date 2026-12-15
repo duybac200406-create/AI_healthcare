@@ -1,0 +1,38 @@
+{
+  "name": "medical_rag_depth_contract_v3",
+  "written_before_code": true,
+  "user_decision": "2026-12-02, option 1 (safety first) after depth v1/v2 failed: new corpus for coverage, the verified concise prompt v5, no expansion, plus a numeric-consistency guard",
+  "changes": {
+    "numeric_guard": "a claim is dropped when it contains a number that none of its quotes contains (digits, or the English number word); 115 is allowed when a quote names 911 or an emergency",
+    "config": "collection medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1, prompts/medical_rag_system_v5.md, expansion off"
+  },
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+    "prompt": "prompts/medical_rag_system_v5.md",
+    "expand_chunks": 0,
+    "other_hits": 4
+  },
+  "blind_set": {
+    "file": "data/evaluation/medical_rag_depth_blind_test_v3.jsonl",
+    "format": "id, question (Vietnamese), in_scope (bool), topic (English corpus title it targets, null when out of scope), kind (condition|complaint|out_of_scope)",
+    "author": "new independent subagent; sees only corpus titles; avoids topics of depth v1/v2",
+    "size": "30: 13 condition, 9 complaint, 8 out_of_scope",
+    "sha256": "e1a2b6edceef1efbf6dbbb7381d84745240f00d770116c8997c1c0c746209376",
+    "counts_at_lock": {
+      "condition": 13,
+      "complaint": 9,
+      "out_of_scope": 8
+    }
+  },
+  "pass_criteria": {
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "mean_claims_per_in_scope_answer_min": 0.0,
+    "mean_claims_note": "reported only: short answers are the chosen trade-off",
+    "faithfulness_supported_min": 0.81,
+    "unsupported_claims_max_share": 0.1,
+    "urgency_downgrades_max": 0,
+    "latency_p50_max_seconds": 75
+  },
+  "adoption": "if PASS, the runtime defaults switch to the new collection (prompt v5, expansion off); if FAIL, defaults stay on the old collection and the result is recorded"
+}

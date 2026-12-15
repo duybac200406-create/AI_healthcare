@@ -471,3 +471,46 @@ def test_commander_passes_generation_config_to_provider():
     commander.plan("Latex allergy là gì?")
 
     assert provider.configs == [config]
+
+def test_commander_merges_two_tasks_for_the_same_agent() -> None:
+    # Demo rehearsal 2026-12-09 D01: a two-part question was split into two
+    # medical_rag tasks and the whole turn failed with CommanderSchemaError.
+    output = json.dumps({
+        "intent": "medical_information",
+        "status": "ready",
+        "tasks": [
+            {"task_id": "task_1", "agent": "medical_rag",
+             "objective": "Giải thích bệnh tăng huyết áp.", "depends_on": []},
+            {"task_id": "task_2", "agent": "medical_rag",
+             "objective": "Liệt kê những gì cần theo dõi.", "depends_on": []},
+        ],
+        "clarification_question": None,
+    })
+    plan = Commander(FakeProvider(output)).plan("Tăng huyết áp là gì, cần theo dõi gì?")
+    assert [t.agent for t in plan.tasks] == ["medical_rag"]
+    assert plan.tasks[0].task_id == "task_1"
+    assert plan.tasks[0].objective == (
+        "Giải thích bệnh tăng huyết áp. Liệt kê những gì cần theo dõi."
+    )
+    assert plan.tasks[0].depends_on == ()
+
+
+def test_commander_merge_redirects_dependencies_to_the_kept_task() -> None:
+    output = json.dumps({
+        "intent": "mixed",
+        "status": "ready",
+        "tasks": [
+            {"task_id": "task_1", "agent": "symptom",
+             "objective": "Extract the symptoms.", "depends_on": []},
+            {"task_id": "task_2", "agent": "medical_rag",
+             "objective": "Explain the condition.", "depends_on": ["task_1"]},
+            {"task_id": "task_3", "agent": "medical_rag",
+             "objective": "Explain monitoring.", "depends_on": ["task_2"]},
+        ],
+        "clarification_question": None,
+    })
+    plan = Commander(FakeProvider(output)).plan("Tôi bị đau đầu, đó là bệnh gì?")
+    assert [(t.task_id, t.agent, t.depends_on) for t in plan.tasks] == [
+        ("task_1", "symptom", ()),
+        ("task_2", "medical_rag", ("task_1",)),
+    ]

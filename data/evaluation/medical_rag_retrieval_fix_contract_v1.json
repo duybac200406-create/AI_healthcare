@@ -1,0 +1,36 @@
+{
+  "name": "medical_rag_retrieval_fix_v1",
+  "written_before_code_and_runs": true,
+  "date": "2026-11-30",
+  "problem": "R2 blind (reports/medical_rag_vi_blind_20261130T082006Z): Vietnamese questions miss common English pages (asthma, coronary heart disease), unaccented input fails, and the agent answers from off-topic evidence (RAG-05, 38, 39). The R2 set is now seen and becomes dev.",
+  "user_plan": [
+    "Step 1: translate the Vietnamese question to English with the LLM before vector search; the answer is still generated from the original question.",
+    "Step 2: a minimum cosine score X; chunks below X are dropped, and when nothing is left the agent abstains without calling the generator.",
+    "Step 3 (later, separate change): RAG prompt rule that the evidence must concern the condition the user asked about."
+  ],
+  "dev_data": {
+    "user_seen": "data/evaluation/medical_rag_vi_blind_test_v1.jsonl (40 items; seen after the R2 run; never committed)",
+    "claude": "data/evaluation/medical_rag_vi_dev_v2.jsonl (30 items written by Claude from the catalog: 16 in scope, 14 out of scope, including near-miss topics such as kidney stones vs gallstones and tuberculosis vs pneumonia; committed)"
+  },
+  "query_modes": {
+    "original": "current production: the user's text",
+    "english": "LLM translation only (the user's plan)",
+    "both": "two searches (original and English); results merged by chunk, keeping the higher score; top_k by score"
+  },
+  "selection_rules": {
+    "mode": "Highest in-scope Hit@8 over all 70 dev items; tie broken by Hit@1, then by fewer LLM calls (original < english = both).",
+    "threshold": "On the chosen mode, X = the largest value in 0.30..0.80 (step 0.01) such that at least 90% of the in-scope items whose expected document is in the top 8 keep a top-1 score >= X. Rationale: dropping a correct hit costs a false abstention, which the user accepted as the safer error, but at most 10% of hits.",
+    "translation_failure": "Fall back to the original query and count the failure; more than 2 failures in 70 is a defect to fix before the blind run."
+  },
+  "dev_report": [
+    "per mode: Hit@1/3/8, MRR@8 on in-scope items; top-1 score distributions in and out of scope",
+    "threshold sweep table on the chosen mode: in-scope hits kept, out-of-scope rejected by threshold alone",
+    "end-to-end agent run on dev with the chosen mode and X: the four R2 metrics (not scored; dev only)",
+    "translation latency and failures"
+  ],
+  "final_measurement": "A new blind set written by the user after the code is final (about 20-25 items, half in scope), locked by hash, single run. Criteria to be confirmed by the user before the lock.",
+  "limits": [
+    "Dev items partly come from the same author (Claude) as the code; the blind set is the only unbiased measurement.",
+    "A score threshold is a corpus- and model-specific number; any re-index or embedding change invalidates it."
+  ]
+}

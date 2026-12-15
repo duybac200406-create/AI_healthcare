@@ -11,6 +11,8 @@ import streamlit as st
 
 from ai_healthcare.schemas.conversation import ConversationState, TurnResult
 from ai_healthcare.schemas.medical_response import MedicalRAGOutput
+from ai_healthcare.schemas.medication import MedicationAgentOutput
+from ai_healthcare.schemas.psychology import PsychologySupportOutput
 from ai_healthcare.services import runtime as runtime_module
 from ai_healthcare.services.text_hygiene import strip_evidence_markers
 
@@ -84,6 +86,44 @@ def render_answer(result: TurnResult) -> None:
         st.caption(result.language_notice)
 
 
+def render_medication_answer(result: TurnResult) -> None:
+    output: MedicationAgentOutput = result.medication_output
+    by_id = {item.evidence_id: item for item in output.retrieved_evidence}
+
+    if output.status == "answered":
+        # Render Markdown blocks as a conversation, not a list of database rows.
+        for claim in output.claims:
+            citation_marks = " ".join(f"[{eid}]" for eid in claim.evidence_ids)
+            st.markdown(f"{claim.text} {citation_marks}")
+
+        st.markdown("**Nguồn dữ liệu thuốc**")
+        used_ids = list(dict.fromkeys(
+            evidence_id
+            for claim in output.claims
+            for evidence_id in claim.evidence_ids
+        ))
+        for evidence_id in used_ids:
+            item = by_id.get(evidence_id)
+            if item is None:
+                continue
+            link = f" — [mở nguồn]({item.source_url})" if item.source_url else ""
+            st.caption(
+                f"[{item.evidence_id}] {item.source_name} · {item.title} · "
+                f"ID: {item.source_record_id}{link}"
+            )
+    else:
+        st.info(output.answer_text)
+
+
+def render_psychology_answer(output: PsychologySupportOutput) -> None:
+    if output.status == "urgent_help":
+        st.error(output.answer_text)
+    elif output.status in ("safety_check", "third_party_guidance"):
+        st.warning(output.answer_text)
+    else:
+        st.markdown(output.answer_text)
+
+
 def render_details(result: TurnResult) -> None:
     with st.expander("Chi tiết kỹ thuật"):
         st.write(f"Kết quả lượt: `{result.kind}` · {result.latency_ms} ms")
@@ -108,10 +148,41 @@ def render_details(result: TurnResult) -> None:
         if result.symptom_output is not None:
             for m in result.symptom_output.symptoms:
                 st.write(
-                    f"Triệu chứng: **{m.name}** (`{m.polarity}`) · "
+                    f"Triệu chứng: **{m.display_name}** ({m.name}, `{m.polarity}`) · "
                     f"khởi phát={m.onset_text!r} · kéo dài={m.duration_text!r} "
                     f"· mức độ={m.severity_text!r}"
                 )
+            if result.symptom_output.rejected_mention_count:
+                st.write(
+                    f"Đã loại {result.symptom_output.rejected_mention_count} mention "
+                    "không khớp nguyên văn với tin nhắn "
+                    f"({', '.join(result.symptom_output.rejected_reasons)})."
+                )
+
+        if result.red_flag_output is not None:
+            red = result.red_flag_output
+            st.write(
+                f"Red flag `{red.status}`: `{', '.join(red.categories)}` · lexicon `{red.lexical_level}` · "
+                f"classifier `{red.classifier_level}` · dấu hiệu `{list(red.signs)}`"
+            )
+
+        psychology_output = result.psychology_output
+        if psychology_output is not None:
+            st.write(
+                f"Psychology Support Agent: `{psychology_output.status}` · "
+                f"safety signal `{psychology_output.risk_signal}` · "
+                f"model `{psychology_output.generation_model}`"
+            )
+
+        medication_output = result.medication_output
+        if medication_output is not None:
+            st.write(f"Medication Agent: `{medication_output.status}` · mô hình `{medication_output.generation_model}`")
+            for mention in medication_output.medication_mentions:
+                st.write(f"Thuốc nhận diện: **{mention.term}** · RxCUI `{mention.rxcui}` · `{mention.term_type}`")
+            for item in medication_output.retrieved_evidence:
+                st.write(f"`{item.evidence_id}` · **{item.source_name}** · {item.title} · `{item.source_record_id}`")
+                if item.source_url:
+                    st.markdown(f"[Mở nguồn nhãn thuốc]({item.source_url})")
 
         output = result.medical_output
         if output is not None:
@@ -134,10 +205,37 @@ def render_details(result: TurnResult) -> None:
 
 
 def render_result(result: TurnResult) -> None:
-    if result.kind == "clarification":
+    if result.red_flag_output is not None:
+        if result.red_flag_output.status == "emergency":
+            st.error(result.red_flag_output.answer_text)
+            render_details(result)
+            return
+        st.warning(result.red_flag_output.answer_text)  # urgent: answer follows
+    if result.kind == "clarification" and not result.questions and result.message:
+        st.info(result.message)  # e.g. a request to rewrite with diacritics
+    elif result.kind == "clarification":
+        if result.psychology_output is not None:
+            render_psychology_answer(result.psychology_output)
+        if result.medical_output is not None:
+            render_answer(result)  # mixed plan: the general part is already answered
         st.markdown("Để hiểu rõ hơn, bạn cho mình biết thêm:")
         for question in result.questions:
             st.markdown(f"- {strip_evidence_markers(question)}")
+    elif result.kind == "answer" and result.psychology_output is not None:
+        render_psychology_answer(result.psychology_output)
+        if result.medication_output is not None:
+            render_medication_answer(result)
+        if result.medical_output is not None:
+            render_answer(result)
+    elif (
+        result.kind == "answer"
+        and result.medication_output is not None
+        and result.medical_output is not None
+    ):
+        render_medication_answer(result)
+        render_answer(result)
+    elif result.kind == "answer" and result.medication_output is not None:
+        render_medication_answer(result)
     elif result.kind == "answer" and result.medical_output is not None:
         render_answer(result)
     elif result.kind == "social":
@@ -172,7 +270,7 @@ with st.sidebar:
     st.write(f"Embedding: `{config.embedding_model}`")
     st.write(f"Qdrant: `{config.qdrant_url}`")
     st.write(f"Collection: `{config.collection}`")
-    st.caption("Demo bật Symptom Agent và Medical RAG Agent.")
+    st.caption("Demo bật Symptom, Medical RAG, Medication và Psychology Support Agents.")
     if st.button("Cuộc trò chuyện mới", use_container_width=True):
         new_conversation()
         st.rerun()

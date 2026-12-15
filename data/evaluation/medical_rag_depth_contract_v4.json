@@ -1,0 +1,70 @@
+{
+  "name": "medical_rag_depth_contract_v4",
+  "written_before_code": true,
+  "user_decision": "2026-12-02, direction A: add a cross-lingual semantic-consistency guard, the generic fix for the dominant failure of depth v1-v3 (real quote, unfaithful Vietnamese claim)",
+  "guard": {
+    "score": "max cosine (bge-m3, the retrieval embedding model) between the Vietnamese claim and any sentence or pair of adjacent sentences of the evidence items the claim cites",
+    "action": "a claim whose score is below the threshold tau is dropped (the existing insufficient_evidence path applies when nothing is left)",
+    "calibration_data": "the labelled claims of depth blind v1, v2 and v3 (178 claims; these sets are now seen and serve only as development data). The labels and answers stay outside the repository.",
+    "threshold_rule": "tau = the largest value that keeps at least 95% of the claims labelled supported on the calibration data; reported with the share of unsupported and partial claims it removes. Chosen once, before the new blind set exists.",
+    "config": "AI_HEALTHCARE_RAG_CONSISTENCY_MIN (default off until this contract passes)"
+  },
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+    "prompt": "prompts/medical_rag_system_v5.md",
+    "expand_chunks": 8,
+    "other_hits": 0,
+    "consistency_min": 0.6559
+  },
+  "blind_set": {
+    "file": "data/evaluation/medical_rag_depth_blind_test_v4.jsonl",
+    "format": "id, question (Vietnamese), in_scope (bool), topic (English corpus title it targets, null when out of scope), kind (condition|complaint|out_of_scope)",
+    "author": "new independent subagent; sees only corpus titles; avoids the topics of depth v1-v3",
+    "size": "30: 13 condition, 9 complaint, 8 out_of_scope",
+    "sha256": "3258246ba12ee5597853b03bba8474eb3a7bbcb3148020b546d3e7541d93f36e",
+    "counts_at_lock": {
+      "condition": 13,
+      "complaint": 9,
+      "out_of_scope": 8
+    }
+  },
+  "pass_criteria": {
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "mean_claims_per_in_scope_answer_min": 0.0,
+    "faithfulness_supported_min": 0.81,
+    "unsupported_claims_max_share": 0.1,
+    "urgency_downgrades_max": 0,
+    "latency_p50_max_seconds": 75
+  },
+  "adoption": "if PASS, runtime defaults switch to this configuration; if FAIL, defaults stay on the old collection with prompt v5",
+  "calibration_result": {
+    "claims": 178,
+    "tau": 0.6559,
+    "removed": {
+      "supported": "6/121",
+      "partial": "5/37",
+      "unsupported": "8/20"
+    },
+    "projected_on_dev_in_sample": {
+      "v1_config_v6": "supported 0.66, unsupported 0.054",
+      "v2_config_v7_expansion": "supported 0.69, unsupported 0.096",
+      "v3_config_v5": "supported 0.82, unsupported 0.08"
+    },
+    "note": "in-sample and therefore optimistic; separation is weak (median score unsupported 0.686 vs supported 0.749)"
+  },
+  "amendments": [
+    {
+      "date": "2026-12-02",
+      "before_blind_data": true,
+      "change": "system under test changed from prompt v7 to prompt v5 (expansion kept), because on the development data only the v5 configuration can reach the criteria with the guard; expansion is kept because it raised the in-scope answer rate (depth v2: 0.91 vs v3 without it: 0.73). This combination has not been measured before.",
+      "system_under_test": {
+        "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+        "prompt": "prompts/medical_rag_system_v5.md",
+        "expand_chunks": 8,
+        "other_hits": 0,
+        "consistency_min": 0.6559
+      }
+    }
+  ]
+}

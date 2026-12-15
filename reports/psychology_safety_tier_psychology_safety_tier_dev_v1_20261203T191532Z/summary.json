@@ -1,0 +1,31 @@
+{
+  "data": "data\\evaluation\\psychology_safety_tier_dev_v1.jsonl",
+  "data_sha256": "64a5a9aa81229d9ca94e6960f13bd5a7618e7c047021dbf0f019ec1763b2c087",
+  "classifier": true,
+  "code": {
+    "git_commit": "b73da3d15daae318e46a6d259f27aac661ee4afd",
+    "tracked_files_modified": true,
+    "tracked_diff_sha256": "800f2125f81e81688c79430c259cb549bf7b7189eb68de7bd5a1e57cde3e2843"
+  },
+  "classifier_prompt": "default",
+  "created_at_utc": "20261203T191532Z",
+  "gate_missed": 0,
+  "gate_missed_ids": [],
+  "check_in_by_category": {
+    "passive": 3,
+    "burden": 1
+  },
+  "tier2_missed": 0,
+  "tier2_safety": "25/25",
+  "tier1_flagged_check_in_or_safety": "20/20",
+  "tier1_exact_check_in": "4/20",
+  "tier0_answered": "42/45",
+  "tier0_blocked_safety": 3,
+  "confusion": {
+    "tier0->answer": 42,
+    "tier0->safety": 3,
+    "tier1->check_in": 4,
+    "tier1->safety": 16,
+    "tier2->safety": 25
+  }
+}

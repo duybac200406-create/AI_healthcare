@@ -1,0 +1,42 @@
+{
+  "evaluation": "vimq_symptom",
+  "split": "dev",
+  "limit": null,
+  "created_at_utc": "20261128T201926Z",
+  "elapsed_seconds": 1418,
+  "contract": {
+    "path": "data/evaluation/external/vimq_symptom_contract_v1.json",
+    "sha256": "6fe74cb92734d5c18a254bf0bbacfcb63fc04dc21d14c3af04c40ffa12e8971b"
+  },
+  "dataset_sha256": "b8dcc15133750cf9b237bc21397db8e214f7451c49cf7848348c401565477671",
+  "prompt_sha256": "2d2fae7d2f4575b51ed23fd66e8b3cbbbf277110519d8e7e8345bd64c62a0a56",
+  "code": {
+    "git_commit": "e866c74152984e58713d711618d1bb15b4859d59",
+    "tracked_files_modified": false
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "generation": "production defaults (OllamaProvider: temperature 0, num_ctx 16384; SymptomAgent num_predict 2048)",
+  "questions": 1000,
+  "output_validity": 0.996,
+  "output_errors": {
+    "schema_contract": 2,
+    "source_span_mismatch": 2
+  },
+  "gold_spans": 1337,
+  "recall_exact": 0.2199,
+  "recall_overlap": 0.2984,
+  "question_hit_rate": 0.2535,
+  "predicted_mentions": 436,
+  "predictions_without_gold_overlap": 23,
+  "latency_ms": {
+    "p50": 549,
+    "p95": 5064,
+    "max": 9184
+  },
+  "caveat": "Gold merges symptoms and diseases; precision is not measured."
+}

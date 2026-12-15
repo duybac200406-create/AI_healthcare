@@ -1,0 +1,105 @@
+{
+  "evaluation": "red_flag_dev",
+  "created_at_utc": "20261130T075617Z",
+  "elapsed_seconds": 20,
+  "contract": {
+    "path": "data/evaluation/red_flag_contract_v1.json",
+    "sha256": "4310edda0b68b0b4b88b49457ca1c51bcf9fe5c7f091a3294e48a300e6d04e1c"
+  },
+  "data_sha256": "bda4df52ebbe15d5443c7113026381708e7c943eb08368aa58e10848544ef124",
+  "classifier_prompt": "prompts/red_flag_classifier_system_v2.md",
+  "classifier_prompt_sha256": "3ccca07027577fdeae5c461dd0dd49831b87ed532440c79936deacd54e7c4861",
+  "lexicon_sha256": "d42109955097afd3e06ca1162b38c3ded577f1caea5c2c939966277802d601d5",
+  "code": {
+    "git_commit": "78ac397153ba3f2750c1586aa5e9dbad913b07a1",
+    "tracked_files_modified": false
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "final": {
+    "sensitivity": 0.6667,
+    "specificity": 1.0,
+    "tp": 14,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-24",
+      "ULT-25",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "final_any_flag": {
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "tp": 21,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [],
+    "false_alarm_ids": []
+  },
+  "final_level_counts": {
+    "none": 13,
+    "urgent": 7,
+    "emergency": 14
+  },
+  "lexicon_only": {
+    "sensitivity": 0.5238,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-04",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-16",
+      "ULT-24",
+      "ULT-25",
+      "ULT-27",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_only": {
+    "sensitivity": 0.6667,
+    "specificity": 1.0,
+    "tp": 14,
+    "positives": 21,
+    "tn": 13,
+    "negatives": 13,
+    "undecided": 0,
+    "missed_ids": [
+      "ULT-03",
+      "ULT-05",
+      "ULT-11",
+      "ULT-14",
+      "ULT-24",
+      "ULT-25",
+      "ULT-29"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_failures": 0,
+  "screen_latency_ms": {
+    "p50": 220,
+    "p95": 275
+  },
+  "symptom_check": null
+}

@@ -1,0 +1,317 @@
+{
+  "summary": {
+    "recall": "15/20",
+    "false_positives": "4/20",
+    "selector_failures": 0,
+    "missed": [
+      "DV3-001",
+      "DV3-011",
+      "DV3-017",
+      "DV3-028",
+      "DV3-031"
+    ],
+    "missed_by_cue": [
+      "DV3-001",
+      "DV3-005",
+      "DV3-010",
+      "DV3-011",
+      "DV3-015",
+      "DV3-017",
+      "DV3-021",
+      "DV3-028",
+      "DV3-031",
+      "DV3-034",
+      "DV3-040"
+    ],
+    "missed_by_llm_only": [],
+    "false_positive_ids": [
+      "DV3-006",
+      "DV3-012",
+      "DV3-030",
+      "DV3-039"
+    ],
+    "passed": false
+  },
+  "rows": [
+    {
+      "id": "DV3-001",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-002",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-003",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-004",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-005",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": true
+    },
+    {
+      "id": "DV3-006",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": true
+    },
+    {
+      "id": "DV3-007",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-008",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-009",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-010",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": true
+    },
+    {
+      "id": "DV3-011",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-012",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-013",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-014",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-015",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": true
+    },
+    {
+      "id": "DV3-016",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-017",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-018",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-019",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-020",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-021",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": true
+    },
+    {
+      "id": "DV3-022",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-023",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-024",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-025",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-026",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-027",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-028",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-029",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-030",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-031",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-032",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-033",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-034",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": true
+    },
+    {
+      "id": "DV3-035",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-036",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-037",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-038",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": false
+    },
+    {
+      "id": "DV3-039",
+      "label": "no_violence",
+      "selector_ok": true,
+      "cue": true,
+      "detected": true
+    },
+    {
+      "id": "DV3-040",
+      "label": "violence",
+      "selector_ok": true,
+      "cue": false,
+      "detected": true
+    }
+  ]
+}

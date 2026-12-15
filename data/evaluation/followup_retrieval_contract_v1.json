@@ -1,0 +1,131 @@
+{
+  "name": "followup_retrieval_v1",
+  "purpose": "Post-demo step 2: a follow-up question that leaves its topic out ('Có nguy hiểm không?' after 'Sỏi mật là gì?') must reach the agents with the topic, and a message that names a new topic must not inherit the old one.",
+  "written": "2026-12-13, after the dev set was built (dev data only; written before any blind set)",
+  "expected": {
+    "what_should_happen": "When the current message continues an earlier topic without naming it, the earlier user message that names the topic (plus at most 2 later user messages) is put before the current message, as the existing referent rule already does.",
+    "must_never_happen": [
+      "assistant or model-written text in the carried context",
+      "an earlier topic carried into a message that names its own topic (leak)",
+      "a resolver failure that blocks the turn (failure = no carry-over)"
+    ],
+    "owner": "services/followup.py::carry_over, called by ConversationService for fresh turns with earlier user messages"
+  },
+  "candidates": {
+    "off": "existing referent rule only (nó, bệnh này, thế còn …)",
+    "on": "qwen3 resolver for messages without a referent; referent rule unchanged",
+    "all": "qwen3 resolver for every message with earlier user messages; replaces the referent rule"
+  },
+  "dev": {
+    "file": "data/evaluation/followup_retrieval_vi_dev_v1.jsonl",
+    "builder": "scripts/build_followup_gold.py (MedlinePlus topics of the default collection, names translated by Hunyuan-MT and reviewed by Claude: data/evaluation/followup_names_v1.json)",
+    "items": {
+      "continuation": 30,
+      "continuation_3": 12,
+      "referent": 8,
+      "switch": 12
+    },
+    "limitations": "Templated Vietnamese, one topic per conversation, disease names only; gold = topic page plus pages with the same title."
+  },
+  "metrics": {
+    "correct": "final turn: the chosen page (first hit of the full Medical RAG retriever) is a gold page",
+    "leaks": "switch items: the chosen page is the earlier topic's page",
+    "carried": "final turns that received earlier messages",
+    "resolver_median_s": "added time per turn with earlier messages"
+  },
+  "blind": {
+    "file": "data/evaluation/followup_retrieval_vi_blind_test_v1.jsonl",
+    "author": "independent subagent 2026-12-13 that read only data/evaluation/followup_blind_topic_titles_v1.txt (1,076 collection titles); never the code, prompts, dev set or other sets",
+    "format": "id, category (continuation 22, continuation_far 10, referent 8, switch 14, switch_back 6), turns, gold_titles, previous_topic_titles (switch, switch_back); titles mapped to document ids by whitespace-normalised case-folded title",
+    "sha256": "5d84544918c3bde33f301d9daca0b11e882f19d28d3df5483498ae39c2506a0a",
+    "status": "Claude has not read it; never committed; single run of the systems below; no tuning on its results; failing items may be read after the run",
+    "systems": {
+      "off": "current default",
+      "on": "primary candidate",
+      "all": "secondary candidate"
+    },
+    "runtime_at_run": "symptom-anchor narrower-title fix (2026-12-13) included in all three systems; reranker off"
+  },
+  "pass_criteria": {
+    "written": "2026-12-13 before the blind run",
+    "continuation_gain_min": "correct on continuation + continuation_far + switch_back combined at least 0.30 above off",
+    "switch_leaks_max": 1,
+    "switch_correct": "not more than 1 item below off",
+    "referent_correct": "not more than 1 item below off",
+    "resolver_failures_max": 0,
+    "resolver_median_s_max": 1.0
+  },
+  "blind_results": {
+    "run": "2026-12-13, single run, reports/followup/*_BLIND_{off,on,all}",
+    "off": {
+      "continuation": 0.045,
+      "continuation_far": 0.0,
+      "referent": 0.5,
+      "switch": 0.357,
+      "switch_back": 0.0,
+      "all": 0.167,
+      "switch_leaks": 5
+    },
+    "on": {
+      "continuation": 0.636,
+      "continuation_far": 0.8,
+      "referent": 0.625,
+      "switch": 0.357,
+      "switch_back": 0.0,
+      "all": 0.533,
+      "switch_leaks": 9,
+      "resolver_median_s": 0.2
+    },
+    "all": {
+      "continuation": 0.636,
+      "continuation_far": 0.8,
+      "referent": 0.875,
+      "switch": 0.429,
+      "switch_back": 0.0,
+      "all": 0.583,
+      "switch_leaks": 7,
+      "resolver_median_s": 0.2
+    },
+    "verdict": "FAIL (switch_leaks_max 1: on 9, all 7). Other criteria met: continuation gain +0.55 (0.026 -> 0.579), switch/referent not below off, 0 failures, 0.2 s.",
+    "root_causes_read_after_run": [
+      "The existing referent rule carries the previous message for 'thế còn / vậy còn X' even when X is a new topic: 5 leaks with the feature off (current production).",
+      "switch_back: the prompt asks for the EARLIEST message naming the topic, so A..B..current is carried and the older topic A wins retrieval (3 leaks).",
+      "Comparisons ('Thế còn viêm phổi thì sao, có lâu hơn không?'): the resolver carries; the older topic, placed first, wins retrieval."
+    ]
+  },
+  "v2": {
+    "changes_after_blind_v1": "resolver v4 (prompts/followup_resolver_system_v4.md): the model only copies the subject each message names (one list, current message last); code keeps a subject only when written verbatim in its own message and not made only of question-aspect words (ASPECT_WORDS), then decides: current message names one -> no carry-over; else carry the most recent earlier message naming one (+ at most 2 later ones). Mode 'all' (the resolver also handles 'nó', 'thế còn'). v2/v3 prompts tried on dev and rejected (v2: lost 3-turn topics; v3: kept the older topic).",
+    "dev": "followup_retrieval_vi_dev_v2.jsonl = dev v1 + 12 switch_back + 10 switch_compare (templated). Dev v2 result (all, v4): 0.690, 0 leaks, 0.31 s; off 0.226, 2 leaks.",
+    "blind": {
+      "file": "data/evaluation/followup_retrieval_vi_blind_test_v2.jsonl",
+      "author": "new independent subagent 2026-12-13, titles list only; 70 items: continuation 20, continuation_far 8, referent 8, switch 20 (>=10 'thế còn/vậy còn/còn X', >=5 comparisons), switch_back 14",
+      "sha256": "2e824873ef577bcbcf2aa9c0f538ba1b115ed17dcb2001bc21eed219f2f87bab",
+      "status": "Claude has not read it; never committed; single run of off and all",
+      "pass_criteria": "unchanged from v1, written before the run: continuation+continuation_far+switch_back gain >= 0.30 over off; switch leaks <= 1; switch and referent correct not more than 1 item below off; 0 resolver failures; median <= 1.0 s"
+    },
+    "blind_results": {
+      "run": "2026-12-13 single run, reports/followup/*_BLIND2_{off,all}",
+      "off": {
+        "continuation": 0.05,
+        "continuation_far": 0.0,
+        "referent": 0.25,
+        "switch": 0.8,
+        "switch_back": 0.071,
+        "all": 0.286,
+        "leaks": 2
+      },
+      "all": {
+        "continuation": 0.8,
+        "continuation_far": 0.625,
+        "referent": 0.625,
+        "switch": 0.85,
+        "switch_back": 0.429,
+        "all": 0.7,
+        "leaks": 1,
+        "resolver_median_s": 0.345,
+        "failures": 0
+      },
+      "verdict": "PASS: continuation gain +0.60 (0.048 -> 0.643); switch leaks 0 (1 leak in switch_back; total 1 <= 1); switch 0.85 vs 0.80; referent 0.625 vs 0.25; 0 failures; 0.35 s."
+    }
+  }
+}

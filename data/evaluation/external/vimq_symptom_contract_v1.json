@@ -1,0 +1,30 @@
+{
+  "contract": "vimq_symptom_contract_v1",
+  "written_before_first_run": "2026-11-28",
+  "dataset": {
+    "name": "ViMQ (Vietnamese Medical Questions, ICONIP 2021)",
+    "repo": "https://github.com/tadeephuy/ViMQ",
+    "revision": "b35341cd506f012a4d868674210c532d5a771063",
+    "license": "NONE STATED in the repository. Used locally for research evaluation only; not redistributed; reports store indices and offsets, never dataset text.",
+    "local_dir": "data/external/vimq (git-ignored)",
+    "splits": {"dev": 1000, "test": 1000}
+  },
+  "roles": {
+    "dev": "development for Symptom task S3 (analysis allowed)",
+    "test": "held-out for task S4: measured once, needs --allow-held-out-test"
+  },
+  "input": "Each question is detokenised (underscores -> spaces; no space before , . ? ! : ;) and passed as user_message to SymptomAgent.execute with the PRODUCTION configuration (OllamaProvider defaults, as runtime.py builds it).",
+  "gold": "seq_label spans of type SYMPTOM_AND_DISEASE (token indices, inclusive end). Symptoms and diseases are MERGED in this label.",
+  "metrics": {
+    "output_validity": "share of questions where execute() returns without error; error kinds counted",
+    "recall_exact": "gold spans whose casefolded, whitespace-normalised text equals a predicted reported_text",
+    "recall_overlap": "gold spans overlapping (>= 1 character) the located occurrence of a predicted reported_text",
+    "question_hit_rate": "questions with >= 1 gold span where at least one gold span is overlapped",
+    "predictions_without_gold_overlap": "informational only; may be valid symptoms that are not annotated",
+    "not_measured": "precision (diseases are gold too, and the agent should not extract a diagnosis as a reported symptom), polarity, attributes"
+  },
+  "acceptance_criteria_task_S3": {
+    "output_validity_min": 0.95,
+    "recall": "reported with the merged-label caveat, no threshold"
+  }
+}

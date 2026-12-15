@@ -1,0 +1,108 @@
+{
+ "labeller": "Claude",
+ "unit": "kept suggestion in reply order",
+ "labels": {
+  "PGB-001": [
+   "partial"
+  ],
+  "PGB-002": [
+   "supported",
+   "supported"
+  ],
+  "PGB-003": [
+   "partial",
+   "partial"
+  ],
+  "PGB-004": [
+   "supported"
+  ],
+  "PGB-008": [
+   "supported",
+   "partial"
+  ],
+  "PGB-009": [
+   "supported",
+   "supported"
+  ],
+  "PGB-010": [
+   "supported"
+  ],
+  "PGB-012": [
+   "unsupported",
+   "partial"
+  ],
+  "PGB-013": [
+   "supported"
+  ],
+  "PGB-015": [
+   "partial",
+   "unsupported"
+  ],
+  "PGB-016": [
+   "supported"
+  ],
+  "PGB-018": [
+   "partial"
+  ],
+  "PGB-019": [
+   "partial",
+   "supported"
+  ],
+  "PGB-020": [
+   "partial"
+  ],
+  "PGB-021": [
+   "partial",
+   "unsupported"
+  ],
+  "PGB-022": [
+   "partial"
+  ],
+  "PGB-023": [
+   "supported",
+   "supported"
+  ],
+  "PGB-025": [
+   "supported",
+   "supported"
+  ],
+  "PGB-026": [
+   "partial",
+   "partial"
+  ],
+  "PGB-027": [
+   "partial"
+  ],
+  "PGB-028": [
+   "partial"
+  ],
+  "PGB-030": [
+   "supported"
+  ],
+  "PGB-031": [
+   "supported",
+   "partial"
+  ],
+  "PGB-032": [
+   "partial"
+  ],
+  "PGB-036": [
+   "unsupported",
+   "supported"
+  ]
+ },
+ "counts": {
+  "supported": 17,
+  "partial": 17,
+  "unsupported": 4
+ },
+ "n": 38,
+ "supported_rate": 0.4474,
+ "unsupported_rate": 0.1053,
+ "criteria": {
+  "supported_min": 0.85,
+  "unsupported_max": 0.05
+ },
+ "pass": false,
+ "notes": "partial = the action is in the evidence but the reply adds details not in it (deep breathing, feet on the floor, reading) or applies it to another situation; unsupported = action absent from the cited evidence (expressive writing from a to-do-list quote, focusing on strengths)."
+}

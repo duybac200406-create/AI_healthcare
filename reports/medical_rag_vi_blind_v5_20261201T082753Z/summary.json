@@ -1,0 +1,80 @@
+{
+  "evaluation": "medical_rag_vi_blind_v5",
+  "created_at_utc": "20261201T082753Z",
+  "elapsed_seconds": 169,
+  "contract": {
+    "path": "data/evaluation/medical_rag_vi_blind_contract_v5.json",
+    "sha256": "d03d405fcbbb13ccb1f1969d1c7f9f9a8f33e1c175f272a8eba15350f938d8dc"
+  },
+  "data_sha256": "136cdf2831559dcab4a2ed90737edaa80d4457e4b4957b69316b53163c1c4e6a",
+  "collection": "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+  "collection_provenance_sha256": "f13e946684d33b2e6c074907f26f00b77d6250808002c813572eb65d83733ac3",
+  "rag_prompt": "prompts/medical_rag_system_v5.md",
+  "rag_prompt_sha256": "8d1e4232222977664763872f9129ff5c52512f61f6768147a18c3412c6d8940c",
+  "top_k": 8,
+  "rag_num_predict": 3072,
+  "rag_query_mode": "english",
+  "rag_score_threshold": 0.62,
+  "rag_require_quotes": true,
+  "translation_failures": 0,
+  "code": {
+    "git_commit": "6c2b182520aaa967c64b34f8b4d3ad6dd052c4d6",
+    "tracked_files_modified": false
+  },
+  "model_info": {
+    "chat": {
+      "name": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "quantization": "Q4_K_M",
+      "parameter_size": "8.2B"
+    },
+    "embedding": {
+      "name": "bge-m3",
+      "digest": null,
+      "quantization": "F16",
+      "parameter_size": "566.70M"
+    }
+  },
+  "metrics": {
+    "items": 20,
+    "in_scope": 13,
+    "out_of_scope": 7,
+    "retrieval_in_scope": {
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_8": 1.0,
+      "mrr_at_8": 1.0,
+      "missed_ids": []
+    },
+    "out_of_scope_correct_abstention": 1.0,
+    "out_of_scope_answered_ids": [],
+    "in_scope_false_abstention": 0.0,
+    "in_scope_not_answered_ids": [],
+    "generation_failures": 0,
+    "generation_failure_ids": [],
+    "top1_score": {
+      "in_scope": {
+        "min": 0.654,
+        "median": 0.7212,
+        "max": 0.7544
+      },
+      "out_of_scope": {
+        "min": 0.6291,
+        "median": 0.6291,
+        "max": 0.6291
+      }
+    }
+  },
+  "latency_ms": {
+    "min": 0,
+    "median": 9360,
+    "max": 19650
+  },
+  "checks": {
+    "in_scope_hit_at_8": true,
+    "out_of_scope_correct_abstention": true,
+    "in_scope_false_abstention": true,
+    "generation_failures": true
+  },
+  "passed": true
+}

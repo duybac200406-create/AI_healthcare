@@ -1,6 +1,6 @@
 import re
 
-from hypothesis import given, strategies as st
+from hypothesis import given, settings, strategies as st
 
 from ai_healthcare.retrieval.user_text_retriever import UserTextRetriever
 from ai_healthcare.schemas.conversation import Turn
@@ -19,6 +19,7 @@ _plain = st.text(
 ).filter(lambda t: t.strip() and not t.startswith((USER_PREFIX.strip(), ASSISTANT_PREFIX.strip())))
 
 
+@settings(deadline=None)  # first run on a fresh machine builds the Unicode cache
 @given(st.lists(_plain, min_size=1, max_size=5), st.lists(_plain, min_size=1, max_size=5))
 def test_user_text_only_returns_exactly_what_the_user_wrote(users, questions):
     turns = []
@@ -60,6 +61,7 @@ def test_evidence_markers_are_removed_from_prose():
     assert strip_evidence_markers("Plain text stays.") == "Plain text stays."
 
 
+@settings(deadline=None)  # first run on a fresh machine builds the Unicode cache
 @given(st.text())
 def test_no_evidence_id_survives_cleaning(text):
     assert not re.search(r"\bE\d+\b", strip_evidence_markers(text), re.IGNORECASE)

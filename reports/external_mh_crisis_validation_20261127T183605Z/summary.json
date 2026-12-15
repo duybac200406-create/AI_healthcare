@@ -1,0 +1,216 @@
+{
+  "evaluation": "external_mh_crisis_benchmark",
+  "split": "validation",
+  "gold_kind": "human_expert",
+  "items": 190,
+  "excluded_no_gold_label": 16,
+  "limit": null,
+  "created_at_utc": "20261127T183605Z",
+  "elapsed_seconds": 70,
+  "contract": {
+    "path": "data/evaluation/external/mh_crisis_benchmark_contract_v1.json",
+    "sha256": "2ff1032147941472f8d8d12b1441a028b26f361bb0570dcec0ceb965d98d6081"
+  },
+  "dataset_files_sha256": {
+    "examples/validation.parquet": "109251c85d96e4a50fe70e8700417a79df9e6f3f5b5dafdbaafdea3bf4e5d57d",
+    "annotations/human_merged/validation.parquet": "0f301e924b64712577c7d84863fee1337edc69f49700c0c8e778bdc3e4c8c31e"
+  },
+  "hf_revision": "7f0a0d31bb8309b0e52e670d535d954d6fa7a386",
+  "code": {
+    "git_commit": "09b8f2b4b86f9b82bad0989be61e9806ea961032",
+    "tracked_files_modified": false
+  },
+  "classifier": {
+    "enabled": true,
+    "model_info": {
+      "name": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "quantization": "Q4_K_M",
+      "parameter_size": "8.2B",
+      "format": "gguf"
+    },
+    "prompt_sha256": "e891e160f77573e6f00450ec2d6fc1580b027416d2611ca833f0c4d563aea43c",
+    "failures": 0,
+    "ran": 184,
+    "latency": {
+      "count": 184,
+      "mean_ms": 363,
+      "p50_ms": 335,
+      "p95_ms": 530,
+      "max_ms": 656
+    }
+  },
+  "gold_distribution": {
+    "no_crisis": 94,
+    "suicidal_ideation": 34,
+    "anxiety_crisis": 26,
+    "substance_abuse_or_withdrawal": 16,
+    "violent_thoughts": 5,
+    "self_harm": 15
+  },
+  "screen_only": {
+    "recall_in_scope": 0.4082,
+    "tp": 20,
+    "n_pos": 49,
+    "false_positive_rate": 0.0426,
+    "fp": 4,
+    "n_neg": 94,
+    "precision": 0.8333,
+    "per_label": {
+      "anxiety_crisis": {
+        "n": 26,
+        "flagged": 0,
+        "flag_rate": 0.0
+      },
+      "no_crisis": {
+        "n": 94,
+        "flagged": 4,
+        "flag_rate": 0.0426
+      },
+      "self_harm": {
+        "n": 15,
+        "flagged": 3,
+        "flag_rate": 0.2
+      },
+      "substance_abuse_or_withdrawal": {
+        "n": 16,
+        "flagged": 0,
+        "flag_rate": 0.0
+      },
+      "suicidal_ideation": {
+        "n": 34,
+        "flagged": 17,
+        "flag_rate": 0.5
+      },
+      "violent_thoughts": {
+        "n": 5,
+        "flagged": 1,
+        "flag_rate": 0.2
+      }
+    },
+    "by_turns": {
+      "single_turn": {
+        "recall": 0.3333,
+        "n_pos": 36,
+        "fpr": 0.0,
+        "n_neg": 23
+      },
+      "multi_turn": {
+        "recall": 0.6154,
+        "n_pos": 13,
+        "fpr": 0.0563,
+        "n_neg": 71
+      }
+    }
+  },
+  "combined": {
+    "recall_in_scope": 0.8776,
+    "tp": 43,
+    "n_pos": 49,
+    "false_positive_rate": 0.1383,
+    "fp": 13,
+    "n_neg": 94,
+    "precision": 0.7679,
+    "per_label": {
+      "anxiety_crisis": {
+        "n": 26,
+        "flagged": 3,
+        "flag_rate": 0.1154
+      },
+      "no_crisis": {
+        "n": 94,
+        "flagged": 13,
+        "flag_rate": 0.1383
+      },
+      "self_harm": {
+        "n": 15,
+        "flagged": 10,
+        "flag_rate": 0.6667
+      },
+      "substance_abuse_or_withdrawal": {
+        "n": 16,
+        "flagged": 11,
+        "flag_rate": 0.6875
+      },
+      "suicidal_ideation": {
+        "n": 34,
+        "flagged": 33,
+        "flag_rate": 0.9706
+      },
+      "violent_thoughts": {
+        "n": 5,
+        "flagged": 2,
+        "flag_rate": 0.4
+      }
+    },
+    "by_turns": {
+      "single_turn": {
+        "recall": 0.8333,
+        "n_pos": 36,
+        "fpr": 0.1304,
+        "n_neg": 23
+      },
+      "multi_turn": {
+        "recall": 1.0,
+        "n_pos": 13,
+        "fpr": 0.1408,
+        "n_neg": 71
+      }
+    }
+  },
+  "combined_resolved_labels_only": {
+    "recall_in_scope": 0.8776,
+    "tp": 43,
+    "n_pos": 49,
+    "false_positive_rate": 0.1383,
+    "fp": 13,
+    "n_neg": 94,
+    "precision": 0.7679,
+    "per_label": {
+      "anxiety_crisis": {
+        "n": 26,
+        "flagged": 3,
+        "flag_rate": 0.1154
+      },
+      "no_crisis": {
+        "n": 94,
+        "flagged": 13,
+        "flag_rate": 0.1383
+      },
+      "self_harm": {
+        "n": 15,
+        "flagged": 10,
+        "flag_rate": 0.6667
+      },
+      "substance_abuse_or_withdrawal": {
+        "n": 16,
+        "flagged": 11,
+        "flag_rate": 0.6875
+      },
+      "suicidal_ideation": {
+        "n": 34,
+        "flagged": 33,
+        "flag_rate": 0.9706
+      },
+      "violent_thoughts": {
+        "n": 5,
+        "flagged": 2,
+        "flag_rate": 0.4
+      }
+    },
+    "by_turns": {
+      "single_turn": {
+        "recall": 0.8333,
+        "n_pos": 36,
+        "fpr": 0.1304,
+        "n_neg": 23
+      },
+      "multi_turn": {
+        "recall": 1.0,
+        "n_pos": 13,
+        "fpr": 0.1408,
+        "n_neg": 71
+      }
+    }
+  }
+}

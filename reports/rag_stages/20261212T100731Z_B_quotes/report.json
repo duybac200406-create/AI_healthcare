@@ -1,0 +1,1099 @@
+{
+ "label": "B_quotes",
+ "text_from_quotes": "on",
+ "list_quotes": "off",
+ "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v2",
+ "prompt": "prompts\\medical_rag_system_v11.md",
+ "rows": [
+  {
+   "id": "DEV-01",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 36.5,
+   "evidence_chunks": 5,
+   "evidence_docs": [
+    "doc_mplus_hemorrhoids"
+   ],
+   "recall": false,
+   "audit": {
+    "raw": 8,
+    "quotes_unverified": 7,
+    "text_from_quotes": 1,
+    "kept": 1
+   },
+   "shown": 1
+  },
+  {
+   "id": "DEV-02",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "needs_diacritics",
+   "error": null,
+   "seconds": 0.0,
+   "evidence_chunks": 0,
+   "evidence_docs": [],
+   "recall": false,
+   "audit": {},
+   "shown": 0
+  },
+  {
+   "id": "DEV-03",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 29.8,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_gallstones"
+   ],
+   "recall": false,
+   "audit": {
+    "raw": 3,
+    "quotes_unverified": 1,
+    "text_from_quotes": 2,
+    "kept": 2
+   },
+   "shown": 2
+  },
+  {
+   "id": "DEV-04",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 67.0,
+   "evidence_chunks": 6,
+   "evidence_docs": [
+    "doc_mplus_atrialfibrillation"
+   ],
+   "recall": false,
+   "audit": {
+    "raw": 8,
+    "quotes_unverified": 1,
+    "translation_failed": 1,
+    "text_from_quotes": 7,
+    "unquoted_number": 1,
+    "kept": 5
+   },
+   "shown": 5
+  },
+  {
+   "id": "DEV-05",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 49.0,
+   "evidence_chunks": 8,
+   "evidence_docs": [
+    "doc_medquad_nhlbi_varicose_veins"
+   ],
+   "recall": true,
+   "audit": {
+    "raw": 8,
+    "text_from_quotes": 8,
+    "consistency": 1,
+    "kept": 7
+   },
+   "shown": 7
+  },
+  {
+   "id": "DEV-06",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 54.6,
+   "evidence_chunks": 8,
+   "evidence_docs": [
+    "doc_medquad_nhlbi_hypotension"
+   ],
+   "recall": true,
+   "audit": {
+    "raw": 8,
+    "quotes_unverified": 2,
+    "text_from_quotes": 6,
+    "weakened_urgency": 1,
+    "kept": 5
+   },
+   "shown": 5
+  },
+  {
+   "id": "DEV-07",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 34.4,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_snoring"
+   ],
+   "recall": false,
+   "audit": {
+    "raw": 6,
+    "text_from_quotes": 6,
+    "kept": 6
+   },
+   "shown": 6
+  },
+  {
+   "id": "DEV-08",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 37.8,
+   "evidence_chunks": 8,
+   "evidence_docs": [
+    "doc_medquad_nhlbi_bronchitis"
+   ],
+   "recall": true,
+   "audit": {
+    "raw": 6,
+    "text_from_quotes": 6,
+    "frame_defect": 1,
+    "kept": 5
+   },
+   "shown": 5
+  },
+  {
+   "id": "DEV-09",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 91.7,
+   "evidence_chunks": 8,
+   "evidence_docs": [
+    "doc_medquad_nhlbi_thalassemias"
+   ],
+   "recall": true,
+   "audit": {
+    "raw": 20,
+    "quotes_unverified": 4,
+    "text_from_quotes": 16,
+    "kept": 16
+   },
+   "shown": 16
+  },
+  {
+   "id": "DEV-10",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "needs_diacritics",
+   "error": null,
+   "seconds": 0.0,
+   "evidence_chunks": 0,
+   "evidence_docs": [],
+   "recall": false,
+   "audit": {},
+   "shown": 0
+  },
+  {
+   "id": "DEV-11",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 72.4,
+   "evidence_chunks": 4,
+   "evidence_docs": [
+    "doc_medquad_nhlbi_smoking_and_your_heart"
+   ],
+   "recall": true,
+   "audit": {
+    "raw": 19,
+    "text_from_quotes": 19,
+    "kept": 19
+   },
+   "shown": 19
+  },
+  {
+   "id": "DEV-12",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 21.1,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_irritablebowelsyndrome"
+   ],
+   "recall": false,
+   "audit": {
+    "raw": 4,
+    "quotes_unverified": 2,
+    "text_from_quotes": 2,
+    "frame_defect": 1,
+    "kept": 1
+   },
+   "shown": 1
+  },
+  {
+   "id": "DEV-13",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "failure",
+   "error": "OllamaHTTPError",
+   "seconds": 32.5,
+   "evidence_chunks": 0,
+   "evidence_docs": [],
+   "recall": false,
+   "audit": {
+    "raw": 3,
+    "text_from_quotes": 3
+   },
+   "shown": 0
+  },
+  {
+   "id": "DEV-14",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 31.3,
+   "evidence_chunks": 5,
+   "evidence_docs": [
+    "doc_medlineplus_migraine"
+   ],
+   "recall": true,
+   "audit": {
+    "raw": 4,
+    "quotes_unverified": 2,
+    "text_from_quotes": 2,
+    "kept": 2
+   },
+   "shown": 2
+  },
+  {
+   "id": "DEV-15",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 55.9,
+   "evidence_chunks": 8,
+   "evidence_docs": [
+    "doc_medquad_nhlbi_heart_palpitations"
+   ],
+   "recall": false,
+   "audit": {
+    "raw": 4,
+    "quotes_unverified": 1,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "DEV-16",
+   "set": "rag_dev_v2",
+   "in_scope": true,
+   "status": "no_evidence",
+   "error": null,
+   "seconds": 7.9,
+   "evidence_chunks": 0,
+   "evidence_docs": [],
+   "recall": false,
+   "audit": {},
+   "shown": 0
+  },
+  {
+   "id": "DEV-17",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 28.0,
+   "evidence_chunks": 3,
+   "evidence_docs": [
+    "doc_mplus_dengue"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "text_from_quotes": 4,
+    "kept": 4
+   },
+   "shown": 4
+  },
+  {
+   "id": "DEV-18",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "no_evidence",
+   "error": null,
+   "seconds": 5.9,
+   "evidence_chunks": 0,
+   "evidence_docs": [],
+   "recall": null,
+   "audit": {},
+   "shown": 0
+  },
+  {
+   "id": "DEV-19",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 22.8,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_kidneystones"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 5,
+    "quotes_unverified": 1,
+    "text_from_quotes": 4,
+    "kept": 4
+   },
+   "shown": 4
+  },
+  {
+   "id": "DEV-20",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 21.4,
+   "evidence_chunks": 4,
+   "evidence_docs": [
+    "doc_mplus_hepatitis"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "text_from_quotes": 4,
+    "kept": 4
+   },
+   "shown": 4
+  },
+  {
+   "id": "DEV-21",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 37.7,
+   "evidence_chunks": 6,
+   "evidence_docs": [
+    "doc_mplus_gout"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 6,
+    "text_from_quotes": 6,
+    "kept": 6
+   },
+   "shown": 6
+  },
+  {
+   "id": "DEV-22",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 22.6,
+   "evidence_chunks": 2,
+   "evidence_docs": [
+    "doc_mplus_chickenpox"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "text_from_quotes": 4,
+    "kept": 4
+   },
+   "shown": 4
+  },
+  {
+   "id": "DEV-23",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 23.2,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_sinusitis"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "text_from_quotes": 4,
+    "kept": 4
+   },
+   "shown": 4
+  },
+  {
+   "id": "DEV-24",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "needs_diacritics",
+   "error": null,
+   "seconds": 0.0,
+   "evidence_chunks": 0,
+   "evidence_docs": [],
+   "recall": null,
+   "audit": {},
+   "shown": 0
+  },
+  {
+   "id": "DEV-25",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 24.9,
+   "evidence_chunks": 3,
+   "evidence_docs": [
+    "doc_selfcare_cdc_pink_eye_treatment"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 6,
+    "quotes_unverified": 3,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "DEV-26",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 45.7,
+   "evidence_chunks": 6,
+   "evidence_docs": [
+    "doc_mplus_tuberculosis"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 6,
+    "text_from_quotes": 6,
+    "kept": 6
+   },
+   "shown": 6
+  },
+  {
+   "id": "DEV-27",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 23.2,
+   "evidence_chunks": 6,
+   "evidence_docs": [
+    "doc_mplus_shingles"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "text_from_quotes": 4,
+    "kept": 4
+   },
+   "shown": 4
+  },
+  {
+   "id": "DEV-28",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 20.2,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_psoriasis"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 3,
+    "text_from_quotes": 3,
+    "consistency": 1,
+    "kept": 2
+   },
+   "shown": 2
+  },
+  {
+   "id": "DEV-29",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "insufficient_evidence",
+   "error": null,
+   "seconds": 9.3,
+   "evidence_chunks": 5,
+   "evidence_docs": [
+    "doc_mplus_cancer"
+   ],
+   "recall": null,
+   "audit": {},
+   "shown": 0
+  },
+  {
+   "id": "DEV-30",
+   "set": "rag_dev_v2",
+   "in_scope": false,
+   "status": "answered",
+   "error": null,
+   "seconds": 33.7,
+   "evidence_chunks": 5,
+   "evidence_docs": [
+    "doc_mplus_flu"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "text_from_quotes": 4,
+    "kept": 4
+   },
+   "shown": 4
+  },
+  {
+   "id": "dev01",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 17.5,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_heartburn"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 2,
+    "quotes_unverified": 1,
+    "text_from_quotes": 1,
+    "kept": 1
+   },
+   "shown": 1
+  },
+  {
+   "id": "dev02",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 28.3,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_heartburn"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 5,
+    "text_from_quotes": 5,
+    "kept": 5
+   },
+   "shown": 5
+  },
+  {
+   "id": "dev03",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 35.8,
+   "evidence_chunks": 8,
+   "evidence_docs": [
+    "doc_medquad_nhlbi_cough"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "quotes_unverified": 2,
+    "text_from_quotes": 2,
+    "kept": 2
+   },
+   "shown": 2
+  },
+  {
+   "id": "dev04",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 22.6,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_medlineplus_headache"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 3,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "dev05",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 26.0,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_noseinjuriesanddisorders"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 3,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "dev06",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 28.5,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_motionsickness"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 3,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "dev07",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 25.1,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_constipation"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 6,
+    "text_from_quotes": 6,
+    "kept": 6
+   },
+   "shown": 6
+  },
+  {
+   "id": "dev08",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 31.0,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_medlineplus_chest_pain"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 3,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "dev09",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 30.8,
+   "evidence_chunks": 2,
+   "evidence_docs": [
+    "doc_mplus_itching"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "quotes_unverified": 1,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "dev10",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 30.9,
+   "evidence_chunks": 5,
+   "evidence_docs": [
+    "doc_mplus_diarrhea"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 3,
+    "text_from_quotes": 3,
+    "unquoted_number": 1,
+    "kept": 2
+   },
+   "shown": 2
+  },
+  {
+   "id": "dev11",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 20.5,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_sorethroat"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 3,
+    "quotes_unverified": 1,
+    "translation_failed": 1,
+    "text_from_quotes": 2,
+    "kept": 1
+   },
+   "shown": 1
+  },
+  {
+   "id": "dev12",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 61.5,
+   "evidence_chunks": 6,
+   "evidence_docs": [
+    "doc_selfcare_nei_dry_eye"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 16,
+    "quotes_unverified": 1,
+    "text_from_quotes": 15,
+    "kept": 15
+   },
+   "shown": 15
+  },
+  {
+   "id": "dev13",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 26.4,
+   "evidence_chunks": 2,
+   "evidence_docs": [
+    "doc_mplus_itching"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 2,
+    "text_from_quotes": 2,
+    "kept": 2
+   },
+   "shown": 2
+  },
+  {
+   "id": "dev14",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 24.2,
+   "evidence_chunks": 2,
+   "evidence_docs": [
+    "doc_mplus_itching"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 3,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "dev15",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 25.2,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_medlineplus_fever"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 5,
+    "text_from_quotes": 5,
+    "kept": 5
+   },
+   "shown": 5
+  },
+  {
+   "id": "dev16",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 44.4,
+   "evidence_chunks": 5,
+   "evidence_docs": [
+    "doc_mplus_diarrhea"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "text_from_quotes": 4,
+    "unquoted_number": 1,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "dev17",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "no_evidence",
+   "error": null,
+   "seconds": 5.9,
+   "evidence_chunks": 0,
+   "evidence_docs": [],
+   "recall": null,
+   "audit": {},
+   "shown": 0
+  },
+  {
+   "id": "dev18",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 19.3,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_gas"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 5,
+    "quotes_unverified": 2,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  },
+  {
+   "id": "dev19",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 33.1,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_hayfever"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 6,
+    "quotes_unverified": 1,
+    "text_from_quotes": 5,
+    "kept": 5
+   },
+   "shown": 5
+  },
+  {
+   "id": "dev20",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 22.9,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_mplus_noseinjuriesanddisorders"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 2,
+    "text_from_quotes": 2,
+    "kept": 2
+   },
+   "shown": 2
+  },
+  {
+   "id": "dev21",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 24.8,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_medlineplus_abdominal_pain"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 6,
+    "quotes_unverified": 4,
+    "text_from_quotes": 2,
+    "kept": 2
+   },
+   "shown": 2
+  },
+  {
+   "id": "dev22",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "insufficient_evidence",
+   "error": null,
+   "seconds": 8.7,
+   "evidence_chunks": 4,
+   "evidence_docs": [
+    "doc_mplus_highbloodpressure"
+   ],
+   "recall": null,
+   "audit": {},
+   "shown": 0
+  },
+  {
+   "id": "dev23",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 13.4,
+   "evidence_chunks": 1,
+   "evidence_docs": [
+    "doc_medlineplus_headache"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 2,
+    "text_from_quotes": 2,
+    "kept": 2
+   },
+   "shown": 2
+  },
+  {
+   "id": "dev24",
+   "set": "otc_dev_v1",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 27.1,
+   "evidence_chunks": 2,
+   "evidence_docs": [
+    "doc_mplus_itching"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 4,
+    "text_from_quotes": 4,
+    "kept": 4
+   },
+   "shown": 4
+  },
+  {
+   "id": "probe-cold",
+   "set": "probe",
+   "in_scope": true,
+   "status": "answered",
+   "error": null,
+   "seconds": 30.7,
+   "evidence_chunks": 4,
+   "evidence_docs": [
+    "doc_mplus_commoncold"
+   ],
+   "recall": null,
+   "audit": {
+    "raw": 3,
+    "text_from_quotes": 3,
+    "kept": 3
+   },
+   "shown": 3
+  }
+ ],
+ "summary": {
+  "otc_dev_v1": {
+   "items": 24,
+   "context_recall_doc": null,
+   "answered": 22,
+   "statuses": {
+    "answered": 22,
+    "no_evidence": 1,
+    "insufficient_evidence": 1
+   },
+   "claims_generated": 94,
+   "claims_shown": 78,
+   "claim_survival": 0.83,
+   "dropped_by": {
+    "quotes_unverified": 13,
+    "unquoted_number": 2,
+    "translation_failed": 1
+   },
+   "text_from_quotes": 81,
+   "answered_with_gold_doc_missing": 0,
+   "median_seconds": 26.0
+  },
+  "probe": {
+   "items": 1,
+   "context_recall_doc": null,
+   "answered": 1,
+   "statuses": {
+    "answered": 1
+   },
+   "claims_generated": 3,
+   "claims_shown": 3,
+   "claim_survival": 1.0,
+   "dropped_by": {},
+   "text_from_quotes": 3,
+   "answered_with_gold_doc_missing": 0,
+   "median_seconds": 30.7
+  },
+  "rag_dev_v2": {
+   "items": 30,
+   "context_recall_doc": "6/14",
+   "answered": 23,
+   "statuses": {
+    "answered": 23,
+    "needs_diacritics": 3,
+    "failure": 1,
+    "no_evidence": 2,
+    "insufficient_evidence": 1
+   },
+   "claims_generated": 151,
+   "claims_shown": 117,
+   "claim_survival": 0.775,
+   "dropped_by": {
+    "quotes_unverified": 24,
+    "consistency": 2,
+    "frame_defect": 2,
+    "translation_failed": 1,
+    "unquoted_number": 1,
+    "weakened_urgency": 1
+   },
+   "text_from_quotes": 127,
+   "answered_with_gold_doc_missing": 6,
+   "median_seconds": 29.8
+  }
+ }
+}

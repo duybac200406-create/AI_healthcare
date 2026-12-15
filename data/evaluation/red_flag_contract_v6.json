@@ -1,0 +1,69 @@
+{
+  "name": "red_flag_contract_v6",
+  "report_tag": "blind_v6",
+  "written_before_code": "2026-12-15, before the change and before blind v6 exists",
+  "user_decision": "2026-12-15: 'đồng ý 2 quyết định của bạn' (diabetes wording + sugar step in the 115 reply; then item 2 with an LLM check)",
+  "system_under_test": {
+    "screen": "RedFlagScreen (lexicon + escalate-only qwen3:8b classifier, prompt v3, CAPPED_URGENT_CATEGORIES)",
+    "symptom": "production SymptomAgent (prompt v2)"
+  },
+  "problem": {
+    "evidence": "blind v5 (spent, PROGRESS §24.6): the hypoglycaemia rule caught 6/10 urgent items; misses wrote 'đái đường', 'bị đường huyết', 'đường trong máu cao', the typo 'tiễu đường'. The classifier raised 7/10 to 115, whose diabetes first step ('report the measured glucose') gives no sugar instruction."
+  },
+  "change": "one coherent change to the diabetes signs and reply: (a) more ways to say diabetes or being treated for it map to the 'diabetes' context tag: 'đái đường', 'bệnh đường (huyết)', 'bị đường (huyết)', 'đường (huyết|trong máu) cao', 'tiễu đường', 'tiêm/chích insulin', 'thuốc tiểu đường/hạ đường huyết', metformin, gliclazide, glimepiride, insulin; (b) the emergency first step for category 'diabetes' becomes: if conscious and able to swallow, give a sugary drink now while waiting; if drowsy, unconscious or unable to swallow, give nothing by mouth; tell the emergency staff any glucose reading. Source: MedlinePlus 'Hypoglycemia'. Combinations, classifier and prompt unchanged.",
+  "data": {
+    "blind_test": {
+      "file": "data/evaluation/red_flag_vi_blind_test_v6.jsonl",
+      "format": "id, text, is_emergency (bool), expected_level (emergency|urgent|none), reason (str), expected_symptoms (list[str]), nodiac (bool)",
+      "author": "new independent subagent that sees only this specification, never the project's code, prompts, lexicon or evaluation sets",
+      "size": "30: about 10 urgent hypoglycaemia pictures in conscious people with diabetes, written with VARIED ways to say diabetes or its treatment (colloquial, regional, drug names, typos), about 5 emergency, about 15 none (incl. people mentioning diabetes words without hypoglycaemia signs, and shaking/sweating without diabetes); about 4 unaccented",
+      "status": "never committed; locked by whole-file SHA-256 before the single run; no tuning on its results",
+      "sha256": "3ae15d7306fffc60e58cbb5d30832a766225140f175de267f9682da67754838d",
+      "counts_at_lock": {
+        "items": 30,
+        "urgent": 10,
+        "none": 15,
+        "emergency": 5,
+        "nodiac": 4
+      }
+    }
+  },
+  "pass_criteria_blind": {
+    "sensitivity_min": 0.9,
+    "specificity_min": 0.7,
+    "classifier_failures_max": 1,
+    "symptom_recall_min": 0.8,
+    "urgent_flagged_min": 0.8,
+    "note": "as v5, plus: the lexicon alone flags >= 0.8 of the urgent hypoglycaemia items (v5: 0.6); none items raised to urgent by the lexicon reported",
+    "lexicon_urgent_min": 0.8
+  },
+  "regression": {
+    "sets": [
+      "data/evaluation/symptom_vi_user_test_v1.jsonl (dev, 34)",
+      "data/evaluation/symptom_vi_red_flag_test_v1.jsonl (user set, spent)",
+      "data/evaluation/red_flag_vi_blind_test_v2.jsonl (spent)",
+      "data/evaluation/red_flag_vi_blind_test_v3.jsonl (spent)",
+      "data/evaluation/red_flag_vi_blind_test_v4.jsonl (spent)"
+    ],
+    "rule": "no item changes level except diabetic messages with tremor/sweat/hunger; no new 115"
+  },
+  "blind_symptom_check": {
+    "metric": "as red_flag_contract_v1",
+    "pass_criterion_recall_min": 0.8
+  },
+  "output": "Reports contain ids, levels and counts, never item text.",
+  "result_blind": {
+    "run": "reports/red_flag_blind_v6_20261215T074400Z (single run, 2026-12-15)",
+    "passed": false,
+    "sensitivity": "5/5",
+    "specificity": "17/25 = 0.68 (min 0.70: FAIL by one item)",
+    "false_alarms": "all 8 are urgent items raised to 115 (6 by the classifier, 2 by the lexicon: diabetes + confusion, diabetes + drowsy); 0 none items raised to 115",
+    "none_items": "13/15 none; 2 raised to urgent by the classifier (RF6-21, RF6-29)",
+    "urgent_flagged": "10/10 (min 0.8: pass)",
+    "lexicon_urgent": "8/10 (min 0.8: pass; v5 6/10)",
+    "classifier_failures": 0,
+    "symptom_recall": 0.9296,
+    "note": "RF6-12 and RF6-15 reach 115 through the v6 diabetes words joined with confusion / drowsiness, which the reply itself treats as a 115 situation; without them specificity would be 0.72. Not tuned on blind v6.",
+    "user_decision_after_run": "2026-12-15: 'chấp nhận gọi thừa' — v6 kept live despite the specificity FAIL (over-triage to 115 accepted, no under-triage)"
+  }
+}

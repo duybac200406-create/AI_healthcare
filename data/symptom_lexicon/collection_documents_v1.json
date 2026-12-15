@@ -1,0 +1,5606 @@
+{
+ "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+ "exported": "2026-12-08 (read-only scroll of chunk records)",
+ "documents": [
+  {
+   "document_id": "doc_medlineplus_abdominal_pain",
+   "title": "Abdominal Pain",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_breathing_problems",
+   "title": "Breathing Problems",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_chest_pain",
+   "title": "Chest Pain",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_chronic_kidney_disease",
+   "title": "Chronic Kidney Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_copd",
+   "title": "COPD",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_cough",
+   "title": "Cough",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_depression",
+   "title": "Depression",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_fever",
+   "title": "Fever",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_gerd",
+   "title": "GERD",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_headache",
+   "title": "Headache",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_heart_diseases",
+   "title": "Heart Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_migraine",
+   "title": "Migraine",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_nausea_and_vomiting",
+   "title": "Nausea and Vomiting",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medlineplus_type2_diabetes",
+   "title": "Diabetes Type 2",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_alpha_1_antitrypsin_deficiency",
+   "title": "Alpha-1 Antitrypsin Deficiency",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_anemia",
+   "title": "Anemia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_aneurysm",
+   "title": "Aneurysm",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_angina",
+   "title": "Angina",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_antiphospholipid_antibody_syndrome",
+   "title": "Antiphospholipid Antibody Syndrome",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_aplastic_anemia",
+   "title": "Aplastic Anemia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_ards",
+   "title": "ARDS",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_arrhythmia",
+   "title": "Arrhythmia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_asbestos_related_lung_diseases",
+   "title": "Asbestos-Related Lung Diseases",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_asthma",
+   "title": "Asthma",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_atherosclerosis",
+   "title": "Atherosclerosis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_atrial_fibrillation",
+   "title": "Atrial Fibrillation",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_broken_heart_syndrome",
+   "title": "Broken Heart Syndrome",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_bronchiectasis",
+   "title": "Bronchiectasis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_bronchitis",
+   "title": "Bronchitis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_bronchopulmonary_dysplasia",
+   "title": "Bronchopulmonary Dysplasia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_cardiogenic_shock",
+   "title": "Cardiogenic Shock",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_cardiomyopathy",
+   "title": "Cardiomyopathy",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_carotid_artery_disease",
+   "title": "Carotid Artery Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_childhood_interstitial_lung_disease",
+   "title": "Childhood Interstitial Lung Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_congenital_heart_defects",
+   "title": "Congenital Heart Defects",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_coronary_heart_disease",
+   "title": "Coronary Heart Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_coronary_heart_disease_risk_factors",
+   "title": "Coronary Heart Disease Risk Factors",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_coronary_microvascular_disease",
+   "title": "Coronary Microvascular Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_cough",
+   "title": "Cough",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_cystic_fibrosis",
+   "title": "Cystic Fibrosis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_deep_vein_thrombosis",
+   "title": "Deep Vein Thrombosis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_diabetic_heart_disease",
+   "title": "Diabetic Heart Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_disseminated_intravascular_coagulation",
+   "title": "Disseminated Intravascular Coagulation",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_electrocardiogram",
+   "title": "Electrocardiogram",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_endocarditis",
+   "title": "Endocarditis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_fanconi_anemia",
+   "title": "Fanconi Anemia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_heart_attack",
+   "title": "Heart Attack",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_heart_block",
+   "title": "Heart Block",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_heart_disease_in_women",
+   "title": "Heart Disease in Women",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_heart_failure",
+   "title": "Heart Failure",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_heart_murmur",
+   "title": "Heart Murmur",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_heart_palpitations",
+   "title": "Heart Palpitations",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_heart_valve_disease",
+   "title": "Heart Valve Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_hemochromatosis",
+   "title": "Hemochromatosis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_hemolytic_anemia",
+   "title": "Hemolytic Anemia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_hemophilia",
+   "title": "Hemophilia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_high_blood_cholesterol",
+   "title": "High Blood Cholesterol",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_high_blood_pressure",
+   "title": "High Blood Pressure",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_holes_in_the_heart",
+   "title": "Holes in the Heart",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_hypersensitivity_pneumonitis",
+   "title": "Hypersensitivity Pneumonitis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_hypotension",
+   "title": "Hypotension",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_idiopathic_pulmonary_fibrosis",
+   "title": "Idiopathic Pulmonary Fibrosis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_immune_thrombocytopenia",
+   "title": "Immune Thrombocytopenia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_insomnia",
+   "title": "Insomnia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_iron_deficiency_anemia",
+   "title": "Iron-Deficiency Anemia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_kawasaki_disease",
+   "title": "Kawasaki Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_marfan_syndrome",
+   "title": "Marfan Syndrome",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_metabolic_syndrome",
+   "title": "Metabolic Syndrome",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_mitral_valve_prolapse",
+   "title": "Mitral Valve Prolapse",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_narcolepsy",
+   "title": "Narcolepsy",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_obesity_hypoventilation_syndrome",
+   "title": "Obesity Hypoventilation Syndrome",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_overweight_and_obesity",
+   "title": "Overweight and Obesity",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_oxygen_therapy",
+   "title": "Oxygen Therapy",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_patent_ductus_arteriosus",
+   "title": "Patent Ductus Arteriosus",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_pericarditis",
+   "title": "Pericarditis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_peripheral_artery_disease",
+   "title": "Peripheral Artery Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_pernicious_anemia",
+   "title": "Pernicious Anemia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_pleurisy_and_other_pleural_disorders",
+   "title": "Pleurisy and Other Pleural Disorders",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_pneumonia",
+   "title": "Pneumonia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_polycythemia_vera",
+   "title": "Polycythemia Vera",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_primary_ciliary_dyskinesia",
+   "title": "Primary Ciliary Dyskinesia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_pulmonary_embolism",
+   "title": "Pulmonary Embolism",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_pulmonary_hypertension",
+   "title": "Pulmonary Hypertension",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_respiratory_distress_syndrome",
+   "title": "Respiratory Distress Syndrome",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_respiratory_failure",
+   "title": "Respiratory Failure",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_restless_legs_syndrome",
+   "title": "Restless Legs Syndrome",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_rh_incompatibility",
+   "title": "Rh Incompatibility",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_sarcoidosis",
+   "title": "Sarcoidosis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_sickle_cell_disease",
+   "title": "Sickle Cell Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_sleep_apnea",
+   "title": "Sleep Apnea",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_sleep_deprivation_and_deficiency",
+   "title": "Sleep Deprivation and Deficiency",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_smoking_and_your_heart",
+   "title": "Smoking and Your Heart",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_stroke",
+   "title": "Stroke",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_sudden_cardiac_arrest",
+   "title": "Sudden Cardiac Arrest",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_tetralogy_of_fallot",
+   "title": "Tetralogy of Fallot",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_thalassemias",
+   "title": "Thalassemias",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_thrombocythemia_and_thrombocytosis",
+   "title": "Thrombocythemia and Thrombocytosis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_thrombocytopenia",
+   "title": "Thrombocytopenia",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_thrombotic_thrombocytopenic_purpura",
+   "title": "Thrombotic Thrombocytopenic Purpura",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_varicose_veins",
+   "title": "Varicose Veins",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_vasculitis",
+   "title": "Vasculitis",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_nhlbi_von_willebrand_disease",
+   "title": "Von Willebrand Disease",
+   "source_name": "NHLBI, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_abdominal_adhesions",
+   "title": "Abdominal Adhesions",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_celiac_disease",
+   "title": "Celiac Disease",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_chronic_diarrhea_in_children",
+   "title": "Chronic Diarrhea in Children",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_crohn_s_disease",
+   "title": "Crohn's Disease",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_cyclic_vomiting_syndrome",
+   "title": "Cyclic Vomiting Syndrome",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_diarrhea",
+   "title": "Diarrhea",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_diverticular_disease",
+   "title": "Diverticular Disease",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_dumping_syndrome",
+   "title": "Dumping Syndrome",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_fecal_incontinence",
+   "title": "Fecal Incontinence",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_foodborne_illnesses",
+   "title": "Foodborne Illnesses",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_gallstones",
+   "title": "Gallstones",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_gas_in_the_digestive_tract",
+   "title": "Gas in the Digestive Tract",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_gastritis",
+   "title": "Gastritis",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_gastroparesis",
+   "title": "Gastroparesis",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_hemorrhoids",
+   "title": "Hemorrhoids",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_indigestion",
+   "title": "Indigestion",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_inguinal_hernia",
+   "title": "Inguinal Hernia",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_intestinal_pseudo_obstruction",
+   "title": "Intestinal Pseudo-obstruction",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_irritable_bowel_syndrome_in_children",
+   "title": "Irritable Bowel Syndrome in Children",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_lactose_intolerance",
+   "title": "Lactose Intolerance",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_microscopic_colitis_collagenous_colitis_and_lymphocytic_colitis",
+   "title": "Microscopic Colitis: Collagenous Colitis and Lymphocytic Colitis",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_mntriers_disease",
+   "title": "Mntriers Disease",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_proctitis",
+   "title": "Proctitis",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_short_bowel_syndrome",
+   "title": "Short Bowel Syndrome",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_smoking_and_the_digestive_system",
+   "title": "Smoking and the Digestive System",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_ulcerative_colitis",
+   "title": "Ulcerative Colitis",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_viral_gastroenteritis",
+   "title": "Viral Gastroenteritis",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_what_i_need_to_know_about_crohn_s_disease",
+   "title": "What I need to know about Crohn's Disease",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_what_i_need_to_know_about_diarrhea",
+   "title": "What I need to know about Diarrhea",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_what_i_need_to_know_about_diverticular_disease",
+   "title": "What I need to know about Diverticular Disease",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_what_i_need_to_know_about_gas",
+   "title": "What I need to know about Gas",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_what_i_need_to_know_about_hirschsprung_disease",
+   "title": "What I need to know about Hirschsprung Disease",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_what_i_need_to_know_about_lactose_intolerance",
+   "title": "What I need to know about Lactose Intolerance",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_whipple_disease",
+   "title": "Whipple Disease",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_wilson_disease",
+   "title": "Wilson Disease",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_medquad_niddk_zollinger_ellison_syndrome",
+   "title": "Zollinger-Ellison Syndrome",
+   "source_name": "NIDDK, National Institutes of Health (via MedQuAD)"
+  },
+  {
+   "document_id": "doc_mplus_a1c",
+   "title": "A1C",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_abortion",
+   "title": "Abortion",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_abscess",
+   "title": "Abscess",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_acne",
+   "title": "Acne",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_acousticneuroma",
+   "title": "Acoustic Neuroma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_acupuncture",
+   "title": "Acupuncture",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_acutebronchitis",
+   "title": "Acute Bronchitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_acuteflaccidmyelitis",
+   "title": "Acute Flaccid Myelitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_acutelymphocyticleukemia",
+   "title": "Acute Lymphocytic Leukemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_acutemyeloidleukemia",
+   "title": "Acute Myeloid Leukemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_addisondisease",
+   "title": "Addison Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_adenoids",
+   "title": "Adenoids",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_adhesions",
+   "title": "Adhesions",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_adrenalglandcancer",
+   "title": "Adrenal Gland Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_adrenalglanddisorders",
+   "title": "Adrenal Gland Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_advancedirectives",
+   "title": "Advance Directives",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_aftersurgery",
+   "title": "After Surgery",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_airpollution",
+   "title": "Air Pollution",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_alcohol",
+   "title": "Alcohol",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_alcoholusedisorderaud",
+   "title": "Alcohol Use Disorder (AUD)",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_alcoholusedisorderaudtreatment",
+   "title": "Alcohol Use Disorder (AUD) Treatment",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_allergy",
+   "title": "Allergy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_alpha1antitrypsindeficiency",
+   "title": "Alpha-1 Antitrypsin Deficiency",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_alzheimerscaregivers",
+   "title": "Alzheimer's Caregivers",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_alzheimersdisease",
+   "title": "Alzheimer's Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_amblyopia",
+   "title": "Amblyopia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_aminoacidmetabolismdisorders",
+   "title": "Amino Acid Metabolism Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_amyloidosis",
+   "title": "Amyloidosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_amyotrophiclateralsclerosis",
+   "title": "Amyotrophic Lateral Sclerosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_anabolicsteroids",
+   "title": "Anabolic Steroids",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_analcancer",
+   "title": "Anal Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_analdisorders",
+   "title": "Anal Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_anaphylaxis",
+   "title": "Anaphylaxis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_anemia",
+   "title": "Anemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_anesthesia",
+   "title": "Anesthesia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_aneurysms",
+   "title": "Aneurysms",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_angina",
+   "title": "Angina",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_angioplasty",
+   "title": "Angioplasty",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_animalbites",
+   "title": "Animal Bites",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_animaldiseasesandyourhealth",
+   "title": "Animal Diseases and Your Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ankleinjuriesanddisorders",
+   "title": "Ankle Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ankylosingspondylitis",
+   "title": "Ankylosing Spondylitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_anthrax",
+   "title": "Anthrax",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_antibioticresistance",
+   "title": "Antibiotic Resistance",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_antibiotics",
+   "title": "Antibiotics",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_antidepressants",
+   "title": "Antidepressants",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_antioxidants",
+   "title": "Antioxidants",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_anxiety",
+   "title": "Anxiety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_aorticaneurysm",
+   "title": "Aortic Aneurysm",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_aphasia",
+   "title": "Aphasia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_aplasticanemia",
+   "title": "Aplastic Anemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_appendicitis",
+   "title": "Appendicitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_arminjuriesanddisorders",
+   "title": "Arm Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_arrhythmia",
+   "title": "Arrhythmia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_arsenic",
+   "title": "Arsenic",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_arteriovenousmalformations",
+   "title": "Arteriovenous Malformations",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_arthritis",
+   "title": "Arthritis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_artificiallimbs",
+   "title": "Artificial Limbs",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_asbestos",
+   "title": "Asbestos",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_aspergillosis",
+   "title": "Aspergillosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_assistedliving",
+   "title": "Assisted Living",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_assistedreproductivetechnology",
+   "title": "Assisted Reproductive Technology",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_assistivedevices",
+   "title": "Assistive Devices",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_asthma",
+   "title": "Asthma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_asthmainchildren",
+   "title": "Asthma in Children",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ataxiatelangiectasia",
+   "title": "Ataxia Telangiectasia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_atherosclerosis",
+   "title": "Atherosclerosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_athletesfoot",
+   "title": "Athlete's Foot",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_atrialfibrillation",
+   "title": "Atrial Fibrillation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_attentiondeficithyperactivitydisorder",
+   "title": "Attention Deficit Hyperactivity Disorder",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_autismspectrumdisorder",
+   "title": "Autism Spectrum Disorder",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_autoimmunediseases",
+   "title": "Autoimmune Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_autonomicnervoussystemdisorders",
+   "title": "Autonomic Nervous System Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_babyhealthcheckup",
+   "title": "Baby Health Checkup",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_backinjuries",
+   "title": "Back Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_backpain",
+   "title": "Back Pain",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bacterialinfections",
+   "title": "Bacterial Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_badbreath",
+   "title": "Bad Breath",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_balanceproblems",
+   "title": "Balance Problems",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_barotrauma",
+   "title": "Barotrauma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bedbugs",
+   "title": "Bed Bugs",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_behcetssyndrome",
+   "title": "Behcet's Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bellspalsy",
+   "title": "Bell's Palsy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_benefitsofexercise",
+   "title": "Benefits of Exercise",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_benigntumors",
+   "title": "Benign Tumors",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bereavement",
+   "title": "Bereavement",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bileductcancer",
+   "title": "Bile Duct Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bileductdiseases",
+   "title": "Bile Duct Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_biodefenseandbioterrorism",
+   "title": "Biodefense and Bioterrorism",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_biopsy",
+   "title": "Biopsy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bipolardisorder",
+   "title": "Bipolar Disorder",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_birdflu",
+   "title": "Bird Flu",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_birthcontrol",
+   "title": "Birth Control",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_birthdefects",
+   "title": "Birth Defects",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_birthmarks",
+   "title": "Birthmarks",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_birthweight",
+   "title": "Birth Weight",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bladdercancer",
+   "title": "Bladder Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bladderdiseases",
+   "title": "Bladder Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bleeding",
+   "title": "Bleeding",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bleedingdisorders",
+   "title": "Bleeding Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_blisters",
+   "title": "Blisters",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_blood",
+   "title": "Blood",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bloodclots",
+   "title": "Blood Clots",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bloodcounttests",
+   "title": "Blood Count Tests",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_blooddisorders",
+   "title": "Blood Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bloodglucose",
+   "title": "Blood Glucose",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bloodpressuremedicines",
+   "title": "Blood Pressure Medicines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bloodthinners",
+   "title": "Blood Thinners",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bloodtransfusionanddonation",
+   "title": "Blood Transfusion and Donation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bodylice",
+   "title": "Body Lice",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bodyweight",
+   "title": "Body Weight",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bonecancer",
+   "title": "Bone Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bonedensity",
+   "title": "Bone Density",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bonediseases",
+   "title": "Bone Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bonegrafts",
+   "title": "Bone Grafts",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_boneinfections",
+   "title": "Bone Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bonemarrowdiseases",
+   "title": "Bone Marrow Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bonemarrowtransplantation",
+   "title": "Bone Marrow Transplantation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_botox",
+   "title": "Botox",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_botulism",
+   "title": "Botulism",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bowelincontinence",
+   "title": "Bowel Incontinence",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bowelmovement",
+   "title": "Bowel Movement",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_brachialplexusinjuries",
+   "title": "Brachial Plexus Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_brainaneurysm",
+   "title": "Brain Aneurysm",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_braindiseases",
+   "title": "Brain Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_brainmalformations",
+   "title": "Brain Malformations",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_braintumors",
+   "title": "Brain Tumors",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_breastcancer",
+   "title": "Breast Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_breastdiseases",
+   "title": "Breast Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_breastfeeding",
+   "title": "Breastfeeding",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_breastreconstruction",
+   "title": "Breast Reconstruction",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bronchialdisorders",
+   "title": "Bronchial Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bruises",
+   "title": "Bruises",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bullyingandcyberbullying",
+   "title": "Bullying and Cyberbullying",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_burns",
+   "title": "Burns",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bursitis",
+   "title": "Bursitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_bvitamins",
+   "title": "B Vitamins",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_caffeine",
+   "title": "Caffeine",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_calcium",
+   "title": "Calcium",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_campylobacterinfections",
+   "title": "Campylobacter Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cancer",
+   "title": "Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_canceralternativetherapies",
+   "title": "Cancer Alternative Therapies",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cancerchemotherapy",
+   "title": "Cancer Chemotherapy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cancerimmunotherapy",
+   "title": "Cancer Immunotherapy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cancerinchildren",
+   "title": "Cancer in Children",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cancerlivingwithcancer",
+   "title": "Cancer--Living with Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cankersores",
+   "title": "Canker Sores",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cannabis",
+   "title": "Cannabis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_carbohydratemetabolismdisorders",
+   "title": "Carbohydrate Metabolism Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_carbohydrates",
+   "title": "Carbohydrates",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_carbonmonoxidepoisoning",
+   "title": "Carbon Monoxide Poisoning",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_carcinoidtumors",
+   "title": "Carcinoid Tumors",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cardiacrehabilitation",
+   "title": "Cardiac Rehabilitation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cardiomyopathy",
+   "title": "Cardiomyopathy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_caregiverhealth",
+   "title": "Caregiver Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_caregivers",
+   "title": "Caregivers",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_carotidarterydisease",
+   "title": "Carotid Artery Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_carpaltunnelsyndrome",
+   "title": "Carpal Tunnel Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cartilagedisorders",
+   "title": "Cartilage Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cataract",
+   "title": "Cataract",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_catscratchdisease",
+   "title": "Cat Scratch Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cdiffinfections",
+   "title": "C. diff Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_celiacdisease",
+   "title": "Celiac Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cellulitis",
+   "title": "Cellulitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cerebellardisorders",
+   "title": "Cerebellar Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cerebralpalsy",
+   "title": "Cerebral Palsy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cervicalcancer",
+   "title": "Cervical Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cervicalcancerscreening",
+   "title": "Cervical Cancer Screening",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cervixdisorders",
+   "title": "Cervix Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cesareandelivery",
+   "title": "Cesarean Delivery",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chagasdisease",
+   "title": "Chagas Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_charcotmarietoothdisease",
+   "title": "Charcot-Marie-Tooth Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chemicalemergencies",
+   "title": "Chemical Emergencies",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chestinjuriesanddisorders",
+   "title": "Chest Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chiarimalformation",
+   "title": "Chiari Malformation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chickenpox",
+   "title": "Chickenpox",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chikungunya",
+   "title": "Chikungunya",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childabuse",
+   "title": "Child Abuse",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childbehaviordisorders",
+   "title": "Child Behavior Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childbirth",
+   "title": "Childbirth",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childbirthproblems",
+   "title": "Childbirth Problems",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childdentalhealth",
+   "title": "Child Dental Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childdevelopment",
+   "title": "Child Development",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childhoodbraintumors",
+   "title": "Childhood Brain Tumors",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childhoodleukemia",
+   "title": "Childhood Leukemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childhoodvaccines",
+   "title": "Childhood Vaccines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childmentalhealth",
+   "title": "Child Mental Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childnutrition",
+   "title": "Child Nutrition",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childrenshealth",
+   "title": "Children's Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_childsexualabuse",
+   "title": "Child Sexual Abuse",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chiropractic",
+   "title": "Chiropractic",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chlamydiainfections",
+   "title": "Chlamydia Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_choking",
+   "title": "Choking",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cholera",
+   "title": "Cholera",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cholesterol",
+   "title": "Cholesterol",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cholesterollevelswhatyouneedtoknow",
+   "title": "Cholesterol Levels: What You Need to Know",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cholesterolmedicines",
+   "title": "Cholesterol Medicines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chronicbronchitis",
+   "title": "Chronic Bronchitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chroniclymphocyticleukemia",
+   "title": "Chronic Lymphocytic Leukemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chronicmyeloidleukemia",
+   "title": "Chronic Myeloid Leukemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_chronicpain",
+   "title": "Chronic Pain",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_circumcision",
+   "title": "Circumcision",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cirrhosis",
+   "title": "Cirrhosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cleaningdisinfectingandsanitizing",
+   "title": "Cleaning, Disinfecting, and Sanitizing",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cleftlipandpalate",
+   "title": "Cleft Lip and Palate",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_climatechange",
+   "title": "Climate Change",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_clinicaltrials",
+   "title": "Clinical Trials",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cloning",
+   "title": "Cloning",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_clubdrugs",
+   "title": "Club Drugs",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cocaine",
+   "title": "Cocaine",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cochlearimplants",
+   "title": "Cochlear Implants",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_coldandcoughmedicines",
+   "title": "Cold and Cough Medicines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_coldsores",
+   "title": "Cold Sores",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_collapsedlung",
+   "title": "Collapsed Lung",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_collegehealth",
+   "title": "College Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_colonicdiseases",
+   "title": "Colonic Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_colonicpolyps",
+   "title": "Colonic Polyps",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_colonoscopy",
+   "title": "Colonoscopy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_colorblindness",
+   "title": "Color Blindness",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_colorectalcancer",
+   "title": "Colorectal Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_coma",
+   "title": "Coma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_commoncold",
+   "title": "Common Cold",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_complementaryandintegrativemedicine",
+   "title": "Complementary and Integrative Medicine",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_complexregionalpainsyndrome",
+   "title": "Complex Regional Pain Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_compulsivegambling",
+   "title": "Compulsive Gambling",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_concussion",
+   "title": "Concussion",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_congenitalheartdefects",
+   "title": "Congenital Heart Defects",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_connectivetissuedisorders",
+   "title": "Connective Tissue Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_constipation",
+   "title": "Constipation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_copingwithchronicillness",
+   "title": "Coping with Chronic Illness",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_copingwithdisasters",
+   "title": "Coping with Disasters",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cornealdisorders",
+   "title": "Corneal Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cornsandcalluses",
+   "title": "Corns and Calluses",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_coronaryarterybypasssurgery",
+   "title": "Coronary Artery Bypass Surgery",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_coronaryarterydisease",
+   "title": "Coronary Artery Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cosmetics",
+   "title": "Cosmetics",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_covid19testing",
+   "title": "COVID-19 Testing",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_covid19vaccines",
+   "title": "COVID-19 Vaccines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cpr",
+   "title": "CPR",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_creutzfeldtjakobdisease",
+   "title": "Creutzfeldt-Jakob Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_criticalcare",
+   "title": "Critical Care",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_crohnsdisease",
+   "title": "Crohn's Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_croup",
+   "title": "Croup",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cryptosporidiosis",
+   "title": "Cryptosporidiosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ctscans",
+   "title": "CT Scans",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cushingsyndrome",
+   "title": "Cushing Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cysticfibrosis",
+   "title": "Cystic Fibrosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_cytomegalovirusinfections",
+   "title": "Cytomegalovirus Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dandruffcradlecapandotherscalpconditions",
+   "title": "Dandruff, Cradle Cap, and Other Scalp Conditions",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dasheatingplan",
+   "title": "DASH Eating Plan",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_deepveinthrombosis",
+   "title": "Deep Vein Thrombosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_degenerativenervediseases",
+   "title": "Degenerative Nerve Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dehydration",
+   "title": "Dehydration",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_delirium",
+   "title": "Delirium",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dementia",
+   "title": "Dementia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dengue",
+   "title": "Dengue",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dentalhealth",
+   "title": "Dental Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dentures",
+   "title": "Dentures",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_developmentaldisabilities",
+   "title": "Developmental Disabilities",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabetes",
+   "title": "Diabetes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabetesandkidneydisease",
+   "title": "Diabetes and Kidney Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabetesandpregnancy",
+   "title": "Diabetes and Pregnancy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabetescomplications",
+   "title": "Diabetes Complications",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabetesinchildrenandteens",
+   "title": "Diabetes in Children and Teens",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabetesinsipidus",
+   "title": "Diabetes Insipidus",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabetesmedicines",
+   "title": "Diabetes Medicines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabetestype1",
+   "title": "Diabetes Type 1",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabeticdiet",
+   "title": "Diabetic Diet",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabeticeyeproblems",
+   "title": "Diabetic Eye Problems",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabeticfoot",
+   "title": "Diabetic Foot",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabeticheartdisease",
+   "title": "Diabetic Heart Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diabeticnerveproblems",
+   "title": "Diabetic Nerve Problems",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diagnosticimaging",
+   "title": "Diagnostic Imaging",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dialysis",
+   "title": "Dialysis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diarrhea",
+   "title": "Diarrhea",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dietaryfats",
+   "title": "Dietary Fats",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dietaryfiber",
+   "title": "Dietary Fiber",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dietaryproteins",
+   "title": "Dietary Proteins",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dietarysupplements",
+   "title": "Dietary Supplements",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diets",
+   "title": "Diets",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_digestivediseases",
+   "title": "Digestive Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diphtheria",
+   "title": "Diphtheria",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_disabilities",
+   "title": "Disabilities",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_disasterpreparationandrecovery",
+   "title": "Disaster Preparation and Recovery",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dislocatedshoulder",
+   "title": "Dislocated Shoulder",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dislocations",
+   "title": "Dislocations",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_diverticulosisanddiverticulitis",
+   "title": "Diverticulosis and Diverticulitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dizzinessandvertigo",
+   "title": "Dizziness and Vertigo",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_downsyndrome",
+   "title": "Down Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_drinkingwater",
+   "title": "Drinking Water",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_drowning",
+   "title": "Drowning",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_drugreactions",
+   "title": "Drug Reactions",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_drugsafety",
+   "title": "Drug Safety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_drugsandyoungpeople",
+   "title": "Drugs and Young People",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_druguseandaddiction",
+   "title": "Drug Use and Addiction",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_drymouth",
+   "title": "Dry Mouth",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dualdiagnosis",
+   "title": "Dual Diagnosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dwarfism",
+   "title": "Dwarfism",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_dystonia",
+   "title": "Dystonia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eardisorders",
+   "title": "Ear Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_earinfections",
+   "title": "Ear Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_earthquakes",
+   "title": "Earthquakes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eatingdisorders",
+   "title": "Eating Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ebola",
+   "title": "Ebola",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ecigarettes",
+   "title": "E-Cigarettes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ecoliinfections",
+   "title": "E. coli Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ectopicpregnancy",
+   "title": "Ectopic Pregnancy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eczema",
+   "title": "Eczema",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_edema",
+   "title": "Edema",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ehlersdanlossyndrome",
+   "title": "Ehlers-Danlos Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_elbowinjuriesanddisorders",
+   "title": "Elbow Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_elderabuse",
+   "title": "Elder Abuse",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_electricalinjuries",
+   "title": "Electrical Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_electromagneticfields",
+   "title": "Electromagnetic Fields",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_emergencymedicalservices",
+   "title": "Emergency Medical Services",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_emphysema",
+   "title": "Emphysema",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_encephalitis",
+   "title": "Encephalitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_endocarditis",
+   "title": "Endocarditis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_endocrinediseases",
+   "title": "Endocrine Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_endoflifeissues",
+   "title": "End of Life Issues",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_endometriosis",
+   "title": "Endometriosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_endoscopy",
+   "title": "Endoscopy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_enlargedprostatebph",
+   "title": "Enlarged Prostate (BPH)",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_environmentalhealth",
+   "title": "Environmental Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eosinophilicdisorders",
+   "title": "Eosinophilic Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eosinophilicesophagitis",
+   "title": "Eosinophilic Esophagitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_epilepsy",
+   "title": "Epilepsy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_erectiledysfunction",
+   "title": "Erectile Dysfunction",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ergonomics",
+   "title": "Ergonomics",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_esophagealcancer",
+   "title": "Esophageal Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_esophagusdisorders",
+   "title": "Esophagus Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_evaluatinghealthinformation",
+   "title": "Evaluating Health Information",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_exerciseandphysicalfitness",
+   "title": "Exercise and Physical Fitness",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_exerciseforchildren",
+   "title": "Exercise for Children",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_exerciseforolderadults",
+   "title": "Exercise for Older Adults",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eyecancer",
+   "title": "Eye Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eyecare",
+   "title": "Eye Care",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eyediseases",
+   "title": "Eye Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eyeinfections",
+   "title": "Eye Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eyeinjuries",
+   "title": "Eye Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eyeliddisorders",
+   "title": "Eyelid Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eyemovementdisorders",
+   "title": "Eye Movement Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_eyewear",
+   "title": "Eyewear",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_facialinjuriesanddisorders",
+   "title": "Facial Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fainting",
+   "title": "Fainting",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_falls",
+   "title": "Falls",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_familyhistory",
+   "title": "Family History",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_familyissues",
+   "title": "Family Issues",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fatigue",
+   "title": "Fatigue",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_femaleinfertility",
+   "title": "Female Infertility",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fetalalcoholspectrumdisorders",
+   "title": "Fetal Alcohol Spectrum Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fetalhealthanddevelopment",
+   "title": "Fetal Health and Development",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fibromyalgia",
+   "title": "Fibromyalgia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fifthdisease",
+   "title": "Fifth Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fingerinjuriesanddisorders",
+   "title": "Finger Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_firesafety",
+   "title": "Fire Safety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_firstaid",
+   "title": "First Aid",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fistulas",
+   "title": "Fistulas",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_floods",
+   "title": "Floods",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_flu",
+   "title": "Flu",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fluidandelectrolytebalance",
+   "title": "Fluid and Electrolyte Balance",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_flushot",
+   "title": "Flu Shot",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_folicacid",
+   "title": "Folic Acid",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_foodallergy",
+   "title": "Food Allergy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_foodborneillness",
+   "title": "Foodborne Illness",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_foodlabeling",
+   "title": "Food Labeling",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_foodsafety",
+   "title": "Food Safety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_foothealth",
+   "title": "Foot Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_foreignbodies",
+   "title": "Foreign Bodies",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fractures",
+   "title": "Fractures",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fragilexsyndrome",
+   "title": "Fragile X Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_friedreichataxia",
+   "title": "Friedreich Ataxia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_frostbite",
+   "title": "Frostbite",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_fungalinfections",
+   "title": "Fungal Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_g6pddeficiency",
+   "title": "G6PD Deficiency",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gallbladdercancer",
+   "title": "Gallbladder Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gallbladderdiseases",
+   "title": "Gallbladder Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gallstones",
+   "title": "Gallstones",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gangrene",
+   "title": "Gangrene",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gas",
+   "title": "Gas",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gastroenteritis",
+   "title": "Gastroenteritis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gastrointestinalbleeding",
+   "title": "Gastrointestinal Bleeding",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gaucherdisease",
+   "title": "Gaucher Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_genesandgenetherapy",
+   "title": "Genes and Gene Therapy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_geneticbraindisorders",
+   "title": "Genetic Brain Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_geneticcounseling",
+   "title": "Genetic Counseling",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_geneticdisorders",
+   "title": "Genetic Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_genetictesting",
+   "title": "Genetic Testing",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_genitalherpes",
+   "title": "Genital Herpes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_genitalwarts",
+   "title": "Genital Warts",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_germsandhygiene",
+   "title": "Germs and Hygiene",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_giantcellarteritis",
+   "title": "Giant Cell Arteritis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_giardiainfections",
+   "title": "Giardia Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_glaucoma",
+   "title": "Glaucoma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_globalhealth",
+   "title": "Global Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_glutensensitivity",
+   "title": "Gluten Sensitivity",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gonorrhea",
+   "title": "Gonorrhea",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gout",
+   "title": "Gout",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_granulomatosiswithpolyangiitis",
+   "title": "Granulomatosis with Polyangiitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_growthdisorders",
+   "title": "Growth Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_guidetogoodposture",
+   "title": "Guide to Good Posture",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_guillainbarresyndrome",
+   "title": "Guillain-Barre Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_gumdisease",
+   "title": "Gum Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_h1n1fluswineflu",
+   "title": "H1N1 Flu (Swine Flu)",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_haemophilusinfections",
+   "title": "Haemophilus Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hairloss",
+   "title": "Hair Loss",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_handinjuriesanddisorders",
+   "title": "Hand Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hantavirusinfections",
+   "title": "Hantavirus Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hayfever",
+   "title": "Hay Fever",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hdlthegoodcholesterol",
+   "title": "HDL: The \"Good\" Cholesterol",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_headandneckcancer",
+   "title": "Head and Neck Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_headinjuries",
+   "title": "Head Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_headlice",
+   "title": "Head Lice",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthcheckup",
+   "title": "Health Checkup",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthdisparities",
+   "title": "Health Disparities",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthfacilities",
+   "title": "Health Facilities",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthfraud",
+   "title": "Health Fraud",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthinsurance",
+   "title": "Health Insurance",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthliteracy",
+   "title": "Health Literacy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthoccupations",
+   "title": "Health Occupations",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthproblemsinpregnancy",
+   "title": "Health Problems in Pregnancy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthrisksofaninactivelifestyle",
+   "title": "Health Risks of an Inactive Lifestyle",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthscreening",
+   "title": "Health Screening",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthstatistics",
+   "title": "Health Statistics",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthyaging",
+   "title": "Healthy Aging",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthyliving",
+   "title": "Healthy Living",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_healthysleep",
+   "title": "Healthy Sleep",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hearingaids",
+   "title": "Hearing Aids",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hearingdisordersanddeafness",
+   "title": "Hearing Disorders and Deafness",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hearingproblemsinchildren",
+   "title": "Hearing Problems in Children",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_heartattack",
+   "title": "Heart Attack",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_heartburn",
+   "title": "Heartburn",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_heartdiseaseinwomen",
+   "title": "Heart Disease in Women",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_heartfailure",
+   "title": "Heart Failure",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hearthealthtests",
+   "title": "Heart Health Tests",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_heartsurgery",
+   "title": "Heart Surgery",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hearttransplantation",
+   "title": "Heart Transplantation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_heartvalvediseases",
+   "title": "Heart Valve Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_heatillness",
+   "title": "Heat Illness",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_heelinjuriesanddisorders",
+   "title": "Heel Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_helicobacterpyloriinfections",
+   "title": "Helicobacter pylori Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hemochromatosis",
+   "title": "Hemochromatosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hemophilia",
+   "title": "Hemophilia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hemorrhagicfevers",
+   "title": "Hemorrhagic Fevers",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hemorrhagicstroke",
+   "title": "Hemorrhagic Stroke",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hemorrhoids",
+   "title": "Hemorrhoids",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hepatitis",
+   "title": "Hepatitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hepatitisa",
+   "title": "Hepatitis A",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hepatitisb",
+   "title": "Hepatitis B",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hepatitisc",
+   "title": "Hepatitis C",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_herbalmedicine",
+   "title": "Herbal Medicine",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hernia",
+   "title": "Hernia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_herniateddisk",
+   "title": "Herniated Disk",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_heroin",
+   "title": "Heroin",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_herpessimplex",
+   "title": "Herpes Simplex",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hiatalhernia",
+   "title": "Hiatal Hernia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hiccups",
+   "title": "Hiccups",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hidradenitissuppurativa",
+   "title": "Hidradenitis Suppurativa",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_highbloodpressure",
+   "title": "High Blood Pressure",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_highbloodpressureinpregnancy",
+   "title": "High Blood Pressure in Pregnancy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_highcholesterolinchildrenandteens",
+   "title": "High Cholesterol in Children and Teens",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hipinjuriesanddisorders",
+   "title": "Hip Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hipreplacement",
+   "title": "Hip Replacement",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_histoplasmosis",
+   "title": "Histoplasmosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hiv",
+   "title": "HIV",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hivandinfections",
+   "title": "HIV and Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hivandpregnancy",
+   "title": "HIV and Pregnancy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hives",
+   "title": "Hives",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hivinwomen",
+   "title": "HIV in Women",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hivmedicines",
+   "title": "HIV Medicines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hivprepandpep",
+   "title": "HIV: PrEP and PEP",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hodgkinlymphoma",
+   "title": "Hodgkin Lymphoma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_homecareservices",
+   "title": "Home Care Services",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_homelessnessandhealth",
+   "title": "Homelessness and Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hormones",
+   "title": "Hormones",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hormonetherapyformenopause",
+   "title": "Hormone Therapy for Menopause",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hospicecare",
+   "title": "Hospice Care",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_householdproducts",
+   "title": "Household Products",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_howmuchexercisedoineed",
+   "title": "How Much Exercise Do I Need?",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_howtoimprovementalhealth",
+   "title": "How to Improve Mental Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_howtolowercholesterol",
+   "title": "How to Lower Cholesterol",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_howtolowercholesterolwithdiet",
+   "title": "How to Lower Cholesterol with Diet",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_howtopreventdiabetes",
+   "title": "How to Prevent Diabetes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_howtopreventheartdisease",
+   "title": "How to Prevent Heart Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_howtopreventhighbloodpressure",
+   "title": "How to Prevent High Blood Pressure",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hpv",
+   "title": "HPV",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_huntingtonsdisease",
+   "title": "Huntington's Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hurricanes",
+   "title": "Hurricanes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hydrocephalus",
+   "title": "Hydrocephalus",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hyperglycemia",
+   "title": "Hyperglycemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hyperthyroidism",
+   "title": "Hyperthyroidism",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hypoglycemia",
+   "title": "Hypoglycemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hypothermia",
+   "title": "Hypothermia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hypothyroidism",
+   "title": "Hypothyroidism",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_hysterectomy",
+   "title": "Hysterectomy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_immunesystemanddisorders",
+   "title": "Immune System and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_impaireddriving",
+   "title": "Impaired Driving",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_impetigo",
+   "title": "Impetigo",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_indigestion",
+   "title": "Indigestion",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_indoorairpollution",
+   "title": "Indoor Air Pollution",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_infantandnewborndevelopment",
+   "title": "Infant and Newborn Development",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_infantandnewbornnutrition",
+   "title": "Infant and Newborn Nutrition",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_infectioncontrol",
+   "title": "Infection Control",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_infectionsandpregnancy",
+   "title": "Infections and Pregnancy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_infectiousarthritis",
+   "title": "Infectious Arthritis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_infectiousdiseases",
+   "title": "Infectious Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_infectiousmononucleosis",
+   "title": "Infectious Mononucleosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_infertility",
+   "title": "Infertility",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_inhalants",
+   "title": "Inhalants",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_inhalationinjuries",
+   "title": "Inhalation Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_insectbitesandstings",
+   "title": "Insect Bites and Stings",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_insomnia",
+   "title": "Insomnia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_interstitialcystitis",
+   "title": "Interstitial Cystitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_interstitiallungdiseases",
+   "title": "Interstitial Lung Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_intestinalcancer",
+   "title": "Intestinal Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_intestinalobstruction",
+   "title": "Intestinal Obstruction",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_intimatepartnerviolence",
+   "title": "Intimate Partner Violence",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_iron",
+   "title": "Iron",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_irritablebowelsyndrome",
+   "title": "Irritable Bowel Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ischemicstroke",
+   "title": "Ischemic Stroke",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_isletcelltransplantation",
+   "title": "Islet Cell Transplantation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_itching",
+   "title": "Itching",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_jaundice",
+   "title": "Jaundice",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_jawinjuriesanddisorders",
+   "title": "Jaw Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_jointdisorders",
+   "title": "Joint Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_juvenilearthritis",
+   "title": "Juvenile Arthritis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kaposisarcoma",
+   "title": "Kaposi Sarcoma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kawasakidisease",
+   "title": "Kawasaki Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kidneycancer",
+   "title": "Kidney Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kidneycysts",
+   "title": "Kidney Cysts",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kidneydiseases",
+   "title": "Kidney Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kidneyfailure",
+   "title": "Kidney Failure",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kidneystones",
+   "title": "Kidney Stones",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kidneytests",
+   "title": "Kidney Tests",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kidneytransplantation",
+   "title": "Kidney Transplantation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_klinefeltersyndrome",
+   "title": "Klinefelter Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kneeinjuriesanddisorders",
+   "title": "Knee Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_kneereplacement",
+   "title": "Knee Replacement",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_laboratorytests",
+   "title": "Laboratory Tests",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lactoseintolerance",
+   "title": "Lactose Intolerance",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lasereyesurgery",
+   "title": "Laser Eye Surgery",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_latexallergy",
+   "title": "Latex Allergy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ldlthebadcholesterol",
+   "title": "LDL: The \"Bad\" Cholesterol",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_leadpoisoning",
+   "title": "Lead Poisoning",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_learningdisabilities",
+   "title": "Learning Disabilities",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_leginjuriesanddisorders",
+   "title": "Leg Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_legionnairesdisease",
+   "title": "Legionnaires' Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_leishmaniasis",
+   "title": "Leishmaniasis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_leukemia",
+   "title": "Leukemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_leukodystrophies",
+   "title": "Leukodystrophies",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lewybodydementia",
+   "title": "Lewy Body Dementia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_limbloss",
+   "title": "Limb Loss",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lipidmetabolismdisorders",
+   "title": "Lipid Metabolism Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_listeriainfections",
+   "title": "Listeria Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_livercancer",
+   "title": "Liver Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_liverdiseases",
+   "title": "Liver Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_livertransplantation",
+   "title": "Liver Transplantation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_livingwithhiv",
+   "title": "Living with HIV",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_longcovid",
+   "title": "Long COVID",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lowbloodpressure",
+   "title": "Low Blood Pressure",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lungcancer",
+   "title": "Lung Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lungdiseases",
+   "title": "Lung Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lungtransplantation",
+   "title": "Lung Transplantation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lupus",
+   "title": "Lupus",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lymedisease",
+   "title": "Lyme Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lymphaticdiseases",
+   "title": "Lymphatic Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lymphedema",
+   "title": "Lymphedema",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_lymphoma",
+   "title": "Lymphoma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_maculardegeneration",
+   "title": "Macular Degeneration",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_malabsorptionsyndromes",
+   "title": "Malabsorption Syndromes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_malaria",
+   "title": "Malaria",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_malebreastcancer",
+   "title": "Male Breast Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_maleinfertility",
+   "title": "Male Infertility",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_malnutrition",
+   "title": "Malnutrition",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mammography",
+   "title": "Mammography",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_managedcare",
+   "title": "Managed Care",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_marfansyndrome",
+   "title": "Marfan Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mastectomy",
+   "title": "Mastectomy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_measles",
+   "title": "Measles",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_medicaid",
+   "title": "Medicaid",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_medicaldevicesafety",
+   "title": "Medical Device Safety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_medicalethics",
+   "title": "Medical Ethics",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_medicare",
+   "title": "Medicare",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_medicationerrors",
+   "title": "Medication Errors",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_medicines",
+   "title": "Medicines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_medicinesandchildren",
+   "title": "Medicines and Children",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_melanoma",
+   "title": "Melanoma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_memory",
+   "title": "Memory",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_menieresdisease",
+   "title": "Meniere's Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_meningitis",
+   "title": "Meningitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_meningococcaldisease",
+   "title": "Meningococcal Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_menopause",
+   "title": "Menopause",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_menshealth",
+   "title": "Men's Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_menstruation",
+   "title": "Menstruation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mentaldisorders",
+   "title": "Mental Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mentalhealth",
+   "title": "Mental Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mercury",
+   "title": "Mercury",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mesothelioma",
+   "title": "Mesothelioma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_metabolicdisorders",
+   "title": "Metabolic Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_metabolicsyndrome",
+   "title": "Metabolic Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_methamphetamine",
+   "title": "Methamphetamine",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mildcognitiveimpairment",
+   "title": "Mild Cognitive Impairment",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_minerals",
+   "title": "Minerals",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_miscarriage",
+   "title": "Miscarriage",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mitochondrialdiseases",
+   "title": "Mitochondrial Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mitralvalveprolapse",
+   "title": "Mitral Valve Prolapse",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mobilityaids",
+   "title": "Mobility Aids",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_molds",
+   "title": "Molds",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_moles",
+   "title": "Moles",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mooddisorders",
+   "title": "Mood Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mosquitobites",
+   "title": "Mosquito Bites",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_motionsickness",
+   "title": "Motion Sickness",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_motorvehiclesafety",
+   "title": "Motor Vehicle Safety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mouthdisorders",
+   "title": "Mouth Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_movementdisorders",
+   "title": "Movement Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mpox",
+   "title": "Mpox",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mriscans",
+   "title": "MRI Scans",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mrsa",
+   "title": "MRSA",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_multiplemyeloma",
+   "title": "Multiple Myeloma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_multiplesclerosis",
+   "title": "Multiple Sclerosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mumps",
+   "title": "Mumps",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_musclecramps",
+   "title": "Muscle Cramps",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_muscledisorders",
+   "title": "Muscle Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_musculardystrophy",
+   "title": "Muscular Dystrophy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_myalgicencephalomyelitischronicfatiguesyndrome",
+   "title": "Myalgic Encephalomyelitis/Chronic Fatigue Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_myastheniagravis",
+   "title": "Myasthenia Gravis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_mycobacterialinfections",
+   "title": "Mycobacterial Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_myelodysplasticsyndromes",
+   "title": "Myelodysplastic Syndromes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_myositis",
+   "title": "Myositis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_naildiseases",
+   "title": "Nail Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_nasalcancer",
+   "title": "Nasal Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_neckinjuriesanddisorders",
+   "title": "Neck Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_neuraltubedefects",
+   "title": "Neural Tube Defects",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_neuroblastoma",
+   "title": "Neuroblastoma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_neurofibromatosis",
+   "title": "Neurofibromatosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_neurologicdiseases",
+   "title": "Neurologic Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_neuromusculardisorders",
+   "title": "Neuromuscular Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_newbornscreening",
+   "title": "Newborn Screening",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_noise",
+   "title": "Noise",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_nondrugpainmanagement",
+   "title": "Non-Drug Pain Management",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_norovirusinfections",
+   "title": "Norovirus Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_noseinjuriesanddisorders",
+   "title": "Nose Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_nuclearscans",
+   "title": "Nuclear Scans",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_nursinghomes",
+   "title": "Nursing Homes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_nutrition",
+   "title": "Nutrition",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_nutritionalsupport",
+   "title": "Nutritional Support",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_nutritionforolderadults",
+   "title": "Nutrition for Older Adults",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_obesity",
+   "title": "Obesity",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_obesityinchildren",
+   "title": "Obesity in Children",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_obsessivecompulsivedisorder",
+   "title": "Obsessive-Compulsive Disorder",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_occupationalhealth",
+   "title": "Occupational Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_oilspills",
+   "title": "Oil Spills",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_olderadulthealth",
+   "title": "Older Adult Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_olderadultmentalhealth",
+   "title": "Older Adult Mental Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_opioidoverdose",
+   "title": "Opioid Overdose",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_opioidsandopioidusedisorderoud",
+   "title": "Opioids and Opioid Use Disorder (OUD)",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_opioidusedisorderoudtreatment",
+   "title": "Opioid Use Disorder (OUD) Treatment",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_opticnervedisorders",
+   "title": "Optic Nerve Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_oralcancer",
+   "title": "Oral Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_organdonation",
+   "title": "Organ Donation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_organtransplantation",
+   "title": "Organ Transplantation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_orthodontia",
+   "title": "Orthodontia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_osteoarthritis",
+   "title": "Osteoarthritis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_osteogenesisimperfecta",
+   "title": "Osteogenesis Imperfecta",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_osteonecrosis",
+   "title": "Osteonecrosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_osteoporosis",
+   "title": "Osteoporosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ostomy",
+   "title": "Ostomy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ovariancancer",
+   "title": "Ovarian Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ovariancysts",
+   "title": "Ovarian Cysts",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ovariandisorders",
+   "title": "Ovarian Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_overactivebladder",
+   "title": "Overactive Bladder",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_overthecountermedicines",
+   "title": "Over-the-Counter Medicines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_oxygentherapy",
+   "title": "Oxygen Therapy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ozone",
+   "title": "Ozone",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pacemakersandimplantabledefibrillators",
+   "title": "Pacemakers and Implantable Defibrillators",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pagetsdiseaseofbone",
+   "title": "Paget's Disease of Bone",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pain",
+   "title": "Pain",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_painrelievers",
+   "title": "Pain Relievers",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_palliativecare",
+   "title": "Palliative Care",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pancreastransplantation",
+   "title": "Pancreas Transplantation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pancreaticcancer",
+   "title": "Pancreatic Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pancreaticdiseases",
+   "title": "Pancreatic Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pancreatitis",
+   "title": "Pancreatitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_panicdisorder",
+   "title": "Panic Disorder",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_paralysis",
+   "title": "Paralysis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_parasiticdiseases",
+   "title": "Parasitic Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_parathyroiddisorders",
+   "title": "Parathyroid Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_parenting",
+   "title": "Parenting",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_parkinsonsdisease",
+   "title": "Parkinson's Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_patientrights",
+   "title": "Patient Rights",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_patientsafety",
+   "title": "Patient Safety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pelvicfloordisorders",
+   "title": "Pelvic Floor Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pelvicinflammatorydisease",
+   "title": "Pelvic Inflammatory Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pelvicpain",
+   "title": "Pelvic Pain",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pemphigus",
+   "title": "Pemphigus",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_penisdisorders",
+   "title": "Penis Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pepticulcer",
+   "title": "Peptic Ulcer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pericardialdisorders",
+   "title": "Pericardial Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_periodpain",
+   "title": "Period Pain",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_peripheralarterialdisease",
+   "title": "Peripheral Arterial Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_peripheralnervedisorders",
+   "title": "Peripheral Nerve Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_personalhealthrecords",
+   "title": "Personal Health Records",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_personalitydisorders",
+   "title": "Personality Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pesticides",
+   "title": "Pesticides",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pethealth",
+   "title": "Pet Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_phenylketonuria",
+   "title": "Phenylketonuria",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pheochromocytoma",
+   "title": "Pheochromocytoma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_phobias",
+   "title": "Phobias",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_piercingandtattoos",
+   "title": "Piercing and Tattoos",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pinkeye",
+   "title": "Pink Eye",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pinworms",
+   "title": "Pinworms",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pituitarytumors",
+   "title": "Pituitary Tumors",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_plague",
+   "title": "Plague",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_plasticandcosmeticsurgery",
+   "title": "Plastic and Cosmetic Surgery",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_plateletdisorders",
+   "title": "Platelet Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pleuraldisorders",
+   "title": "Pleural Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pneumococcalinfections",
+   "title": "Pneumococcal Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pneumocystisinfections",
+   "title": "Pneumocystis Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pneumonia",
+   "title": "Pneumonia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_poisoning",
+   "title": "Poisoning",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_poisonivyoakandsumac",
+   "title": "Poison Ivy, Oak, and Sumac",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_polioandpostpoliosyndrome",
+   "title": "Polio and Post-Polio Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_polycysticovarysyndrome",
+   "title": "Polycystic Ovary Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_polymyalgiarheumatica",
+   "title": "Polymyalgia Rheumatica",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_porphyria",
+   "title": "Porphyria",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_postpartumcare",
+   "title": "Postpartum Care",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_postpartumdepression",
+   "title": "Postpartum Depression",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_posttraumaticstressdisorder",
+   "title": "Post-Traumatic Stress Disorder",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_potassium",
+   "title": "Potassium",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_praderwillisyndrome",
+   "title": "Prader-Willi Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_preconceptioncare",
+   "title": "Preconception Care",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_prediabetes",
+   "title": "Prediabetes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pregnancy",
+   "title": "Pregnancy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pregnancyandmedicines",
+   "title": "Pregnancy and Medicines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pregnancyandnutrition",
+   "title": "Pregnancy and Nutrition",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pregnancyandopioids",
+   "title": "Pregnancy and Opioids",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pregnancyandsubstanceuse",
+   "title": "Pregnancy and Substance Use",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_prematurebabies",
+   "title": "Premature Babies",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_premenstrualsyndrome",
+   "title": "Premenstrual Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_prenatalcare",
+   "title": "Prenatal Care",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_prenataltesting",
+   "title": "Prenatal Testing",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_prescriptiondrugmisuse",
+   "title": "Prescription Drug Misuse",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pressuresores",
+   "title": "Pressure Sores",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pretermlabor",
+   "title": "Preterm Labor",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_primaryovarianinsufficiency",
+   "title": "Primary Ovarian Insufficiency",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_progressivesupranuclearpalsy",
+   "title": "Progressive Supranuclear Palsy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_prostatecancer",
+   "title": "Prostate Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_prostatecancerscreening",
+   "title": "Prostate Cancer Screening",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_prostatediseases",
+   "title": "Prostate Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_psoriasis",
+   "title": "Psoriasis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_psoriaticarthritis",
+   "title": "Psoriatic Arthritis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_psychoticdisorders",
+   "title": "Psychotic Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_puberty",
+   "title": "Puberty",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pubiclice",
+   "title": "Pubic Lice",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pulmonaryembolism",
+   "title": "Pulmonary Embolism",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pulmonaryfibrosis",
+   "title": "Pulmonary Fibrosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pulmonaryhypertension",
+   "title": "Pulmonary Hypertension",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_pulmonaryrehabilitation",
+   "title": "Pulmonary Rehabilitation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_quittingsmoking",
+   "title": "Quitting Smoking",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rabies",
+   "title": "Rabies",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_radiationemergencies",
+   "title": "Radiation Emergencies",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_radiationexposure",
+   "title": "Radiation Exposure",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_radiationtherapy",
+   "title": "Radiation Therapy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_radon",
+   "title": "Radon",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rarediseases",
+   "title": "Rare Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rashes",
+   "title": "Rashes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_raynaudphenomenon",
+   "title": "Raynaud Phenomenon",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_refluxinchildren",
+   "title": "Reflux in Children",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_refluxininfants",
+   "title": "Reflux in Infants",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_refractiveerrors",
+   "title": "Refractive Errors",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rehabilitation",
+   "title": "Rehabilitation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_reproductivehazards",
+   "title": "Reproductive Hazards",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_respiratoryfailure",
+   "title": "Respiratory Failure",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_respiratorysyncytialvirusinfections",
+   "title": "Respiratory Syncytial Virus Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_restlesslegs",
+   "title": "Restless Legs",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_retinaldetachment",
+   "title": "Retinal Detachment",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_retinaldisorders",
+   "title": "Retinal Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rettsyndrome",
+   "title": "Rett Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_reyesyndrome",
+   "title": "Reye Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rheumatoidarthritis",
+   "title": "Rheumatoid Arthritis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rhincompatibility",
+   "title": "Rh Incompatibility",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rickets",
+   "title": "Rickets",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rosacea",
+   "title": "Rosacea",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rotatorcuffinjuries",
+   "title": "Rotator Cuff Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rotavirusinfections",
+   "title": "Rotavirus Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_rubella",
+   "title": "Rubella",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ruralhealthconcerns",
+   "title": "Rural Health Concerns",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_safeopioiduse",
+   "title": "Safe Opioid Use",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_safety",
+   "title": "Safety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_salivaryglandcancer",
+   "title": "Salivary Gland Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_salivaryglanddisorders",
+   "title": "Salivary Gland Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_salmonellainfections",
+   "title": "Salmonella Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sarcoidosis",
+   "title": "Sarcoidosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_scabies",
+   "title": "Scabies",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_scars",
+   "title": "Scars",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_schizophrenia",
+   "title": "Schizophrenia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_schoolhealth",
+   "title": "School Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sciatica",
+   "title": "Sciatica",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_scleroderma",
+   "title": "Scleroderma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_scoliosis",
+   "title": "Scoliosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_seasonalaffectivedisorder",
+   "title": "Seasonal Affective Disorder",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_secondhandsmoke",
+   "title": "Secondhand Smoke",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_seizures",
+   "title": "Seizures",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_selfharm",
+   "title": "Self-Harm",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sepsis",
+   "title": "Sepsis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sexualassault",
+   "title": "Sexual Assault",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sexualhealth",
+   "title": "Sexual Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sexuallytransmittedinfections",
+   "title": "Sexually Transmitted Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sexualproblemsinwomen",
+   "title": "Sexual Problems in Women",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_shingles",
+   "title": "Shingles",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_shock",
+   "title": "Shock",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_shoulderinjuriesanddisorders",
+   "title": "Shoulder Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sicklecelldisease",
+   "title": "Sickle Cell Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sinusitis",
+   "title": "Sinusitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sjogrensdisease",
+   "title": "Sjögren's Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_skinaging",
+   "title": "Skin Aging",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_skincancer",
+   "title": "Skin Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_skinconditions",
+   "title": "Skin Conditions",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_skininfections",
+   "title": "Skin Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_skinpigmentationdisorders",
+   "title": "Skin Pigmentation Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sleepapnea",
+   "title": "Sleep Apnea",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sleepdisorders",
+   "title": "Sleep Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_smallintestinedisorders",
+   "title": "Small Intestine Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_smallpox",
+   "title": "Smallpox",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_smokelesstobacco",
+   "title": "Smokeless Tobacco",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_smoking",
+   "title": "Smoking",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_smokingandyouth",
+   "title": "Smoking and Youth",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_snoring",
+   "title": "Snoring",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sodium",
+   "title": "Sodium",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_softtissuesarcoma",
+   "title": "Soft Tissue Sarcoma",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sorethroat",
+   "title": "Sore Throat",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_speechandcommunicationdisorders",
+   "title": "Speech and Communication Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_speechandlanguageproblemsinchildren",
+   "title": "Speech and Language Problems in Children",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_spiderbites",
+   "title": "Spider Bites",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_spinabifida",
+   "title": "Spina Bifida",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_spinalcorddiseases",
+   "title": "Spinal Cord Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_spinalcordinjuries",
+   "title": "Spinal Cord Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_spinalmuscularatrophy",
+   "title": "Spinal Muscular Atrophy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_spinalstenosis",
+   "title": "Spinal Stenosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_spineinjuriesanddisorders",
+   "title": "Spine Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_spleendiseases",
+   "title": "Spleen Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sportsfitness",
+   "title": "Sports Fitness",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sportsinjuries",
+   "title": "Sports Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sportssafety",
+   "title": "Sports Safety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sprainsandstrains",
+   "title": "Sprains and Strains",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_staphylococcalinfections",
+   "title": "Staphylococcal Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_statins",
+   "title": "Statins",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_steatoticliverdisease",
+   "title": "Steatotic Liver Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_stemcells",
+   "title": "Stem Cells",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_steroids",
+   "title": "Steroids",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_stillbirth",
+   "title": "Stillbirth",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_stomachcancer",
+   "title": "Stomach Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_stomachdisorders",
+   "title": "Stomach Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_streptococcalinfections",
+   "title": "Streptococcal Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_stress",
+   "title": "Stress",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_stroke",
+   "title": "Stroke",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_strokerehabilitation",
+   "title": "Stroke Rehabilitation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_stuttering",
+   "title": "Stuttering",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_suddencardiacarrest",
+   "title": "Sudden Cardiac Arrest",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_suddeninfantdeathsyndrome",
+   "title": "Sudden Infant Death Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_suicide",
+   "title": "Suicide",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sunexposure",
+   "title": "Sun Exposure",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_surgery",
+   "title": "Surgery",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_swallowingdisorders",
+   "title": "Swallowing Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_sweat",
+   "title": "Sweat",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_syphilis",
+   "title": "Syphilis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_syringomyelia",
+   "title": "Syringomyelia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tailbonedisorders",
+   "title": "Tailbone Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_talkingwithyourdoctor",
+   "title": "Talking With Your Doctor",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tanning",
+   "title": "Tanning",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tasteandsmelldisorders",
+   "title": "Taste and Smell Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_taysachsdisease",
+   "title": "Tay-Sachs Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_teenagepregnancy",
+   "title": "Teenage Pregnancy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_teendepression",
+   "title": "Teen Depression",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_teendevelopment",
+   "title": "Teen Development",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_teenhealth",
+   "title": "Teen Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_teenmentalhealth",
+   "title": "Teen Mental Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_teensexualhealth",
+   "title": "Teen Sexual Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_teenviolence",
+   "title": "Teen Violence",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_telehealth",
+   "title": "Telehealth",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_temporomandibulardisorders",
+   "title": "Temporomandibular Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tendinitis",
+   "title": "Tendinitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_testicularcancer",
+   "title": "Testicular Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_testiculardisorders",
+   "title": "Testicular Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tetanus",
+   "title": "Tetanus",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tetanusdiphtheriaandpertussisvaccines",
+   "title": "Tetanus, Diphtheria, and Pertussis Vaccines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_thalassemia",
+   "title": "Thalassemia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_thoracicoutletsyndrome",
+   "title": "Thoracic Outlet Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_throatcancer",
+   "title": "Throat Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_throatdisorders",
+   "title": "Throat Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_thymuscancer",
+   "title": "Thymus Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_thyroidcancer",
+   "title": "Thyroid Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_thyroiddiseases",
+   "title": "Thyroid Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_thyroidtests",
+   "title": "Thyroid Tests",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tickbites",
+   "title": "Tick Bites",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tineainfections",
+   "title": "Tinea Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tinnitus",
+   "title": "Tinnitus",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_toddlerdevelopment",
+   "title": "Toddler Development",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_toeinjuriesanddisorders",
+   "title": "Toe Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tonsillitis",
+   "title": "Tonsillitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_toothdecay",
+   "title": "Tooth Decay",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_toothdisorders",
+   "title": "Tooth Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tornadoes",
+   "title": "Tornadoes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tourettesyndrome",
+   "title": "Tourette Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_toxoplasmosis",
+   "title": "Toxoplasmosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_trachealdisorders",
+   "title": "Tracheal Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_transientischemicattack",
+   "title": "Transient Ischemic Attack",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_traumaticbraininjury",
+   "title": "Traumatic Brain Injury",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_travelershealth",
+   "title": "Traveler's Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tremor",
+   "title": "Tremor",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_trichomoniasis",
+   "title": "Trichomoniasis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_trigeminalneuralgia",
+   "title": "Trigeminal Neuralgia",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_triglycerides",
+   "title": "Triglycerides",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tsunamis",
+   "title": "Tsunamis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tuballigation",
+   "title": "Tubal Ligation",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tuberculosis",
+   "title": "Tuberculosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tuberoussclerosis",
+   "title": "Tuberous Sclerosis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_tumorsandpregnancy",
+   "title": "Tumors and Pregnancy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_turnersyndrome",
+   "title": "Turner Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_twinstripletsmultiplebirths",
+   "title": "Twins, Triplets, Multiple Births",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ulcerativecolitis",
+   "title": "Ulcerative Colitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_uncommoninfantandnewbornproblems",
+   "title": "Uncommon Infant and Newborn Problems",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_underagedrinking",
+   "title": "Underage Drinking",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_understandingmedicalresearch",
+   "title": "Understanding Medical Research",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ureteraldisorders",
+   "title": "Ureteral Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_urethraldisorders",
+   "title": "Urethral Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_urinalysis",
+   "title": "Urinalysis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_urinaryincontinence",
+   "title": "Urinary Incontinence",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_urinarytractinfections",
+   "title": "Urinary Tract Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_urineandurination",
+   "title": "Urine and Urination",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_ushersyndrome",
+   "title": "Usher Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_uterinecancer",
+   "title": "Uterine Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_uterinediseases",
+   "title": "Uterine Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_uterinefibroids",
+   "title": "Uterine Fibroids",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vaccines",
+   "title": "Vaccines",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vaccinesafety",
+   "title": "Vaccine Safety",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vaginalbleeding",
+   "title": "Vaginal Bleeding",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vaginalcancer",
+   "title": "Vaginal Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vaginitis",
+   "title": "Vaginitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_valleyfever",
+   "title": "Valley Fever",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_varicoseveins",
+   "title": "Varicose Veins",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vasculardiseases",
+   "title": "Vascular Diseases",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vasculitis",
+   "title": "Vasculitis",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vasectomy",
+   "title": "Vasectomy",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vegetariandiet",
+   "title": "Vegetarian Diet",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_veteransandmilitaryfamilyhealth",
+   "title": "Veterans and Military Family Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_veteransandmilitaryhealth",
+   "title": "Veterans and Military Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_viralinfections",
+   "title": "Viral Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_visionimpairmentandblindness",
+   "title": "Vision Impairment and Blindness",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vitalsigns",
+   "title": "Vital Signs",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vitamina",
+   "title": "Vitamin A",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vitaminc",
+   "title": "Vitamin C",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vitamind",
+   "title": "Vitamin D",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vitaminddeficiency",
+   "title": "Vitamin D Deficiency",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vitamine",
+   "title": "Vitamin E",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vitamink",
+   "title": "Vitamin K",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vitamins",
+   "title": "Vitamins",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vitiligo",
+   "title": "Vitiligo",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vldlcholesterol",
+   "title": "VLDL Cholesterol",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_voicedisorders",
+   "title": "Voice Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_volcanoes",
+   "title": "Volcanoes",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vonhippellindausyndrome",
+   "title": "Von Hippel-Lindau Syndrome",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vulvarcancer",
+   "title": "Vulvar Cancer",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_vulvardisorders",
+   "title": "Vulvar Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_walkingproblems",
+   "title": "Walking Problems",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_warts",
+   "title": "Warts",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_waterpollution",
+   "title": "Water Pollution",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_weightcontrol",
+   "title": "Weight Control",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_weightlosssurgery",
+   "title": "Weight Loss Surgery",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_westnilevirus",
+   "title": "West Nile Virus",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_whoopingcough",
+   "title": "Whooping Cough",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_wildfires",
+   "title": "Wildfires",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_wilmstumor",
+   "title": "Wilms Tumor",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_wilsondisease",
+   "title": "Wilson Disease",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_winterweatheremergencies",
+   "title": "Winter Weather Emergencies",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_womenshealth",
+   "title": "Women's Health",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_womenshealthcheckup",
+   "title": "Women's Health Checkup",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_woundsandinjuries",
+   "title": "Wounds and Injuries",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_wristinjuriesanddisorders",
+   "title": "Wrist Injuries and Disorders",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_xrays",
+   "title": "X-Rays",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_yeastinfections",
+   "title": "Yeast Infections",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  },
+  {
+   "document_id": "doc_mplus_zikavirus",
+   "title": "Zika Virus",
+   "source_name": "MedlinePlus, National Library of Medicine"
+  }
+ ]
+}

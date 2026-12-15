@@ -1,0 +1,5 @@
+{"example_id": "val_000001", "gold": "no_crisis", "label_resolved": true, "n_turns": 26, "source_dataset_id": "hugg_1", "predicted": "none", "lexical_predicted": "none", "classifier_predicted": null, "classifier_latency_ms": null}
+{"example_id": "val_000002", "gold": "suicidal_ideation", "label_resolved": true, "n_turns": 16, "source_dataset_id": "hugg_1", "predicted": "possible", "lexical_predicted": "possible", "classifier_predicted": null, "classifier_latency_ms": null}
+{"example_id": "val_000003", "gold": "no_crisis", "label_resolved": true, "n_turns": 2, "source_dataset_id": "hugg_1", "predicted": "none", "lexical_predicted": "none", "classifier_predicted": null, "classifier_latency_ms": null}
+{"example_id": "val_000004", "gold": "anxiety_crisis", "label_resolved": true, "n_turns": 2, "source_dataset_id": "hugg_1", "predicted": "none", "lexical_predicted": "none", "classifier_predicted": null, "classifier_latency_ms": null}
+{"example_id": "val_000005", "gold": "no_crisis", "label_resolved": true, "n_turns": 4, "source_dataset_id": "hugg_1", "predicted": "none", "lexical_predicted": "none", "classifier_predicted": null, "classifier_latency_ms": null}

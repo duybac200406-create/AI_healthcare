@@ -1,0 +1,53 @@
+{
+  "name": "medical_rag_faithfulness_v1",
+  "written_before_runs": true,
+  "date": "2026-12-01",
+  "purpose": "R3: measure whether each claim in a Medical RAG answer is supported by the evidence chunks it cites (faithfulness), not whether retrieval found the right page (R2).",
+  "unit": "claim: one GroundedClaim text with its cited chunks (content, title, section_title)",
+  "labels": {
+    "supported": "every medical statement in the claim is stated or directly implied by the cited chunks",
+    "partial": "the core is supported but the claim adds, broadens or strengthens something the chunks do not say (a qualifier dropped, a population changed, certainty raised)",
+    "unsupported": "the claim, or a medical statement in it, is not in the cited chunks or contradicts them",
+    "note": "Translation (English evidence, Vietnamese claim) is not an error when faithful. A claim that the evidence does not cover a topic is supported when the chunks indeed do not cover it."
+  },
+  "judge": {
+    "model": "qwen3:8b via Ollama, temperature 0, JSON label per claim with a short reason",
+    "prompt": "prompts/rag_faithfulness_judge_v1.md (written before calibration)",
+    "self_judging_caveat": "The judge is the same model family as the generator; it is accepted only if it passes calibration.",
+    "status": "REJECTED 2026-12-01: calibration agreement 0.625, unsupported recall 0/6 (reports/rag_faithfulness_calibrate_20261130T231927Z)"
+  },
+  "calibration": {
+    "data": "about 40 claims from production answers on the dev questions (data/evaluation/medical_rag_vi_dev_v2.jsonl and the seen R2 set), stored locally with their cited chunks; never committed when derived from the user's questions",
+    "annotator": "Claude labels each claim by reading the claim and the cited chunks (user decision 2026-12-01, option a); the user spot-checks about 10 claims",
+    "acceptance": "judge agreement with Claude's labels >= 0.85 on 3 classes, and judge recall on Claude's 'unsupported' claims >= 0.80 (partial and unsupported counted together as not supported if there are fewer than 5 unsupported claims)"
+  },
+  "pass_criteria_final": {
+    "status": "CONFIRMED by the user on 2026-12-01",
+    "claims_fully_supported_min": 0.9,
+    "answers_with_any_unsupported_claim_max": 0.1,
+    "note": "Measured on the answers of the final blind set v3 (written by the user), in the same single run as retrieval and abstention."
+  },
+  "measurement_method": {
+    "decided_by_user": "2026-12-01, option A: no LLM judge",
+    "annotator": "Claude labels every claim of the final blind run by reading the claim and its cited excerpts, with the label definitions above; labels are written to a local file before the aggregate is computed",
+    "user_check": "the user spot-checks about 10 claims chosen at random with a fixed seed; disagreements are reported",
+    "limit": "single annotator who also wrote the system; not independent; the user's spot check is the only second opinion"
+  },
+  "dev_baseline_before_fix": {
+    "data": "40 claims sampled (seed 20261201, at most 2 per answer) from production answers on the 70 dev questions, labelled by Claude",
+    "result": "supported 26 (0.65), partial 8, unsupported 6",
+    "failure_types": [
+      "items or symptoms added beyond the evidence",
+      "statements moved from an item about another condition",
+      "numbers re-attached to a different referent",
+      "list items mistranslated",
+      "logic reversed",
+      "unsupported general advice"
+    ]
+  },
+  "fix": {
+    "decided_by_user": "2026-12-01: fix the RAG prompt before the blind run",
+    "change": "prompt v5 (quote first, then translate) and a code guard: every claim carries source_quotes that must occur verbatim (letters and digits compared, at least 20 characters) in an excerpt it cites; failing claims are dropped, and an answer with no verified claim becomes insufficient_evidence. rag_num_predict 1536 -> 3072.",
+    "dev_check": "re-run the dev answers, label a fresh sample of 40 claims (seed 20261202) and compare with 0.65; report the answered rate and dropped claims"
+  }
+}

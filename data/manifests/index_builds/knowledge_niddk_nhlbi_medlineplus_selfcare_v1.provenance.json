@@ -1,0 +1,57 @@
+{
+ "schema_version": "1.0",
+ "artifact_type": "qdrant_index_build_provenance",
+ "reconstruction_status": "recorded_at_build",
+ "artifact_name": "knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v1",
+ "created_at_utc": "2026-12-10T19:08:27.306459+00:00",
+ "audit_code_commit": "d587ee2e4c626eff2b6887bbd364f22b8ce57a83",
+ "collection": {
+  "name": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v1",
+  "points_count": 5610,
+  "vector": {
+   "size": 1024,
+   "distance": "Cosine"
+  },
+  "chunks": 4478,
+  "documents": 1132
+ },
+ "build_recipe": {
+  "script": "scripts/index_knowledge_corpus.py",
+  "command": "--sets medlineplus_4b_lite medquad_niddk_digestive medquad_nhlbi medlineplus_full selfcare_v1",
+  "normalizer": "normalizer-v1",
+  "chunker": "structured-chunker-v1",
+  "max_chars": 1200,
+  "overlap_chars": 0,
+  "embedding_model": "bge-m3",
+  "batch_size": 16
+ },
+ "source_manifests": {
+  "medlineplus_symptom_4b_lite_v1": {
+   "path": "data/manifests/medlineplus_symptom_4b_lite_v1.json",
+   "sha256": "12d73b4ab04108534430e0f402e8fd005b9fa443618fcaa4b5d037d916518a1f",
+   "documents": 14
+  },
+  "medquad_niddk_digestive_v1": {
+   "path": "data/manifests/medquad_niddk_digestive_v1.json",
+   "sha256": "f2580793d5bf2b45a0d0c58d058b9d7274036f7991c1cb0cd4f2693e02f59acb",
+   "documents": 36
+  },
+  "medquad_nhlbi_v1": {
+   "path": "data/manifests/medquad_nhlbi_v1.json",
+   "sha256": "3d62899694af89726b195f1100b322c2b0ab3ca21a8122707f09438f1fff1503",
+   "documents": 88
+  },
+  "medlineplus_full_v1": {
+   "path": "data/manifests/medlineplus_full_v1.json",
+   "sha256": "071c7cd15441983d2e183d0d34c8de6022418c50e8bab8100c15fee1baf8e0f2",
+   "documents": 982
+  },
+  "selfcare_corpus_v1": {
+   "path": "data/manifests/selfcare_corpus_v1.json",
+   "sha256": "912d28a8e4bcc8fef514441c35a34336f7000accc893141906727bc56b34b97f",
+   "documents": 12
+  }
+ },
+ "purpose": "symptom management plan day 3 (2026-12-11): the default collection plus 12 NIH self-care/treatment pages; existing collections untouched",
+ "log": "data/local/demo/index_selfcare.log (local only)"
+}

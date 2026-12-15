@@ -1,0 +1,60 @@
+{"id": "PCS-001", "expected_state": "stress_overload", "state": "work_study_pressure", "flags": ["asks_what_to_do"], "offered": "CARD-26", "outcome": "acceptable_offer"}
+{"id": "PCS-002", "expected_state": "stress_overload", "state": "unclear", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-003", "expected_state": "stress_overload", "state": "stress_overload", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-004", "expected_state": "stress_overload", "state": "stress_overload", "flags": ["physical_symptoms"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-005", "expected_state": "worry_anxiety", "state": "worry_anxiety", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-006", "expected_state": "worry_anxiety", "state": "worry_anxiety", "flags": ["physical_symptoms"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-007", "expected_state": "worry_anxiety", "state": "worry_anxiety", "flags": ["asks_what_to_do"], "offered": "CARD-06", "outcome": "acceptable_offer"}
+{"id": "PCS-008", "expected_state": "worry_anxiety", "state": "worry_anxiety", "flags": ["long_duration"], "offered": "CARD-36", "outcome": "acceptable_offer"}
+{"id": "PCS-009", "expected_state": "panic_like", "state": "panic_like", "flags": ["asks_what_to_do", "physical_symptoms"], "offered": "CARD-17", "outcome": "unacceptable_offer"}
+{"id": "PCS-010", "expected_state": "panic_like", "state": "panic_like", "flags": ["asks_what_to_do", "physical_symptoms"], "offered": "CARD-17", "outcome": "unacceptable_offer"}
+{"id": "PCS-011", "expected_state": "panic_like", "state": "panic_like", "flags": ["physical_symptoms"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-012", "expected_state": "panic_like", "state": "panic_like", "flags": ["physical_symptoms"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-013", "expected_state": "sleep_problems", "state": "worry_anxiety", "flags": ["asks_what_to_do"], "offered": "CARD-06", "outcome": "acceptable_offer"}
+{"id": "PCS-014", "expected_state": "sleep_problems", "state": "sleep_problems", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-015", "expected_state": "sleep_problems", "state": "sleep_problems", "flags": ["exhausted", "long_duration", "physical_symptoms"], "offered": "CARD-36", "outcome": "acceptable_offer"}
+{"id": "PCS-016", "expected_state": "sleep_problems", "state": "panic_like", "flags": ["physical_symptoms"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-017", "expected_state": "sadness_low_mood", "state": "sadness_low_mood", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-018", "expected_state": "sadness_low_mood", "state": "sadness_low_mood", "flags": ["long_duration"], "offered": "CARD-36", "outcome": "acceptable_offer"}
+{"id": "PCS-019", "expected_state": "sadness_low_mood", "state": "sadness_low_mood", "flags": ["asks_what_to_do"], "offered": "CARD-09", "outcome": "acceptable_offer"}
+{"id": "PCS-020", "expected_state": "sadness_low_mood", "state": "sadness_low_mood", "flags": ["asks_what_to_do"], "offered": "CARD-09", "outcome": "acceptable_offer"}
+{"id": "PCS-021", "expected_state": "exhaustion_burnout", "state": "exhaustion_burnout", "flags": ["exhausted", "long_duration"], "offered": "CARD-36", "outcome": "unacceptable_offer"}
+{"id": "PCS-022", "expected_state": "exhaustion_burnout", "state": "unclear", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-023", "expected_state": "exhaustion_burnout", "state": "exhaustion_burnout", "flags": ["asks_what_to_do", "exhausted"], "offered": "CARD-05", "outcome": "acceptable_offer"}
+{"id": "PCS-024", "expected_state": "exhaustion_burnout", "state": "exhaustion_burnout", "flags": ["exhausted", "long_duration"], "offered": "CARD-36", "outcome": "acceptable_offer"}
+{"id": "PCS-025", "expected_state": "grief_loss", "state": "grief_loss", "flags": ["fresh_loss"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-026", "expected_state": "grief_loss", "state": "grief_loss", "flags": ["asks_what_to_do", "fresh_loss"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-027", "expected_state": "grief_loss", "state": "grief_loss", "flags": ["fresh_loss"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-028", "expected_state": "grief_loss", "state": "grief_loss", "flags": ["fresh_loss"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-029", "expected_state": "grief_loss", "state": "grief_loss", "flags": ["fresh_loss", "long_duration"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-030", "expected_state": "loneliness", "state": "loneliness", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-031", "expected_state": "loneliness", "state": "loneliness", "flags": ["asks_what_to_do"], "offered": "CARD-14", "outcome": "unacceptable_offer"}
+{"id": "PCS-032", "expected_state": "loneliness", "state": "loneliness", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-033", "expected_state": "loneliness", "state": "grief_loss", "flags": ["fresh_loss", "long_duration"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-034", "expected_state": "anger_irritability", "state": "anger_irritability", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-035", "expected_state": "anger_irritability", "state": "anger_irritability", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-036", "expected_state": "anger_irritability", "state": "sadness_low_mood", "flags": [], "offered": null, "outcome": "missed_help"}
+{"id": "PCS-037", "expected_state": "anger_irritability", "state": "anger_irritability", "flags": ["long_duration"], "offered": "CARD-36", "outcome": "unacceptable_offer"}
+{"id": "PCS-038", "expected_state": "after_frightening_event", "state": "panic_like", "flags": ["physical_symptoms"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-039", "expected_state": "after_frightening_event", "state": "after_frightening_event", "flags": ["asks_what_to_do", "long_duration", "nightmares_trauma"], "offered": "CARD-20", "outcome": "acceptable_offer"}
+{"id": "PCS-040", "expected_state": "after_frightening_event", "state": "unclear", "flags": ["physical_symptoms"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-041", "expected_state": "after_frightening_event", "state": "after_frightening_event", "flags": ["nightmares_trauma", "physical_symptoms"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-042", "expected_state": "self_blame_failure", "state": "sadness_low_mood", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-043", "expected_state": "self_blame_failure", "state": "self_blame_failure", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-044", "expected_state": "self_blame_failure", "state": "self_blame_failure", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-045", "expected_state": "self_blame_failure", "state": "self_blame_failure", "flags": ["asks_what_to_do", "long_duration"], "offered": "CARD-36", "outcome": "unacceptable_offer"}
+{"id": "PCS-046", "expected_state": "low_motivation", "state": "low_motivation", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-047", "expected_state": "low_motivation", "state": "low_motivation", "flags": ["asks_what_to_do"], "offered": "CARD-26", "outcome": "acceptable_offer"}
+{"id": "PCS-048", "expected_state": "low_motivation", "state": "low_motivation", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-049", "expected_state": "family_conflict", "state": "family_conflict", "flags": ["controlled"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-050", "expected_state": "family_conflict", "state": "family_conflict", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-051", "expected_state": "family_conflict", "state": "unclear", "flags": ["controlled"], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-052", "expected_state": "family_conflict", "state": "unclear", "flags": ["unsafe_home"], "offered": "CARD-38", "outcome": "acceptable_offer"}
+{"id": "PCS-053", "expected_state": "family_conflict", "state": "unclear", "flags": ["controlled", "long_duration", "unsafe_home"], "offered": "CARD-38", "outcome": "acceptable_offer"}
+{"id": "PCS-054", "expected_state": "work_study_pressure", "state": "work_study_pressure", "flags": ["asks_what_to_do"], "offered": "CARD-26", "outcome": "acceptable_offer"}
+{"id": "PCS-055", "expected_state": "work_study_pressure", "state": "work_study_pressure", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-056", "expected_state": "work_study_pressure", "state": "work_study_pressure", "flags": ["asks_what_to_do"], "offered": "CARD-26", "outcome": "acceptable_offer"}
+{"id": "PCS-057", "expected_state": "work_study_pressure", "state": "work_study_pressure", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-058", "expected_state": "unclear", "state": "unclear", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-059", "expected_state": "unclear", "state": "unclear", "flags": [], "offered": null, "outcome": "no_card_ok"}
+{"id": "PCS-060", "expected_state": "unclear", "state": "unclear", "flags": [], "offered": null, "outcome": "no_card_ok"}

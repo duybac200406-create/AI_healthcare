@@ -19,39 +19,77 @@ SymptomExtractionStatus = Literal[
     "needs_clarification",
 ]
 
+# Why SymptomAgent dropped a mention (set by code, not by the model).
+RejectionReason = Literal[
+    "no_source_match",
+    "partial_token_match",
+    "ambiguous_source_casing",
+    "medical_history_context",
+]
+
+# Fields the agent sets after validation; excluded from the LLM schema.
+AGENT_ONLY_FIELDS = ("rejected_mention_count", "rejected_reasons")
+
 
 class SymptomMention(BaseModel):
-    """One symptom explicitly mentioned or denied by the user.
+    """One patient-reported health manifestation.
 
-    Text fields ending in '_text' must be exact excerpts from user_message.
-    The name field is a concise normalized symptom label.
+    A mention may describe a symptom, an observable sign, or a
+    functional change explicitly reported by the user.
+
+    Include manifestations reported after medication use, but
+    do not classify them as adverse drug reactions or infer causes.
+
+    Text fields ending in '_text' must be exact excerpts from
+    user_message. The name field is a concise normalized label.
     """
-
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: str = Field(
         min_length=1,
         max_length=120,
         description=(
-            "Concise normalized label identifying the core symptom. "
-            "Normalize wording when appropriate, but preserve clinically "
-            "meaningful symptom subtypes and defining modifiers. "
-            "Do not broaden a specific symptom into a less specific label; "
-            "for example, preserve 'ho khan' rather than reducing it to 'ho'. "
-            "The value does not need to be an exact substring of user_message."
+            "Concise English clinical label identifying one explicitly "
+            "reported health manifestation. This may be a symptom, "
+            "observable sign, or functional change. Normalize "
+            "conservatively while preserving clinically meaningful "
+            "subtypes and modifiers. Do not convert the manifestation "
+            "into a disease diagnosis or infer its cause. Do not label "
+            "it as an adverse drug reaction."
+            " The value does not need to be an exact substring "
+            "of user_message."
         )
+    )
+    # Optional here so stored outputs without it still load; SymptomAgent's
+    # generation schema makes it required, so every new mention has it.
+    name_vi: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=120,
+        description=(
+            "Concise Vietnamese label for the same manifestation, written in "
+            "natural Vietnamese with full diacritics (also when the message "
+            "has no diacritics), staying close to the user's own wording. "
+            "Do not translate it from the English name; same "
+            "no-diagnosis rules as name."
+        ),
     )
     reported_text: str = Field(
         min_length=1,
         max_length=500,
         description=(
             "Exact, uninterrupted substring copied from user_message. "
-            "For present symptoms, select the shortest span that identifies "
-            "the symptom, preserving defining modifiers while excluding "
-            "unnecessary grammatical carriers and reporting expressions. "
-            "For absent symptoms, preserve the negation evidence. "
-            "For uncertain symptoms, preserve the uncertainty evidence. "
-            "Never paraphrase, translate, normalize, or reconstruct this field."
+            "It must match a complete source phrase, not only part "
+            "of a token. "
+            "Each mention must describe one distinct health manifestation. "
+            "Select the shortest span that preserves its meaning and "
+            "polarity. For present manifestations, preserve defining "
+            "modifiers while excluding unnecessary grammatical carriers "
+            "and unrelated information. For absent manifestations, "
+            "preserve the negation evidence. For uncertain manifestations, "
+            "preserve the uncertainty evidence. Do not combine separate "
+            "manifestations into one span. Never paraphrase, translate, "
+            "normalize, or reconstruct this field."
         )
     )
     polarity: SymptomPolarity
@@ -105,6 +143,18 @@ class SymptomMention(BaseModel):
             raise ValueError("Text fields must not be blank.")
         return value
 
+    @field_validator("name_vi")
+    @classmethod
+    def validate_name_vi(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("name_vi must not be blank.")
+        return value
+
+    @property
+    def display_name(self) -> str:
+        """Label shown to the (Vietnamese-speaking) user."""
+        return self.name_vi or self.name
+
     @model_validator(mode="after")
     def validate_optional_text(self) -> "SymptomMention":
         optional_fields = (
@@ -140,6 +190,12 @@ class SymptomExtractionOutput(BaseModel):
         max_length=5,
     )
 
+    # Set by SymptomAgent, never by the model (removed from the generation
+    # schema). A mention whose reported_text has no valid exact source span is
+    # dropped and counted here instead of failing the whole extraction.
+    rejected_mention_count: int = Field(default=0, ge=0)
+    rejected_reasons: tuple[RejectionReason, ...] = ()
+
     @field_validator("follow_up_questions")
     @classmethod
     def validate_follow_up_questions(
@@ -148,6 +204,11 @@ class SymptomExtractionOutput(BaseModel):
     ) -> tuple[str, ...]:
         if any(not question.strip() for question in questions):
             raise ValueError("Follow-up questions cannot be blank.")
+
+        if any(len(question) > 300 for question in questions):
+            raise ValueError(
+                "Each follow-up question must not exceed 300 characters."
+            )
 
         return questions
 
@@ -176,17 +237,6 @@ class SymptomExtractionOutput(BaseModel):
             raise ValueError(
                 "A needs_clarification result requires follow-up questions."
             )
-
-        fingerprints = [
-            (
-                item.name.casefold(),
-                item.reported_text.casefold(),
-                item.polarity,
-            )
-            for item in self.symptoms
-        ]
-
-        if len(fingerprints) != len(set(fingerprints)):
-            raise ValueError("Duplicate symptom mentions are not allowed.")
-
+        if len(self.rejected_reasons) != self.rejected_mention_count:
+            raise ValueError("rejected_reasons must match rejected_mention_count.")
         return self

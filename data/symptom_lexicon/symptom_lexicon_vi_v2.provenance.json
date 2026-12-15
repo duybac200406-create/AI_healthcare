@@ -1,0 +1,22 @@
+{
+  "built_at": "2026-12-08T07:31:29+00:00",
+  "builder": "scripts/build_symptom_lexicon.py",
+  "contract": "data/evaluation/symptom_lexicon_contract_v2.json",
+  "entries": 454,
+  "vi_terms": 988,
+  "documents": 413,
+  "inputs": {
+    "data/external/wikidata_symptom_lexicon_v1/medlineplus_id_items.json": "dba106535deace0c19f2f2fa575128daddf16a18f6d73e2636eae0a8b00a24f5",
+    "data/external/wikidata_symptom_lexicon_v1/symptom_class_items.json": "45bab4a256513a29f5f69a664e29b43f637fe335af92acde53c4f79bf27cb241",
+    "data/external/medlineplus_xml/mplus_topics_compressed_2026-12-01.zip": "a2573ae07a19a2a55b4d2a405f03d1da76ee27b041fe1a4b387e6bbfd7fb2115",
+    "data/symptom_lexicon/collection_documents_v1.json": "d9d17a01384301685bef5775454c539ac0d4154a788792ff5f3f77efaac39946",
+    "data/symptom_lexicon/claude_curated_v1.json": "6974830f43bf83dc8d7f58ddfe42c165115a02fc30c164bdd7012e473e3bda45",
+    "data/symptom_lexicon/claude_curated_v2.json": "c2c3cbd904edf4ce9a6ada1028f802c20bfde15b4ccb4df30111aaecb5423a3d"
+  },
+  "wikidata_retrieved": "2026-12-08 via https://query.wikidata.org/sparql (queries in data/external/wikidata_symptom_lexicon_v1/*.rq)",
+  "licences": {
+    "wikidata": "CC0 1.0 (structured data)",
+    "medlineplus": "Public domain - MedlinePlus Health Topic titles/also-called (U.S. National Library of Medicine)",
+    "claude_curated": "written by Claude for this project; v1 before blind v6 existed, v2 after blind v6 (user-approved 2026-12-08), before blind v7 exists"
+  }
+}

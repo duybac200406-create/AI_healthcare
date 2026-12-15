@@ -1,0 +1,72 @@
+{
+  "benchmark": "CADECv2",
+  "track": "project-aligned continuous patient-reported health-event span extraction (Symptom + ADR)",
+  "target_labels": [
+    "Symptom",
+    "ADR"
+  ],
+  "split": "dev",
+  "run_scope": "partial_smoke_test",
+  "benchmark_complete": true,
+  "all_model_outputs_valid": true,
+  "documents_expected_for_run": 20,
+  "documents_processed": 20,
+  "gold_continuous_health_event_spans": 149,
+  "continuous_negative_documents": 1,
+  "model_output_error_documents": 0,
+  "infrastructure_error_documents": 0,
+  "raw_exact_surface_matches": 93,
+  "raw_case_insensitive_surface_matches": 94,
+  "span_resolution_status_counts": {
+    "unique_exact_text": 161,
+    "text_not_found_exactly": 7,
+    "context_mismatch": 7,
+    "repeated_text_disambiguated_by_context": 16
+  },
+  "model": "qwen3:8b",
+  "generation_config": {
+    "temperature": 0.0,
+    "num_ctx": 16384,
+    "num_predict": 2048,
+    "timeout_seconds": 240.0,
+    "no_think": true
+  },
+  "scoring": "strict exact character offsets resolved by exact source text and adjacent contexts; unresolved and duplicate predictions count as false positives",
+  "metrics": {
+    "tp": 90,
+    "fp": 101,
+    "fn": 59,
+    "gold": 149,
+    "predicted": 191,
+    "precision": 0.4712041884816754,
+    "recall": 0.6040268456375839,
+    "f1": 0.5294117647058825
+  },
+  "elapsed_seconds": 146.88,
+  "prompt_path": "D:\\AI Healthcare\\prompts\\cadec_v2_patient_experience_span_en_v2.md",
+  "data_root": "D:\\datasets\\CADECv2\\extracted\\raw\\data",
+  "split_validation": {
+    "split_counts": {
+      "dev": 354,
+      "test": 709,
+      "train": 2485
+    },
+    "total_split_ids": 3548,
+    "total_text_files": 3548,
+    "total_annotation_files": 3548,
+    "overlaps": {},
+    "missing_text_ids": [],
+    "missing_annotation_ids": [],
+    "unassigned_text_ids": [],
+    "valid": true
+  },
+  "notes": [
+    "The official Test split is not loaded or evaluated by this script.",
+    "All loaded Dev documents are retained, including continuous-negative documents.",
+    "Discontinuous Symptom annotations are excluded from this continuous-span track.",
+    "The model returns source text and adjacent contexts; Python calculates offsets deterministically.",
+    "An exact surface occurring once is aligned to its unique occurrence. Repeated surfaces require one unique exact context match.",
+    "Unresolved mentions remain predictions and count as false positives; their missed Gold spans count as false negatives.",
+    "Model-output/schema failures are recorded as zero predictions for the document; infrastructure failures make the run incomplete."
+  ]
+}

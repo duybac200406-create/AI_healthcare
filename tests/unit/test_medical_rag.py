@@ -403,3 +403,146 @@ def test_medical_rag_passes_generation_config_to_provider():
     )
 
     assert provider.configs == [config]
+
+def test_unaccented_question_asks_for_rewrite_without_retrieval_or_generation():
+    from ai_healthcare.agents.medical_rag import MedicalRAGAgent
+    from ai_healthcare.schemas.agent import AgentTask
+    from ai_healthcare.schemas.medical_response import REWRITE_WITH_DIACRITICS_VI
+
+    class Provider:
+        model = "fake"
+
+        def generate_json(self, *args, **kwargs):
+            raise AssertionError("generator must not be called")
+
+    class Retriever:
+        def retrieve(self, *args, **kwargs):
+            raise AssertionError("retriever must not be called")
+
+    agent = MedicalRAGAgent(provider=Provider(), retriever=Retriever(), system_prompt="x")
+    task = AgentTask(task_id="task_1", agent="medical_rag", objective="Answer.")
+    output = agent.execute(task, {"user_message": "trao nguoc da day co trieu chung gi"})
+    assert output.status == "needs_diacritics" and output.abstention_reason == "unaccented_input"
+    assert output.answer_text == REWRITE_WITH_DIACRITICS_VI and not output.retrieved_evidence
+
+
+# R3 fix: quote-then-translate (contract medical_rag_faithfulness_v1).
+def test_claim_quotes_verified_requires_verbatim_quotes_in_cited_evidence():
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medical_rag import claim_quotes_verified
+
+    evidence = {"E1": SimpleNamespace(excerpt="Gallstones can cause sudden pain in the upper right abdomen."),
+                "E2": SimpleNamespace(excerpt="Asthma is a long-term disease that has no cure.")}
+
+    def claim(quotes, ids=("E1",)):
+        return SimpleNamespace(source_quotes=tuple(quotes), evidence_ids=ids)
+
+    assert claim_quotes_verified(claim(["gallstones can cause  sudden pain in the upper-right abdomen"]), evidence)
+    assert not claim_quotes_verified(claim([]), evidence)  # no quote
+    assert not claim_quotes_verified(claim(["Gallstones cause severe pain in the back"]), evidence)  # invented
+    assert not claim_quotes_verified(claim(["Asthma is a long-term disease that has no cure."]), evidence)  # not in cited E1
+    assert claim_quotes_verified(claim(["Asthma is a long-term disease that has no cure."], ("E1", "E2")), evidence)
+    assert not claim_quotes_verified(claim(["pain"]), evidence)  # too short to be a quote
+
+
+def test_require_quotes_makes_source_quotes_required_in_generation_schema():
+    from ai_healthcare.agents.medical_rag import _require_quotes_in_schema
+    from ai_healthcare.schemas.medical_response import MedicalGeneration
+
+    base = MedicalGeneration.model_json_schema()
+    strict = _require_quotes_in_schema(base)
+    assert "source_quotes" in strict["$defs"]["GeneratedClaim"]["required"]
+    assert "source_quotes" not in base["$defs"]["GeneratedClaim"].get("required", [])
+
+
+def test_han_characters_are_detected():
+    from ai_healthcare.agents.medical_rag import _has_han
+
+    assert _has_han("da 苍白 hoặc vàng")
+    assert not _has_han("da nhợt nhạt hoặc vàng; Đau đầu")
+
+
+def test_unsupported_doctor_advice_and_question_echo_are_detected():
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medical_rag import _echoes_question, _unsupported_advice
+
+    advice = SimpleNamespace(text="Nếu triệu chứng kéo dài, bạn nên đi khám bác sĩ.",
+                             source_quotes=("Symptoms may be mild or severe.",))
+    backed = SimpleNamespace(text="Nếu triệu chứng kéo dài, bạn nên đi khám bác sĩ.",
+                             source_quotes=("If you have these symptoms, you should see a health care provider right away.",))
+    plain = SimpleNamespace(text="Ho kéo dài hơn 8 tuần là ho mạn tính.", source_quotes=("A chronic cough lasts more than 8 weeks.",))
+    assert _unsupported_advice(advice) and not _unsupported_advice(backed) and not _unsupported_advice(plain)
+    q = "Ba tôi bị thoát vị bẹn, có bắt buộc phải mổ không?"
+    assert _echoes_question(q, q) and not _echoes_question("Phẫu thuật là phương pháp điều trị duy nhất.", q)
+
+
+def test_weakened_urgency_is_detected():
+    # Depth blind v1: "get emergency help right away" was translated as "đi khám ngay"... and
+    # sometimes the urgency disappears entirely. A claim that drops it is removed.
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medical_rag import _weakened_urgency
+
+    quote = ("Get emergency help right away if you have sudden or severe dizziness along with "
+             "vision problems, slurred speech or weakness.",)
+    weakened = SimpleNamespace(text="Nếu chóng mặt kèm nói ngọng hoặc yếu cơ, bạn nên đi khám.", source_quotes=quote)
+    kept = SimpleNamespace(text="Hãy gọi cấp cứu 115 ngay nếu chóng mặt đột ngột kèm nói ngọng hoặc yếu cơ.",
+                           source_quotes=quote)
+    calm = SimpleNamespace(text="Chóng mặt thường tự hết.", source_quotes=("Dizziness often gets better on its own.",))
+    assert _weakened_urgency(weakened) and not _weakened_urgency(kept) and not _weakened_urgency(calm)
+
+
+def test_english_section_headings_are_dropped():
+    from ai_healthcare.agents.medical_rag import _vietnamese_section
+
+    assert _vietnamese_section("Biến chứng") == "Biến chứng"
+    assert _vietnamese_section("How can I treat hemorrhoids at home?") is None
+    assert _vietnamese_section(None) is None
+
+
+def test_numbers_not_in_the_quotes_are_detected():
+    # Depth blind v2: "sốt trên 38,5°C thì đi khám" was translated from a quote with no number.
+    from types import SimpleNamespace
+
+    from ai_healthcare.agents.medical_rag import _unquoted_number
+
+    def claim(text, *quotes):
+        return SimpleNamespace(text=text, source_quotes=quotes)
+
+    assert _unquoted_number(claim("Nếu sốt trên 38,5°C, bạn nên đi khám.",
+                                  "If the fever is very high, your provider may recommend medicine."))
+    assert not _unquoted_number(claim("Nhiệt độ bình thường khoảng 37 °C (98,6 °F).",
+                                      "it is usually around 98.6 °F (37 °C)."))
+    assert not _unquoted_number(claim("Huyết áp cao khi thường xuyên ở mức 140/90 mmHg trở lên.",
+                                      "It is considered high if it stays at or above 140/90 mmHg."))
+    assert not _unquoted_number(claim("Phụ nữ có nguy cơ cao gấp 3 lần nam giới.",
+                                      "Women are three times more likely than men to get migraines."))
+    assert not _unquoted_number(claim("Hãy gọi 115 ngay.", "call 911 right away."))
+    assert not _unquoted_number(claim("Bệnh lao thường tấn công phổi.", "TB usually attacks the lungs."))
+    assert _unquoted_number(claim("Uống 8 cốc nước mỗi ngày.", "Drink plenty of water."))
+
+
+def test_semantic_consistency_guard_drops_inconsistent_claims():
+    class Checker:
+        def __init__(self):
+            self.seen = []
+
+        def consistent(self, text, evidence_texts):
+            self.seen.append(evidence_texts)
+            return "bịa" not in text
+
+    claims = [
+        {"text": "Tài liệu nêu rằng khám lâm sàng có thể được dùng.", "evidence_ids": ["E1"]},
+        {"text": "Một lời khuyên bịa ra.", "evidence_ids": ["E1"]},
+    ]
+    checker = Checker()
+    agent, _, _ = make_agent(make_generation(claims=claims), results=[make_result()], consistency=checker)
+    output = agent.execute(make_task(), {"user_message": "Dị ứng latex được đánh giá thế nào?"})
+    assert [c.text for c in output.claims] == ["Tài liệu nêu rằng khám lâm sàng có thể được dùng."]
+    assert checker.seen and checker.seen[0][0]  # the cited evidence text was compared
+
+    only_bad = [{"text": "Một lời khuyên bịa ra.", "evidence_ids": ["E1"]}]
+    agent, _, _ = make_agent(make_generation(claims=only_bad), results=[make_result()], consistency=Checker())
+    assert agent.execute(make_task(), {"user_message": "Dị ứng latex?"}).status == "insufficient_evidence"

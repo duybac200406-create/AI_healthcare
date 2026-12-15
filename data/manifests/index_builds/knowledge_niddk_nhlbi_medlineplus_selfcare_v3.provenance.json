@@ -1,0 +1,64 @@
+{
+ "schema_version": "1.0",
+ "artifact_type": "qdrant_index_build_provenance",
+ "reconstruction_status": "recorded_at_build",
+ "artifact_name": "knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v3",
+ "created_at_utc": "2026-12-15T04:27:56.681843+00:00",
+ "audit_code_commit": "907a902322e5d2274f2d607d02a0f9f8222f85ba",
+ "collection": {
+  "name": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v3",
+  "points_count": 5953,
+  "vector": {
+   "size": 1024,
+   "distance": "Cosine"
+  },
+  "chunks": 4760,
+  "documents": 1193
+ },
+ "build_recipe": {
+  "script": "scripts/index_knowledge_corpus.py",
+  "command": "--sets medlineplus_4b_lite medquad_niddk_digestive medquad_nhlbi medlineplus_full selfcare_v1 selfcare_v2 selfcare_v3 --collection-name medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v3",
+  "chunker": "structured-chunker-v1",
+  "max_chars": 1200,
+  "embedding_model": "bge-m3",
+  "batch_size": 16
+ },
+ "source_manifests": {
+  "medlineplus_symptom_4b_lite_v1": {
+   "path": "data/manifests/medlineplus_symptom_4b_lite_v1.json",
+   "sha256": "12d73b4ab04108534430e0f402e8fd005b9fa443618fcaa4b5d037d916518a1f",
+   "documents": 14
+  },
+  "medquad_niddk_digestive_v1": {
+   "path": "data/manifests/medquad_niddk_digestive_v1.json",
+   "sha256": "f2580793d5bf2b45a0d0c58d058b9d7274036f7991c1cb0cd4f2693e02f59acb",
+   "documents": 36
+  },
+  "medquad_nhlbi_v1": {
+   "path": "data/manifests/medquad_nhlbi_v1.json",
+   "sha256": "3d62899694af89726b195f1100b322c2b0ab3ca21a8122707f09438f1fff1503",
+   "documents": 88
+  },
+  "medlineplus_full_v1": {
+   "path": "data/manifests/medlineplus_full_v1.json",
+   "sha256": "071c7cd15441983d2e183d0d34c8de6022418c50e8bab8100c15fee1baf8e0f2",
+   "documents": 982
+  },
+  "selfcare_corpus_v1": {
+   "path": "data/manifests/selfcare_corpus_v1.json",
+   "sha256": "912d28a8e4bcc8fef514441c35a34336f7000accc893141906727bc56b34b97f",
+   "documents": 12
+  },
+  "selfcare_corpus_v2": {
+   "path": "data/manifests/selfcare_corpus_v2.json",
+   "sha256": "f5b82254dc09e11d0f0f8bbbfe4a4353bf648f597a26b1c0de7a1d6d016654e8",
+   "documents": 6
+  },
+  "selfcare_corpus_v3": {
+   "path": "data/manifests/selfcare_corpus_v3.json",
+   "sha256": "512c74504a3fc46f6b7db08f83601e90434171f0ba5fd228a14132614913f08f",
+   "documents": 55
+  }
+ },
+ "purpose": "latency research (2026-12-15): + 55 public-domain CDC/NEI/NIDCD/FDA self-care pages (corpus v3); v2 and older collections untouched"
+}

@@ -1,0 +1,34 @@
+{
+ "schema_version": "1.0",
+ "artifact_type": "qdrant_index_build_provenance",
+ "reconstruction_status": "recorded_at_build",
+ "artifact_name": "psychology_knowledge_bge_m3_v2",
+ "created_at_utc": "2026-12-11T03:34:15.946737+00:00",
+ "audit_code_commit": "0a815488d51e312f193390c968dedd1bf01487c0",
+ "collection": {
+  "name": "psychology_knowledge_bge_m3_v2",
+  "points_count": 445,
+  "vector": {
+   "size": 1024,
+   "distance": "Cosine"
+  },
+  "chunks": 371,
+  "documents": 74
+ },
+ "build_recipe": {
+  "script": "scripts/index_knowledge_corpus.py",
+  "command": "--sets psychology_v2",
+  "chunker": "structured-chunker-v1",
+  "max_chars": 1200,
+  "embedding_model": "bge-m3",
+  "batch_size": 16
+ },
+ "source_manifests": {
+  "psychology_corpus_v2": {
+   "path": "data/manifests/psychology_corpus_v2.json",
+   "sha256": "cac5f85f7828586d31352f282f6ba85d025690830b6aab5f97821ea65dc81178",
+   "documents": 74
+  }
+ },
+ "purpose": "Psychology reference block (user decision 2026-12-11); psychology_knowledge_bge_m3_v1 untouched"
+}

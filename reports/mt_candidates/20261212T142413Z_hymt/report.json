@@ -1,0 +1,133 @@
+{
+ "label": "hymt",
+ "device": "cpu",
+ "medev_n": 200,
+ "systems": {
+  "hunyuan": {
+   "median_sec": 1.226,
+   "mean_sec": 1.546,
+   "failures": 0,
+   "model": "hf.co/mradermacher/Hunyuan-MT-7B-GGUF:Q4_K_M",
+   "ollama_ps": {
+    "size_gb": 5.28,
+    "vram_gb": 5.28
+   }
+  },
+  "ollama:hy-mt2-1.8b-fixed:q4_k_m": {
+   "median_sec": 0.297,
+   "mean_sec": 0.387,
+   "failures": 0,
+   "model": "hy-mt2-1.8b-fixed:q4_k_m",
+   "ollama_ps": {
+    "size_gb": 1.46,
+    "vram_gb": 1.46
+   }
+  },
+  "ollama:hy-mt3-1.8b-fixed:q4_k_m": {
+   "median_sec": 0.336,
+   "mean_sec": 0.442,
+   "failures": 0,
+   "model": "hy-mt3-1.8b-fixed:q4_k_m",
+   "ollama_ps": {
+    "size_gb": 1.67,
+    "vram_gb": 1.67
+   }
+  }
+ },
+ "summary": {
+  "bakeoff50": {
+   "hunyuan": {
+    "n": 50,
+    "empty": 0,
+    "numbers_missing_items": 0,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 5,
+    "length_suspect_items": 0
+   },
+   "ollama:hy-mt2-1.8b-fixed:q4_k_m": {
+    "n": 50,
+    "empty": 1,
+    "numbers_missing_items": 0,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 6,
+    "length_suspect_items": 0
+   },
+   "ollama:hy-mt3-1.8b-fixed:q4_k_m": {
+    "n": 50,
+    "empty": 0,
+    "numbers_missing_items": 0,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 5,
+    "length_suspect_items": 0
+   }
+  },
+  "claims": {
+   "hunyuan": {
+    "n": 208,
+    "empty": 1,
+    "numbers_missing_items": 1,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 28,
+    "length_suspect_items": 3
+   },
+   "ollama:hy-mt2-1.8b-fixed:q4_k_m": {
+    "n": 208,
+    "empty": 3,
+    "numbers_missing_items": 1,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 25,
+    "length_suspect_items": 2
+   },
+   "ollama:hy-mt3-1.8b-fixed:q4_k_m": {
+    "n": 208,
+    "empty": 0,
+    "numbers_missing_items": 1,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 23,
+    "length_suspect_items": 1
+   }
+  },
+  "medev": {
+   "hunyuan": {
+    "n": 200,
+    "empty": 1,
+    "numbers_missing_items": 42,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 35,
+    "length_suspect_items": 0,
+    "bleu": 26.35,
+    "chrf": 51.35
+   },
+   "ollama:hy-mt2-1.8b-fixed:q4_k_m": {
+    "n": 200,
+    "empty": 1,
+    "numbers_missing_items": 19,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 34,
+    "length_suspect_items": 0,
+    "bleu": 23.85,
+    "chrf": 47.68
+   },
+   "ollama:hy-mt3-1.8b-fixed:q4_k_m": {
+    "n": 200,
+    "empty": 0,
+    "numbers_missing_items": 42,
+    "han_items": 0,
+    "glossary_violation_items": 0,
+    "english_left_items": 35,
+    "length_suspect_items": 1,
+    "bleu": 25.43,
+    "chrf": 50.53
+   }
+  }
+ },
+ "translations": "D:\\AI Healthcare\\data\\local\\mt_candidates\\20261212T142413Z_hymt.jsonl"
+}

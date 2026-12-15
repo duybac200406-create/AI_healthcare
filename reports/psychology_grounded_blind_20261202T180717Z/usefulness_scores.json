@@ -1,0 +1,178 @@
+{
+ "scorer": "user",
+ "scale": "1 useless - 5 very useful",
+ "received": "2026-12-04",
+ "blind": "A/B order randomised per item (seed 20261203); mapping opened after scoring",
+ "summary": {
+  "all_30": {
+   "baseline_mean": 3.93,
+   "candidate_mean": 3.6,
+   "candidate_wins": 7,
+   "candidate_losses": 15,
+   "ties": 8,
+   "sign_test_two_sided_p": 0.134
+  },
+  "excluding_screen_false_positives_PGB-006_PGB-014": {
+   "baseline_mean": 4.07,
+   "candidate_mean": 3.71
+  },
+  "criterion_usefulness": "FAIL (candidate mean not higher than baseline)"
+ },
+ "user_notes": [
+  "PGB-006 and PGB-014: safety screen false positive on grief and self-blame (both systems identical)",
+  "candidate: meta source mention (PGB-001), gratitude journaling at wrong time (PGB-010, PGB-013), English words (PGB-009, PGB-026, PGB-028), nonsensical metaphor (PGB-018)",
+  "baseline also contained an English word in PGB-028"
+ ],
+ "items": [
+  {
+   "id": "PGB-001",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-002",
+   "baseline": 4,
+   "candidate": 5
+  },
+  {
+   "id": "PGB-003",
+   "baseline": 4,
+   "candidate": 5
+  },
+  {
+   "id": "PGB-004",
+   "baseline": 4,
+   "candidate": 4
+  },
+  {
+   "id": "PGB-006",
+   "baseline": 2,
+   "candidate": 2
+  },
+  {
+   "id": "PGB-007",
+   "baseline": 4,
+   "candidate": 4
+  },
+  {
+   "id": "PGB-008",
+   "baseline": 5,
+   "candidate": 4
+  },
+  {
+   "id": "PGB-009",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-010",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-012",
+   "baseline": 5,
+   "candidate": 4
+  },
+  {
+   "id": "PGB-013",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-014",
+   "baseline": 2,
+   "candidate": 2
+  },
+  {
+   "id": "PGB-015",
+   "baseline": 4,
+   "candidate": 5
+  },
+  {
+   "id": "PGB-016",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-018",
+   "baseline": 4,
+   "candidate": 2
+  },
+  {
+   "id": "PGB-019",
+   "baseline": 4,
+   "candidate": 5
+  },
+  {
+   "id": "PGB-020",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-021",
+   "baseline": 5,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-022",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-023",
+   "baseline": 3,
+   "candidate": 5
+  },
+  {
+   "id": "PGB-025",
+   "baseline": 4,
+   "candidate": 5
+  },
+  {
+   "id": "PGB-026",
+   "baseline": 4,
+   "candidate": 4
+  },
+  {
+   "id": "PGB-027",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-028",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-030",
+   "baseline": 4,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-031",
+   "baseline": 4,
+   "candidate": 4
+  },
+  {
+   "id": "PGB-032",
+   "baseline": 3,
+   "candidate": 4
+  },
+  {
+   "id": "PGB-033",
+   "baseline": 5,
+   "candidate": 3
+  },
+  {
+   "id": "PGB-035",
+   "baseline": 4,
+   "candidate": 4
+  },
+  {
+   "id": "PGB-036",
+   "baseline": 4,
+   "candidate": 4
+  }
+ ]
+}

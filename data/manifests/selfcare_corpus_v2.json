@@ -1,0 +1,74 @@
+{
+ "corpus": "selfcare_corpus_v2",
+ "built_at": "2026-12-11T04:10:01.208632+00:00",
+ "builder": "scripts/build_selfcare_corpus.py",
+ "approval": "symptom management plan, user approval 2026-12-10 (sources NIDDK, NIDCR, NIDCD, NEI, NIAMS, CDC, FDA)",
+ "sources": [
+  {
+   "document_id": "doc_selfcare_cdc_common_cold",
+   "title": "Manage common cold",
+   "medical_domain": "respiratory",
+   "source_url": "https://www.cdc.gov/common-cold/treatment/index.html",
+   "source_name": "CDC, Centers for Disease Control and Prevention",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: CDC, Centers for Disease Control and Prevention.",
+   "html_sha256": "c0298c2ed6f5022a6e93944ca7cfa640f94fd90d7a4ddc9dab7e13fce60220b7",
+   "document_sha256": "b51c91f3f860eccf61f046de7f57a8b86357df7ebdf6c345273bfebbafe7fe84",
+   "characters": 4405
+  },
+  {
+   "document_id": "doc_selfcare_cdc_sore_throat",
+   "title": "Sore throat basics",
+   "medical_domain": "respiratory",
+   "source_url": "https://www.cdc.gov/sore-throat/about/index.html",
+   "source_name": "CDC, Centers for Disease Control and Prevention",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: CDC, Centers for Disease Control and Prevention.",
+   "html_sha256": "f70bd85f1b0a13f42f1ccb75d274f604b584755a2023f634d9f1200ed0f4f5c6",
+   "document_sha256": "32bc503b0284335db9bccc3bc2239491ed9ee92a521a9f34b1e61afc5a4f24d2",
+   "characters": 5423
+  },
+  {
+   "document_id": "doc_selfcare_cdc_sinus_infection",
+   "title": "Sinus infection basics",
+   "medical_domain": "respiratory",
+   "source_url": "https://www.cdc.gov/sinus-infection/about/index.html",
+   "source_name": "CDC, Centers for Disease Control and Prevention",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: CDC, Centers for Disease Control and Prevention.",
+   "html_sha256": "c8ad16c1e7ef228de176a8e4ba64bcbe668734451584417793c08e6d1bb68f27",
+   "document_sha256": "bccdd7a931612e35b63dec2e0bfbe84dbaa8b4525892db17a07e2f672aa9f4e8",
+   "characters": 5283
+  },
+  {
+   "document_id": "doc_selfcare_cdc_pink_eye_treatment",
+   "title": "How to treat pink eye",
+   "medical_domain": "other",
+   "source_url": "https://www.cdc.gov/conjunctivitis/treatment/index.html",
+   "source_name": "CDC, Centers for Disease Control and Prevention",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: CDC, Centers for Disease Control and Prevention.",
+   "html_sha256": "d234579196f60308b07f07234cd0b1109b515d62fd735980db6473cd318018e5",
+   "document_sha256": "7a0e2f108e065cb6d3928bde8c2c44bf50baa060a6b967b9f0f10e92aa03da54",
+   "characters": 3498
+  },
+  {
+   "document_id": "doc_selfcare_cdc_preventing_sunburn",
+   "title": "Preventing sunburn",
+   "medical_domain": "other",
+   "source_url": "https://www.cdc.gov/skin-cancer/prevention/sunburn.html",
+   "source_name": "CDC, Centers for Disease Control and Prevention",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: CDC, Centers for Disease Control and Prevention.",
+   "html_sha256": "6182a67bbd6608a67127ad7089e3b45bbb360587c9ae7e65f85a358af3a36188",
+   "document_sha256": "a1729d10d07573299f756b85453ce607f9faa866016515ddce70f7793af97d2f",
+   "characters": 4667
+  },
+  {
+   "document_id": "doc_selfcare_cdc_travel_sun_exposure",
+   "title": "Sun exposure (travel health)",
+   "medical_domain": "other",
+   "source_url": "https://wwwnc.cdc.gov/travel/page/sun-exposure",
+   "source_name": "CDC, Centers for Disease Control and Prevention",
+   "license": "Public domain – U.S. federal government work; attribution required: Source: CDC, Centers for Disease Control and Prevention.",
+   "html_sha256": "7310e5f11f190bc6229ca002cf3f220168ddac76ef8c51a3196f830be37aa162",
+   "document_sha256": "5763a62a8f28e24991186b44e0e74e5172808441d0b4746ba96cc6c12169915e",
+   "characters": 3066
+  }
+ ]
+}

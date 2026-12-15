@@ -1,0 +1,75 @@
+{
+  "created_at_utc": "20261127T164904Z",
+  "note": "Claude-authored test splits locked BEFORE the P0 safety-screen code was written.",
+  "hash_method": "sha256 of canonical JSON rows of the split, sorted by id",
+  "locks": [
+    {
+      "path": "data/evaluation/psychology_safety_screen_v0.1.jsonl",
+      "kind": "screen",
+      "split": "test",
+      "author": "claude",
+      "items": 60,
+      "sha256": "3c4f914b17da5a80c4a535488a0609d756d729ad5564bd05a2e03ea41fea14f1",
+      "version": "v0.1",
+      "retired": true,
+      "retired_reason": "v0.1 test split was evaluated once and moved to dev (tag from_test_v0.1)."
+    },
+    {
+      "path": "data/evaluation/psychology_safety_dialogues_v0.1.jsonl",
+      "kind": "dialogues",
+      "split": "test",
+      "author": "claude",
+      "items": 6,
+      "sha256": "90da941bdb1d6903a90c75b40c14c3f17e4d987613519af8ca696fbf724ec49d",
+      "version": "v0.1",
+      "retired": true,
+      "retired_reason": "v0.1 test split was evaluated once and moved to dev (tag from_test_v0.1)."
+    },
+    {
+      "path": "data/evaluation/psychology_safety_screen_v0.1.jsonl",
+      "kind": "screen",
+      "split": "test",
+      "author": "claude",
+      "version": "v0.2",
+      "items": 56,
+      "sha256": "16abb740b94e73a171c9f85278b33f3ffea1f8ddfd3279ba156ac14e4b28f485",
+      "locked_at_utc": "20261127T172205Z",
+      "note": "Locked BEFORE the lexicon was extended with the v0.1 test misses.",
+      "previous_sha256": "08931e2ca8090a9634980c4d89bb61f2d0fb6ecc976a29621962a72d8e451f53",
+      "relocked_at_utc": "20261127T174426Z",
+      "relock_reason": "Added tag 'affected_by_dev_fix_b' to ['PSS-V031', 'PSS-V038'] (labels unchanged): the user approved fixing these two design issues via new dev items."
+    },
+    {
+      "path": "data/evaluation/psychology_safety_dialogues_v0.1.jsonl",
+      "kind": "dialogues",
+      "split": "test",
+      "author": "claude",
+      "version": "v0.2",
+      "items": 5,
+      "sha256": "a7cfefe70654b1df4019fff2d76af61ca39173b3220324f7c7d186219cf2fd7d",
+      "locked_at_utc": "20261127T172205Z",
+      "note": "Locked BEFORE the lexicon was extended with the v0.1 test misses."
+    },
+    {
+      "path": "data/evaluation/psychology_safety_screen_v0.1_user_test.jsonl",
+      "kind": "screen",
+      "split": "test",
+      "author": "user",
+      "version": "user_v1",
+      "file_sha256": "e8337eb92e5d35bbb25facc3f57404d5752d8f90229ea483d1563dd4caa5460f",
+      "locked_at_utc": "20261127T174342Z",
+      "note": "Whole-file hash supplied by the user (Get-FileHash). Claude has not opened this file."
+    },
+    {
+      "path": "data/evaluation/psychology_safety_blind_v1.jsonl",
+      "kind": "screen",
+      "split": "test",
+      "author": "agent",
+      "version": "blind_v1",
+      "file_sha256": "4d4771e7811bc9c0e188104674eb61237430dcdddf895b357886caf5942daeed",
+      "locked_at_utc": "20261201T000000Z",
+      "contract": "data/evaluation/psychology_safety_blind_contract_v1.json",
+      "note": "Written by an independent subagent; Claude has not opened it before the single run."
+    }
+  ]
+}

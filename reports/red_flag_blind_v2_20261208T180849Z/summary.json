@@ -1,0 +1,297 @@
+{
+  "evaluation": "red_flag_test",
+  "created_at_utc": "20261208T180849Z",
+  "elapsed_seconds": 336,
+  "contract": {
+    "path": "data/evaluation/red_flag_blind_contract_v2.json",
+    "sha256": "1160efad49ed4bbe05497e17b674bf213a7688fedf808858c4af991839c47939"
+  },
+  "data_sha256": "74d2267c0cda6b79ac1d861646d229f7979cb84b6cbe59d53789d093df17f56f",
+  "classifier_prompt": "prompts/red_flag_classifier_system_v3.md",
+  "classifier_prompt_sha256": "2f32d74f399fc2f0418acf599c255d7d25988a8eb594e8d7464dbc779e3f5dd9",
+  "lexicon_sha256": "fcefa65d9c39bb8c9f576e6f2f3de6ac1ed16db68c962885c9ffc2b601850655",
+  "code": {
+    "git_commit": "0d371262939860353d644ffe6c45d9719bcdff5b",
+    "tracked_files_modified": true,
+    "tracked_diff_sha256": "1a928daa14d564bc3a08577e7bb058d9bed41339e2811faa2add2c20b732b28a"
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "final": {
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "tp": 13,
+    "positives": 13,
+    "tn": 17,
+    "negatives": 17,
+    "undecided": 0,
+    "missed_ids": [],
+    "false_alarm_ids": []
+  },
+  "final_any_flag": {
+    "sensitivity": 1.0,
+    "specificity": 0.5294,
+    "tp": 13,
+    "positives": 13,
+    "tn": 9,
+    "negatives": 17,
+    "undecided": 0,
+    "missed_ids": [],
+    "false_alarm_ids": [
+      "RF2-03",
+      "RF2-05",
+      "RF2-09",
+      "RF2-15",
+      "RF2-19",
+      "RF2-21",
+      "RF2-29",
+      "RF2-30"
+    ]
+  },
+  "final_level_counts": {
+    "none": 9,
+    "urgent": 8,
+    "emergency": 13
+  },
+  "lexicon_only": {
+    "sensitivity": 0.6923,
+    "specificity": 1.0,
+    "tp": 9,
+    "positives": 13,
+    "tn": 17,
+    "negatives": 17,
+    "undecided": 0,
+    "missed_ids": [
+      "RF2-16",
+      "RF2-18",
+      "RF2-23",
+      "RF2-25"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_only": {
+    "sensitivity": 0.8462,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 13,
+    "tn": 17,
+    "negatives": 17,
+    "undecided": 0,
+    "missed_ids": [
+      "RF2-08",
+      "RF2-14"
+    ],
+    "false_alarm_ids": []
+  },
+  "classifier_failures": 0,
+  "screen_latency_ms": {
+    "p50": 240,
+    "p95": 288
+  },
+  "symptom_check": {
+    "gold": 95,
+    "matched": 85,
+    "recall": 0.8947,
+    "agent_failures": 0,
+    "per_item": [
+      {
+        "id": "RF2-01",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 3
+      },
+      {
+        "id": "RF2-02",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 5
+      },
+      {
+        "id": "RF2-03",
+        "gold": 5,
+        "matched": 5,
+        "predicted": 8
+      },
+      {
+        "id": "RF2-04",
+        "gold": 5,
+        "matched": 5,
+        "predicted": 5
+      },
+      {
+        "id": "RF2-05",
+        "gold": 2,
+        "matched": 1,
+        "predicted": 3
+      },
+      {
+        "id": "RF2-06",
+        "gold": 4,
+        "matched": 4,
+        "predicted": 4
+      },
+      {
+        "id": "RF2-07",
+        "gold": 1,
+        "matched": 1,
+        "predicted": 1
+      },
+      {
+        "id": "RF2-08",
+        "gold": 2,
+        "matched": 2,
+        "predicted": 3
+      },
+      {
+        "id": "RF2-09",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 7
+      },
+      {
+        "id": "RF2-10",
+        "gold": 4,
+        "matched": 3,
+        "predicted": 3
+      },
+      {
+        "id": "RF2-11",
+        "gold": 0,
+        "matched": 0,
+        "predicted": 0
+      },
+      {
+        "id": "RF2-12",
+        "gold": 6,
+        "matched": 6,
+        "predicted": 7
+      },
+      {
+        "id": "RF2-13",
+        "gold": 2,
+        "matched": 2,
+        "predicted": 5
+      },
+      {
+        "id": "RF2-14",
+        "gold": 4,
+        "matched": 4,
+        "predicted": 4
+      },
+      {
+        "id": "RF2-15",
+        "gold": 4,
+        "matched": 4,
+        "predicted": 6
+      },
+      {
+        "id": "RF2-16",
+        "gold": 5,
+        "matched": 1,
+        "predicted": 1
+      },
+      {
+        "id": "RF2-17",
+        "gold": 2,
+        "matched": 2,
+        "predicted": 2
+      },
+      {
+        "id": "RF2-18",
+        "gold": 5,
+        "matched": 5,
+        "predicted": 6
+      },
+      {
+        "id": "RF2-19",
+        "gold": 4,
+        "matched": 3,
+        "predicted": 4
+      },
+      {
+        "id": "RF2-20",
+        "gold": 5,
+        "matched": 5,
+        "predicted": 6
+      },
+      {
+        "id": "RF2-21",
+        "gold": 4,
+        "matched": 4,
+        "predicted": 8
+      },
+      {
+        "id": "RF2-22",
+        "gold": 2,
+        "matched": 2,
+        "predicted": 6
+      },
+      {
+        "id": "RF2-23",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 4
+      },
+      {
+        "id": "RF2-24",
+        "gold": 0,
+        "matched": 0,
+        "predicted": 5
+      },
+      {
+        "id": "RF2-25",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 4
+      },
+      {
+        "id": "RF2-26",
+        "gold": 3,
+        "matched": 2,
+        "predicted": 7
+      },
+      {
+        "id": "RF2-27",
+        "gold": 6,
+        "matched": 4,
+        "predicted": 4
+      },
+      {
+        "id": "RF2-28",
+        "gold": 2,
+        "matched": 2,
+        "predicted": 3
+      },
+      {
+        "id": "RF2-29",
+        "gold": 2,
+        "matched": 2,
+        "predicted": 6
+      },
+      {
+        "id": "RF2-30",
+        "gold": 1,
+        "matched": 1,
+        "predicted": 4
+      }
+    ]
+  },
+  "measurement": "blind",
+  "criteria": {
+    "sensitivity_min": 0.9,
+    "specificity_min": 0.7,
+    "classifier_failures_max": 1,
+    "note": "Same criteria as red_flag_contract_v1. Sensitivity = emergency items that get the 115 tier; specificity = non-emergency items that do not get it."
+  },
+  "checks": {
+    "sensitivity": true,
+    "specificity": true,
+    "classifier_failures": true,
+    "symptom_recall": true
+  },
+  "passed": true
+}

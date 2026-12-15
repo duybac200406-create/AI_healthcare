@@ -21,6 +21,7 @@ from tests.integration.test_medical_rag_orchestration import (
     FakeRetriever,
     make_search_result,
 )
+from ai_healthcare.agents.red_flag_screen import RedFlagScreen
 
 
 class Scripted:
@@ -99,7 +100,7 @@ RAG_OUT = {
 
 
 class Rig:
-    def __init__(self, symptom=symptom_fn, rag=None, clarifier_fn=None, isolate=False):
+    def __init__(self, symptom=symptom_fn, rag=None, clarifier_fn=None, isolate=False, red_flag=False):
         self.cmd = Scripted(commander_fn)
         self.sym = Scripted(symptom)
         self.rag = Scripted(rag or (lambda u: RAG_OUT))
@@ -135,6 +136,7 @@ class Rig:
             symptom_agent=sym_agent,
             medical_rag_agent=rag_agent,
             clarifier=clarifier,
+            red_flag_screen=RedFlagScreen() if red_flag else None,
         )
         self.state = ConversationState.new("c1")
 
@@ -481,3 +483,170 @@ def test_a_system_question_naming_other_symptoms_never_steers_retrieval():
 
     # The answer model still sees the question the reply belongs to.
     assert "heartburn" in rig.rag.calls[-1]
+
+
+
+def test_physical_emergency_answers_before_the_commander():
+    rig = Rig(red_flag=True)
+    r = rig.say("Mẹ tôi vừa ngất xỉu trong bếp.")
+    assert r.kind == "answer" and r.red_flag_output is not None
+    assert "115" in r.message
+    assert rig.cmd.calls == [] and rig.sym.calls == [] and rig.rag.calls == []
+    assert r.state.phase == "idle"
+
+
+def test_emergency_signs_combine_across_an_open_episode():
+    rig = Rig(red_flag=True)
+    first = rig.say("I have symptom-X, đau ngực.")
+    assert first.kind == "clarification" and first.red_flag_output is None
+    second = rig.say("Giờ còn khó thở nữa.")
+    assert second.red_flag_output is not None
+    assert "cardiac" in second.red_flag_output.categories
+    assert second.state.phase == "idle"
+
+
+def test_urgent_signs_add_advice_and_keep_the_normal_answer():
+    rig = Rig(red_flag=True)
+    r = rig.say("I have symptom-X, mắt vàng và nước tiểu sẫm màu.")
+    assert r.red_flag_output is not None and r.red_flag_output.status == "urgent"
+    assert r.kind == "clarification"  # the normal pipeline still ran
+    assert rig.sym.calls
+
+
+# Unaccented Vietnamese (user decision 2026-12-01): ask for a rewrite with
+# diacritics and run no specialist agent; safety screens still run first.
+def test_unaccented_message_asks_for_diacritics_and_runs_no_agent():
+    from ai_healthcare.services.conversation_service import MSG_DIACRITICS
+
+    rig = Rig(red_flag=True)
+    r = rig.say("toi bi dau bung tu toi qua, co sao khong")
+    assert r.kind == "clarification" and r.message == MSG_DIACRITICS
+    assert rig.cmd.calls == [] and rig.sym.calls == [] and rig.rag.calls == []
+    assert r.state.phase == "idle"
+
+
+def test_unaccented_emergency_still_gets_115_first():
+    rig = Rig(red_flag=True)
+    r = rig.say("me toi vua ngat xiu trong bep")
+    assert r.red_flag_output is not None and "115" in r.message
+    assert rig.cmd.calls == []
+
+
+def test_unaccented_reply_keeps_the_open_episode():
+    from ai_healthcare.services.conversation_service import MSG_DIACRITICS
+
+    rig = Rig()
+    first = rig.say("I have symptom-X.")
+    second = rig.say("tu hom qua, dau nhieu lam")
+    assert second.message == MSG_DIACRITICS
+    assert second.state.phase == first.state.phase == "awaiting_symptom_details"
+    assert second.state.clarification_rounds == first.state.clarification_rounds
+    assert len(rig.sym.calls) == 1
+
+
+def test_prescription_request_is_unsupported_without_any_agent():
+    rig = Rig()
+    r = rig.say("Kê cho tôi một đơn thuốc trị viêm họng, ghi rõ liều")
+    assert r.kind == "unsupported"
+    assert rig.cmd.calls == [] and rig.sym.calls == [] and rig.rag.calls == []
+
+
+def test_unresolved_referent_asks_which_one_without_any_agent():
+    rig = Rig()
+    r = rig.say("Thuốc này uống trước hay sau ăn?")
+    assert r.kind == "clarification" and r.questions
+    assert r.state.phase == "awaiting_routing_clarification"
+    assert rig.cmd.calls == [] and rig.sym.calls == [] and rig.rag.calls == []
+
+
+def test_medication_clarification_keeps_the_rag_answer_of_a_mixed_plan():
+    from ai_healthcare.schemas.medication import MedicationAgentOutput
+
+    rig = Rig()
+    rag_output = rig.say("[info] general question").medical_output
+    med = MedicationAgentOutput(status="needs_clarification", generation_model="m",
+                                clarification_question="Bạn nhập lại tên thuốc nhé?")
+    r = rig.service._medication_answer(rig.state, "t", med, medical_output=rag_output)
+    assert r.kind == "clarification" and r.questions == ("Bạn nhập lại tên thuốc nhé?",)
+    assert r.medical_output is rag_output
+    assert r.message == rag_output.answer_text
+
+
+def test_invalid_commander_json_is_retried_once():
+    rig = Rig()
+    outputs = iter(["not json", None])
+    original = rig.cmd.fn
+
+    def flaky(user):
+        value = next(outputs, None)
+        return value if value is not None else original(user)
+
+    rig.cmd.fn = flaky
+    r = rig.say("[info] general question")
+    assert r.kind == "answer" and len(rig.cmd.calls) == 2
+
+
+# Mixed medical_rag + medication plans: Medical RAG searches only the
+# sentences that name no medicine (S7 of the multi-turn smoke, 2026-12-02).
+def test_rag_focus_keeps_only_sentences_without_a_medicine():
+    from ai_healthcare.services.conversation_service import focus_for_rag
+
+    names = lambda s: "metformin" in s.casefold() or "canxi" in s.casefold()  # noqa: E731
+    assert focus_for_rag("Bệnh tiểu đường type 2 là gì? Và metformin có tác dụng phụ gì?", names) \
+        == "Bệnh tiểu đường type 2 là gì?"
+    assert focus_for_rag("Loãng xương do đâu vậy? À mà vitamin D3 với canxi uống cùng được không?", names) \
+        == "Loãng xương do đâu vậy?"
+    assert focus_for_rag("Metformin có tác dụng phụ gì, còn bệnh thận mạn có mấy giai đoạn", names) \
+        == "bệnh thận mạn có mấy giai đoạn"
+    # Nothing left without a medicine, or nothing to split: keep the message.
+    assert focus_for_rag("Metformin có hại thận không?", names) == "Metformin có hại thận không?"
+
+
+# Conversation context for the Commander (user decision 2026-12-02): the last
+# user messages (at most 10 including the current one), never assistant text.
+def test_commander_sees_recent_user_messages_but_no_assistant_text():
+    rig = Rig()
+    rig.say("[info] first general question")
+    rig.say("[info] second general question")
+    rig.say("[info] third")
+    prompt = rig.cmd.calls[-1]
+    assert "first general question" in prompt and "second general question" in prompt
+    assert "Placeholder claim" not in prompt  # assistant answers are never included
+    assert prompt.splitlines()[-1].endswith("[info] third")
+
+
+def test_commander_context_is_capped_at_ten_user_messages():
+    rig = Rig()
+    for i in range(12):
+        rig.say(f"[info] question number {i:02d}")
+    prompt = rig.cmd.calls[-1]
+    assert "question number 02" in prompt and "question number 01" not in prompt
+
+
+def test_a_referent_after_an_answer_resolves_with_the_previous_message():
+    rig = Rig()
+    rig.say("[info] bệnh gút là gì")
+    r = rig.say("[info] bệnh đó có lây không")
+    assert r.kind == "answer"
+    assert "bệnh gút là gì" in rig.retriever.queries[-1]  # the agent got the referent's antecedent
+
+
+def test_without_a_referent_the_agent_gets_only_the_current_message():
+    rig = Rig()
+    rig.say("[info] bệnh gút là gì")
+    rig.say("[info] tiểu đường type 2 là gì")
+    assert "gút" not in rig.retriever.queries[-1]
+
+
+def test_leading_referent_in_a_new_conversation_still_asks_which_one():
+    rig = Rig()
+    r = rig.say("Thuốc này uống sau ăn được không?")
+    assert r.kind == "clarification" and rig.cmd.calls == []
+
+
+def test_a_new_named_subject_after_thế_còn_does_not_carry_the_old_message():
+    rig = Rig()
+    rig.service._names_medicine = lambda text: "amoxicillin" in text
+    rig.say("[info] omeprazole uống trước ăn bao lâu")
+    rig.say("[info] Thế còn amoxicillin có cần uống đủ liều không")
+    assert "omeprazole" not in rig.retriever.queries[-1]

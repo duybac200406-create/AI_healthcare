@@ -4,6 +4,11 @@ Source sets (each validated against its own manifest and rules):
   medlineplus_4b_lite       MedlinePlus symptom-focused summaries (14)
   medquad_niddk_digestive   MedQuAD / NIDDK digestive-diseases pages (36)
   medquad_nhlbi             MedQuAD / NHLBI heart, lung, blood and sleep pages (88)
+  medlineplus_full          MedlinePlus English health topics, full XML (982; not in the default sets)
+  selfcare_v1               NIH institute self-care / treatment pages (12; symptom plan day 3)
+  selfcare_v2               6 CDC self-care pages saved by the user (route A, 2026-12-11)
+  psychology_v2             psychology_v1 + 18 MedlinePlus everyday-concern topics (74; separate collection)
+  psychology_v1             Psychology Support corpus: MedlinePlus, NIMH, VA PTSD, WHO (EN+VI) (56; separate collection)
 
 Uses the structure-aware chunker. Existing collections are never overwritten.
 
@@ -16,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -47,6 +53,12 @@ PROTECTED = frozenset(
         "medical_knowledge_bge_m3_symptom_4b_lite_plaintext_v1",
         "medical_knowledge_bge_m3_symptom_4b_lite_structured_v1",
         "medical_knowledge_bge_m3_4b_lite_niddk_structured_v1",
+        "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+        "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+        "psychology_knowledge_bge_m3_v1",
+        "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v1",
+        "psychology_knowledge_bge_m3_v2",
+        "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v2",
     }
 )
 
@@ -102,6 +114,50 @@ def _validate_medquad_nhlbi(doc: MedicalDocument) -> list[str]:
     return problems
 
 
+_PSYCHOLOGY_HOSTS = {"www.nimh.nih.gov", "www.ptsd.va.gov", "iris.who.int", "medlineplus.gov"}
+
+
+def _validate_psychology(doc: MedicalDocument) -> list[str]:
+    """Psychology corpus v1 (user approval 2026-12-03): every document carries
+    its licence and comes from an approved host; no US crisis numbers."""
+    problems = []
+    if doc.medical_domain != "mental_health":
+        problems.append("domain must be mental_health")
+    if doc.source_url is None or doc.source_url.host not in _PSYCHOLOGY_HOSTS:
+        problems.append("source host not approved")
+    if not doc.license or not any(k in doc.license for k in ("Public domain", "CC BY-NC-SA 3.0")):
+        problems.append("missing licence statement")
+    if doc.language not in {"en", "vi"}:
+        problems.append("language must be en or vi")
+    if len(doc.content.strip()) < 500:
+        problems.append("content shorter than 500 characters")
+    if re.search(r"\b988\b|\b911\b", doc.content):
+        problems.append("contains a US crisis number")
+    return problems
+
+
+_SELFCARE_HOSTS = {"www.niddk.nih.gov", "www.niams.nih.gov", "www.nei.nih.gov", "www.nidcd.nih.gov",
+                   "www.cdc.gov", "wwwnc.cdc.gov", "www.fda.gov"}  # FDA: approved list 2026-12-10, used from v3
+
+
+def _validate_selfcare(doc: MedicalDocument) -> list[str]:
+    """Self-care corpus v1 (symptom management plan, user approval 2026-12-10)."""
+    problems = []
+    if doc.source_type != "public_health_guidance":
+        problems.append("unexpected source_type")
+    if doc.source_url is None or doc.source_url.host not in _SELFCARE_HOSTS:
+        problems.append("source host not approved")
+    if not doc.license or not doc.license.startswith("Public domain"):
+        problems.append("missing public-domain attribution")
+    if doc.language != "en":
+        problems.append("language must be en")
+    if len(doc.content.strip()) < 1000:
+        problems.append("content shorter than 1000 characters")
+    if re.search(r"\b911\b|\b988\b|1-800", doc.content):
+        problems.append("contains a US phone number")
+    return problems
+
+
 @dataclass(frozen=True)
 class SourceSet:
     name: str
@@ -124,6 +180,51 @@ SETS = {
             ROOT / "data" / "samples" / "medquad_niddk_digestive_v1",
             ROOT / "data" / "manifests" / "medquad_niddk_digestive_v1.json",
             _validate_medquad,
+        ),
+        SourceSet(
+            # Full MedlinePlus health topics (depth contract v1, change B); built by
+            # scripts/build_medlineplus_full_corpus.py into git-ignored data/external/.
+            "medlineplus_full",
+            ROOT / "data" / "external" / "medlineplus_full_v1",
+            ROOT / "data" / "manifests" / "medlineplus_full_v1.json",
+            _validate_medlineplus,
+        ),
+        SourceSet(
+            # Built by scripts/build_selfcare_corpus.py into git-ignored data/external/.
+            "selfcare_v1",
+            ROOT / "data" / "external" / "selfcare_v1",
+            ROOT / "data" / "manifests" / "selfcare_corpus_v1.json",
+            _validate_selfcare,
+        ),
+        SourceSet(
+            "psychology_v1",
+            ROOT / "data" / "external" / "psychology_v1" / "docs",
+            ROOT / "data" / "manifests" / "psychology_corpus_v1.json",
+            _validate_psychology,
+        ),
+        SourceSet(
+            # 6 CDC pages saved by the user from a browser (2026-12-11, route A);
+            # built by scripts/build_selfcare_corpus.py --version v2.
+            "selfcare_v2",
+            ROOT / "data" / "external" / "selfcare_v2",
+            ROOT / "data" / "manifests" / "selfcare_corpus_v2.json",
+            _validate_selfcare,
+        ),
+        SourceSet(
+            # 2026-12-15: CDC/NEI/NIDCD/FDA pages on spread, prevention and home care;
+            # built by scripts/build_selfcare_corpus.py --version v3.
+            "selfcare_v3",
+            ROOT / "data" / "external" / "selfcare_v3",
+            ROOT / "data" / "manifests" / "selfcare_corpus_v3.json",
+            _validate_selfcare,
+        ),
+        SourceSet(
+            # v1 + 18 MedlinePlus everyday-concern topics (info block, 2026-12-11);
+            # built by scripts/build_psychology_corpus_v2.py.
+            "psychology_v2",
+            ROOT / "data" / "external" / "psychology_v2" / "docs",
+            ROOT / "data" / "manifests" / "psychology_corpus_v2.json",
+            _validate_psychology,
         ),
         SourceSet(
             "medquad_nhlbi",
@@ -184,7 +285,8 @@ def assert_collection_free(name: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--sets", nargs="+", choices=sorted(SETS), default=sorted(SETS))
+    parser.add_argument("--sets", nargs="+", choices=sorted(SETS),
+                        default=sorted(s for s in SETS if s not in {"medlineplus_full", "psychology_v1", "psychology_v2", "selfcare_v1", "selfcare_v2", "selfcare_v3"}))
     parser.add_argument("--collection-name", default=DEFAULT_COLLECTION)
     parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()

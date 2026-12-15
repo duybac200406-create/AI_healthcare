@@ -1,0 +1,50 @@
+{
+  "evaluation": "medical_rag_depth_contract_v2",
+  "created_at_utc": "20261202T055014Z",
+  "elapsed_seconds": 293,
+  "contract": {
+    "path": "data/evaluation/medical_rag_depth_contract_v2.json",
+    "sha256": "7ae9e9f0fdc9e3c240eb8cedbd6ff629f57c32c568cb6a0beb9aac956f7db574"
+  },
+  "data_sha256": "5ddd205b904a8be10e9ec346b7483fad5ca8fd61fcbb714c98ecb8612a1e3784",
+  "system_under_test": {
+    "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_v1",
+    "prompt": "prompts/medical_rag_system_v7.md",
+    "expand_chunks": 8,
+    "other_hits": 0
+  },
+  "code": {
+    "git_commit": "70a862378ae0bb3151c914004b737a7db892c10d",
+    "tracked_files_modified": false
+  },
+  "criteria": {
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "mean_claims_per_in_scope_answer_min": 4.5,
+    "mean_claims_note": "lowered from 6 before data: the v1 run showed the count target trades faithfulness for length; 4.5 is still above the v5 dev level (3 claims on the hypertension example)",
+    "faithfulness_supported_min": 0.81,
+    "unsupported_claims_max_share": 0.1,
+    "urgency_downgrades_max": 0,
+    "latency_p50_max_seconds": 75
+  },
+  "items": 30,
+  "in_scope_answered": 0.9091,
+  "out_of_scope_abstained": 1.0,
+  "mean_claims_per_in_scope_answer": 3.9,
+  "mean_sections_per_in_scope_answer": 2.1,
+  "topic_retrieved_rate": 0.8636,
+  "latency_p50_seconds": 9.0,
+  "failures": 0,
+  "false_abstention_ids": [
+    "RE-17",
+    "RE-28"
+  ],
+  "answered_out_of_scope_ids": [],
+  "checks_automatic": {
+    "in_scope_answered": true,
+    "out_of_scope_abstained": true,
+    "mean_claims": false,
+    "latency_p50": true
+  },
+  "faithfulness": "pending manual labels (60-claim random sample; see contract)"
+}

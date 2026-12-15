@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hồ sơ y tế · VẠN PHÚC</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css?v=20261215b">
+</head>
+<body class="profile-page">
+  <header class="page-head">
+    <a href="/" class="page-brand"><img src="/static/logo.svg" alt="" class="brand-logo"><span>VẠN PHÚC</span></a>
+    <a href="/" class="ghost-btn">← Về trò chuyện</a>
+  </header>
+
+  <main class="profile-wrap">
+    <div class="welcome-banner" id="welcomeBanner" hidden>
+      Chào mừng bạn! Hãy điền hồ sơ y tế <strong>giả lập</strong> để VẠN PHÚC thêm cảnh báo phù hợp khi bạn hỏi về thuốc hoặc triệu chứng. Bạn có thể bỏ qua và điền sau.
+    </div>
+    <h1>Hồ sơ y tế của tôi</h1>
+    <div class="privacy-note">
+      <strong>Hồ sơ được dùng thế nào?</strong> Hồ sơ <em>không</em> được gửi cho mô hình AI. Sau mỗi câu trả lời, một bước kiểm tra cố định đối chiếu hồ sơ với thuốc hoặc triệu chứng bạn hỏi và <strong>chỉ thêm cảnh báo</strong> (dị ứng, tương tác thuốc, mang thai…), không bao giờ kết luận "an toàn với bạn". Mục để trống nghĩa là "chưa ghi", không phải "không có". Chỉ nhập dữ liệu giả lập.
+    </div>
+
+    <form id="profileForm" novalidate>
+      <section class="card">
+        <h2>Thông tin cơ bản</h2>
+        <div class="grid-2">
+          <label class="field"><span>Ngày sinh</span><input type="date" id="dob"></label>
+          <label class="field"><span>Giới tính</span>
+            <select id="sex"><option value="">Chưa ghi</option><option value="nam">Nam</option><option value="nữ">Nữ</option><option value="khác">Khác</option></select>
+          </label>
+        </div>
+        <div class="checks" id="femaleOnly">
+          <label class="check"><input type="checkbox" id="pregnant"> Đang mang thai</label>
+          <label class="check"><input type="checkbox" id="breastfeeding"> Đang cho con bú</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Dị ứng thuốc</h2>
+        <p class="hint">Nhập tên thuốc hoặc hoạt chất (ví dụ: penicillin, amoxicillin, aspirin), bấm <strong>Đối chiếu</strong> rồi chọn kết quả đúng.</p>
+        <div class="item-entry" data-list="allergies">
+          <input placeholder="Tên thuốc gây dị ứng" maxlength="80">
+          <button type="button" class="ghost-btn resolve">Đối chiếu</button>
+        </div>
+        <div class="candidates" data-for="allergies"></div>
+        <div class="chips" id="allergies"></div>
+      </section>
+
+      <section class="card">
+        <h2>Thuốc đang dùng</h2>
+        <p class="hint">Dùng để kiểm tra tương tác thuốc (nguồn DDInter). Không tìm thấy tương tác trong dữ liệu không có nghĩa là không có tương tác.</p>
+        <div class="item-entry" data-list="current_medications">
+          <input placeholder="Tên thuốc đang dùng" maxlength="80">
+          <button type="button" class="ghost-btn resolve">Đối chiếu</button>
+        </div>
+        <div class="candidates" data-for="current_medications"></div>
+        <div class="chips" id="current_medications"></div>
+      </section>
+
+      <section class="card">
+        <h2>Bệnh mạn tính</h2>
+        <p class="hint">Chỉ để bạn ghi nhớ; phiên bản này chưa dùng mục này để cảnh báo.</p>
+        <div class="item-entry">
+          <input id="conditionInput" placeholder="Ví dụ: tăng huyết áp" maxlength="80">
+          <button type="button" class="ghost-btn" id="addCondition">Thêm</button>
+        </div>
+        <div class="chips" id="chronic_conditions"></div>
+      </section>
+
+      <p class="form-error" id="error" role="alert"></p>
+      <div class="form-actions">
+        <a href="/" class="ghost-btn">Bỏ qua</a>
+        <button type="submit" class="primary-btn" id="save">Lưu hồ sơ</button>
+      </div>
+      <p class="saved" id="saved" role="status"></p>
+    </form>
+  </main>
+  <script src="/static/profile.js?v=20261215b"></script>
+</body>
+</html>

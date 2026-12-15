@@ -1,0 +1,521 @@
+// VẠN PHÚC web UI. All text from the server is inserted with textContent
+// (never innerHTML), so user and model text cannot inject markup. Only the
+// constant icon markup below is parsed as SVG.
+"use strict";
+
+const ASSISTANT = "VẠN PHÚC";
+
+const ICONS = {
+  health: '<path d="M6 3v5a4 4 0 0 0 8 0V3M6 3H5m1 0h1m7 0h-1m1 0h1M10 12v3a5 5 0 0 0 10 0v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  symptom: '<path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.6" fill="currentColor"/>',
+  medication: '<rect x="3.2" y="8.6" width="17.6" height="6.8" rx="3.4" transform="rotate(-45 12 12)" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.6l4.8 4.8" stroke="currentColor" stroke-width="1.8"/>',
+  talk: '<path d="M20 12a7 7 0 0 1-10.4 6.1L4 19.5l1.4-4.6A7 7 0 1 1 20 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 15.2s-3-1.7-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.6-3 3.6Z" fill="currentColor"/>',
+  trash: '<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  alert: '<path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+};
+
+function icon(name, size = 18) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", size); svg.setAttribute("height", size);
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = ICONS[name]; // constant markup only
+  return svg;
+}
+
+const TABS = [
+  { id: "health", label: "Hỏi đáp sức khỏe", desc: "Kiến thức về bệnh, phòng ngừa, xét nghiệm – có trích nguồn.",
+    placeholder: "Hỏi về một bệnh, cách phòng ngừa, xét nghiệm…",
+    examples: ["Bệnh tăng huyết áp có nguy hiểm không?", "Thiếu máu do thiếu sắt có biểu hiện gì?", "Hen phế quản khác COPD như thế nào?"] },
+  { id: "symptom", label: "Triệu chứng", desc: "Mô tả triệu chứng, nhận gợi ý mức độ và thông tin tham khảo.",
+    placeholder: "Mô tả triệu chứng: ở đâu, từ khi nào, mức độ…",
+    examples: ["Tôi bị đau đầu âm ỉ từ sáng, hơi buồn nôn", "Con tôi sốt 38,5 độ từ tối qua", "Tôi ho khan kéo dài hai tuần nay"] },
+  { id: "medication", label: "Thuốc", desc: "Công dụng, liều, tác dụng phụ, tương tác – theo nhãn thuốc FDA.",
+    placeholder: "Hỏi về một thuốc: công dụng, liều, tác dụng phụ, tương tác…",
+    examples: ["Paracetamol uống tối đa bao nhiêu một ngày?", "Uống ibuprofen cùng aspirin được không?", "Metformin có tác dụng phụ gì?"] },
+  { id: "talk", label: "Tâm sự", desc: "Một người bạn lắng nghe khi bạn căng thẳng, buồn hay cô đơn.",
+    placeholder: "Chia sẻ điều bạn đang cảm thấy…",
+    examples: ["Dạo này mình áp lực công việc quá", "Mình thấy cô đơn khi sống xa nhà", "Làm sao để bớt lo âu trước kỳ thi?"] },
+];
+const TAB_BY_ID = Object.fromEntries(TABS.map(t => [t.id, t]));
+const BLOCK_TITLES = { medical: ["Hỏi đáp sức khỏe", "health"], medication: ["Thuốc", "medication"], psychology: ["Tâm sự", "talk"] };
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+};
+
+let currentTab = "health";
+let currentId = null;
+let busy = false;
+
+// ---------------------------------------------------------------- api
+async function api(path, options = {}) {
+  const response = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+  if (response.status === 401) { window.location.href = "/login"; throw new Error("unauthorized"); }
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+// ---------------------------------------------------------------- tabs
+// The doctor above the greeting changes pose with the tab.
+const DOCTOR = { health: "bust-hero", symptom: "bust-guide", medication: "bust-success", talk: "bust-care" };
+function showDoctor() {
+  const img = $("welcomeDoctor");
+  const next = `/static/character/${DOCTOR[currentTab] || "bust-hero"}.webp`;
+  if (!img || img.getAttribute("src") === next) return;
+  img.classList.add("swap");
+  setTimeout(() => { img.src = next; img.onload = () => img.classList.remove("swap"); }, 180);
+}
+
+function renderTabs() {
+  showDoctor();
+  const tabs = $("tabs");
+  tabs.replaceChildren();
+  for (const tab of TABS) {
+    const button = el("button", "tab");
+    button.type = "button";
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", String(tab.id === currentTab));
+    button.append(icon(tab.id, 16), el("span", null, tab.label));
+    button.addEventListener("click", () => selectTab(tab.id));
+    tabs.append(button);
+  }
+  $("input").placeholder = TAB_BY_ID[currentTab].placeholder;
+
+  const examples = $("examples");
+  examples.replaceChildren();
+  for (const text of TAB_BY_ID[currentTab].examples) {
+    const chip = el("button", "example", text);
+    chip.type = "button";
+    chip.addEventListener("click", () => { $("input").value = text; send(); });
+    examples.append(chip);
+  }
+
+  const features = $("features");
+  features.replaceChildren();
+  for (const tab of TABS) {
+    const card = el("button", "feature" + (tab.id === currentTab ? " active" : ""));
+    card.type = "button";
+    const ico = el("div", "ico"); ico.append(icon(tab.id, 20));
+    card.append(ico, el("div", "ft", tab.label), el("div", "fd", tab.desc));
+    card.addEventListener("click", () => selectTab(tab.id));
+    features.append(card);
+  }
+}
+
+function selectTab(id) {
+  currentTab = id;
+  renderTabs();
+  $("input").focus();
+}
+
+// ---------------------------------------------------------------- rendering
+function setMode(chat) {
+  document.body.classList.toggle("chat-mode", chat);
+  document.body.classList.toggle("welcome-mode", !chat);
+}
+
+function paragraphs(container, text) {
+  for (const part of String(text).split(/\n{2,}/)) {
+    if (part.trim()) container.append(el("p", null, part.trim()));
+  }
+}
+
+function title(text, iconName) {
+  const node = el("div", "block-title");
+  if (iconName) node.append(icon(iconName, 15));
+  node.append(el("span", null, text));
+  return node;
+}
+
+// ------------------------------------------------- reference side panel
+function openRefs(sources, label, highlight) {
+  const list = $("refsList");
+  list.replaceChildren();
+  $("refsTitle").textContent = `${label} (${sources.length})`;
+  let target = null;
+  for (const s of sources) {
+    const card = el("div", "ref-card" + (s.n === highlight ? " active" : ""));
+    const head = el("div", "ref-head");
+    head.append(el("span", "ref-n", String(s.n)), el("span", "ref-title", s.title));
+    card.append(head, el("div", "ref-src", s.source));
+    if (s.excerpt) card.append(el("blockquote", null, s.excerpt));
+    if (s.url && /^https?:\/\//.test(s.url)) {
+      const link = el("a", "ref-link", "Mở nguồn gốc ↗");
+      link.href = s.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      card.append(link);
+    }
+    if (s.n === highlight) target = card;
+    list.append(card);
+  }
+  document.body.classList.add("refs-open");
+  if (target) target.scrollIntoView({ block: "nearest" });
+}
+
+function researchBar(block, label) {
+  const bar = el("button", "research-bar");
+  bar.type = "button";
+  const count = block.retrieved || block.sources.length;
+  bar.append(icon("book", 15), el("span", null,
+    `Đã tra cứu ${count} đoạn tài liệu · trích dẫn ${block.sources.length} nguồn`), el("span", "chev", "›"));
+  bar.addEventListener("click", () => openRefs(block.sources, label));
+  return bar;
+}
+
+function claimsList(claims, sources = [], label = "") {
+  // Claims with a `section` (structured answers) are grouped under headings.
+  const box = el("div", "claims");
+  let list = null, current;
+  for (const claim of claims) {
+    const section = claim.section || null;
+    if (!list || section !== current) {
+      if (section) box.append(el("h4", "claim-section", section));
+      list = el("ul"); box.append(list); current = section;
+    }
+    const item = el("li", null, claim.text);
+    for (const n of claim.refs) {
+      const ref = el("button", "ref", String(n));
+      ref.type = "button"; ref.title = "Xem nguồn";
+      ref.addEventListener("click", () => openRefs(sources, label, n));
+      item.append(ref);
+    }
+    list.append(item);
+  }
+  return box;
+}
+
+function playbookView(pb) {
+  // v3 psychology guide: vetted sections with source references (textContent only).
+  const label = "Nguồn của cẩm nang";
+  const sources = (pb.sources || []).map(s => {
+    let host = "";
+    try { host = new URL(s.url).hostname; } catch (e) { host = ""; }
+    return { n: s.n, title: s.title, source: host, excerpt: s.quote, url: s.url };
+  });
+  const body = el("div", "playbook");
+  if (sources.length) body.append(researchBar({ retrieved: sources.length, sources }, label));
+  for (const sec of pb.sections || []) {
+    body.append(el("h4", "claim-section", sec.heading));
+    let list = null, last = null;
+    for (const raw of String(sec.text).split(/\n+/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (/^[-•*]\s+/.test(line)) {
+        if (!list) { list = el("ul"); body.append(list); }
+        last = el("li", null, line.replace(/^[-•*]\s+/, ""));
+        list.append(last);
+      } else {
+        list = null;
+        last = el("p", null, line);
+        body.append(last);
+      }
+    }
+    if (last) for (const n of sec.refs || []) {
+      const ref = el("button", "ref", String(n));
+      ref.type = "button"; ref.title = "Xem nguồn";
+      ref.addEventListener("click", () => openRefs(sources, label, n));
+      last.append(ref);
+    }
+  }
+  if (pb.expanded) {
+    const wrap = el("div", "playbook-open");
+    wrap.append(el("div", "playbook-title", pb.title), body);
+    return wrap;
+  }
+  const details = el("details", "playbook-collapsed");
+  details.append(el("summary", null, `Gợi ý cụ thể: ${pb.title}`), body);
+  return details;
+}
+
+function renderBlock(block) {
+  const box = el("div", "block");
+  switch (block.type) {
+    case "alert":
+      box.classList.add(block.level === "emergency" ? "alert-emergency" : "alert-urgent");
+      box.append(title(block.level === "emergency" ? "Cấp cứu – gọi 115 ngay" : "Nên đi khám trong hôm nay", "alert"));
+      paragraphs(box, block.text);
+      break;
+    case "psychology":
+      box.classList.add(`level-${block.level}`);
+      box.append(title(...BLOCK_TITLES.psychology));
+      paragraphs(box, block.text);
+      if (block.playbook) box.append(playbookView(block.playbook));
+      if (block.info) {  // source-checked reference block (2026-12-11)
+        const label = "Tài liệu tham khảo";
+        const info = el("div", "psy-info");
+        info.append(el("div", "playbook-title", "Thông tin tham khảo"));
+        if (block.info.sources.length) info.append(researchBar(block.info, label));
+        info.append(claimsList(block.info.claims, block.info.sources, label));
+        info.append(el("div", "notice", block.info.notice));
+        box.append(info);
+      }
+      break;
+    case "medication":
+    case "medical": {
+      box.append(title(...BLOCK_TITLES[block.type]));
+      if (block.claims.length) {
+        const label = block.type === "medical" ? "Tài liệu tham khảo" : "Nguồn dữ liệu thuốc";
+        if (block.text) paragraphs(box, block.text);  // medication opening (fixed text)
+        if (block.sources.length) box.append(researchBar(block, label));
+        box.append(claimsList(block.claims, block.sources, label));
+      } else if (block.text) {
+        box.classList.add("level-info");
+        paragraphs(box, block.text);
+      }
+      for (const notice of block.notices || []) box.append(el("div", "notice", notice));
+      break;
+    }
+    case "profile": {
+      box.classList.add("profile");
+      box.append(title("Lưu ý theo hồ sơ của bạn", "alert"));
+      for (const item of block.items) {
+        const row = el("div", `pw ${item.level || ""}`, item.text);
+        box.append(row);
+        if (item.source) box.append(el("div", "pw-src", `Nguồn: ${item.source}`));
+      }
+      break;
+    }
+    case "otc": {
+      box.classList.add("otc");
+      box.append(title(block.status === "none" ? "Thuốc" : "Thuốc không kê đơn có thể tham khảo", "medication"));
+      if (block.lead) box.append(el("p", null, block.lead));
+      if ((block.lead_points || []).length) {
+        const list = el("ul");
+        for (const t of block.lead_points) list.append(el("li", null, t));
+        box.append(list);
+      }
+      if (block.intro) box.append(block.status === "none" ? el("p", null, block.intro) : el("div", "notice", block.intro));
+      for (const g of block.groups || []) {
+        box.append(el("h4", "claim-section", g.title));
+        if (g.self_care_only) box.append(el("p", null, "Chưa có hoạt chất không kê đơn đủ căn cứ để gợi ý; hãy ưu tiên tự chăm sóc."));
+        const items = [...(g.items || []), ...(g.withheld || [])];
+        if (items.length) {
+          const list = el("ul");
+          for (const t of items) list.append(el("li", null, t));
+          box.append(list);
+        }
+        if ((g.see_doctor || []).length) {
+          box.append(el("div", "otc-doctor", "Nên đi khám nếu:"));
+          const list = el("ul");
+          for (const t of g.see_doctor) list.append(el("li", null, t));
+          box.append(list);
+        }
+      }
+      box.append(el("div", "notice otc-notice", block.notice));
+      if (block.source) box.append(el("div", "pw-src", `Nguồn: ${block.source}`));
+      break;
+    }
+    case "questions": {
+      box.classList.add("questions");
+      if (block.intro) box.append(title(block.intro));
+      const list = el("ul");
+      for (const q of block.items) list.append(el("li", null, q));
+      box.append(list);
+      break;
+    }
+    default:
+      if (block.level && block.level !== "normal") box.classList.add(`level-${block.level}`);
+      paragraphs(box, block.text);
+  }
+  return box;
+}
+
+function avatar() {
+  const img = el("img", "avatar"); img.src = "/static/character/avatar-96.webp"; img.alt = "";
+  return img;
+}
+
+function appendUser(text) {
+  const row = el("div", "msg user");
+  row.append(el("div", "bubble", text));
+  $("thread").append(row);
+}
+
+function appendAssistant(reply) {
+  const row = el("div", "msg assistant");
+  const body = el("div", "assistant-body");
+  body.append(el("div", "who", ASSISTANT));
+  for (const block of reply.blocks || []) body.append(renderBlock(block));
+  const meta = reply.meta || {};
+  if (meta.agent_labels && meta.agent_labels.length) {
+    const line = el("div", "meta");
+    meta.agents.forEach((agent, i) => {
+      const chip = el("span", "chip-agent");
+      const key = { medical_rag: "health", symptom: "symptom", medication: "medication", psychology_support: "talk" }[agent];
+      if (key) chip.append(icon(key, 13));
+      chip.append(el("span", null, meta.agent_labels[i]));
+      line.append(chip);
+    });
+    if (meta.latency_ms) line.append(el("span", null, `${(meta.latency_ms / 1000).toFixed(1)} giây`));
+    body.append(line);
+  }
+  row.append(avatar(), body);
+  $("thread").append(row);
+}
+
+function appendTyping() {
+  const row = el("div", "msg assistant");
+  const body = el("div", "assistant-body");
+  const bubble = el("div", "typing");
+  const dots = el("span", "dots"); dots.append(el("span"), el("span"), el("span"));
+  const label = el("span", null, `${ASSISTANT} đang tra cứu…`);
+  bubble.append(dots, label);
+  body.append(el("div", "who", ASSISTANT), bubble);
+  row.append(avatar(), body);
+  $("thread").append(row);
+  const started = Date.now();
+  let step = `${ASSISTANT} đang tra cứu`;
+  const render = () => { label.textContent = `${step}… ${Math.round((Date.now() - started) / 1000)} giây`; };
+  const timer = setInterval(render, 1000);
+  const stop = () => { clearInterval(timer); row.remove(); };
+  // Progress labels are fixed step names from the server, never answer text.
+  stop.setStep = text => { step = text; render(); };
+  return stop;
+}
+
+// The turn as NDJSON: progress lines, then one "done" line with the reply.
+async function sendStreamed(path, payload, onProgress) {
+  const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                       body: JSON.stringify({ ...payload, stream: true }) });
+  if (response.status === 401) { window.location.href = "/login"; throw new Error("unauthorized"); }
+  if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let cut;
+    while ((cut = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, cut).trim();
+      buffer = buffer.slice(cut + 1);
+      if (!line) continue;
+      const event = JSON.parse(line);
+      if (event.type === "progress") onProgress(event.label);
+      else if (event.type === "done") return event;
+      else throw new Error("turn failed");
+    }
+  }
+  throw new Error("stream ended");
+}
+
+function scrollDown() { const t = $("thread"); t.scrollTop = t.scrollHeight; }
+
+// ---------------------------------------------------------------- history
+async function refreshHistory() {
+  const { conversations } = await api("/api/conversations");
+  const nav = $("history");
+  nav.replaceChildren();
+  if (!conversations.length) { nav.append(el("div", "history-empty", "Chưa có cuộc trò chuyện nào.")); return; }
+  for (const c of conversations) {
+    const item = el("button", "history-item" + (c.id === currentId ? " active" : ""));
+    item.type = "button";
+    const ico = el("span", "ico"); ico.append(icon(TAB_BY_ID[c.tab] ? c.tab : "health", 15));
+    const del = el("span", "del"); del.title = "Xóa"; del.append(icon("trash", 15));
+    del.addEventListener("click", async event => {
+      event.stopPropagation();
+      await api(`/api/conversations/${c.id}`, { method: "DELETE" });
+      if (c.id === currentId) newChat(); else refreshHistory();
+    });
+    item.append(ico, el("span", "t", c.title), del);
+    item.addEventListener("click", () => openConversation(c.id));
+    nav.append(item);
+  }
+}
+
+function closeSidebar() { $("sidebar").classList.remove("open"); }
+
+async function openConversation(id) {
+  const data = await api(`/api/conversations/${id}`);
+  currentId = data.id; currentTab = data.tab;
+  renderTabs();
+  $("thread").replaceChildren();
+  for (const m of data.messages) m.role === "user" ? appendUser(m.text) : appendAssistant(m);
+  setMode(data.messages.length > 0);
+  $("topTitle").textContent = data.title;
+  closeSidebar();
+  scrollDown();
+  refreshHistory();
+}
+
+function newChat() {
+  currentId = null;
+  $("thread").replaceChildren();
+  $("topTitle").textContent = ASSISTANT;
+  setMode(false);
+  renderTabs();
+  refreshHistory();
+  closeSidebar();
+  $("input").focus();
+}
+
+// ---------------------------------------------------------------- send
+async function send() {
+  const input = $("input");
+  const text = input.value.trim();
+  if (!text || busy) return;
+  busy = true; $("send").disabled = true;
+  input.value = ""; autosize();
+  setMode(true);
+  appendUser(text);
+  const stopTyping = appendTyping();
+  scrollDown();
+  try {
+    if (!currentId) {
+      const created = await api("/api/conversations", { method: "POST", body: JSON.stringify({ tab: currentTab }) });
+      currentId = created.id;
+    }
+    const data = await sendStreamed(`/api/conversations/${currentId}/messages`, { message: text, tab: currentTab },
+                                    label => stopTyping.setStep(label));
+    stopTyping();
+    appendAssistant(data.reply);
+    $("topTitle").textContent = data.conversation.title;
+    refreshHistory();
+  } catch (error) {
+    stopTyping();
+    appendAssistant({ blocks: [{ type: "text", level: "warning", text: `Không kết nối được máy chủ ${ASSISTANT}. Vui lòng thử lại.` }] });
+  } finally {
+    busy = false; $("send").disabled = false;
+    scrollDown(); input.focus();
+  }
+}
+
+function autosize() {
+  const input = $("input");
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 200) + "px";
+}
+
+// ---------------------------------------------------------------- init
+$("form").addEventListener("submit", event => { event.preventDefault(); send(); });
+$("input").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); send(); }
+});
+$("input").addEventListener("input", autosize);
+$("newChat").addEventListener("click", newChat);
+$("menu").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+$("scrim").addEventListener("click", closeSidebar);
+$("refsClose").addEventListener("click", () => document.body.classList.remove("refs-open"));
+$("logout").addEventListener("click", async () => {
+  await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" } });
+  window.location.href = "/login";
+});
+$("clearHistory").addEventListener("click", async () => {
+  if (!confirm("Xóa toàn bộ lịch sử trò chuyện của tài khoản này? Không thể hoàn tác.")) return;
+  await api("/api/conversations", { method: "DELETE" });
+  newChat();
+});
+
+async function loadAccount() {
+  const me = await api("/api/me");
+  $("whoName").textContent = me.display_name;
+  $("avatarInitial").textContent = (me.display_name || me.username).trim().charAt(0).toUpperCase() || "?";
+}
+loadAccount();
+newChat();

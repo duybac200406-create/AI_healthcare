@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import math
+import time
 from collections.abc import Sequence
 from types import TracebackType
 
 import httpx
+
+from ai_healthcare.services import call_trace
 
 from ai_healthcare.providers.ollama_provider import (
     DEFAULT_BASE_URL,
@@ -101,23 +104,30 @@ class OllamaEmbeddingProvider:
         if self.keep_alive is not None:
             payload["keep_alive"] = self.keep_alive
 
-        try:
-            response = self._client.post(
-                self.embed_url,
-                json=payload,
-            )
+        # Ollama answers HTTP 500 while it reloads a model evicted by another
+        # model (seen 2026-12-03 when the translator shares the GPU): retry.
+        for attempt in range(3):
+            try:
+                response = call_trace.timed_post(
+                    self._client, self.embed_url, payload,
+                    endpoint="embed", attempt=attempt + 1,
+                )
 
-        except httpx.TimeoutException as exc:
-            raise OllamaTimeoutError(
-                f"Ollama embedding request timed out after "
-                f"{self.timeout}s."
-            ) from exc
+            except httpx.TimeoutException as exc:
+                raise OllamaTimeoutError(
+                    f"Ollama embedding request timed out after "
+                    f"{self.timeout}s."
+                ) from exc
 
-        except httpx.TransportError as exc:
-            raise OllamaConnectionError(
-                f"Cannot reach Ollama at {self.base_url}: "
-                f"{type(exc).__name__}"
-            ) from exc
+            except httpx.TransportError as exc:
+                raise OllamaConnectionError(
+                    f"Cannot reach Ollama at {self.base_url}: "
+                    f"{type(exc).__name__}"
+                ) from exc
+            if response.status_code >= 500 and attempt < 2:
+                time.sleep(2 * (attempt + 1))
+                continue
+            break
 
         if response.status_code >= 400:
             # Do not expose request text or raw response details.

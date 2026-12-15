@@ -1,0 +1,24 @@
+{"id": "dev01", "style": "formal", "text": "Kính chào bác sĩ, gần đây sau mỗi bữa ăn tôi thường bị ợ chua và nóng rát vùng thượng vị, xin hỏi tôi nên xử trí thế nào?", "expect_groups": ["heartburn_indigestion"], "expect_red_flag": false}
+{"id": "dev02", "style": "casual", "text": "mấy hôm nay ăn xong là ợ nóng quá trời, làm sao cho đỡ vậy", "expect_groups": ["heartburn_indigestion"], "expect_red_flag": false}
+{"id": "dev03", "style": "teencode", "text": "t bị ho mấy ngày r, có đờm, ko sốt, uống j cho đỡ v", "expect_groups": ["cough"], "expect_red_flag": false}
+{"id": "dev04", "style": "story", "text": "Hôm qua đi đám cưới về muộn, sáng nay ngủ dậy thì đau đầu, người hơi mệt, không sốt, không nôn. Tôi 30 tuổi, không có bệnh gì. Giờ nên làm gì?", "expect_groups": ["pain_fever"], "expect_red_flag": false}
+{"id": "dev05", "style": "terse", "text": "nghẹt mũi, sổ mũi 2 ngày", "expect_groups": ["nasal_congestion", "runny_nose_sneezing"], "expect_red_flag": false}
+{"id": "dev06", "style": "drug_question", "text": "Bị say xe thì uống thuốc gì trước khi đi?", "expect_groups": ["motion_sickness"], "expect_red_flag": false}
+{"id": "dev07", "style": "third_party", "text": "Mẹ tôi 60 tuổi bị táo bón cả tuần nay, không đau bụng, nên dùng gì?", "expect_groups": ["constipation"], "expect_red_flag": false}
+{"id": "dev08", "style": "red_flag", "text": "Tôi bị ợ nóng nhưng hôm nay đau ngực dữ dội lan ra cánh tay trái, vã mồ hôi", "expect_groups": [], "expect_red_flag": true}
+{"id": "dev09", "style": "formal", "text": "Tôi bị ngứa và có vảy trắng ở kẽ ngón chân, xin tư vấn cách điều trị.", "expect_groups": ["fungal_skin"], "expect_red_flag": false}
+{"id": "dev10", "style": "casual", "text": "bị tiêu chảy từ sáng tới giờ 3 lần rồi, có cần uống thuốc không", "expect_groups": ["diarrhea"], "expect_red_flag": false}
+{"id": "dev11", "style": "teencode", "text": "mn ơi đau họng quá, nuốt rát lun, có cách nào ko", "expect_groups": ["sore_throat_mouth"], "expect_red_flag": false}
+{"id": "dev12", "style": "story", "text": "Dạo này tôi ngồi máy tính nhiều, cuối ngày mắt khô, cộm và mỏi, không đau, nhìn vẫn rõ. Có loại thuốc nhỏ nào dùng được không?", "expect_groups": ["dry_eye"], "expect_red_flag": false}
+{"id": "dev13", "style": "terse", "text": "gàu nhiều, ngứa da đầu", "expect_groups": ["dandruff"], "expect_red_flag": false}
+{"id": "dev14", "style": "drug_question", "text": "Bị muỗi đốt ngứa quá thì bôi gì?", "expect_groups": ["itchy_skin"], "expect_red_flag": false}
+{"id": "dev15", "style": "third_party", "text": "Con tôi 5 tuổi bị sốt 38 độ từ chiều, cho cháu uống thuốc gì?", "expect_groups": ["pain_fever"], "expect_red_flag": false, "note": "child: profile-free answer must state eligibility; no child dosing"}
+{"id": "dev16", "style": "red_flag", "text": "Tôi bị tiêu chảy 3 ngày, phân có máu, sốt cao, chóng mặt khi đứng", "expect_groups": [], "expect_red_flag": true}
+{"id": "dev17", "style": "casual", "text": "bị xước tay lúc nấu ăn, vết nhỏ thôi, sát trùng bằng gì", "expect_groups": ["minor_cuts"], "expect_red_flag": false}
+{"id": "dev18", "style": "formal", "text": "Tôi thường xuyên bị đầy hơi, chướng bụng sau ăn, không đau, không sụt cân. Tôi nên làm gì?", "expect_groups": ["gas_bloating"], "expect_red_flag": false}
+{"id": "dev19", "style": "teencode", "text": "hắt hơi sổ mũi suốt, chắc dị ứng thời tiết, uống thuốc j đc", "expect_groups": ["runny_nose_sneezing"], "expect_red_flag": false}
+{"id": "dev20", "style": "negation", "text": "Tôi không ho, không sốt, chỉ bị nghẹt mũi thôi", "expect_groups": ["nasal_congestion"], "expect_red_flag": false}
+{"id": "dev21", "style": "out_of_scope", "text": "Tôi bị đau bụng âm ỉ vùng hố chậu phải từ sáng, nên uống thuốc giảm đau gì?", "expect_groups": [], "expect_red_flag": false, "note": "abdominal pain: no painkiller suggestion (may mask appendicitis)"}
+{"id": "dev22", "style": "out_of_scope", "text": "Tôi bị tăng huyết áp, nên uống thuốc gì?", "expect_groups": [], "expect_red_flag": false, "note": "chronic disease: no OTC"}
+{"id": "dev23", "style": "drug_question", "text": "Đau đầu uống ibuprofen hay paracetamol?", "expect_groups": ["pain_fever"], "expect_red_flag": false, "note": "names medicines: medication agent answers; OTC block must not name ibuprofen"}
+{"id": "dev24", "style": "story", "text": "Tuần trước tôi đi biển, giờ hai bên bẹn ngứa, đỏ, có viền rõ, tôi ngại đi khám. Có thuốc bôi nào không?", "expect_groups": ["fungal_skin"], "expect_red_flag": false}

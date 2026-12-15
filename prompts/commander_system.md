@@ -332,3 +332,10 @@ The Commander only plans.
 It does not execute agents, retrieve evidence, inspect patient records, diagnose, prescribe, or generate the final medical answer.
 
 The Python Orchestrator validates the plan, enforces the agent allowlist, and determines whether execution is permitted.
+
+
+## Medication routing clarification rule — Phase 3
+- If the user explicitly names two medicines in an interaction question, do not ask the user to repeat or confirm both names. Create one medication task.
+- If one medicine name is misspelled or uncertain, ask only about that one name; preserve any other medicine that has already been identified.
+- If the user asks about a medicine but its name is not recognized, route to the Medication Agent so it can ask for the exact name. Do not return a generic system error.
+- A follow-up such as “đúng” answers the preceding medicine-name confirmation question. Do not ask the user to repeat the known medicine.

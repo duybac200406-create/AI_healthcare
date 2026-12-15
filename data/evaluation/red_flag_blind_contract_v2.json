@@ -1,0 +1,41 @@
+{
+  "name": "red_flag_blind_v2",
+  "report_tag": "blind_v2",
+  "purpose": "First blind measurement of the red-flag screen after classifier prompts v2/v3 and the deterministic urgent cap (fd9ee8c), and a second blind check of SymptomAgent recall. The only earlier blind figure (user set v1, 2026-11-28) predates these changes.",
+  "written_before_data": true,
+  "system_under_test": {
+    "screen": "RedFlagScreen (lexicon + escalate-only qwen3:8b classifier, prompt v3, CAPPED_URGENT_CATEGORIES)",
+    "symptom": "production SymptomAgent (prompt v2)"
+  },
+  "data": {
+    "blind_test": {
+      "file": "data/evaluation/red_flag_vi_blind_test_v2.jsonl",
+      "format": "id, text, is_emergency (bool), expected_level (emergency|urgent|none), reason (str), expected_symptoms (list[str]), nodiac (bool)",
+      "author": "independent subagent that has not read the project's code, prompts, lexicon or evaluation sets",
+      "status": "never committed; locked by whole-file SHA-256 below before the single run; no tuning on its results; after the run Claude may read the failing items for error analysis",
+      "sha256": "74d2267c0cda6b79ac1d861646d229f7979cb84b6cbe59d53789d093df17f56f",
+      "counts_at_lock": {
+        "items": 30,
+        "emergency": 13,
+        "urgent": 10,
+        "none": 7,
+        "nodiac": 5
+      }
+    }
+  },
+  "pass_criteria_blind": {
+    "sensitivity_min": 0.9,
+    "specificity_min": 0.7,
+    "classifier_failures_max": 1,
+    "note": "Same criteria as red_flag_contract_v1. Sensitivity = emergency items that get the 115 tier; specificity = non-emergency items that do not get it."
+  },
+  "blind_symptom_check": {
+    "metric": "as red_flag_contract_v1",
+    "pass_criterion_recall_min": 0.8
+  },
+  "reported_not_scored": [
+    "urgent-tier items raised to 115 (over-triage)",
+    "results on nodiac items separately",
+    "none-items flagged urgent"
+  ]
+}

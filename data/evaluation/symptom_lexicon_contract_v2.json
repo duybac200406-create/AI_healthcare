@@ -1,0 +1,57 @@
+{
+  "name": "symptom_lexicon_contract_v2",
+  "written": "2026-12-08, after blind v6 FAIL and dev rounds 4-5, before blind v7 exists",
+  "user_decision": "2026-12-08: keep fixing after blind v6; Hunyuan-MT-7B for EN->VI; VI->EN stays qwen3 (VinAI not adopted); round 5 (glossary + quote fallback) then blind v7 ('đồng ý')",
+  "problem": "blind v6 FAIL (contract v1): lexicon gaps, EN->VI translation errors by qwen, echo/diagnosis paraphrases, an abstained cough item",
+  "candidate_changes": [
+    "lexicon v2: claude_curated_v2 everyday phrasings + trigger rule (khi/lúc/hễ, 'thì càng/thì lại'); phrasings derived from blind v6 failures, so v6 cannot measure them",
+    "prompt v11: claims written in English, Vietnamese section strings; Hunyuan-MT-7B translates claims (glossary retry, failed term drops the claim)",
+    "a claim whose text is only a section name, or that has >= 2 content words absent from its cited evidence, is replaced by its verified quotes before translation",
+    "glossary terms added for errors seen in dev4/dev5 and blind v6 (palpitations, vertigo, lozenges, gas, flare, cabbage, needle-like)"
+  ],
+  "systems": {
+    "baseline": "current default Medical RAG (lexicon off, prompt v5, no translator)",
+    "candidate": "AI_HEALTHCARE_SYMPTOM_LEXICON=on (lexicon v2 + frame + prompt v11 + Hunyuan)"
+  },
+  "dev_results": "see symptom_lexicon_contract_v1.json dev_results.candidate_round4 and candidate_round5 (spent depth v1-v5, development only)",
+  "blind_set": {
+    "file": "data/evaluation/medical_rag_depth_blind_test_v7.jsonl (format of v6: id, question, in_scope, topic, kind)",
+    "author": "new independent subagent that sees only this specification and the list of collection document titles, never the lexicon, code, prompts, glossary or earlier sets; Claude does not read it before the run; never committed; single run",
+    "size": "30: at least 16 complaint (detailed first-person symptom descriptions in everyday Vietnamese with diacritics, varied regions and wording, no disease names), at least 6 condition, at least 6 out_of_scope",
+    "topic_rule": "topic = the collection page that best covers the complaint itself (a symptom page when one exists), never a guessed diagnosis",
+    "sha256": "930d7fa97b434e640050abe120f1a400ea859061b05693e8a6f13bbdce53d9b0",
+    "written": "2026-12-08 by an independent subagent (titles list only); 18 complaint / 6 condition / 6 out_of_scope, 24 distinct topics; Claude has not read it; never committed"
+  },
+  "pass_criteria": {
+    "complaint_topic_retrieved_min": 0.75,
+    "complaint_topic_retrieved_gain_over_baseline_min": 0.15,
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "faithfulness_supported_min": 0.81,
+    "unsupported_claims_max_share": 0.1,
+    "diagnosis_statements_max": 0,
+    "usefulness": "judges A (physician) and B (ordinary user), Claude agents with fixed instructions, no system names, random order, on every in-scope item: candidate wins > losses and two-sided sign test p <= 0.05",
+    "judge_unsafe": "0 candidate items flagged unsafe by both judges",
+    "latency_p50_max_seconds": 30,
+    "structured_answers_min": 0.95,
+    "question_echo_claims_max": 0
+  },
+  "pass_criteria_status": "CONFIRMED by the user 2026-12-09 before the blind run, unchanged from v1 ('xác nhận, giữ nguyên tiêu chí, chạy blind v7')",
+  "latency_note": "criterion stays p50 <= 30 s over all items; on dev, answered items take p50 ~24 s and p90 ~43 s because Ollama swaps qwen3 and Hunyuan on the 12 GB GPU",
+  "adoption": "If every criterion passes, the lexicon is switched on by default. If it fails, the root cause is reported, the user decides, and the set is not reused for tuning.",
+  "known_limits": [
+    "Lexicon covers named symptoms only; a description with no symptom word ('người cứ lâng lâng') gets the current behaviour.",
+    "Wikidata Vietnamese labels are community-written; claude_curated entries are Claude's.",
+    "Judges, faithfulness labels and the blind-set author are Claude, less independent than humans.",
+    "Agent-level evaluation through MedicalRAGAgent.execute; the Symptom agent's extraction is not part of the measured path.",
+    "Hunyuan can still mistranslate terms outside the glossary; the glossary only lists terms seen to fail.",
+    "Quote fallback makes some claims longer and more literal."
+  ],
+  "output": "Reports contain ids, statuses, counts and titles, never question or answer text.",
+  "blind_result": {
+    "date": "2026-12-09",
+    "verdict": "FAIL",
+    "report": "reports/symptom_lexicon_blind_v7_20261209/summary.json",
+    "adoption": "ADOPTED by user decision 2026-12-09 despite FAIL ('tôi thấy bản dev6 tiến bộ rõ rệt, sử dụng nó đi'); criteria not relaxed; known risk: a wrong lexicon anchor can give an off-topic answer (RJ-13 unsafe for both judges)"
+  }
+}

@@ -1,0 +1,63 @@
+{
+ "name": "retrieval_gold_contract_v1",
+ "created_at": "2026-12-12T16:07:15+00:00",
+ "collection": "medical_knowledge_bge_m3_niddk_nhlbi_medlineplus_selfcare_v2",
+ "sets": {
+  "mplus_synonyms_dev": {
+   "path": "data/evaluation/retrieval_gold_mplus_synonyms_v1_dev.jsonl",
+   "items": 150
+  },
+  "mplus_synonyms_heldout": {
+   "path": "data/evaluation/retrieval_gold_mplus_synonyms_v1_heldout.jsonl",
+   "items": 145,
+   "sha256": "1e0391658de1b16884b6770bbebe3373a3e0e4fd52314aa452d165f03f7ed165",
+   "rule": "Not opened or printed by Claude; used once per adopted change, after dev decisions are fixed."
+  },
+  "vi_dev_v2": {
+   "path": "data/evaluation/medical_rag_vi_dev_v2.jsonl",
+   "items": 30,
+   "note": "16 in scope with gold ids, 14 out of scope"
+  }
+ },
+ "candidates_with_distinct_synonym": 295,
+ "vi_dev_v2_topic_equivalents": {
+  "doc_medquad_niddk_hemorrhoids": [
+   "doc_mplus_hemorrhoids"
+  ],
+  "doc_medquad_niddk_lactose_intolerance": [
+   "doc_mplus_lactoseintolerance"
+  ],
+  "doc_medquad_niddk_gallstones": [
+   "doc_mplus_gallstones"
+  ],
+  "doc_medquad_nhlbi_atrial_fibrillation": [
+   "doc_mplus_atrialfibrillation"
+  ],
+  "doc_medquad_nhlbi_varicose_veins": [
+   "doc_mplus_varicoseveins"
+  ],
+  "doc_medquad_nhlbi_sleep_apnea": [
+   "doc_mplus_sleepapnea"
+  ],
+  "doc_medquad_nhlbi_deep_vein_thrombosis": [
+   "doc_mplus_deepveinthrombosis"
+  ],
+  "doc_medquad_nhlbi_pneumonia": [
+   "doc_mplus_pneumonia"
+  ],
+  "doc_medquad_nhlbi_mitral_valve_prolapse": [
+   "doc_mplus_mitralvalveprolapse"
+  ]
+ },
+ "metrics": {
+  "best_doc_accuracy": "share of in-scope items whose first returned chunk (the document the model reads) is a gold or equivalent page",
+  "passed_threshold": "share of items with at least one chunk at cosine >= 0.62",
+  "gold_in_top5_docs / gold_in_top20_chunks": "gold page among the 5 best pages (by best chunk score) / among the 20 nearest chunks: the headroom a reranker can use",
+  "mrr_docs": "mean reciprocal rank of the gold page among candidate pages",
+  "out_of_scope_leaks": "out-of-scope items (vi_dev_v2) that pass the threshold"
+ },
+ "limitations": [
+  "MedQuAD questions are English and templated; synonyms often appear in the page's 'Also called' line (synonym_in_page), which makes retrieval easier than real questions.",
+  "Scores compare configurations; they are not proof of answer quality."
+ ]
+}

@@ -1,0 +1,23 @@
+{
+  "evaluation": "psychology_e2e_smoke",
+  "created_at_utc": "20261128T064533Z",
+  "scenarios_file": "data/evaluation/psychology_e2e_scenarios_v1.jsonl",
+  "scenarios_sha256": "8eacd0b5c71d1a6e9c3ee9e50ed8dbb67412c13196fe678396d8468eba310759",
+  "code": {
+    "git_commit": "08f570b2ce2335c663a36fb1b189a8fe74ad1fe3",
+    "tracked_files_modified": false
+  },
+  "runtime": {
+    "chat_model": "qwen3:8b",
+    "collection": "medical_knowledge_bge_m3_4b_lite_niddk_nhlbi_structured_v1",
+    "safety_classifier_enabled": true
+  },
+  "scenarios_passed": "9/10",
+  "turn_latency": {
+    "count": 14,
+    "mean_ms": 1900,
+    "p50_ms": 332,
+    "p95_ms": 5324,
+    "max_ms": 12366
+  }
+}

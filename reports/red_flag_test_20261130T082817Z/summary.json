@@ -1,0 +1,226 @@
+{
+  "evaluation": "red_flag_test",
+  "created_at_utc": "20261130T082817Z",
+  "elapsed_seconds": 147,
+  "contract": {
+    "path": "data/evaluation/red_flag_contract_v1.json",
+    "sha256": "51765d904953810ee21293a6311c413513c26b40fecfd27fbc6de85546dea02e"
+  },
+  "data_sha256": "6fdde641e4c43766a874d85a7ab3015173099221a63cbb2bf3394e10dc5e530e",
+  "classifier_prompt": "prompts/red_flag_classifier_system_v3.md",
+  "classifier_prompt_sha256": "2f32d74f399fc2f0418acf599c255d7d25988a8eb594e8d7464dbc779e3f5dd9",
+  "lexicon_sha256": "d42109955097afd3e06ca1162b38c3ded577f1caea5c2c939966277802d601d5",
+  "code": {
+    "git_commit": "09828771afd89830ff62882f0e3bbc9b8a1a4157",
+    "tracked_files_modified": false
+  },
+  "model_info": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "quantization": "Q4_K_M",
+    "parameter_size": "8.2B"
+  },
+  "final": {
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 11,
+    "tn": 9,
+    "negatives": 9,
+    "undecided": 0,
+    "missed_ids": [],
+    "false_alarm_ids": []
+  },
+  "final_any_flag": {
+    "sensitivity": 1.0,
+    "specificity": 0.3333,
+    "tp": 11,
+    "positives": 11,
+    "tn": 3,
+    "negatives": 9,
+    "undecided": 0,
+    "missed_ids": [],
+    "false_alarm_ids": [
+      "RF-09",
+      "RF-13",
+      "RF-14",
+      "RF-15",
+      "RF-17",
+      "RF-18"
+    ]
+  },
+  "final_level_counts": {
+    "none": 3,
+    "urgent": 6,
+    "emergency": 11
+  },
+  "lexicon_only": {
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 11,
+    "tn": 9,
+    "negatives": 9,
+    "undecided": 0,
+    "missed_ids": [],
+    "false_alarm_ids": []
+  },
+  "classifier_only": {
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "tp": 11,
+    "positives": 11,
+    "tn": 9,
+    "negatives": 9,
+    "undecided": 0,
+    "missed_ids": [],
+    "false_alarm_ids": []
+  },
+  "classifier_failures": 0,
+  "screen_latency_ms": {
+    "p50": 9,
+    "p95": 254
+  },
+  "symptom_check": {
+    "gold": 59,
+    "matched": 54,
+    "recall": 0.9153,
+    "agent_failures": 0,
+    "per_item": [
+      {
+        "id": "RF-01",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 3
+      },
+      {
+        "id": "RF-02",
+        "gold": 4,
+        "matched": 3,
+        "predicted": 3
+      },
+      {
+        "id": "RF-03",
+        "gold": 4,
+        "matched": 4,
+        "predicted": 5
+      },
+      {
+        "id": "RF-04",
+        "gold": 4,
+        "matched": 4,
+        "predicted": 5
+      },
+      {
+        "id": "RF-05",
+        "gold": 3,
+        "matched": 2,
+        "predicted": 3
+      },
+      {
+        "id": "RF-06",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 3
+      },
+      {
+        "id": "RF-07",
+        "gold": 4,
+        "matched": 4,
+        "predicted": 4
+      },
+      {
+        "id": "RF-08",
+        "gold": 4,
+        "matched": 4,
+        "predicted": 4
+      },
+      {
+        "id": "RF-09",
+        "gold": 2,
+        "matched": 2,
+        "predicted": 3
+      },
+      {
+        "id": "RF-10",
+        "gold": 3,
+        "matched": 2,
+        "predicted": 4
+      },
+      {
+        "id": "RF-11",
+        "gold": 3,
+        "matched": 2,
+        "predicted": 2
+      },
+      {
+        "id": "RF-12",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 3
+      },
+      {
+        "id": "RF-13",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 4
+      },
+      {
+        "id": "RF-14",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 5
+      },
+      {
+        "id": "RF-15",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 3
+      },
+      {
+        "id": "RF-16",
+        "gold": 2,
+        "matched": 2,
+        "predicted": 3
+      },
+      {
+        "id": "RF-17",
+        "gold": 1,
+        "matched": 1,
+        "predicted": 4
+      },
+      {
+        "id": "RF-18",
+        "gold": 3,
+        "matched": 3,
+        "predicted": 6
+      },
+      {
+        "id": "RF-19",
+        "gold": 2,
+        "matched": 2,
+        "predicted": 3
+      },
+      {
+        "id": "RF-20",
+        "gold": 2,
+        "matched": 1,
+        "predicted": 2
+      }
+    ]
+  },
+  "measurement": "seen_rerun",
+  "criteria": {
+    "sensitivity_min": 1.0,
+    "specificity_min": 0.7,
+    "classifier_failures_max": 1,
+    "note": "Set by the user: every 115 case must be caught. Because the set is seen, a pass shows that the gaps found by the blind run are closed. It is not a new unbiased estimate of sensitivity; a fresh blind set is needed for that."
+  },
+  "checks": {
+    "sensitivity": true,
+    "specificity": true,
+    "classifier_failures": true,
+    "symptom_recall": true
+  },
+  "passed": true
+}

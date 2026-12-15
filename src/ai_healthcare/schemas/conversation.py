@@ -13,6 +13,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ai_healthcare.orchestration.response_assembler import AssembledResponse
 from ai_healthcare.schemas.agent import CommanderPlan
 from ai_healthcare.schemas.medical_response import MedicalRAGOutput
+from ai_healthcare.schemas.medication import MedicationAgentOutput
+from ai_healthcare.schemas.red_flag import RedFlagOutput
+from ai_healthcare.schemas.psychology import PsychologySupportOutput
 from ai_healthcare.schemas.symptom import SymptomExtractionOutput
 
 GateReason = Literal[
@@ -33,7 +36,13 @@ ConversationPhase = Literal[
     "idle",
     "awaiting_symptom_details",
     "awaiting_routing_clarification",
+    "awaiting_medication_clarification",
+    # A deterministic self-harm safety question is open. Replies are handled
+    # by the psychology safety follow-up, never by the Commander.
+    "awaiting_safety_response",
 ]
+
+SafetyLevel = Literal["none", "possible", "immediate"]
 
 TurnKind = Literal["answer", "clarification", "social", "unsupported", "error"]
 
@@ -97,6 +106,15 @@ class ConversationState(BaseModel):
     # User messages and the clarification questions shown between them, in
     # order, so a short reply ("no", "upper abdomen") keeps its meaning.
     episode_dialogue: tuple[Turn, ...] = ()
+    # Highest safety level reached in the open safety episode.
+    safety_level: SafetyLevel = "none"
+    # True once the user reported a self-harm act or overdose in this
+    # safety episode; a later denial then does not close the episode.
+    safety_act_reported: bool = False
+    # User messages of the last symptom episode that got an answer. A later
+    # follow-up with no symptom of its own ("tôi phải làm thế nào") is read
+    # together with them (user decision 2026-12-10). Kept while idle.
+    last_symptom_episode: tuple[str, ...] = Field(default=(), max_length=3)
 
     @classmethod
     def new(cls, conversation_id: str) -> "ConversationState":
@@ -114,6 +132,11 @@ class ConversationState(BaseModel):
             raise ValueError("An idle state cannot hold an open episode.")
         if self.phase != "idle" and not self.episode_user_texts:
             raise ValueError("An open episode requires at least one text.")
+        if self.phase == "awaiting_safety_response":
+            if self.safety_level == "none":
+                raise ValueError("A safety episode requires a safety level.")
+        elif self.safety_level != "none" or self.safety_act_reported:
+            raise ValueError("Safety fields require an open safety episode.")
         return self
 
 
@@ -132,7 +155,13 @@ class TurnResult(BaseModel):
     gate: GateDecision | None = None
     symptom_output: SymptomExtractionOutput | None = None
     medical_output: MedicalRAGOutput | None = None
+    medication_output: MedicationAgentOutput | None = None
+    psychology_output: PsychologySupportOutput | None = None
+    red_flag_output: RedFlagOutput | None = None
     coverage_notice: str | None = None
     language_notice: str | None = None
     language_outcome: str | None = None
+    # Medication tab, no medicine named: the Medication agent answered by
+    # looking up the OTC table; the web layer renders it with the profile.
+    otc_requested: bool = False
     latency_ms: int = Field(default=0, ge=0)

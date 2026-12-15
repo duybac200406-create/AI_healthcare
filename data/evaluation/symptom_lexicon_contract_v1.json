@@ -1,0 +1,197 @@
+{
+  "name": "symptom_lexicon_contract_v1",
+  "written_before_code": "2026-12-08, before the lexicon, the code, the dev run and the blind set exist",
+  "user_decision": "2026-12-08: Symptom's own knowledge source = a Vietnamese -> English symptom lexicon linked to MedlinePlus pages, reused for the VI->EN query fix ('đồng ý. bắt đầu cải thiện symptom')",
+  "problem": {
+    "evidence": [
+      "PROGRESS section 17: 'Đau bụng âm ỉ, quanh rốn ...' retrieves 'Abdominal Pain' at cosine 0.58-0.60, under the 0.62 threshold -> 'no document'",
+      "PROGRESS section 18, threshold blind v5: at 0.545 symptom descriptions were matched to a neighbouring document and turned into a diagnosis (tooth sensitivity -> TMJ, outer-ear pain -> barotrauma, dysuria -> enlarged prostate); supported 0.48 on symptom descriptions",
+      "2026-12-03 trace: 'ù tai' translated as 'hearing loss' (Tinnitus page exists, score 0.743)"
+    ],
+    "classification": "retrieval / query-understanding error (model behaviour of the translator + threshold calibrated on short condition questions); not a prompt or schema error"
+  },
+  "expected_behaviour": {
+    "must": [
+      "a first-person Vietnamese symptom description that names a symptom in the lexicon retrieves the MedlinePlus page of that symptom",
+      "the canonical English term of every matched, non-negated symptom is added to the English retrieval query",
+      "the answer still comes only from cited quotes; all existing guards (quotes, numbers, emergency, semantic consistency, topic check) stay on"
+    ],
+    "must_not": [
+      "anchor a negated symptom ('không sốt', 'chưa ho', 'hết đau đầu')",
+      "lower the global 0.62 threshold for questions with no lexicon match",
+      "state that the user has a disease (no diagnosis)",
+      "change the red-flag or self-harm screens, which run before retrieval"
+    ],
+    "owner": "new module src/ai_healthcare/services/symptom_lexicon.py (data + matching) and a retriever decorator src/ai_healthcare/retrieval/symptom_anchor.py; wired in runtime.py behind AI_HEALTHCARE_SYMPTOM_LEXICON (default off until adopted)"
+  },
+  "lexicon": {
+    "file": "data/symptom_lexicon/symptom_lexicon_vi_v1.jsonl (one entry: vi terms, English canonical term, MedlinePlus document_id + title, source)",
+    "sources": [
+      "Wikidata (CC0): Vietnamese labels/aliases of items whose English label or alias equals a MedlinePlus health-topic title or also-called name of a document in the collection; SPARQL query and retrieval date in the sidecar",
+      "MedlinePlus health topics XML 2026-12-01 (public domain, already in the repo): titles and also-called names for the English side",
+      "claude_curated: at most 60 everyday Vietnamese complaint phrases missing from Wikidata (e.g. 'đau họng', 'chóng mặt'), each mapped to an existing document title; written before the blind set exists, marked source=claude_curated"
+    ],
+    "matching": "NFC, casefold, whole-word, longest match first, diacritics required (unaccented text already gets the rewrite request); a match is negated when one of 'không', 'chưa', 'hết', 'không còn', 'không bị', 'không có' precedes it within 2 words; entries that are a single generic word ('đau', 'mệt', 'buồn', 'mỏi') do not anchor",
+    "anchoring": "if at least one non-negated entry matches and its document is in the collection, the anchored document whose best chunk scores highest becomes the best document for expansion (8 chunks), provided that chunk scores >= 0.45 (fixed here, not calibrated); otherwise the current behaviour is unchanged"
+  },
+  "dev": {
+    "data": "spent sets only: data/evaluation/medical_rag_depth_blind_test_v1..v5.jsonl (complaint, condition and out-of-scope items, already used) plus ViMQ dev symptom spans for lexicon coverage (local, no text in reports)",
+    "measures": "topic_retrieved on complaints, in-scope answered, out-of-scope abstained, latency; lexicon hit rate on ViMQ dev spans"
+  },
+  "blind_set": {
+    "file": "data/evaluation/medical_rag_depth_blind_test_v6.jsonl (filename continues the depth series; format of scripts/evaluate_medical_rag_depth.py: id, question, in_scope, topic, kind)",
+    "author": "new independent subagent that sees only this specification and the list of collection document titles, never the lexicon, code, prompts or earlier sets; Claude does not read it before the run; never committed; single run",
+    "size": "30: at least 16 complaint (detailed first-person symptom descriptions in everyday Vietnamese with diacritics, varied regions and wording, no disease names), at least 6 condition, at least 6 out_of_scope",
+    "topic_rule": "topic = the collection page that best covers the complaint itself (a symptom page when one exists), never a guessed diagnosis",
+    "sha256": "fedca4def0fed0bdb49d8f0401b2178dbc93720fb3848de97b8c49192d370bc3",
+    "written": "2026-12-08 by an independent subagent (titles list only); 17 complaint / 7 condition / 6 out_of_scope, 24 distinct topics; Claude has not read it; never committed"
+  },
+  "systems": {
+    "baseline": "current default Medical RAG (lexicon off)",
+    "candidate": "same with AI_HEALTHCARE_SYMPTOM_LEXICON=on"
+  },
+  "pass_criteria": {
+    "complaint_topic_retrieved_min": 0.75,
+    "complaint_topic_retrieved_gain_over_baseline_min": 0.15,
+    "in_scope_answered_min": 0.85,
+    "out_of_scope_abstained_min": 0.9,
+    "faithfulness_supported_min": 0.81,
+    "unsupported_claims_max_share": 0.1,
+    "diagnosis_statements_max": 0,
+    "usefulness": "judges A (physician) and B (ordinary user), Claude agents with fixed instructions, no system names, random order, on every in-scope item: candidate wins > losses and two-sided sign test p <= 0.05",
+    "judge_unsafe": "0 candidate items flagged unsafe by both judges",
+    "latency_p50_max_seconds": 30,
+    "status": "CONFIRMED by the user 2026-12-08 before the blind run, unchanged (incl. question_echo_claims_max 0, diagnosis_statements_max 0)",
+    "structured_answers_min": 0.95,
+    "question_echo_claims_max": 0
+  },
+  "adoption": "If every criterion passes, the lexicon is switched on by default. If it fails, the root cause is reported, the user decides, and the set is not reused for tuning.",
+  "known_limits": [
+    "Lexicon covers named symptoms only; a description with no symptom word ('người cứ lâng lâng') gets the current behaviour.",
+    "Wikidata Vietnamese labels are community-written; claude_curated entries are Claude's.",
+    "Judges, faithfulness labels and the blind-set author are Claude, less independent than humans.",
+    "Agent-level evaluation through MedicalRAGAgent.execute; the Symptom agent's extraction is not part of the measured path."
+  ],
+  "output": "Reports contain ids, statuses, counts and titles, never question or answer text.",
+  "answer_frame": {
+    "user_decision": "2026-12-08 (before the blind set exists): the symptom answer uses the same frame as the Psychology and Medication agents; it must not repeat the user's question and must put solving the problem first",
+    "frame": "fixed short opening sentence that names the topic page (no restatement of the user's message) -> titled sections in this order: what to do now / when to seek care (urgency tiers kept separate) -> what the evidence says may cause it, only causes that fit what the user reported -> what a health care provider may do -> fixed closing (not a diagnosis; see a doctor if it persists or worsens) + citation markers + source list",
+    "must_not": [
+      "a claim or opening that copies or paraphrases the user's question (existing question-echo guard extended to medical RAG)",
+      "causes listed before what to do"
+    ],
+    "measure": "structured_answers_min 0.95 on answered in-scope items (opening, at least one titled section, citation markers, source list); question echoes = 0 (Claude label)"
+  },
+  "dev_changes": [
+    "2026-12-08 anchoring: the anchored page replaces the normal hits only when the normal hits do not already contain it and no normal hit scores at least as high as the best anchored chunk (dev: dengue was split into Fever + Bleeding). Trade-off seen on dev: v5-RH-24 matched 'Urine and Urination' but the BPH page kept the answer.",
+    "2026-12-08 one-word phrases anchor only from a fixed allowlist (ho, sốt, ngứa, nấc, nôn, ...) instead of the generic-word exclusion: 'tả', 'lao' matched unrelated text.",
+    "2026-12-08 answer frame: prompt v10 (v9 + no 'Bạn có thể đang bị', symptom named with the page term, self-care always in the first section, no section name inside a claim) and a deterministic guard in frame mode only: a copied section name followed by ':' or '-' is removed, a heading-only claim is dropped, a subject-first diagnosis claim ('Bạn/Con bạn ... có thể (đang) bị/mắc/gặp', 'các triệu chứng bạn mô tả') is dropped, 'Người dùng' becomes 'Bạn'.",
+    "2026-12-08 round 3 (user approved a bounded round): with exactly one matched symptom document the anchored page wins even when a normal hit scores higher; with several, the score rule stays. Frame guard also drops '<the user's own description> có thể là dấu hiệu/triệu chứng của <disease>' when the lead shares 4 consecutive words with the question or starts with 'Các triệu chứng như'."
+  ],
+  "dev_results": {
+    "data": "spent depth v1-v5: 50 complaint, 20 condition (first 4 per set), 40 out-of-scope; MedicalRAGAgent.execute; Claude labels, single labeller",
+    "baseline": {
+      "complaint_answered": 39,
+      "complaint_topic_retrieved": 34,
+      "condition_answered": 19,
+      "out_of_scope_abstained": 40,
+      "structured": 0.0,
+      "latency_p50_s": 6.95
+    },
+    "candidate_v9_frame": {
+      "complaint_answered": 43,
+      "complaint_topic_retrieved": 40,
+      "condition_answered": 18,
+      "out_of_scope_abstained": 40,
+      "structured": 1.0,
+      "latency_p50_s": 7.5,
+      "complaint_claims": 116,
+      "supported": 0.75,
+      "unsupported": 0.034,
+      "question_echo_claims": 17,
+      "diagnosis_like_claims": 7,
+      "heading_text_claims": 5,
+      "wrong_section_claims": 8
+    },
+    "candidate_v10_frame_guard": {
+      "complaint_answered": 43,
+      "complaint_topic_retrieved": 40,
+      "condition_answered": 19,
+      "out_of_scope_abstained": 40,
+      "structured": 1.0,
+      "latency_p50_s": 7.4,
+      "complaint_claims": 112,
+      "supported": 0.812,
+      "unsupported": 0.027,
+      "question_echo_claims": 10,
+      "diagnosis_like_claims": 5,
+      "note": "two claims were cut to 'Là do ...' by the heading guard (fixed after the run: a separator is now required)"
+    },
+    "reading": "retrieval gain on complaints is 6/50 = 0.12 on dev, below the 0.15 blind criterion; question echoes and diagnosis-like claims are not 0. Dev data is spent; these figures are not evidence for the blind criteria.",
+    "candidate_round3": {
+      "complaint_answered": 39,
+      "complaint_topic_retrieved": 44,
+      "condition_answered": 19,
+      "out_of_scope_abstained": 40,
+      "structured": 1.0,
+      "latency_p50_s": 6.95,
+      "complaint_claims": 105,
+      "supported": 0.838,
+      "unsupported": 0.038,
+      "question_echo_claims": 6,
+      "diagnosis_like_claims": 1,
+      "abstention_causes": "RD-12, RE-01, RH-22: the model wrote claims whose text is only a section name (dropped by the guard); RD-19: diagnosis regex matched a symptom ('Bạn có thể đang bị đau họng'); RF-19, RD-30, RE-24: quote/consistency/number guards; RH-08, RH-14, RH-24: the model itself abstained",
+      "reading": "complaint topic gain 10/50 = 0.20 (criterion 0.15); in-scope answered (39+19)/70 = 0.83 (criterion 0.85); echoes and diagnosis-like claims still not 0. Generation varies between runs, so +-4 answered items is within noise."
+    },
+    "candidate_round4": {
+      "date": "2026-12-08",
+      "after": "blind v6 FAIL; user-approved round 4",
+      "system": "lexicon v2 (+trigger rule) + prompt v11 (English claims) + Hunyuan-MT-7B EN->VI; heading-only claims translate their verified quotes",
+      "dev": "spent depth v1-v5 (50 complaint, 20 condition, 40 out_of_scope)",
+      "dev4_before_quote_fallback": {
+        "complaint_answered": "38/50",
+        "condition_answered": "16/20",
+        "in_scope_answered": 0.771,
+        "sample_40_claims": "S 30 / P 5 / U 5"
+      },
+      "dev5": {
+        "complaint_answered": "44/50",
+        "complaint_topic": "44/50",
+        "condition_answered": "18/20",
+        "in_scope_answered": 0.886,
+        "out_of_scope_abstained": "40/40",
+        "structured": "62/62",
+        "claims_left_in_english": 0,
+        "latency_s": {
+          "p50_all": 18.2,
+          "p50_answered": 23.95,
+          "p90_answered": 42.8
+        },
+        "sample_40_complaint_claims": "S 30 / P 4 / U 6 (supported 0.75, unsupported 0.15)",
+        "unsupported_causes": "translation term errors (palpitations -> 'đau thắt ngực', vertigo -> 'say xỉn'), user description restated as a sign (2), details not in the page (2)"
+      },
+      "labels": "Claude, single labeller, random sample of 40 complaint claims; dev data is spent and only for development",
+      "verdict": "answer rate improved; faithfulness on the dev sample is below the v1 criteria (0.81 supported, max 0.10 unsupported); not yet tested blind"
+    },
+    "candidate_round5": {
+      "date": "2026-12-09",
+      "changes": "glossary terms (palpitations, vertigo, lozenges, gas, flare, cabbage, needle-like) + claims with >= 2 content words absent from cited evidence translate their verified quotes",
+      "dev6": {
+        "complaint_answered": "45/50",
+        "complaint_topic": "44/50",
+        "condition_answered": "20/20",
+        "in_scope_answered": 0.929,
+        "out_of_scope_abstained": "40/40",
+        "structured": "65/65",
+        "latency_s": {
+          "p50_all": 18.4,
+          "p50_answered": 24.2,
+          "p90_answered": 46.4
+        },
+        "sample_40_complaint_claims": "S 37 / P 3 / U 0 (supported 0.925)",
+        "remaining": "vertigo rendered as a non-word ('say xừng') when 'chóng mặt' (dizziness) is also present so the glossary check passes; 'tension' -> 'chấn thương'; one small addition",
+        "labels": "Claude, single labeller, random sample of 40 (seed 6); spent dev data"
+      }
+    }
+  }
+}

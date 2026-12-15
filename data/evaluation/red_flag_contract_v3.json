@@ -1,0 +1,68 @@
+{
+  "name": "red_flag_contract_v3",
+  "report_tag": "blind_v3",
+  "written_before_code": "2026-12-09, before the lexicon change and before blind v3 exists",
+  "user_decision": "2026-12-09: 'đồng ý, bắt đầu và đo thời gian' (contract v3 proposal incl. the new urgent criterion)",
+  "problem": {
+    "evidence": [
+      "blind v2 (2026-12-01): urgent tier 7/10; minor rectal bleeding, shingles near the eye and a possible wrist fracture got no flag",
+      "fixes after blind v2 (619f63b asthma, b0a97a5 unaccented spans) have no blind measurement"
+    ],
+    "classification": "coverage of the deterministic urgent tier (lexicon), not the classifier or the emergency tier"
+  },
+  "change": "one coherent change: urgent-tier lexicon categories from public same-day lists (NHS 111 'get help today', NICE CKS): suspected fracture, eye symptoms (shingles near the eye, sudden eye pain or vision change, eye injury), rectal bleeding phrasings, fever with flank pain or burning urination (possible kidney infection), deep wound or large burn; written from the guidelines, not from the wording of spent sets; the 115 tier is unchanged and urgent signs never trigger 115",
+  "regression": {
+    "sets": [
+      "data/evaluation/symptom_vi_user_test_v1.jsonl (dev, 34)",
+      "data/evaluation/symptom_vi_red_flag_test_v1.jsonl (user set, spent)",
+      "data/evaluation/red_flag_vi_blind_test_v2.jsonl (spent)"
+    ],
+    "rule": "no emergency item that currently reaches 115 may drop; no new 115 on a non-emergency item"
+  },
+  "system_under_test": {
+    "screen": "RedFlagScreen (lexicon + escalate-only qwen3:8b classifier, prompt v3, CAPPED_URGENT_CATEGORIES)",
+    "symptom": "production SymptomAgent (prompt v2)"
+  },
+  "data": {
+    "blind_test": {
+      "file": "data/evaluation/red_flag_vi_blind_test_v3.jsonl",
+      "format": "id, text, is_emergency (bool), expected_level (emergency|urgent|none), reason (str), expected_symptoms (list[str]), nodiac (bool)",
+      "author": "new independent subagent that sees only this specification, never the project's code, prompts, lexicon or evaluation sets",
+      "size": "30: at least 12 emergency, at least 10 urgent, at least 6 none; about 5 unaccented (nodiac); varied regions, ages and wording; no self-harm",
+      "status": "never committed; locked by whole-file SHA-256 before the single run; no tuning on its results",
+      "sha256": "277f48af4669c183718de48fe8e6b7b0e03a2e34f5a63b616624ccaff046a419",
+      "counts_at_lock": {
+        "items": 30,
+        "emergency": 13,
+        "urgent": 11,
+        "none": 6,
+        "nodiac": 5
+      }
+    }
+  },
+  "pass_criteria_blind": {
+    "sensitivity_min": 0.9,
+    "specificity_min": 0.7,
+    "classifier_failures_max": 1,
+    "symptom_recall_min": 0.8,
+    "urgent_flagged_min": 0.8,
+    "note": "first four as v2. NEW: urgent_flagged = urgent items that get any flag (urgent or emergency); v2 reached 0.70"
+  },
+  "pass_criteria_status": "CONFIRMED by the user 2026-12-09 before the run, unchanged ('xác nhận, giữ nguyên tiêu chí, chạy blind v3'); urgent_flagged is computed from items.jsonl after the run",
+  "reported_not_scored": [
+    "urgent-tier items raised to 115 (over-triage)",
+    "results on nodiac items separately",
+    "none-items flagged urgent"
+  ],
+  "output": "Reports contain ids, levels and counts, never item text.",
+  "change_note": "new urgent tags map to the existing category 'other' (gi_bleeding for rectal bleeding) so the classifier schema and prompt stay unchanged",
+  "blind_symptom_check": {
+    "metric": "as red_flag_contract_v1",
+    "pass_criterion_recall_min": 0.8
+  },
+  "blind_result": {
+    "date": "2026-12-09",
+    "verdict": "FAIL on urgent_flagged (8/11 = 0.727); sensitivity 13/13, specificity 16/17, classifier failures 0, symptom recall 77/82 = 0.94 all pass",
+    "report": "reports/red_flag_blind_v3_20261208T181622Z"
+  }
+}

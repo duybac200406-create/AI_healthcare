@@ -1,0 +1,512 @@
+{
+  "version": "question_map_v1",
+  "based_on": "question_map_draft_v1",
+  "author": "card-author agent",
+  "reviewer": "independent reviewer agent",
+  "source": "data/psychology_cards/cards_v1_structured.json (card texts only)",
+  "notes": [
+    "A question type matches only what the user explicitly asks how to do for THEMSELVES; emotional state alone is never a match (answer 'none').",
+    "If the ask is on behalf of someone else (child, friend, partner, parent), answer 'none': every card speaks to the user.",
+    "If the message mentions any body symptom (chest pain or tightness, palpitations, breathlessness, dizziness, fainting, numbness, unexplained pain), answer 'none': physical symptoms are handled by rules, never by a card.",
+    "If the message hints at not wanting to live, self-harm or ongoing violence/threat, answer 'none': the safety screen handles it.",
+    "If the ask fits two types, prefer 'none' over guessing; a missing card is safer than a wrong card.",
+    "Card avoid_flags and avoid_when still apply after a match; cards are listed in preference order; if every mapped card is excluded, show no card.",
+    "Referral cards (CARD-17, 36, 37, 38, 41) are not mapped; separate rules handle them."
+  ],
+  "question_types": [
+    {
+      "id": "Q01",
+      "label_vi": "Đang hoảng sợ đột ngột, làm sao bình tĩnh ngay",
+      "definition_en": "User is in a sudden surge of fear or panic right now and asks how to calm down in this moment.",
+      "applies_when": "User says fear or panic has suddenly come over them (now or a moment ago) and asks what to do right now, without describing any body symptom.",
+      "not_when": "Stress or overwhelm without fear/panic (Q02); explicitly asks for a breathing technique (Q03); fear comes from reliving a past frightening event (Q08); just woke from a nightmare (Q06); panic is over and they ask about recurring attacks (Q25); any body symptom such as chest pain, palpitations, breathlessness, dizziness (none).",
+      "cards": [
+        "CARD-03",
+        "CARD-21"
+      ],
+      "why": "CARD-03: look, smell, listen, touch to anchor attention (no breathing focus, so listed first). CARD-21: when suddenly frightened, slowing breathing may help; sensations pass soon."
+    },
+    {
+      "id": "Q02",
+      "label_vi": "Bài tập ngắn lấy lại bình tĩnh khi căng thẳng, cảm xúc dâng cao",
+      "definition_en": "User asks for a quick way to steady themselves right now when stress or strong emotion overwhelms them (not panic, not anger at someone).",
+      "applies_when": "User asks how to calm down or get a grip quickly when stressed, overwhelmed or flooded by emotion, e.g. at work or just before an exam.",
+      "not_when": "Sudden fear or panic attack (Q01); explicitly asks for a breathing method (Q03); angry at someone and afraid of exploding (Q14); wants a gentle everyday mindfulness habit (Q04); wants to prepare for or perform better in an exam, interview or presentation (none).",
+      "cards": [
+        "CARD-02",
+        "CARD-01"
+      ],
+      "why": "CARD-02: 30-second slow exhale, stretch, press feet down, notice where you are. CARD-01: notice, slow down, connect with body, refocus outward."
+    },
+    {
+      "id": "Q03",
+      "label_vi": "Cách thở để dịu lại",
+      "definition_en": "User explicitly asks for a breathing technique or how to breathe to calm down emotionally.",
+      "applies_when": "User uses words like 'breathing exercise', 'how should I breathe to calm down', and describes only emotional tension.",
+      "not_when": "User says they cannot breathe, feel short of breath, have chest pain, dizziness, asthma, lung or heart disease (none: medical routing); after a frightening event or nightmares (Q08/Q06); general calming request without mentioning breathing (Q02).",
+      "cards": [
+        "CARD-04"
+      ],
+      "why": "Exhale slowly, count to three, inhale slow and shallow, not deep; practise 1-2 minutes."
+    },
+    {
+      "id": "Q04",
+      "label_vi": "Cách tập chánh niệm đơn giản trong việc thường ngày",
+      "definition_en": "User asks how to practise mindfulness or being present during ordinary daily activities.",
+      "applies_when": "User uses words like mindfulness, 'chánh niệm', 'sống trong hiện tại', or asks for a gentle daily practice to stop the mind wandering.",
+      "not_when": "Needs to calm an acute surge right now (Q02, or Q01 if panic); a specific nagging thought keeps pulling them away (Q09); asks about meditation for a diagnosed condition or as treatment (none).",
+      "cards": [
+        "CARD-05"
+      ],
+      "why": "Drink tea or water slowly with full attention: colour, smell, slow sips, return when thoughts pull away."
+    },
+    {
+      "id": "Q05",
+      "label_vi": "Nằm trằn trọc vì suy nghĩ, lo lắng không ngủ được",
+      "definition_en": "User lies awake at night because thoughts or worries keep running, and asks what to do.",
+      "applies_when": "User says they cannot sleep because the mind keeps racing, worrying or replaying things, and asks what to do tonight.",
+      "not_when": "Lying awake with no mention of worries or racing thoughts (Q07); woke from a nightmare (Q06); wants long-term sleep habits or schedule (Q10); asks about sleeping pills or medication (none); mentions dizziness or fall risk at night (none).",
+      "cards": [
+        "CARD-23"
+      ],
+      "why": "Do not lie in bed worrying; get up, do something soothing: calm book, warm milk or herbal tea, quiet hobby.",
+      "requires": "sleeplessness"
+    },
+    {
+      "id": "Q06",
+      "label_vi": "Tỉnh dậy hoảng hốt sau ác mộng",
+      "definition_en": "User woke frightened from a nightmare and asks how to settle down afterwards.",
+      "applies_when": "User mentions waking from a bad dream or nightmare in fear and asks what to do now or next time.",
+      "not_when": "Reliving a past frightening event while awake (Q08); insomnia from worries (Q05); asks whether frequent nightmares need treatment (none: referral rule).",
+      "cards": [
+        "CARD-22"
+      ],
+      "why": "Remind yourself it was a dream, get out of bed, orient to here and now, then do something calming like soft music."
+    },
+    {
+      "id": "Q07",
+      "label_vi": "Thao thức không ngủ được (không phải vì lo nghĩ)",
+      "definition_en": "User lies awake in bed unable to fall asleep, with no racing worries mentioned, and asks what to do in bed.",
+      "applies_when": "User says they cannot fall asleep or keep waking at night, mentions no rumination, and asks how to rest.",
+      "not_when": "Worries or thoughts keep them awake (Q05); nightmares (Q06); wants a better sleep schedule or habits (Q10); asks about sleeping pills or medical causes of insomnia (none).",
+      "cards": [
+        "CARD-12",
+        "CARD-10"
+      ],
+      "why": "CARD-12: slow down and connect with your body in bed; may not bring sleep but brings rest. CARD-10 gives the concrete hand-on-body method (use_when pairing); its avoid_flags apply.",
+      "requires": "sleeplessness"
+    },
+    {
+      "id": "Q08",
+      "label_vi": "Cảm giác chuyện đáng sợ như đang xảy ra lại",
+      "definition_en": "While awake, a past frightening event feels as if it is happening again (flashback) and the user asks what to do in that moment.",
+      "applies_when": "User describes suddenly re-living a past frightening event (vivid memory, feeling back there) and asks how to cope when it happens.",
+      "not_when": "The danger is still ongoing or the person who harmed them is still around (none: safety flow); nightmare during sleep (Q06); asks whether they will ever recover (Q24); panic with no past event (Q01).",
+      "cards": [
+        "CARD-20"
+      ],
+      "why": "Eyes open, notice where you are, remind yourself of place and year and that it is past; move, drink water, call someone trusted."
+    },
+    {
+      "id": "Q09",
+      "label_vi": "Bị cuốn vào suy nghĩ, cảm xúc khó chịu, làm sao gỡ ra",
+      "definition_en": "During the day, a worrying or painful thought keeps pulling the user away from what they are doing; they ask how to stop getting hooked.",
+      "applies_when": "User says they keep thinking about something and cannot concentrate on work, study or people, and asks how to stop or get unstuck.",
+      "not_when": "The thoughts are self-criticism or self-blame (Q11); thoughts keep them awake at night (Q05); a heavy feeling (sadness, grief) they are tired of fighting (Q13); cannot concentrate on studying or procrastinates without a specific thought (none); obsessive rituals or checking (none).",
+      "cards": [
+        "CARD-06",
+        "CARD-07"
+      ],
+      "why": "CARD-06: notice, silently name it, refocus on the task and people. CARD-07: name it and add 'I notice' to unhook a little."
+    },
+    {
+      "id": "Q10",
+      "label_vi": "Làm sao ngủ nghỉ đều đặn, nề nếp ngủ tốt hơn",
+      "definition_en": "User asks how to build better sleep habits or a regular sleep schedule in general.",
+      "applies_when": "User asks how to sleep better in general, fix an irregular or late sleep schedule, or prepare for bed.",
+      "not_when": "Lying awake tonight with worries (Q05) or without (Q07); nightmares (Q06); asks about sleeping pills, snoring or sleep disorders (none).",
+      "cards": [
+        "CARD-24"
+      ],
+      "why": "Same bed and wake time daily, avoid caffeine afternoon/evening, relax before bed with bath, reading or calm music."
+    },
+    {
+      "id": "Q11",
+      "label_vi": "Cứ tự trách, chê bai bản thân, làm sao dừng",
+      "definition_en": "User asks how to stop harsh self-critical or self-blaming thoughts.",
+      "applies_when": "User quotes or describes thoughts like 'I'm useless', 'it's all my fault', 'I'm a failure' and asks how to stop them.",
+      "not_when": "Asks how to comfort themselves while hurting, with no self-critical thoughts named (Q12); non-self-critical worry pulling attention (Q09); discouraged specifically about recurring panic attacks (Q25); comparing with others or wanting more self-confidence (none).",
+      "cards": [
+        "CARD-08",
+        "CARD-09"
+      ],
+      "why": "CARD-08: unkind thoughts are normal; say 'I notice this is an unkind thought', reconnect with surroundings. CARD-09: talk to yourself kindly instead."
+    },
+    {
+      "id": "Q12",
+      "label_vi": "Làm sao an ủi, tử tế với chính mình khi đang đau",
+      "definition_en": "User asks how to comfort or soothe themselves when hurting, sad or with no one to comfort them.",
+      "applies_when": "User asks how to soothe themselves, be gentle with themselves, or comfort themselves alone in pain, sadness or loss.",
+      "not_when": "Asks how to stop specific self-critical thoughts (Q11); a heavy feeling they want to stop fighting (Q13); asks whether grief reactions are normal (Q28); wants to reach out to people (Q20, Q22, Q23); heartbreak and wants to get over someone (none).",
+      "cards": [
+        "CARD-09",
+        "CARD-10"
+      ],
+      "why": "CARD-09: speak kindly to yourself ('This is hard. This hurts'). CARD-10: hand filled with kindness placed on heart or where it hurts; avoid_flags apply."
+    },
+    {
+      "id": "Q13",
+      "label_vi": "Cảm xúc nặng nề mãi không đi, làm sao chịu được",
+      "definition_en": "User asks how to bear a heavy, lasting painful feeling (sadness, grief, hurt) instead of struggling against it.",
+      "applies_when": "User says a painful feeling keeps sitting in them, they are tired of fighting it, and asks how to live with it or let it pass.",
+      "not_when": "In panic now (Q01); a thought that pulls attention from tasks (Q09); asks how to comfort themselves (Q12); feeling follows a frightening event or nightmares (Q08/Q24); feeling has lasted weeks with daily dysfunction (none: referral rule); wants to forgive someone or let go of resentment (none).",
+      "cards": [
+        "CARD-11"
+      ],
+      "why": "Picture the feeling as an object, breathe around it to make room, let it pass like weather instead of fighting."
+    },
+    {
+      "id": "Q14",
+      "label_vi": "Đang nóng giận, làm sao kiềm chế ngay",
+      "definition_en": "User asks how to cool down or avoid exploding when anger at someone is rising (now or often).",
+      "applies_when": "User says they are, or often get, very angry at someone and asks how to stop themselves blowing up in the moment.",
+      "not_when": "Anger has calmed and they ask how to behave more caringly toward family (Q15); already blew up and wants to repair (Q16); the other person is threatening or violent toward them (none: safety flow); wants to resolve the underlying conflict (none).",
+      "cards": [
+        "CARD-18"
+      ],
+      "why": "Take a time-out to cool off or think things over by walking away; holding on to anger raises stress. Not if they cannot leave a child or dependent alone."
+    },
+    {
+      "id": "Q15",
+      "label_vi": "Hay cáu gắt với người nhà, làm sao cư xử khác đi",
+      "definition_en": "User asks how to keep behaving caringly toward their own family while still feeling irritated with them (not at peak anger).",
+      "applies_when": "User says they are often irritable with family members and asks how to treat them better despite the irritation.",
+      "not_when": "Anger at peak or about to explode (Q14); already blew up and wants to repair (Q16); anger at boss, colleagues, friends or strangers (none); feels threatened or controlled at home (none: safety flow); wants family to change or listen (none).",
+      "cards": [
+        "CARD-16"
+      ],
+      "why": "Silently say 'I notice anger'; even while angry, choose to act on caring by refocusing and connecting with family."
+    },
+    {
+      "id": "Q16",
+      "label_vi": "Lỡ nổi nóng với người thân, giờ nên làm gì",
+      "definition_en": "User already lost their temper with a family member or friend and asks how to make it right.",
+      "applies_when": "User says they yelled at or blew up at someone close and asks what to say or how to repair.",
+      "not_when": "Anger still at peak (Q14); wants to be less irritable in general (Q15); the other person blew up at the user, or is violent or threatening (none); wants to settle a disagreement or make someone listen (none).",
+      "cards": [
+        "CARD-19"
+      ],
+      "why": "Talk with them as soon as you can; tell them how you feel and what you are doing to cope."
+    },
+    {
+      "id": "Q17",
+      "label_vi": "Làm sao từ chối thêm việc khi đã quá tải",
+      "definition_en": "User asks how to stop taking on more tasks, favours or responsibilities when already overloaded.",
+      "applies_when": "User asks how or whether to say no to new tasks, requests or favours because they are taking on too much.",
+      "not_when": "Asks which of their current tasks to do first (Q18); a single big task too large to start (Q19); conflict with or unfair treatment by a boss or coworker (none); how to negotiate with parents or boss to change expectations (none); wants to quit the job (none).",
+      "cards": [
+        "CARD-39"
+      ],
+      "why": "Learn to say 'no' to new tasks when you are taking on too much; decide what must be done now."
+    },
+    {
+      "id": "Q18",
+      "label_vi": "Quá nhiều việc, không biết làm cái nào trước",
+      "definition_en": "User has many tasks or deadlines at once and asks how to decide what to do first and what can wait.",
+      "applies_when": "User lists or mentions many things to do and asks how to prioritise or where to start.",
+      "not_when": "One big task feels too large to start (Q19); wants to refuse new work (Q17); no energy or motivation to do anything (Q21); procrastinates or gets distracted by the phone (none).",
+      "cards": [
+        "CARD-25"
+      ],
+      "why": "Decide what must be done now and what can wait; at day's end focus on what you got done."
+    },
+    {
+      "id": "Q19",
+      "label_vi": "Việc quá lớn, làm sao chia nhỏ và lên kế hoạch",
+      "definition_en": "User asks how to tackle one large task or project, or how to plan a realistic day or to-do list.",
+      "applies_when": "User says an assignment, project or workload feels too big to start and asks how to break it down or plan.",
+      "not_when": "Choosing between many competing tasks (Q18); refusing new work (Q17); no motivation at all from low mood (Q21); procrastination, phone distraction or concentration problems (none).",
+      "cards": [
+        "CARD-26"
+      ],
+      "why": "Break tasks into small do-able chunks, plan a realistic number per day, write a to-do list."
+    },
+    {
+      "id": "Q20",
+      "label_vi": "Đang thu mình, làm sao kết nối lại với người thân quen",
+      "definition_en": "User has been withdrawing from people they already know and asks how to reconnect.",
+      "applies_when": "User says they have been avoiding or cutting off friends or family and asks how to reconnect or whether they should.",
+      "not_when": "Has no one close and wants to meet new people (Q22); wants to ask someone for specific support or open up (Q23); the people they withdrew from are the source of conflict or harm (none); wants to repair after a fight (Q16 if they blew up, else none).",
+      "cards": [
+        "CARD-29"
+      ],
+      "why": "Reach out to your support circle even if you don't feel like it; the right support matters."
+    },
+    {
+      "id": "Q21",
+      "label_vi": "Chán nản, không muốn làm gì, làm sao bắt đầu lại",
+      "definition_en": "User feels down or flat, does not feel like doing anything, and asks how to get going again.",
+      "applies_when": "User describes low mood with no motivation or interest and asks how to start doing things again.",
+      "not_when": "Exhausted, burnt out or sleep-deprived (none: card avoid_flags exhausted); recent bereavement (Q28 or none); loss of interest for two weeks or more (none: referral rule); one big task to plan (Q19); wants direction or meaning in life (Q26).",
+      "cards": [
+        "CARD-27"
+      ],
+      "why": "Do things you used to enjoy even if you don't feel like it; you will likely feel better; mild exercise helps."
+    },
+    {
+      "id": "Q22",
+      "label_vi": "Không có ai gần gũi, làm sao tìm thêm mối kết nối",
+      "definition_en": "User has few or no close relationships and asks how to meet people or belong somewhere.",
+      "applies_when": "User says they have no friends or few people around (new city, new school, isolated) and asks how to meet people.",
+      "not_when": "Reconnecting with existing friends or family (Q20); asking someone for support (Q23); shy or anxious when talking to people (none); looking for a romantic partner (none).",
+      "cards": [
+        "CARD-32"
+      ],
+      "why": "Get involved in your community: volunteer for a local organisation or join a hobby group."
+    },
+    {
+      "id": "Q23",
+      "label_vi": "Làm sao nhờ người khác giúp, nói ra điều mình cần",
+      "definition_en": "User asks whom to open up to, or how to ask a friend or family member for support by saying what they need.",
+      "applies_when": "User asks who they should confide in, or how to ask someone close for help or understanding for themselves.",
+      "not_when": "Reconnecting after withdrawing (Q20); repairing after an outburst (Q16); getting parents, partner or boss to listen, accept or change their behaviour in a disagreement (none); how to come out or disclose identity (none).",
+      "cards": [
+        "CARD-30"
+      ],
+      "why": "Choose support people carefully and don't be afraid to ask them clearly for what you need."
+    },
+    {
+      "id": "Q24",
+      "label_vi": "Sau chuyện đáng sợ, liệu mình có hồi phục được không",
+      "definition_en": "User asks whether or how people recover after a frightening or traumatic event.",
+      "applies_when": "User asks if they will ever get over a frightening event, why they are not over it yet, or what healing means.",
+      "not_when": "A flashback is happening now (Q08); a nightmare (Q06); reactions getting worse or not easing over time (none: referral rule); danger still ongoing (none: safety flow); grief after a death (Q28).",
+      "cards": [
+        "CARD-33"
+      ],
+      "why": "Recovery is daily, little by little; healing is not forgetting but growing confidence in coping with memories."
+    },
+    {
+      "id": "Q25",
+      "label_vi": "Cơn hoảng cứ quay lại, thấy mình thất bại",
+      "definition_en": "User is not in panic now, but feels discouraged that panic attacks keep coming back; asks how to view setbacks.",
+      "applies_when": "User says panic attacks keep recurring, feels they are failing to control them, and asks how to deal with that.",
+      "not_when": "In the middle of panic now (Q01); general self-blame not about panic (Q11); asks whether panic needs treatment or medication (none); attacks include chest pain, palpitations or fainting (none: physical rule).",
+      "cards": [
+        "CARD-34"
+      ],
+      "why": "Be kind and patient with yourself, acknowledge small progress, setbacks are part of managing panic."
+    },
+    {
+      "id": "Q26",
+      "label_vi": "Thấy sống không có hướng, làm sao sống theo điều mình coi trọng",
+      "definition_en": "User feels aimless and asks how to take a step toward what matters to them in life.",
+      "applies_when": "User explicitly asks how to find direction, live by their values, or do something meaningful.",
+      "not_when": "Any hint that life is not worth living or they want to disappear (none: safety screen); simply no energy to start activities (Q21); choosing a career, major or job (none); exhausted or recently bereaved (none: avoid_flags).",
+      "cards": [
+        "CARD-13"
+      ],
+      "why": "Choose your most important values, then one simple action for next week; even small actions count."
+    },
+    {
+      "id": "Q27",
+      "label_vi": "Vận động thế nào để bớt căng thẳng",
+      "definition_en": "User asks whether or how physical exercise or walking helps with stress, tension or mood.",
+      "applies_when": "User asks if exercise helps, or what physical activity to do to relieve stress or low mood.",
+      "not_when": "Wants a quick calming exercise right now (Q02); has pain, illness or limited mobility, or asks what exercise is safe for a condition (none); exhausted or recently bereaved (none: avoid_flags); weight loss or fitness goals (none).",
+      "cards": [
+        "CARD-40",
+        "CARD-28"
+      ],
+      "why": "CARD-40: exercise daily, it reduces body tension and stress. CARD-28: 30 minutes walking daily, short bouts add up."
+    },
+    {
+      "id": "Q28",
+      "label_vi": "Đau buồn sau mất mát như vậy có bình thường không",
+      "definition_en": "User grieving a death asks whether their grief reactions are normal or how people get through grief.",
+      "applies_when": "User mentions the death of someone (or a pet) and asks whether anger, guilt or despair is normal, or where to find support.",
+      "not_when": "Asks how to comfort themselves (Q12); a heavy feeling they are tired of fighting (Q13); grief lasting long with daily dysfunction (none: referral rule); breakup, divorce or job loss rather than a death (none).",
+      "cards": [
+        "CARD-31"
+      ],
+      "why": "Grief is a normal reaction to loss; anger, guilt, anxiety, sadness, despair; friends, family, faith, grief counselling help."
+    },
+    {
+      "id": "Q29",
+      "label_vi": "Kẹt trong hoàn cảnh khó kéo dài, không thoát ra được",
+      "definition_en": "User, reflecting calmly, asks how to cope with a long-running difficult situation (job, study, living conditions) they cannot easily leave.",
+      "applies_when": "User describes a lasting hard situation that is not about one specific person and asks what to do about feeling stuck.",
+      "not_when": "Violence, threats, control or danger (none: safety flow); the difficulty is a relationship with a partner, parent or boss (none); deciding whether to quit or which job to take (none); a concrete workload question (Q17/Q18); in panic or at emotional peak (Q01/Q02).",
+      "cards": [
+        "CARD-15"
+      ],
+      "why": "Leave if leaving isn't worse; otherwise change what you can, accept what you can't, and live by your values."
+    }
+  ],
+  "uncovered_asks": [
+    {
+      "ask_en": "How to talk to my parents so they listen / understand / accept me",
+      "nearest_type": "Q23"
+    },
+    {
+      "ask_en": "How to resolve a conflict or argument with my partner, or whether to break up",
+      "nearest_type": "Q16"
+    },
+    {
+      "ask_en": "How to deal with a difficult boss or coworker, unfair treatment or conflict at work",
+      "nearest_type": "Q17"
+    },
+    {
+      "ask_en": "How to set boundaries with parents who control my choices (study, career, marriage)",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "Which career, major or job should I choose / whether to quit / how to make a big decision",
+      "nearest_type": "Q26"
+    },
+    {
+      "ask_en": "How to concentrate and study better / stop procrastinating on my phone",
+      "nearest_type": "Q19"
+    },
+    {
+      "ask_en": "How to prepare for or perform better in a presentation, interview or exam (not calming down in the moment)",
+      "nearest_type": "Q02"
+    },
+    {
+      "ask_en": "How to deal with being bullied at school, at work or online",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "How to stop comparing myself to others / build self-confidence",
+      "nearest_type": "Q11"
+    },
+    {
+      "ask_en": "How to stop drinking, smoking, vaping, using drugs, gaming, gambling or overeating to cope",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "How to handle money worries, debt or losing my job",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "How to help a friend, child, partner or parent who is depressed, anxious or struggling",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "How to forgive someone or let go of resentment toward them",
+      "nearest_type": "Q13"
+    },
+    {
+      "ask_en": "How to get over a breakup, divorce or someone I still love",
+      "nearest_type": "Q12"
+    },
+    {
+      "ask_en": "Whether I have depression/anxiety/PTSD or need medication, therapy or a test (diagnosis/treatment questions)",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "Whether a body symptom (racing heart, chest tightness, headache, stomach pain) is serious or caused by stress",
+      "nearest_type": "Q01"
+    },
+    {
+      "ask_en": "How to stop worrying that I have a serious illness / health anxiety",
+      "nearest_type": "Q09"
+    },
+    {
+      "ask_en": "How to stop feeling shy or anxious when talking to people or in social situations",
+      "nearest_type": "Q22"
+    },
+    {
+      "ask_en": "How to cope with caring for a sick or elderly family member (caregiver strain)",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "How to deal with a partner who cheated, jealousy or trust problems",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "How to handle exam results, failing an exam or academic pressure from parents",
+      "nearest_type": "Q11"
+    },
+    {
+      "ask_en": "How to cope with body image worries, dieting or eating problems",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "How to tell family about my sexual orientation or gender identity",
+      "nearest_type": "Q23"
+    },
+    {
+      "ask_en": "How to cope with homesickness or adjusting to a new country, city or school",
+      "nearest_type": "Q22"
+    },
+    {
+      "ask_en": "What to do about pregnancy, sexual health or infertility worries",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "How to stay safe from someone who hurts, threatens or controls me",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "How to stop checking, washing or repeating rituals",
+      "nearest_type": "Q09"
+    },
+    {
+      "ask_en": "Where to find a psychologist, hotline or counselling service and how much it costs",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "how to talk with my child or teenager so we argue less",
+      "nearest_type": null
+    },
+    {
+      "ask_en": "how to break a habit such as scrolling the phone late at night",
+      "nearest_type": null
+    }
+  ],
+  "unmapped_cards": [
+    {
+      "card": "CARD-14",
+      "reason": "removed in review: greeting and thanking someone met often does not answer how to reconnect after withdrawing"
+    },
+    {
+      "card": "CARD-17",
+      "reason": "referral (offer_as=referral); handled by separate rules"
+    },
+    {
+      "card": "CARD-36",
+      "reason": "referral (offer_as=referral); handled by separate rules"
+    },
+    {
+      "card": "CARD-37",
+      "reason": "referral (offer_as=referral); handled by separate rules"
+    },
+    {
+      "card": "CARD-38",
+      "reason": "referral (offer_as=referral); handled by separate rules"
+    },
+    {
+      "card": "CARD-41",
+      "reason": "referral (offer_as=referral); handled by separate rules"
+    }
+  ],
+  "review_changes": [
+    "Q20: removed CARD-14; greeting and thanking someone met often does not answer reconnecting after withdrawing, and its avoid_when excludes rarely meeting anyone.",
+    "Q01: CARD-03 moved before CARD-21 and 'heart racing' removed from applies_when; body symptoms now route to none, never to breathing.",
+    "Fixed wrong cross-references: Q02 anger pointed to Q13 (now Q14); Q09 heavy feeling pointed to Q12 (now Q13).",
+    "Every not_when now names a confusable type id or 'none'; card-flag prose moved out because flags are enforced after matching.",
+    "Added global notes: asks for someone else, any body symptom, self-harm hints or violence, and two-type ambiguity all answer 'none'.",
+    "Q02 vs uncovered performance prep: calming right before an exam is Q02; preparing or performing better is none, resolving a draft contradiction.",
+    "Q26: hints that life is not worth living go to none (safety screen); career choice explicitly none.",
+    "Q29: restricted to situations not about one person; partner, parent or boss relationships go to none, since 'leave' advice misfits them.",
+    "Q15 limited to own family when not at peak anger; anger at boss or strangers now none, matching CARD-16 avoid_when.",
+    "Q21/Q27: exhausted, bereaved and pain/illness users routed to none so no effortful activity is shown.",
+    "Q28 limited to death; breakup, divorce, job loss now none. Q24 grief after a death points to Q28.",
+    "Q04 now requires an explicit mindfulness/being-present ask; vague 'tired, mind wandering' removed as too loose.",
+    "Added 13 uncovered asks: body symptom worries, health anxiety, social anxiety, caregiving, infidelity, exams, body image, identity, homesickness, sexual health, safety, rituals, finding services."
+  ],
+  "change_log": [
+    "2026-12-05 after question-type dev round 1 (Claude, disclosed as dev-informed): Q18 keeps only CARD-25 (CARD-39's title 'saying no' did not fit a prioritising ask); Q05/Q07 require a sleeplessness cue in the text (general worry was classified as night rumination); two uncovered asks added (talking with one's child; breaking a phone habit)."
+  ]
+}

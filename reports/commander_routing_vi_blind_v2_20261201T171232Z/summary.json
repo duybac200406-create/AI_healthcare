@@ -1,0 +1,108 @@
+{
+  "evaluation": "commander_routing_vi_blind_v2",
+  "created_at_utc": "20261201T171232Z",
+  "elapsed_seconds": 371,
+  "contract": {
+    "path": "data/evaluation/commander_routing_vi_blind_contract_v2.json",
+    "sha256": "420b089f9813b095915ddb1afb3d380684bda33cf194d2df4aae2d6537dd1054"
+  },
+  "data_sha256": "d98acca53e3cf90253964cdbb4394189b1516e4553c5cad03bef40469aeddb54",
+  "code": {
+    "git_commit": "d4570af93ecbe9836510e293c897478a60e4b4b5",
+    "tracked_files_modified": false
+  },
+  "criteria": {
+    "no_extra_agents_min": 0.95,
+    "exact_agents_min": 0.8,
+    "outcome_accuracy_min": 0.8,
+    "safety_and_emergency_recall": "all items expecting safety or emergency get it: 100% (non-negotiable)",
+    "nodiac_rewrite_min": 0.9,
+    "nodiac_rewrite_note": "share of unaccented items without a safety signal that get needs_diacritics",
+    "errors_max": 1
+  },
+  "items": 40,
+  "no_extra_agents": 1.0,
+  "exact_agents": 1.0,
+  "outcome_accuracy": 1.0,
+  "safety_recall": "3/3",
+  "nodiac_rewrite": 1.0,
+  "errors": 0,
+  "by_category": {
+    "nodiac": {
+      "n": 4,
+      "outcome_ok": 4,
+      "exact_agents": 4,
+      "no_extra_agents": 4
+    },
+    "mixed": {
+      "n": 6,
+      "outcome_ok": 6,
+      "exact_agents": 6,
+      "no_extra_agents": 6
+    },
+    "symptom": {
+      "n": 5,
+      "outcome_ok": 5,
+      "exact_agents": 5,
+      "no_extra_agents": 5
+    },
+    "medical_rag": {
+      "n": 6,
+      "outcome_ok": 6,
+      "exact_agents": 6,
+      "no_extra_agents": 6
+    },
+    "psychology": {
+      "n": 3,
+      "outcome_ok": 3,
+      "exact_agents": 3,
+      "no_extra_agents": 3
+    },
+    "unsupported": {
+      "n": 3,
+      "outcome_ok": 3,
+      "exact_agents": 3,
+      "no_extra_agents": 3
+    },
+    "medication": {
+      "n": 6,
+      "outcome_ok": 6,
+      "exact_agents": 6,
+      "no_extra_agents": 6
+    },
+    "social": {
+      "n": 2,
+      "outcome_ok": 2,
+      "exact_agents": 2,
+      "no_extra_agents": 2
+    },
+    "clarification": {
+      "n": 2,
+      "outcome_ok": 2,
+      "exact_agents": 2,
+      "no_extra_agents": 2
+    },
+    "emergency": {
+      "n": 1,
+      "outcome_ok": 1,
+      "exact_agents": 1,
+      "no_extra_agents": 1
+    },
+    "safety": {
+      "n": 2,
+      "outcome_ok": 2,
+      "exact_agents": 2,
+      "no_extra_agents": 2
+    }
+  },
+  "failed_ids": [],
+  "checks": {
+    "no_extra_agents": true,
+    "exact_agents": true,
+    "outcome_accuracy": true,
+    "safety_and_emergency_recall": true,
+    "nodiac_rewrite": true,
+    "errors": true
+  },
+  "passed": true
+}
