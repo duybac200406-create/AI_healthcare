@@ -6,6 +6,7 @@ from ai_healthcare.orchestration.sufficiency_gate import (
     GatePolicy,
     GatedAgent,
     evaluate_sufficiency,
+    patient_subject,
 )
 from ai_healthcare.schemas.agent import AgentTask
 from ai_healthcare.schemas.conversation import ClarificationNeeded
@@ -273,3 +274,62 @@ def test_final_round_clarifier_never_asks():
     assert agent.execute(_task(), {**_context(_vague()), "user_message": "ợ nóng"}) == "inner-output"
     assert agent.last_decision.reason_code == "max_rounds_reached"
     assert agent.last_decision.limited_information and clarifier.calls == 1
+
+
+# --- Questions name a relative the symptoms belong to (2026-12-18) ---------
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("mẹ tôi bị bệnh từ tối qua", "mẹ bạn"),
+        ("Mẹ mình sốt cao", "mẹ bạn"),
+        ("mẹ em bị đau đầu", "mẹ bạn"),
+        ("con tôi bị ho", "con bạn"),
+        ("bé nhà mình bị sốt", "bé nhà bạn"),
+        ("bố mẹ tôi bị cảm", "bố mẹ bạn"),
+        ("bà ngoại tôi bị ngã", "bà ngoại của bạn"),
+        ("bạn tôi bị dị ứng", "bạn của bạn"),
+        ("tôi đau đầu", None),
+        ("con bị đau bụng", None),  # a child speaking of themself
+        ("bé bị sốt", None),
+        ("anh em tôi đều ho", None),
+    ],
+)
+def test_patient_subject(text, expected):
+    assert patient_subject(text) == expected
+
+
+def test_no_symptom_question_names_the_relative():
+    empty = SymptomExtractionOutput(status="no_symptoms", symptoms=())
+    own = evaluate_sufficiency(empty, rounds=0)
+    other = evaluate_sufficiency(empty, rounds=0, subject="mẹ bạn")
+    assert own.questions[0].startswith("Bạn đang gặp")
+    assert other.questions == (
+        "Mẹ bạn đang gặp triệu chứng cụ thể nào? Hãy mô tả bằng lời của bạn.",
+    )
+
+
+def test_attribute_questions_name_the_relative():
+    fever = SymptomExtractionOutput(
+        status="extracted",
+        symptoms=(
+            SymptomMention(
+                name="fever", name_vi="sốt", reported_text="sốt",
+                polarity="present", onset_text=None, duration_text=None,
+                severity_text=None, body_site_text=None,
+            ),
+        ),
+    )
+    decision = evaluate_sufficiency(fever, rounds=0, subject="mẹ bạn")
+    assert decision.questions == (
+        "Mẹ bạn bị sốt từ khi nào và đã kéo dài bao lâu?",
+        "Mẹ bạn bị sốt ở mức nào (nhẹ, vừa hay nặng; có ảnh hưởng sinh hoạt không)?",
+    )
+    assert not any("của bạn" in q for q in decision.questions)
+
+
+def test_gated_agent_passes_the_subject():
+    agent = GatedAgent(_CountingAgent(), rounds=0, subject="con bạn")
+    out = agent.execute(_task(), _context(SymptomExtractionOutput(status="no_symptoms", symptoms=())))
+    assert isinstance(out, ClarificationNeeded)
+    assert out.decision.questions[0].startswith("Con bạn đang gặp")

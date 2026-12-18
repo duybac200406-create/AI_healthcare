@@ -40,7 +40,7 @@ from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.orchestration.response_assembler import ResponseAssembler
 from ai_healthcare.orchestration.language_guard import LanguageGuardedAgent
 from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
-from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
+from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy, patient_subject
 from ai_healthcare.schemas.agent import AgentTask, CommanderPlan
 from ai_healthcare.schemas.conversation import (
     ClarificationNeeded,
@@ -702,6 +702,7 @@ class ConversationService:
             clarifier=None if follow_up_retry else self._clarifier,
             asked_questions=state.asked_questions if rounds else (),
             dialogue=dialogue,
+            subject=patient_subject(effective),
         )
         rag_agent: BaseAgent = gate_agent
         plan_agents = {t.agent for t in plan.tasks}

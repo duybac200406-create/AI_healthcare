@@ -34,6 +34,62 @@ ASK_DESCRIBE_SYMPTOM = (
     "Bạn đang gặp triệu chứng cụ thể nào? Hãy mô tả bằng lời của bạn."
 )
 
+# Asking for a relative ("mẹ tôi bị bệnh từ tối qua"): the questions name the
+# patient instead of "bạn" (user request 2026-12-18). A relation word counts
+# only with an owner word after it, so "con bị đau bụng" (a child speaking of
+# themself) stays about the user.
+_RELATIONS: tuple[tuple[str, str], ...] = (
+    ("bố mẹ", "bố mẹ bạn"), ("ba mẹ", "ba mẹ bạn"), ("cha mẹ", "cha mẹ bạn"),
+    ("ông bà", "ông bà của bạn"),
+    ("ông nội", "ông nội của bạn"), ("ông ngoại", "ông ngoại của bạn"),
+    ("bà nội", "bà nội của bạn"), ("bà ngoại", "bà ngoại của bạn"),
+    ("con trai", "con trai bạn"), ("con gái", "con gái bạn"),
+    ("anh trai", "anh trai bạn"), ("chị gái", "chị gái bạn"),
+    ("em trai", "em trai bạn"), ("em gái", "em gái bạn"),
+    ("bạn trai", "bạn trai của bạn"), ("bạn gái", "bạn gái của bạn"),
+    ("người yêu", "người yêu của bạn"), ("bạn thân", "bạn thân của bạn"),
+    ("mẹ", "mẹ bạn"), ("má", "má bạn"), ("bố", "bố bạn"), ("ba", "ba bạn"),
+    ("cha", "cha bạn"), ("vợ", "vợ bạn"), ("chồng", "chồng bạn"),
+    ("con", "con bạn"), ("bé", "bé nhà bạn"), ("cháu", "cháu của bạn"),
+    ("ông", "ông của bạn"), ("bà", "bà của bạn"),
+    ("anh", "anh của bạn"), ("chị", "chị của bạn"), ("em", "em của bạn"),
+    ("bạn", "bạn của bạn"),
+)
+_OWNERS = r"(?:của\s+)?(?:tôi|mình|tớ)|nhà\s+(?:tôi|mình)"
+# "mẹ em" is common, but "anh em", "chị em", "con em" are not about a relative.
+_EM_OWNER_RELATIONS = frozenset({"bố mẹ", "ba mẹ", "cha mẹ", "mẹ", "má", "bố", "ba", "cha", "vợ", "chồng"})
+_RELATION_RE = re.compile(
+    r"(?<!\w)(" + "|".join(re.escape(r) for r, _ in _RELATIONS) + r")\s+(" + _OWNERS + r"|em)(?!\w)",
+    re.IGNORECASE,
+)
+_RELATION_NAME = dict(_RELATIONS)
+
+
+def patient_subject(text: str) -> str | None:
+    """Who the symptoms belong to, as the reply should name them, or None for the user.
+
+    ``bé`` needs ``nhà tôi``/``nhà mình``; ``em`` as owner only after a parent or spouse.
+    """
+
+    for match in _RELATION_RE.finditer(text or ""):
+        relation = match.group(1).lower()
+        owner = re.sub(r"\s+", " ", match.group(2).lower())
+        if owner == "em" and relation not in _EM_OWNER_RELATIONS:
+            continue
+        if relation == "bé" and not owner.startswith("nhà"):
+            continue
+        return _RELATION_NAME[relation]
+    return None
+
+
+def _describe_question(subject: str | None) -> str:
+    if subject is None:
+        return ASK_DESCRIBE_SYMPTOM
+    return (
+        f"{subject[:1].upper()}{subject[1:]} đang gặp triệu chứng cụ thể nào? "
+        "Hãy mô tả bằng lời của bạn."
+    )
+
 
 @dataclass(frozen=True)
 class GatePolicy:
@@ -86,6 +142,20 @@ _SEVERITY_QUESTION = (
     "Mức độ {name} của bạn như thế nào (nhẹ, vừa hay nặng; "
     "có ảnh hưởng sinh hoạt không)?"
 )
+_TEMPORAL_QUESTION_OTHER = "{Subject} bị {name} từ khi nào và đã kéo dài bao lâu?"
+_SEVERITY_QUESTION_OTHER = (
+    "{Subject} bị {name} ở mức nào (nhẹ, vừa hay nặng; "
+    "có ảnh hưởng sinh hoạt không)?"
+)
+
+
+def _attribute_question(attribute: str, name: str, subject: str | None) -> str:
+    if subject is not None:
+        template = _TEMPORAL_QUESTION_OTHER if attribute == "temporal" else _SEVERITY_QUESTION_OTHER
+        return template.format(Subject=f"{subject[:1].upper()}{subject[1:]}", name=name)
+    if attribute == "temporal":
+        return _TEMPORAL_QUESTION.format(Name=f"{name[:1].upper()}{name[1:]}")
+    return _SEVERITY_QUESTION.format(name=name)
 
 
 def evaluate_sufficiency(
@@ -94,8 +164,13 @@ def evaluate_sufficiency(
     rounds: int,
     policy: GatePolicy = GatePolicy(),
     asked: frozenset[str] = frozenset(),
+    subject: str | None = None,
 ) -> GateDecision:
-    """Decide whether Medical RAG may run for a symptom-originated question."""
+    """Decide whether Medical RAG may run for a symptom-originated question.
+
+    ``subject`` names a relative the symptoms belong to (``patient_subject``);
+    None means the user.
+    """
 
     if rounds < 0:
         raise ValueError("rounds must be >= 0.")
@@ -122,7 +197,7 @@ def evaluate_sufficiency(
         return GateDecision(
             allow=False,
             reason_code="no_symptom_extracted",
-            questions=(ASK_DESCRIBE_SYMPTOM,),
+            questions=(_describe_question(subject),),
         )
 
     # 3. Enough information, whatever the round.
@@ -150,12 +225,7 @@ def evaluate_sufficiency(
         )
 
     name = _clean_name(target.display_name)
-    questions = [
-        _TEMPORAL_QUESTION.format(Name=f"{name[:1].upper()}{name[1:]}")
-        if attribute == "temporal"
-        else _SEVERITY_QUESTION.format(name=name)
-        for attribute in unresolved
-    ]
+    questions = [_attribute_question(attribute, name, subject) for attribute in unresolved]
     return GateDecision(
         allow=False,
         reason_code="insufficient_attributes",
@@ -183,6 +253,7 @@ class GatedAgent(BaseAgent):
         clarifier: Any = None,
         asked_questions: tuple[str, ...] = (),
         dialogue: str | None = None,
+        subject: str | None = None,
     ) -> None:
         if not isinstance(inner, BaseAgent):
             raise TypeError("inner must be a BaseAgent.")
@@ -194,6 +265,7 @@ class GatedAgent(BaseAgent):
         self._clarifier = clarifier
         self._asked_questions = asked_questions
         self._dialogue = dialogue
+        self._subject = subject
         self.last_decision: GateDecision | None = None
 
     @property
@@ -210,6 +282,7 @@ class GatedAgent(BaseAgent):
             rounds=self._rounds,
             policy=self._policy,
             asked=self._asked,
+            subject=self._subject,
         )
         decision = self._consult_clarifier(decision, symptom_output, context)
         self.last_decision = decision

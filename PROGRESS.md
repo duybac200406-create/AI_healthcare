@@ -2810,3 +2810,8 @@ Not achieved:
 - Deleted, fully contained in `main`: `feat/red-flag` (local) and `feat/section-sentence-chunker-v2` (GitHub).
 - Deleted at the user's request, not merged: `feat/adaptive-symptom-intake-v2` (8 commits of 2026-11-18: five more symptom attributes and an open-ended sufficiency gate; `main` took another direction and uses none of it). Kept as the local, unpushed tag `archive/adaptive-symptom-intake-v2` (fb33f29); it is lost if this working copy is deleted.
 - GitHub now has only `main`.
+
+### Clarifying questions name the patient (2026-12-18, user request)
+- "mẹ tôi bị bệnh từ tối qua" was answered "Bạn đang gặp triệu chứng cụ thể nào?", although the patient is the mother. The sufficiency gate's three fixed questions now name a relative found by `patient_subject()` (deterministic; a relation word counts only with an owner word, e.g. "mẹ tôi", "con mình", "bé nhà tôi", so "con bị đau bụng" stays about the user): "Mẹ bạn đang gặp triệu chứng cụ thể nào?", "Mẹ bạn bị sốt từ khi nào…", "Mẹ bạn bị sốt ở mức nào…".
+- Verified: unit tests for the subject rule and the questions; full pytest pass; four live turns (the original message now names "Mẹ bạn"; the LLM clarifier's own questions used neutral wording or named the child, never "bạn" for a relative; a self question unchanged).
+- Limits: messages naming both the user and a relative ("tôi bị ho, chị tôi cũng vậy") get questions about the relative; the LLM clarifier prompt has no explicit rule for relatives (none needed in the four live turns, not measured on a set).
