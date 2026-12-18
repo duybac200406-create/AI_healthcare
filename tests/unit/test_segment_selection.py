@@ -19,6 +19,7 @@ from ai_healthcare.agents.segment_selection import (
     assemble,
     cache_key,
     keep_translated,
+    self_contained,
     number_segments,
     quotes_for,
     split_segments,
@@ -213,3 +214,75 @@ def test_when_to_see_doctor_needs_a_care_instruction():
                            ("when_to_see_doctor", (3,)), ("causes", (4,))), numbered)
     assert [(c.section, c.segments[0].number) for c in claims] == [
         ("when_to_see_doctor", 2), ("when_to_see_doctor", 3), ("more_info", 1)]
+
+
+# --- B1: shown claims are self-contained (2026-12-19) -----------------------
+
+ABDOMEN = ("Your abdomen extends from below your chest to your groin. Some people call it the stomach, "
+           "but your abdomen contains many other important organs. Pain in the abdomen can come from "
+           "any one of them. The pain may start somewhere else, such as your chest.")
+ABDOMEN_VI = {
+    2: "Một số người gọi đó là dạ dày, nhưng bụng của bạn chứa nhiều cơ quan quan trọng khác.",
+    3: "Cơn đau ở vùng bụng có thể xuất phát từ bất kỳ nguyên nhân nào trong số các nguyên nhân đã nêu trên.",
+    4: "Cơn đau có thể bắt đầu ở nơi khác, chẳng hạn như ngực.",
+}
+
+
+def test_a_strong_back_reference_gets_its_context_and_such_as_is_not_one():
+    numbered = number_segments([_evidence(ABDOMEN)])
+    [claim, other] = assemble(_gen(("direct_answer", (3,)), ("more_info", (4,))), numbered)
+    assert [s.number for s in claim.segments] == [2, 3]
+    assert claim.context_for == ((2, 3),)
+    assert [s.number for s in other.segments] == [4]  # "such as" is no back-reference
+
+
+def test_the_abdominal_pain_claim_is_dropped_with_its_context():
+    """The live failure of 2026-12-18: "them" (organs) became "các nguyên nhân đã nêu trên"."""
+    numbered = number_segments([_evidence(ABDOMEN)])
+    [claim, _] = assemble(_gen(("direct_answer", (3,)), ("more_info", (4,))), numbered)
+    kept, removed = self_contained(claim, ABDOMEN_VI)
+    assert kept is None and removed == 2
+
+
+def test_context_chosen_by_the_model_stays_when_the_dependent_is_dropped():
+    numbered = number_segments([_evidence(ABDOMEN)])
+    [claim, _] = assemble(_gen(("direct_answer", (2, 3)), ("more_info", (4,))), numbered)
+    assert claim.context_for == ()
+    kept, removed = self_contained(claim, ABDOMEN_VI)
+    assert [s.number for s in kept.segments] == [2] and removed == 1
+
+
+def test_a_strong_back_reference_without_context_is_dropped():
+    page = "- fever\nThese signs need care. Wash your hands."
+    numbered = number_segments([_evidence(page)])
+    claims = assemble(_gen(("what_to_do", (2,)), ("what_to_do", (3,))), numbered)
+    assert [[s.text for s in c.segments] for c in claims] == [["Wash your hands."]]
+
+
+def test_weak_openers_keep_today_behaviour_without_context():
+    numbered = number_segments([_evidence("It is caused by a virus.")])
+    [claim] = assemble(_gen(("causes", (1,))), numbered)
+    assert [s.number for s in claim.segments] == [1]
+
+
+def test_forward_reference_is_kept_only_as_a_lead_with_items():
+    page = "Here are some tips:\n- drink water\n- rest\nThe following tests may help."
+    numbered = number_segments([_evidence(page)])
+    vi = {1: "Dưới đây là một số mẹo:", 2: "- uống nước", 3: "- nghỉ ngơi",
+          4: "Các xét nghiệm sau đây có thể giúp ích."}
+    [lead_claim, orphan] = assemble(_gen(("what_to_do", (2, 3)), ("more_info", (4,))), numbered)
+    assert self_contained(lead_claim, vi) == (lead_claim, 0)
+    assert self_contained(orphan, vi) == (None, 1)
+
+
+@pytest.mark.parametrize("vi_text, dropped", [
+    ("Kính có thể giúp một số vấn đề nêu trên.", True),
+    ("Hãy làm theo các bước được liệt kê ở trên.", True),
+    ("Thoa kem ở trên da hai lần mỗi ngày.", False),  # "on the skin", not a reference
+    ("Nốt ban nổi lên trên bề mặt da.", False),
+])
+def test_vietnamese_back_markers(vi_text, dropped):
+    numbered = number_segments([_evidence("Use the cream twice a day.")])
+    [claim] = assemble(_gen(("what_to_do", (1,))), numbered)
+    kept, _ = self_contained(claim, {1: vi_text})
+    assert (kept is None) is dropped

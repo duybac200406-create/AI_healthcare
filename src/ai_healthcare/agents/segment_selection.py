@@ -16,6 +16,19 @@ Deterministic repairs of the selection (probe 2026-12-14):
   gets the sentence before it prepended;
 - a list item selected without its lead gets the lead prepended; a lead
   selected without any of its items is dropped.
+
+Self-contained claims (step B1, 2026-12-19): a shown claim never points at text
+that is not shown with it.
+- a sentence with a strong back-reference anywhere ("any one of them", "these
+  signs", "listed above", "such cases") gets up to two sentences before it
+  prepended; when none can be (first sentence, a list item or a heading
+  before it) the sentence is dropped;
+- after translation, a segment whose Vietnamese points back ("nêu trên", "kể
+  trên", "trên đây"…) is dropped: the offline translator resolved such
+  pronouns wrongly ("them" = organs became "các nguyên nhân đã nêu trên");
+- a segment whose Vietnamese points forward ("sau đây", "dưới đây") is kept
+  only as a list lead shown with its items;
+- context prepended only for a dropped sentence is dropped with it.
 """
 
 from __future__ import annotations
@@ -35,6 +48,17 @@ _BULLET = re.compile(r"^\s*[-•*–]\s+")
 # Openers that refer back to the previous sentence.
 _DEPENDENT = re.compile(r"^(But|However|As a result|Also|This|These|That|Those|It|They|So|Therefore|"
                         r"In addition|Instead|Otherwise|Even so)\b")
+# Strong back-references anywhere in a sentence: without the sentence before,
+# the reader cannot know what they point at.
+_STRONG_BACKREF = re.compile(
+    r"\b(?:these|those|them)\b|\b(?:listed|mentioned|described|shown) above\b|\babove\b(?=[\s,.;:]*$)"
+    r"|\bthe above\b|\baforementioned\b|\bsuch\b(?! as\b| a\b| an\b)", re.IGNORECASE)
+_MAX_CONTEXT_SENTENCES = 2
+# Vietnamese markers (measured on the cache 2026-12-19: 169 of 57,167 segments).
+_VI_BACKWARD = re.compile(
+    r"(?:nêu|kể|nói|đề cập|liệt kê|trình bày)(?: ở)? trên(?!\s+(?:da|bề|mặt|cơ thể)\b)|trên đây|như trên"
+    r"|ở trên(?=\s*[.,;:!?)]|\s*$)", re.IGNORECASE)
+_VI_FORWARD = re.compile(r"sau đây|dưới đây", re.IGNORECASE)
 
 SectionKey = Literal["direct_answer", "what_to_do", "when_to_see_doctor", "causes", "doctor_care", "more_info"]
 # Frame v2 (user decision 2026-12-14), in display order.
@@ -118,6 +142,8 @@ def number_segments(evidence: Sequence[Any]) -> NumberedEvidence:
 class AssembledClaim:
     section: str  # key of FRAME_V2
     segments: tuple[Segment, ...]
+    # (context segment, sentence it was prepended for): dropped together.
+    context_for: tuple[tuple[int, int], ...] = ()
 
 
 def _question_heading(segment: Segment) -> bool:
@@ -148,15 +174,25 @@ def assemble(generation: SelectionGeneration, numbered: NumberedEvidence) -> lis
         picked = [numbered.segments[n] for n in dict.fromkeys(claim.segments)
                   if n in numbered.segments and n not in used and not _question_heading(numbered.segments[n])]
         numbers = {s.number for s in picked}
+        context_for: list[tuple[int, int]] = []
         # A sentence that refers back ("But ...", "As a result, ...") needs the
-        # sentence before it in the same item (dev E1, 2026-12-15).
+        # sentence before it in the same item (dev E1, 2026-12-15); a strong
+        # back-reference ("any one of them") may need two, or is dropped (B1).
         for seg in list(picked):
-            prev = numbered.segments.get(seg.number - 1)
-            if (_DEPENDENT.match(seg.text) and not seg.bullet and prev is not None
-                    and prev.evidence_id == seg.evidence_id and prev.number not in numbers
-                    and prev.number not in used and not _question_heading(prev) and not prev.bullet):
-                picked.append(prev)
-                numbers.add(prev.number)
+            strong = not seg.bullet and bool(_STRONG_BACKREF.search(seg.text))
+            if not strong and not (_DEPENDENT.match(seg.text) and not seg.bullet):
+                continue
+            context = _context_before(seg, numbered, numbers, used, strong)
+            if context is None:
+                if strong:
+                    picked.remove(seg)
+                    numbers.discard(seg.number)
+                continue
+            for prev in context:
+                if prev.number not in numbers:
+                    picked.append(prev)
+                    numbers.add(prev.number)
+                    context_for.append((prev.number, seg.number))
         # A list item needs its lead: prepend it unless it is already shown.
         for seg in list(picked):
             if seg.bullet and seg.lead_number and seg.lead_number not in numbers and seg.lead_number not in used:
@@ -169,19 +205,81 @@ def assemble(generation: SelectionGeneration, numbered: NumberedEvidence) -> lis
         if not picked:
             continue
         used.update(s.number for s in picked)
-        assembled = AssembledClaim(claim.section, tuple(picked))
+        assembled = AssembledClaim(claim.section, tuple(picked), tuple(context_for))
         if claim.section == "when_to_see_doctor" and not _sends_to_care(assembled):
-            assembled = AssembledClaim("more_info", assembled.segments)
+            assembled = AssembledClaim("more_info", assembled.segments, assembled.context_for)
         out.append(assembled)
     return sorted(out, key=lambda c: order[c.section])  # stable: a moved claim goes to its new place
+
+
+def _context_before(seg: Segment, numbered: NumberedEvidence, numbers: set[int], used: set[int],
+                    strong: bool) -> list[Segment] | None:
+    """Sentences to prepend for a back-reference, or None when none can be.
+
+    The sentence before is enough unless it is itself a strong back-reference
+    or opens with a dependent word; then one more (at most two in all)."""
+    out: list[Segment] = []
+    number = seg.number
+    for _ in range(_MAX_CONTEXT_SENTENCES if strong else 1):
+        prev = numbered.segments.get(number - 1)
+        if prev is None or prev.evidence_id != seg.evidence_id or prev.bullet or prev.lead \
+                or _question_heading(prev) or (prev.number in used and prev.number not in numbers):
+            break
+        out.append(prev)
+        number = prev.number
+        if not (_STRONG_BACKREF.search(prev.text) or _DEPENDENT.match(prev.text)):
+            return out
+    if not out:
+        return None
+    # The earliest sentence still points back: the context is incomplete.
+    if strong and (_STRONG_BACKREF.search(out[-1].text) or _DEPENDENT.match(out[-1].text)):
+        return None
+    return out
+
+
+def _with_leads_complete(segments: list[Segment]) -> list[Segment]:
+    return [s for s in segments if not s.lead or any(o.lead_number == s.number for o in segments)]
 
 
 def keep_translated(claim: AssembledClaim, vi: dict[int, str]) -> AssembledClaim | None:
     """The claim without segments that have no Vietnamese text (a lead left
     without items is dropped too); None when nothing remains."""
-    picked = [s for s in claim.segments if s.number in vi]
-    picked = [s for s in picked if not s.lead or any(o.lead_number == s.number for o in picked)]
-    return AssembledClaim(claim.section, tuple(picked)) if picked else None
+    picked = _with_leads_complete([s for s in claim.segments if s.number in vi])
+    kept = {s.number for s in picked}
+    context = tuple(p for p in claim.context_for if p[0] in kept and p[1] in kept)
+    return AssembledClaim(claim.section, tuple(picked), context) if picked else None
+
+
+def self_contained(claim: AssembledClaim, vi: dict[int, str]) -> tuple[AssembledClaim | None, int]:
+    """Step B1: drop segments whose Vietnamese points at text that is not shown,
+    and context that was prepended only for them. Returns (claim or None,
+    number of segments dropped)."""
+    numbers = {s.number for s in claim.segments}
+    drop: set[int] = set()
+    for seg in claim.segments:
+        text = vi.get(seg.number, "")
+        if _VI_BACKWARD.search(text):
+            drop.add(seg.number)
+        elif _VI_FORWARD.search(text):
+            items = [o for o in claim.segments if o.lead_number == seg.number]
+            if not (seg.lead and items):
+                drop.add(seg.number)
+    if not drop:
+        return claim, 0
+    for context, dependent in claim.context_for:
+        if dependent in drop:
+            others = [d for c, d in claim.context_for if c == context and d not in drop]
+            if not others:
+                drop.add(context)
+    picked = _with_leads_complete([s for s in claim.segments if s.number not in drop])
+    # Items whose lead was dropped have nothing to hang on.
+    picked = [s for s in picked if not (s.bullet and s.lead_number in drop)]
+    removed = len(numbers) - len(picked)
+    if not picked:
+        return None, removed
+    kept = {s.number for s in picked}
+    context = tuple(p for p in claim.context_for if p[0] in kept and p[1] in kept)
+    return AssembledClaim(claim.section, tuple(picked), context), removed
 
 
 def _strip_bullet(text: str) -> str:

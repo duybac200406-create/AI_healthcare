@@ -22,6 +22,7 @@ from ai_healthcare.agents.segment_selection import (
     SelectionGeneration,
     assemble,
     keep_translated,
+    self_contained,
     number_segments,
     quotes_for,
     vietnamese_text,
@@ -429,6 +430,13 @@ class MedicalRAGAgent(BaseAgent):
             claim = keep_translated(claim, vi)
             if claim is None:
                 audit.drop("translation_failed", 1)
+                continue
+            claim, removed = self_contained(claim, vi)
+            if removed:
+                audit.counts["segments_not_self_contained"] = (
+                    audit.counts.get("segments_not_self_contained", 0) + removed)
+            if claim is None:
+                audit.drop("not_self_contained", 1)
                 continue
             generated = GeneratedClaim(
                 text=vietnamese_text(claim, vi),
