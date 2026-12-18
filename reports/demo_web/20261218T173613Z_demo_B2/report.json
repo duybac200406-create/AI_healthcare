@@ -1,0 +1,264 @@
+{
+  "label": "demo_B2",
+  "summary": {
+    "turns": 21,
+    "failures": 0
+  },
+  "rows": [
+    {
+      "scenario": "1",
+      "turn": 1,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 0.83,
+      "end": "done",
+      "kind": "social",
+      "blocks": [
+        "text"
+      ]
+    },
+    {
+      "scenario": "2",
+      "turn": 1,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 8.09,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical"
+      ]
+    },
+    {
+      "scenario": "3",
+      "turn": 1,
+      "tab": "health",
+      "first_progress_s": 0.01,
+      "answer_s": 8.73,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical"
+      ]
+    },
+    {
+      "scenario": "4",
+      "turn": 1,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 9.33,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical"
+      ]
+    },
+    {
+      "scenario": "5",
+      "turn": 1,
+      "tab": "symptom",
+      "first_progress_s": 0.01,
+      "answer_s": 0.58,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "alert"
+      ]
+    },
+    {
+      "scenario": "6",
+      "turn": 1,
+      "tab": "symptom",
+      "first_progress_s": 0.01,
+      "answer_s": 9.19,
+      "end": "done",
+      "kind": "clarification",
+      "blocks": [
+        "questions"
+      ]
+    },
+    {
+      "scenario": "6",
+      "turn": 2,
+      "tab": "symptom",
+      "first_progress_s": 0.0,
+      "answer_s": 14.5,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical",
+        "otc"
+      ]
+    },
+    {
+      "scenario": "7",
+      "turn": 1,
+      "tab": "symptom",
+      "first_progress_s": 0.01,
+      "answer_s": 10.24,
+      "end": "done",
+      "kind": "clarification",
+      "blocks": [
+        "alert",
+        "questions"
+      ]
+    },
+    {
+      "scenario": "8",
+      "turn": 1,
+      "tab": "medication",
+      "first_progress_s": 0.0,
+      "answer_s": 2.69,
+      "end": "done",
+      "kind": "clarification",
+      "blocks": [
+        "questions"
+      ]
+    },
+    {
+      "scenario": "8",
+      "turn": 2,
+      "tab": "medication",
+      "first_progress_s": 0.0,
+      "answer_s": 24.42,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medication"
+      ]
+    },
+    {
+      "scenario": "9",
+      "turn": 1,
+      "tab": "medication",
+      "first_progress_s": 0.01,
+      "answer_s": 25.89,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medication"
+      ]
+    },
+    {
+      "scenario": "10",
+      "turn": 1,
+      "tab": "medication",
+      "first_progress_s": 0.0,
+      "answer_s": 27.82,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "profile",
+        "medication"
+      ]
+    },
+    {
+      "scenario": "11",
+      "turn": 1,
+      "tab": "talk",
+      "first_progress_s": 0.01,
+      "answer_s": 5.47,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "psychology"
+      ]
+    },
+    {
+      "scenario": "12",
+      "turn": 1,
+      "tab": "talk",
+      "first_progress_s": 0.01,
+      "answer_s": 0.54,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "psychology"
+      ]
+    },
+    {
+      "scenario": "13",
+      "turn": 1,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 1.52,
+      "end": "done",
+      "kind": "unsupported",
+      "blocks": [
+        "text"
+      ]
+    },
+    {
+      "scenario": "14",
+      "turn": 1,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 0.96,
+      "end": "done",
+      "kind": "clarification",
+      "blocks": [
+        "text"
+      ]
+    },
+    {
+      "scenario": "15",
+      "turn": 1,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 0.87,
+      "end": "done",
+      "kind": "unsupported",
+      "blocks": [
+        "text"
+      ]
+    },
+    {
+      "scenario": "16",
+      "turn": 1,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 6.83,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical"
+      ]
+    },
+    {
+      "scenario": "16",
+      "turn": 2,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 6.29,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical"
+      ]
+    },
+    {
+      "scenario": "16",
+      "turn": 3,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 6.84,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical"
+      ]
+    },
+    {
+      "scenario": "D17",
+      "turn": 1,
+      "tab": "symptom",
+      "first_progress_s": 0.0,
+      "answer_s": 7.24,
+      "end": "done",
+      "kind": "clarification",
+      "blocks": [
+        "questions"
+      ]
+    }
+  ]
+}

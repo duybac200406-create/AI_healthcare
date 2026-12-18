@@ -697,7 +697,9 @@ class ConversationService:
             rounds=rounds,
             policy=self._policy,
             enforce=gated,
-            asked=frozenset(state.asked_attributes) if rounds else frozenset(),
+            # Within an open episode even at round 0: "which symptom?" was asked (B2).
+            asked=(frozenset(state.asked_attributes)
+                   if rounds or state.phase == "awaiting_symptom_details" else frozenset()),
             # A follow-up retry reuses an answered episode: nothing to judge.
             clarifier=None if follow_up_retry else self._clarifier,
             asked_questions=state.asked_questions if rounds else (),
@@ -812,7 +814,9 @@ class ConversationService:
                     return self._open_episode(
                         state, "awaiting_symptom_details",
                         texts=episode, questions=d.questions,
-                        rounds=rounds + 1, user_text=text,
+                        # "Which symptom?" costs no round (B2, 2026-12-19).
+                        rounds=rounds if d.reason_code == "no_symptom_extracted" else rounds + 1,
+                        user_text=text,
                         asked=tuple(
                             dict.fromkeys((*state.asked_attributes, *d.asked))
                         ),

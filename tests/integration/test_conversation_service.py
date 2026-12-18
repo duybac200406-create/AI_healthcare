@@ -220,11 +220,11 @@ def test_agent_driven_clarification_stops_at_the_round_limit():
     assert r.gate.limited_information
 
 
-def test_no_symptom_after_round_limit_ends_the_episode():
+def test_which_symptom_is_asked_once_then_the_episode_ends():
+    # B2 (2026-12-19): "which symptom?" is asked once per episode (was twice).
     rig = Rig()
     assert rig.say("Random words only.").kind == "clarification"
-    assert rig.say("Still nothing.").kind == "clarification"
-    r = rig.say("Nothing.")
+    r = rig.say("Still nothing.")
     assert r.kind == "unsupported"
     assert r.state.phase == "idle"
     assert rig.retriever.queries == []
@@ -650,3 +650,22 @@ def test_a_new_named_subject_after_thế_còn_does_not_carry_the_old_message():
     rig.say("[info] omeprazole uống trước ăn bao lâu")
     rig.say("[info] Thế còn amoxicillin có cần uống đủ liều không")
     assert "omeprazole" not in rig.retriever.queries[-1]
+
+
+def test_which_symptom_costs_no_round_so_details_are_still_asked():
+    """The live failure of 2026-12-18 with the runtime limit of one round:
+    after "which symptom?" the named symptom was answered at once."""
+    from ai_healthcare.orchestration.sufficiency_gate import GatePolicy
+
+    rig = Rig()
+    rig.service._policy = GatePolicy(max_clarification_rounds=1)
+    first = rig.say("Mom is ill since last night.")
+    assert first.kind == "clarification" and first.gate.reason_code == "no_symptom_extracted"
+    assert first.state.clarification_rounds == 0
+    assert first.state.asked_attributes == ("symptom",)
+    second = rig.say("She has symptom-X.")
+    assert second.kind == "clarification"
+    assert second.gate.reason_code == "insufficient_attributes"
+    assert rig.rag.calls == []
+    third = rig.say("severe")
+    assert third.kind == "answer" and len(rig.rag.calls) == 1

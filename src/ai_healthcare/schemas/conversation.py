@@ -30,7 +30,9 @@ GateReason = Literal[
     "clarifier_enough",
 ]
 
-AskedAttribute = Literal["temporal", "severity"]
+# "symptom": the "which symptom?" question (step B2, 2026-12-19): asked once per
+# episode and not counted as a clarification round.
+AskedAttribute = Literal["temporal", "severity", "symptom"]
 
 ConversationPhase = Literal[
     "idle",

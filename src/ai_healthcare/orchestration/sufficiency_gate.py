@@ -112,6 +112,30 @@ def _clean_name(name: str) -> str:
     return cleaned[:_MAX_NAME_CHARS].strip() or "triệu chứng này"
 
 
+# A complaint that names no symptom ("bị ốm", "không khỏe", "bị bệnh") is not a
+# symptom to answer about (B2, 2026-12-19): the extractor turned "bị ốm" into
+# "illness" but "bị bệnh" into nothing, so the round was spent or not by chance.
+# Fatigue ("mệt") is a real symptom and stays.
+_NONSPECIFIC_EN = frozenset({
+    "illness", "sickness", "disease", "malaise", "unwell", "feeling unwell", "feeling sick",
+    "general feeling of being unwell", "general discomfort", "discomfort", "being sick", "not feeling well",
+})
+_NONSPECIFIC_VI = re.compile(
+    r"(?:(?:cảm thấy|thấy|bị|hơi|rất|người)\s+)*"
+    r"(?:ốm(?: yếu)?|bệnh|không (?:được )?khỏe|không ổn|khó chịu|khó ở|mệt trong người khó chịu)"
+    r"(?:\s+(?:trong người|lắm|quá))?",
+    re.IGNORECASE,
+)
+
+
+def is_nonspecific(m: SymptomMention) -> bool:
+    """True for a complaint that names no symptom."""
+    if (m.name or "").strip().casefold() in _NONSPECIFIC_EN:
+        return True
+    texts = (m.reported_text, m.name_vi)
+    return any(t and _NONSPECIFIC_VI.fullmatch(t.strip().rstrip(".!")) for t in texts)
+
+
 def _has_temporal(m: SymptomMention) -> bool:
     return bool(m.onset_text or m.duration_text)
 
@@ -175,7 +199,7 @@ def evaluate_sufficiency(
     if rounds < 0:
         raise ValueError("rounds must be >= 0.")
 
-    present = [m for m in output.symptoms if m.polarity == "present"]
+    present = [m for m in output.symptoms if m.polarity == "present" and not is_nonspecific(m)]
     out_of_rounds = rounds >= policy.max_clarification_rounds
 
     # 1. The agent itself asked for clarification and rounds remain.
@@ -188,9 +212,10 @@ def evaluate_sufficiency(
             ),
         )
 
-    # 2. Nothing to retrieve for.
+    # 2. Nothing to retrieve for. "Which symptom?" is asked once per episode
+    #    and costs no round (B2): the round stays for the details.
     if not present:
-        if out_of_rounds:
+        if out_of_rounds or "symptom" in asked:
             return GateDecision(
                 allow=False, reason_code="no_symptom_identified"
             )
@@ -198,6 +223,7 @@ def evaluate_sufficiency(
             allow=False,
             reason_code="no_symptom_extracted",
             questions=(_describe_question(subject),),
+            asked=("symptom",),
         )
 
     # 3. Enough information, whatever the round.

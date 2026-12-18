@@ -333,3 +333,36 @@ def test_gated_agent_passes_the_subject():
     out = agent.execute(_task(), _context(SymptomExtractionOutput(status="no_symptoms", symptoms=())))
     assert isinstance(out, ClarificationNeeded)
     assert out.decision.questions[0].startswith("Con bạn đang gặp")
+
+
+def test_which_symptom_is_asked_once_and_marks_the_episode():
+    empty = SymptomExtractionOutput(status="no_symptoms", symptoms=())
+    first = evaluate_sufficiency(empty, rounds=0)
+    assert first.reason_code == "no_symptom_extracted" and first.asked == ("symptom",)
+    again = evaluate_sufficiency(empty, rounds=0, asked=frozenset({"symptom"}))
+    assert again.reason_code == "no_symptom_identified" and not again.questions
+
+
+@pytest.mark.parametrize("name, reported, name_vi, nonspecific", [
+    ("illness", "ốm", "ốm", True),
+    ("general feeling of being unwell", "không khỏe", "cảm thấy không khỏe", True),
+    ("x", "bị bệnh", None, True),
+    ("x", "khó chịu trong người", None, True),
+    ("general fatigue", "mệt trong người", "mệt trong người", False),  # fatigue is a symptom
+    ("abdominal pain", "đau bụng", "đau bụng", False),
+    ("x", "bụng khó chịu", None, False),  # names a body site
+])
+def test_nonspecific_complaints(name, reported, name_vi, nonspecific):
+    from ai_healthcare.orchestration.sufficiency_gate import is_nonspecific
+
+    m = SymptomMention(name=name, reported_text=reported, name_vi=name_vi, polarity="present",
+                       onset_text=None, duration_text=None, severity_text=None, body_site_text=None)
+    assert is_nonspecific(m) is nonspecific
+
+
+def test_a_nonspecific_complaint_gets_the_free_which_symptom_question():
+    out = SymptomExtractionOutput(status="extracted", symptoms=(
+        SymptomMention(name="illness", reported_text="ốm", polarity="present", onset_text=None,
+                       duration_text=None, severity_text=None, body_site_text=None),))
+    decision = evaluate_sufficiency(out, rounds=0, subject="mẹ bạn")
+    assert decision.reason_code == "no_symptom_extracted" and decision.asked == ("symptom",)
