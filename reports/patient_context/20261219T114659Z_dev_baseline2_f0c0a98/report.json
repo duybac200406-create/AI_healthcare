@@ -1,0 +1,908 @@
+{
+ "label": "dev_baseline2_f0c0a98",
+ "set": "patient_context_dev_v1.jsonl",
+ "conversations": 40,
+ "turns": 115,
+ "subject": {
+  "ok": 0,
+  "n": 106,
+  "rate": 0.0
+ },
+ "cross_person": {
+  "ok": 9,
+  "n": 16,
+  "rate": 0.562
+ },
+ "reask": {
+  "ok": 11,
+  "n": 18,
+  "rate": 0.611
+ },
+ "rag": {
+  "turns": 55,
+  "answered": 45,
+  "by_turn": [
+   [
+    "PC-DEV-01",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-02",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-03",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-04",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-05",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-06",
+    1,
+    "answered"
+   ],
+   [
+    "PC-DEV-06",
+    3,
+    "answered"
+   ],
+   [
+    "PC-DEV-07",
+    1,
+    "no_evidence"
+   ],
+   [
+    "PC-DEV-07",
+    3,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-DEV-08",
+    1,
+    "answered"
+   ],
+   [
+    "PC-DEV-09",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-10",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-11",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-12",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-13",
+    1,
+    "answered"
+   ],
+   [
+    "PC-DEV-13",
+    3,
+    "answered"
+   ],
+   [
+    "PC-DEV-14",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-15",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-15",
+    3,
+    "answered"
+   ],
+   [
+    "PC-DEV-16",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-17",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-17",
+    4,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-DEV-18",
+    2,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-DEV-19",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-20",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-21",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-21",
+    3,
+    "answered"
+   ],
+   [
+    "PC-DEV-22",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-23",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-24",
+    1,
+    "answered"
+   ],
+   [
+    "PC-DEV-24",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-24",
+    3,
+    "answered"
+   ],
+   [
+    "PC-DEV-25",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-27",
+    2,
+    "no_evidence"
+   ],
+   [
+    "PC-DEV-28",
+    2,
+    "no_evidence"
+   ],
+   [
+    "PC-DEV-29",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-29",
+    4,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-DEV-30",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-31",
+    2,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-DEV-32",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-33",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-34",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-34",
+    3,
+    "answered"
+   ],
+   [
+    "PC-DEV-34",
+    4,
+    "answered"
+   ],
+   [
+    "PC-DEV-34",
+    5,
+    "answered"
+   ],
+   [
+    "PC-DEV-35",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-35",
+    3,
+    "answered"
+   ],
+   [
+    "PC-DEV-35",
+    4,
+    "answered"
+   ],
+   [
+    "PC-DEV-35",
+    5,
+    "answered"
+   ],
+   [
+    "PC-DEV-35",
+    7,
+    "answered"
+   ],
+   [
+    "PC-DEV-36",
+    2,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-DEV-37",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-38",
+    2,
+    "answered"
+   ],
+   [
+    "PC-DEV-39",
+    1,
+    "no_evidence"
+   ],
+   [
+    "PC-DEV-39",
+    2,
+    "answered"
+   ]
+  ]
+ },
+ "latency_ms": {
+  "median": 8448,
+  "mean": 8761
+ },
+ "failures": [
+  {
+   "id": "PC-DEV-01",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-01",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-01",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-01",
+   "turn": 3,
+   "check": "reask"
+  },
+  {
+   "id": "PC-DEV-02",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-02",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-02",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-02",
+   "turn": 3,
+   "check": "reask"
+  },
+  {
+   "id": "PC-DEV-03",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-03",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-04",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-04",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-04",
+   "turn": 2,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-DEV-04",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-04",
+   "turn": 3,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-DEV-05",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-05",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-06",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-06",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-06",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-07",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-07",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-07",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-07",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-07",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-07",
+   "turn": 6,
+   "check": "reask"
+  },
+  {
+   "id": "PC-DEV-08",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-08",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-08",
+   "turn": 2,
+   "check": "reask"
+  },
+  {
+   "id": "PC-DEV-09",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-09",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-10",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-10",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-11",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-11",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-12",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-12",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-12",
+   "turn": 2,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-DEV-12",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-13",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-13",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-13",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-14",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-14",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-15",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-15",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-15",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-15",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-16",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-16",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-16",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-17",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-17",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-17",
+   "turn": 2,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-DEV-17",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-17",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-17",
+   "turn": 4,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-DEV-18",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-18",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-19",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-19",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-20",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-20",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-21",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-21",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-22",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-22",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-22",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-22",
+   "turn": 3,
+   "check": "reask"
+  },
+  {
+   "id": "PC-DEV-23",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-23",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-23",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-24",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-24",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-25",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-25",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-26",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-26",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-26",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-27",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-27",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-28",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-28",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-29",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-29",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-29",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-29",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-29",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-30",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-30",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-31",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-31",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-31",
+   "turn": 2,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-DEV-31",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-32",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-32",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-33",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-33",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-34",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-34",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-34",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-34",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-34",
+   "turn": 6,
+   "check": "reask"
+  },
+  {
+   "id": "PC-DEV-35",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-35",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-35",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-35",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-36",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-36",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-36",
+   "turn": 2,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-DEV-37",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-37",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-38",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-38",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-39",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-39",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-39",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-40",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-40",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-40",
+   "turn": 2,
+   "check": "reask"
+  }
+ ]
+}

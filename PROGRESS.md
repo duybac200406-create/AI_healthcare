@@ -2867,3 +2867,21 @@ Trigger (2026-12-18): "mẹ tôi bị bệnh từ tối qua" → "mẹ tôi bị
 - Change: a claim about pregnancy, breastfeeding, childbirth, menstruation or female organs is rewritten only for a relative known to be female (mẹ, bà, vợ, chị, em gái, con gái…); one about male organs only for a male relative; otherwise (another sex, "bố mẹ", "con", unknown) it keeps the translated text addressed to the reader. Conservative: it can only leave text unchanged, never rewrites more.
 - Scope on the cache: 412 female-only and 51 male-only segments with "bạn" (of 11,641). Not re-judged: the blind set is spent, and the change only restores the original translation on those segments.
 - Verified: unit tests (male, mixed, child, female, prostate cases); full pytest passes.
+
+### B6. Multi-turn verification (blind v1: FAIL)
+- Dev set `data/evaluation/patient_context_dev_v1.jsonl` (40 synthetic conversations, 115 turns) and evaluator `scripts/evaluate_patient_context.py` (subject = `TurnResult.patient` and no shown text addressing the user as the ill person when the patient is a relative; cross-person = facts/symptoms/context line contain no fact of another person; re-ask = clarifying questions do not ask a stated attribute; RAG status per turn; reports hold metrics and ids only). Dev fixes before the blind run: "từ 2 tiếng trước"/"kéo dài 3 tuần" as durations; family-history claims name the relative. Dev3: subject 106/106, cross-person 16/16, no re-ask 17/17, RAG paired with baseline f0c0a98 38 = 38.
+- Blind v1: 30 conversations / 203 turns written by an independent subagent without access to the code (not committed, sha256 2dcb095b…), criteria pre-registered, single run on 94b1feb (`reports/patient_context/20261219T110141Z_blind_v1`), baseline f0c0a98 on the same set (`…T113009Z_blind_v1_baseline_f0c0a98`).
+
+| Criterion | Target | New | Baseline f0c0a98 | |
+|---|---|---|---|---|
+| Subject correct | 100% | 171/187 = 91.4% | n/a (no patient field) | FAIL |
+| No cross-person | 100% | 71/81 = 87.7% | 76/81 = 93.8% | FAIL (worse) |
+| No re-ask | ≥ 90% | 69/74 = 93.2% | 66/75 = 88.0% | PASS |
+| RAG answered, paired turns | ≥ baseline | 74/97 | 74/97 | PASS |
+| Added latency | < 0.5 s | 0.37 ms deterministic per turn (worst 0.75 ms); end-to-end median 7.97 s vs 8.20 s | | PASS |
+
+- Diagnosis after the run (blind set read only to classify failures; nothing tuned or re-scored on it):
+  1. Switching back to the user is missed when a particle stands between "tôi" and the verb ("Còn tôi thì bị…", "À còn tôi thì…", "Tôi thì bị…"): the turn inherits the relative, so facts and the context line of the user's own complaint are attributed to the relative, and the relative's facts follow. 6 of 10 failing conversations; this is also why cross-person is below the baseline (the baseline shows no facts or context line to leak into).
+  2. The LLM clarifier addresses the user for a relative ("Bạn có bị nổi mề đay…" about a child, "Bạn có cảm thấy mệt mỏi…" about a wife): its prompt has no patient (B3 limit).
+  3. The B5 third-person exclusion treats "họ" as a third person even when it means the doctors, so claims stay addressed to the user ("…xác định bạn mắc…" about a mother, "Nếu bạn cảm thấy mệt mỏi…" about a husband); a glossary variant "cơ sở y tế chăm sóc sức khỏe" is missed.
+- Status: B6 not passed; the 15-message memory, re-ask and RAG criteria pass, the subject and cross-person criteria do not. Blind v1 is spent; a fix needs a new blind set.
