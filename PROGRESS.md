@@ -2885,3 +2885,18 @@ Trigger (2026-12-18): "mẹ tôi bị bệnh từ tối qua" → "mẹ tôi bị
   2. The LLM clarifier addresses the user for a relative ("Bạn có bị nổi mề đay…" about a child, "Bạn có cảm thấy mệt mỏi…" about a wife): its prompt has no patient (B3 limit).
   3. The B5 third-person exclusion treats "họ" as a third person even when it means the doctors, so claims stay addressed to the user ("…xác định bạn mắc…" about a mother, "Nếu bạn cảm thấy mệt mỏi…" about a husband); a glossary variant "cơ sở y tế chăm sóc sức khỏe" is missed.
 - Status: B6 not passed; the 15-message memory, re-ask and RAG criteria pass, the subject and cross-person criteria do not. Blind v1 is spent; a fix needs a new blind set.
+
+### B6 blind v2 (FAIL, user keeps 100%)
+- Fixes for the blind v1 causes (2e2e304, developed on dev conversations PC-DEV-41..48): the user behind a particle ("Còn/Riêng tôi thì bị…") and a plain self-complaint outranks a relative named later; clarifier questions name the relative (`address_question`); "họ" no longer blocks the rewrite; glossary "cơ sở y tế chăm sóc sức khỏe". Dev4 (48 conversations): subject 127/128, cross-person 27/27, no re-ask 19/19. Known dev limit: PC-DEV-47, a diabetes list claim that also names gestational diabetes ("sinh con") stays addressed to the reader.
+- Blind v2: 30 conversations / 233 turns by a new independent subagent (not committed, sha256 3b9f0c1f…), same pre-registered criteria, single run on 2e2e304 (`reports/patient_context/20261219T131420Z_blind_v2`), baseline f0c0a98 (`…T135045Z_blind_v2_baseline_f0c0a98`).
+
+| Criterion | Target | New | Baseline f0c0a98 | |
+|---|---|---|---|---|
+| Subject correct | 100% | 201/205 = 98.0% | n/a (no patient field) | FAIL |
+| No cross-person | 100% | 105/110 = 95.5% | 96/110 = 87.3% | FAIL (better than baseline) |
+| No re-ask | ≥ 90% | 83/89 = 93.3% | 58/69 = 84.1% | PASS |
+| RAG answered, paired turns | ≥ baseline | 87/115 | 85/115 | PASS |
+| Added latency | < 0.5 s | 0.37 ms deterministic per turn; end-to-end median 8.75 s vs 9.09 s | | PASS |
+
+- Diagnosis (blind set read only to classify failures): all subject and cross-person failures are in 3 conversations, 3 wording classes the user is not recognised in: a negated self clause turning to a complaint ("tôi thì không …, nhưng bị …"), the user asking whether they may do something with a verb outside the list ("tôi <verb> … được không?"), and a return to the user ("quay lại chuyện của mình"). The relative's facts then follow the user's turns.
+- User decision 2026-12-19: keep the 100% thresholds; fix the 3 classes on the dev set; measure on a new blind v3.
