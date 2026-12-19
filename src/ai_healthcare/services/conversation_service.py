@@ -23,7 +23,7 @@ from functools import lru_cache
 from typing import Any, Callable
 
 from ai_healthcare.services import call_trace
-from ai_healthcare.agents.red_flag_screen import RedFlagScreen
+from ai_healthcare.agents.red_flag_screen import RedFlagScreen, lexical_assessment
 from ai_healthcare.agents.base import BaseAgent
 from ai_healthcare.agents.psychology_support import (
     SAFETY_PENDING_QUESTION,
@@ -42,7 +42,9 @@ from ai_healthcare.orchestration.language_guard import LanguageGuardedAgent
 from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
 from ai_healthcare.orchestration.topic_switch import asks_other_topic
 from ai_healthcare.orchestration.translated_subject import address_patient, address_question
-from ai_healthcare.orchestration.patient import SELF, explicit_patient, for_patient, resolve_patient, same_patient
+from ai_healthcare.orchestration.patient import (
+    SELF, Resolution, classify, explicit_patient, for_patient, patient_question, resolve, same_patient,
+)
 from ai_healthcare.orchestration.patient_facts import facts_for
 from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
 from ai_healthcare.schemas.agent import AgentTask, CommanderPlan
@@ -275,14 +277,38 @@ def _close_episode(state: ConversationState, *, keep_last_episode: bool) -> Conv
     )
 
 
+def _patient_choice(reply: str, offer: str | None) -> object:
+    """SELF, the offered relative, another named relative, or None (not an answer)."""
+    found = classify(reply, (offer,) if offer else ())
+    if found is SELF or isinstance(found, str):
+        return found
+    if offer and len(reply) <= 60 and re.search(rf"(?<!\w){re.escape(offer.split()[0])}(?!\w)", reply, re.IGNORECASE):
+        return offer
+    return None
+
+
+def _with_reply_in_history(result: TurnResult, message: str, reply: str) -> TurnResult:
+    """History order after an answered "cho ai?": the open message, then the
+    reply that settles it, then the answer; later turns inherit the choice."""
+    turns = list(result.state.turns)
+    for i in range(len(turns) - 1, -1, -1):
+        if turns[i].role == "user" and turns[i].text == message[:8000]:
+            turns.insert(i + 1, Turn(role="user", text=reply[:8000]))
+            break
+    else:
+        turns.append(Turn(role="user", text=reply[:8000]))
+    return result.model_copy(update={"state": result.state.model_copy(update={"turns": tuple(turns)})})
+
+
 def _address_patient(result: TurnResult, patient: str | None, facts: tuple = (),
-                     *, rewrite_claims: bool = False) -> TurnResult:
+                     *, rewrite_claims: bool = False, sure: bool = True) -> TurnResult:
     """Carry the patient and their stated facts on the result and its state;
     fixed texts about the patient name a relative (B3). With ``rewrite_claims``
     (B5, display only, after every check) translated RAG claims get the
     glossary and name a relative."""
-    update: dict = {"patient": patient, "patient_facts": facts,
-                    "state": result.state.model_copy(update={"patient": patient, "patient_facts": facts})}
+    update: dict = {"patient": patient, "patient_facts": facts, "patient_sure": sure,
+                    "state": result.state.model_copy(update={"patient": patient, "patient_facts": facts,
+                                                             "patient_sure": sure})}
     medical = result.medical_output
     if rewrite_claims and medical is not None and medical.claims:
         medical = medical.model_copy(update={"claims": tuple(
@@ -358,9 +384,28 @@ class ConversationService:
         # Plan step B3: who this turn is about, from this message or the
         # recent ones; every fixed text about the patient names them.
         previous = tuple(t.text for t in state.turns if t.role == "user")
-        patient = resolve_patient(message or "", previous)
-        facts = facts_for(message or "", previous)  # B4: what the user said about them
-        named = explicit_patient(message or "")
+        reply = None
+        forced: object = None
+        if state.patient_question is not None:
+            # The reply to "Bạn đang hỏi cho chính bạn hay cho mẹ bạn?" (2026-12-20):
+            # it settles whose the open message is; anything else is a new message.
+            forced = _patient_choice(message or "", state.patient_offer)
+            if forced is not None:
+                reply, message = message, state.patient_question
+            state = state.model_copy(update={"patient_question": None, "patient_offer": None})
+        resolution = resolve(message or "", previous, forced=forced)
+        if not resolution.sure and resolution.ask_about is not None:
+            may_ask = self._may_ask_patient(state, message or "", previous)
+            if may_ask == "ask":
+                return self._ask_patient(state, message or "", resolution, started)
+            if may_ask == "safety":
+                # A safety screen answers the user themself ("tôi …" that trips
+                # it): the user is the patient, still with nothing carried.
+                resolution = Resolution(None, sure=False)
+        patient = resolution.patient
+        # B4: what the user said about them; nothing when the patient is unsure.
+        facts = facts_for(message or "", previous, patient=patient) if resolution.sure else ()
+        named = SELF if forced is SELF else forced if isinstance(forced, str) else explicit_patient(message or "")
         if named is not None and (None if named is SELF else named) != state.patient and (
                 state.phase == "awaiting_symptom_details" or state.last_symptom_episode):
             # B4: a message naming another person starts afresh; the open
@@ -371,10 +416,14 @@ class ConversationService:
             # A general question naming its own topic ("bệnh gút là gì") is not
             # the reply to the clarifying question (found in B4, 2026-12-19).
             state = _close_episode(state, keep_last_episode=True)
-        state = state.model_copy(update={"patient": patient, "patient_facts": facts})
+        state = state.model_copy(update={"patient": patient, "patient_facts": facts,
+                                         "patient_sure": resolution.sure})
         with call_trace.turn_scope() as trace:
             result = self._handle(state, message, required_agent)
-            result = _address_patient(result, patient, facts, rewrite_claims=self._subject_rewrite)
+            result = _address_patient(result, patient, facts, rewrite_claims=self._subject_rewrite,
+                                      sure=resolution.sure)
+            if reply is not None:
+                result = _with_reply_in_history(result, message, reply)
             trace["kind"] = result.kind
             trace["tab"] = required_agent
             plan = result.executed_plan or result.proposed_plan
@@ -392,6 +441,33 @@ class ConversationService:
         return result
 
     # ------------------------------------------------------------- internals
+
+    def _may_ask_patient(self, state: ConversationState, message: str, previous: tuple[str, ...]) -> str:
+        """"ask", "budget" (asked within the last 3 user messages, or nothing to
+        ask) or "safety": "cho ai?" is never asked when a safety screen fires;
+        those screens then run first, unchanged."""
+        text = normalize_user_text(message)
+        if state.phase == "awaiting_safety_response":
+            return "safety"
+        if text and self._psychology_agent is not None and self._psychology_agent.screen(text)[0] is not None:
+            return "safety"
+        if text and lexical_assessment(text).level != "none":
+            return "safety"
+        if not text or 0 <= state.patient_asked_at >= len(previous) - 2:
+            return "budget"
+        return "ask"
+
+    def _ask_patient(self, state: ConversationState, message: str, resolution, started: float) -> TurnResult:
+        question = patient_question(resolution.ask_about)
+        turns = self._append_turns(state, message, question)
+        new_state = state.model_copy(update={
+            "turns": turns, "patient_question": message[:8000], "patient_offer": resolution.ask_about,
+            "patient_asked_at": len([t for t in state.turns if t.role == "user"]),
+            "patient": resolution.patient, "patient_facts": (), "patient_sure": False})
+        elapsed = int((time.perf_counter() - started) * 1000)
+        logger.info("turn kind=clarification patient_question ms=%d", elapsed)
+        return TurnResult(kind="clarification", state=new_state, questions=(question,),
+                          patient=resolution.patient, patient_sure=False, latency_ms=elapsed)
 
     def _can_dispatch_medication(self, message: str) -> bool:
         if self._medication_agent is None:
@@ -612,7 +688,9 @@ class ConversationService:
             # Only messages about the same patient can lend a follow-up its
             # subject (B4 live probe: "con tôi có cần đi khám không?" took the
             # mother's "chóng mặt").
-            effective = carry_over(same_patient(prior, text), text, names_medicine=self._names_medicine,
+            # Only a settled patient lends earlier messages (2026-12-20 redesign).
+            lend = same_patient(prior, text, patient=state.patient) if state.patient_sure else ()
+            effective = carry_over(lend, text, names_medicine=self._names_medicine,
                                    resolver=self._followup_resolver,
                                    resolver_for_referents=self._followup_for_referents)
 

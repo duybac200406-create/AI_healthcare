@@ -19,6 +19,7 @@ bụng" (a child speaking of themself) stays about the user.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Callable, Iterable
 
 # Memory window in user messages, current one included (user decision 2026-12-19).
@@ -43,7 +44,15 @@ _RELATIONS: tuple[tuple[str, str], ...] = (
 )
 _OWNERS = r"(?:của\s+)?(?:tôi|mình|tớ)|nhà\s+(?:tôi|mình)"
 # "mẹ em" is common, but "anh em", "chị em", "con em" are not about a relative.
-_EM_OWNER_RELATIONS = frozenset({"bố mẹ", "ba mẹ", "cha mẹ", "mẹ", "má", "bố", "ba", "cha", "vợ", "chồng"})
+_EM_OWNER_RELATIONS = frozenset({"bố mẹ", "ba mẹ", "cha mẹ", "mẹ", "má", "bố", "ba", "cha", "vợ", "chồng",
+                                 "con trai", "con gái", "em trai", "em gái", "anh trai", "chị gái",
+                                 "ông nội", "ông ngoại", "bà nội", "bà ngoại", "con", "bé", "cháu"})
+# "chị em"/"anh em" are also "sisters"/"brothers": a relative only before a complaint.
+_EM_OWNER_BEFORE_COMPLAINT = frozenset({"chị", "anh", "ông", "bà"})
+_COMPLAINT_AFTER = re.compile(
+    r"\s+(?:(?:thì|cũng|lại|mới|vừa|dạo\s+này|mấy\s+hôm\s+nay|năm\s+nay|hay|đang|vẫn)\s+)*"
+    r"(?:bị|đang|hay|mắc|có|năm\s+nay|\d+\s+tuổi|mang\s+thai|có\s+thai|đau|sốt|ho)(?!\w)",
+    re.IGNORECASE)
 _RELATION_RE = re.compile(
     r"(?<!\w)(" + "|".join(re.escape(r) for r, _ in _RELATIONS) + r")\s+(" + _OWNERS + r"|em)(?!\w)",
     re.IGNORECASE,
@@ -52,12 +61,12 @@ _RELATION_NAME = dict(_RELATIONS)
 # The user speaking of themself. A particle may stand between the pronoun and
 # the verb ("Còn tôi thì bị…", "tôi cũng đang…"): blind v1 2026-12-19 missed
 # these and gave the user's own complaint to the relative named before.
-_ME = r"(?:tôi|mình|tớ)"
+_ME = r"(?:tôi|mình|tớ|em)"
 _SELF_RE = re.compile(
     rf"(?<!\w){_ME}\s+(?:(?:thì|cũng|lại|thì\s+cũng|cũng\s+đang)\s+)?"
     r"(?:cũng|vẫn|hay|thường|mới|vừa|đang|bị|thấy|cảm thấy|có|đã|hơi|rất|nên|cần|muốn|định|"
     r"uống|dùng|mang thai|có thai|muốn hỏi về bản thân)(?!\w)"
-    rf"|(?<!\w)(?:còn|riêng|bản\s+thân)\s+{_ME}(?!\w)"
+    rf"|(?<!\w)(?:còn|riêng|bản\s+thân)\s+{_ME}(?!\w)(?!\s+(?:gái|trai|họ|ruột|út)(?!\w))"
     # A body part of the user: "mắt tôi bị…", "chân mình hay…".
     r"|(?<!\w)(?:mắt|chân|tay|đầu|bụng|lưng|họng|cổ|vai|gáy|gối|đầu gối|ngực|da|răng|tai|mũi|"
     r"miệng|lưỡi|dạ dày|người|tim|gót chân|cổ tay|cổ chân|bàn chân|bàn tay)\s+(?:của\s+)?"
@@ -81,7 +90,8 @@ _RETURN_TO_ME = (
     r"(?<!\w)(?:(?:quay|trở)\s+(?:lại|về)|nói\s+(?:tiếp|lại|về)|về|tiếp)\s+"
     rf"(?:chuyện|vấn\s+đề|phần|trường\s+hợp|tình\s+trạng|bệnh)\s+(?:của\s+)?{_ME}(?!\w)"
 )
-_NEGATED_OR_RETURN_RE = re.compile(_NEGATED_THEN + "|" + _RETURN_TO_ME, re.IGNORECASE)
+_RETURN_TO_ME_SHORT = rf"(?<!\w)(?:quay|trở)\s+(?:lại|về)\s+(?:(?:với|bên)\s+)?{_ME}(?!\w)(?!\s+(?:gái|trai|họ|ruột|út)(?!\w))"
+_NEGATED_OR_RETURN_RE = re.compile(_NEGATED_THEN + "|" + _RETURN_TO_ME + "|" + _RETURN_TO_ME_SHORT, re.IGNORECASE)
 _MAY_I_RE = re.compile(
     rf"(?:^|[.?!,;:]\s*|(?<!\w)(?:à|ừ|vậy|thế|còn)\s+){_ME}\s+{_PARTICLES}(?:có\s+thể\s+|có\s+)?"
     r"(?!(?:hỏi|nói|kể|biết|hiểu|xin|nhờ|gửi|cảm\s+ơn|thấy|nghĩ|nghe)(?!\w))\w+"
@@ -89,11 +99,41 @@ _MAY_I_RE = re.compile(
     re.IGNORECASE,
 )
 
+# 2026-12-20 redesign (user decision, after blind v3): the user is recognised
+# structurally, not by a verb list. A first-person pronoun that opens a clause
+# and is not an owner word speaks of the user. Strong when contrastive or a
+# complaint ("tôi thì…", "em bị…", "còn mình…"): the user, even after a
+# relative. Weak otherwise ("tôi nên làm gì?"): after a relative the turn is
+# ambiguous and the assistant asks whose question it is.
+_SPEAKER_AFTER = re.compile(
+    rf"\s+(?:(?:thì|cũng|có|lại|hay|cứ|vẫn)\s+)?(?:bảo|nói|khuyên|dặn|kêu|bắt|nhắc|giục|đòi)\s+{_ME}(?!\w)",
+    re.IGNORECASE)
+_CLAUSE_START = r"(?:^|[.?!,;:…\n]\s*|(?<!\w)(?:còn|riêng|thế\s+còn|vậy\s+còn|à|ừ|ờ|vậy|thế|nhưng|mà|và|với\s+lại|thật\s+ra|tại|vì|do|nên)\s+)"
+_NOT_A_SUBJECT_AFTER = r"(?!\s+(?:gái|trai|họ|ruột|út|bé|ấy|nó)(?!\w))"
+_SPEECH = (r"hỏi|muốn\s+hỏi|định\s+hỏi|xin|nhờ|cảm\s+ơn|cám\s+ơn|nghe|đọc|biết|hiểu|nghĩ|tưởng|"
+           r"thấy\s+(?:mẹ|má|bố|ba|cha|vợ|chồng|con|bé|cháu|ông|bà|anh|chị|em|bạn)|chào|gửi|kể")
+_FIRST_PERSON_RE = re.compile(
+    rf"{_CLAUSE_START}{_ME}{_NOT_A_SUBJECT_AFTER}(?!\s+(?:{_SPEECH})(?!\w))(?=\s|[,.?!]|$)",
+    re.IGNORECASE)
+_STRONG_SELF_RE = re.compile(
+    rf"{_CLAUSE_START}{_ME}{_NOT_A_SUBJECT_AFTER}\s+(?:thì|(?:(?:cũng|lại|vẫn|mới|vừa|dạo\s+này|hay|đang|cứ)\s+)*"
+    r"(?:có\s+bị|(?:năm\s+nay\s+)?\d+\s+tuổi|bị|mắc|mang\s+thai|có\s+thai|đau|nhức|mỏi|ngứa|sốt|ho|sổ\s+mũi|nghẹt|chóng\s+mặt|mất\s+ngủ|"
+    r"buồn\s+nôn|tiêu\s+chảy|táo\s+bón|nổi|chảy|ù|rụng|nứt|khó\s+thở|khó\s+ngủ|mệt))(?!\w)"
+    # body part of the user, any predicate: "Vai gáy tôi cứng đơ"
+    r"|(?<!\w)(?:mắt|chân|tay|đầu|bụng|lưng|họng|cổ|vai|gáy|vai\s+gáy|gối|đầu\s+gối|ngực|da|răng|tai|mũi|"
+    r"miệng|lưỡi|dạ\s+dày|tim|gót\s+chân|cổ\s+tay|cổ\s+chân|bàn\s+chân|bàn\s+tay|tóc|môi|móng|"
+    rf"ngón\s+tay|ngón\s+chân|lưng\s+dưới|hông|bắp\s+chân|cổ\s+họng)\s+(?:của\s+)?{_ME}(?!\w)"
+    # a reply or correction: "cho tôi", "tôi hỏi cho tôi", "không, là mình mà"
+    rf"|(?<!\w)hỏi\s+cho\s+(?:chính\s+)?(?:bản\s+thân\s+)?{_ME}(?!\w)"
+    rf"|^\s*(?:(?:không|ko|à|ừ|dạ|vâng)[,\s]+)?(?:(?:cho|là|của)\s+)?(?:chính\s+)?(?:bản\s+thân\s+)?{_ME}"
+    r"(?:\s+(?:ạ|nhé|nha|đó|đấy|thôi|mà|chứ|luôn|bạn\s+ơi))*\s*[.!]*\s*$",
+    re.IGNORECASE)
+
 # Only a plain self-complaint outranks a relative named later in the same
 # message: "Tôi thấy mẹ tôi hay ho" and "Tôi muốn hỏi về mẹ tôi" stay about the mother.
 _SELF_FIRST_RE = re.compile(
     rf"(?<!\w){_ME}\s+(?:(?:thì|cũng|lại|thì\s+cũng|cũng\s+đang|đang)\s+)?(?:bị|mang thai|có thai)(?!\w)"
-    rf"|(?<!\w)(?:còn|riêng|bản\s+thân)\s+{_ME}(?!\w)",
+    rf"|(?<!\w)(?:còn|riêng|bản\s+thân)\s+{_ME}(?!\w)(?!\s+(?:gái|trai|họ|ruột|út)(?!\w))",
     re.IGNORECASE,
 )
 
@@ -108,64 +148,198 @@ def patient_subject(text: str) -> str | None:
         relation = match.group(1).lower()
         owner = re.sub(r"\s+", " ", match.group(2).lower())
         if owner == "em" and relation not in _EM_OWNER_RELATIONS:
-            continue
+            if not (relation in _EM_OWNER_BEFORE_COMPLAINT and (
+                    _COMPLAINT_AFTER.match(text, match.end())
+                    or re.search(r"(?:còn|riêng|thế\s+còn|vậy\s+còn|về)\s+$", text[:match.start()], re.IGNORECASE))):
+                continue
+        if _SPEAKER_AFTER.match(text, match.end()):
+            continue  # "Mẹ tôi bảo tôi uống…": the relative speaks, the user is the patient
         if relation == "bé" and not owner.startswith("nhà"):
             continue
         return _RELATION_NAME[relation]
     return None
 
 
+# "Mẹ em thì bảo em ăn gừng": the relative advises the user, who is the patient.
+_SPEAKS_TO_ME_RE = re.compile(
+    r"(?<!\w)(?:" + "|".join(re.escape(r) for r, _ in _RELATIONS) + r")\s+(?:" + _OWNERS + r"|em)"
+    + _SPEAKER_AFTER.pattern, re.IGNORECASE)
+_BARE_HEADS = ("mẹ", "má", "bố", "ba", "cha", "vợ", "chồng", "ông", "bà", "cháu")
+# A relation word with no owner, opening a clause ("bà ăn xong thì đau hơn",
+# "ông còn hay bị táo bón"): the relative already named with that word, else
+# (parents, spouse) that relative. Pronoun-like words (con, em, anh, chị, bé,
+# bạn) only with "ấy"/"nó": "con bị đau bụng" may be a child speaking.
+_BARE_RE = re.compile(
+    rf"{_CLAUSE_START}(?:(?P<head>{'|'.join(_BARE_HEADS)})(?!\s+(?:{_OWNERS}|em|ơi)(?!\w))"
+    r"|(?P<pron>con|em|anh|chị|bé|bạn)\s+(?:ấy|nó|bé)(?!\w))(?=\s|[,.?!]|$)",
+    re.IGNORECASE)
+_PRONOUN_HEAD = {"con": ("con",), "em": ("em",), "anh": ("anh",), "chị": ("chị",), "bé": ("bé", "con"),
+                 "bạn": ("bạn", "người yêu")}
+
+
+def _head(label: str) -> str:
+    return label.split()[0].lower()
+
+
+def _bare_relative(text: str, known: Iterable[str]) -> tuple[int, str] | None:
+    """(position, label) of a relation word without owner that names a known relative."""
+    known = list(dict.fromkeys(known))
+    for match in _BARE_RE.finditer(text or ""):
+        if match.group("head"):
+            head = match.group("head").lower()
+            for label in reversed(known):
+                if _head(label) == head:
+                    return match.start("head"), label
+            if head in ("mẹ", "má", "bố", "ba", "cha", "vợ", "chồng"):
+                return match.start("head"), _RELATION_NAME[head]
+        else:
+            heads = _PRONOUN_HEAD[match.group("pron").lower()]
+            for label in reversed(known):
+                if _head(label) in heads:
+                    return match.start("pron"), label
+    return None
+
+
 SELF = object()
+WEAK = object()  # a first-person clause with no complaint: "tôi nên làm gì?"
+
+
+def classify(text: str, known: Iterable[str] = ()) -> object | str | None:
+    """A relative's label, SELF, WEAK or None (the message names nobody).
+
+    ``known``: relatives named earlier in the conversation, for bare relation words.
+    """
+    text = text or ""
+    known = tuple(known)
+    relative = patient_subject(text)
+    first = None
+    if relative is not None:
+        first = next(m for m in _RELATION_RE.finditer(text)
+                     if _RELATION_NAME[m.group(1).lower()] == relative).start()
+    else:
+        bare = _bare_relative(text, known)
+        if bare is not None:
+            first, relative = bare
+    strong = [m.start() for m in (_STRONG_SELF_RE.search(text), _NEGATED_OR_RETURN_RE.search(text),
+                                  _SELF_FIRST_RE.search(text), _SPEAKS_TO_ME_RE.search(text)) if m is not None]
+    if relative is not None:
+        # Whoever the message names first ("Còn tôi thì bị đau lưng giống mẹ tôi"
+        # is about the user; "Mẹ tôi bị ho, tôi cũng bị" about the mother).
+        if strong and min(strong) < first:
+            return SELF
+        return relative
+    if strong or _old_self(text):
+        return SELF
+    if _MAY_I_RE.search(text) or _FIRST_PERSON_RE.search(text) or _old_self(text, weak=True):
+        # "Tôi bôi kem được không?", "tôi nên làm gì?": a carer asks this too.
+        return WEAK
+    return None
+
+
+_WEAK_VERB = re.compile(r"\s+(?:(?:thì|cũng|lại|thì\s+cũng|cũng\s+đang)\s+)?(?:có|nên|cần|muốn|định)(?!\w)", re.IGNORECASE)
+
+
+def _old_self(text: str, *, weak: bool = False) -> bool:
+    """The B3–B6 verb list, kept so nothing it recognised is lost; an owner
+    word after a relation ("chị em bị") is not the user. "có/nên/cần/muốn/
+    định" (``weak``) are what a carer says too: "tôi nên làm gì?"."""
+    for match in _SELF_RE.finditer(text):
+        pronoun = re.match(rf"{_ME}", match.group(0), re.IGNORECASE)
+        is_weak = bool(pronoun) and _WEAK_VERB.match(text, match.start() + pronoun.end()) is not None
+        if is_weak != weak:
+            continue
+        before = text[:match.start()]
+        if re.search(r"(?:" + "|".join(re.escape(r) for r, _ in _RELATIONS) + r")\s+$", before, re.IGNORECASE):
+            continue
+        return True
+    return False
 
 
 def explicit_patient(text: str) -> object | str | None:
-    """A relative's name, SELF, or None when the message names nobody."""
-    text = text or ""
-    relative = patient_subject(text)
-    self_match = _SELF_RE.search(text)
-    if relative is not None:
-        # Whoever the message names first ("Còn tôi thì bị đau lưng giống mẹ
-        # tôi" is about the user). The owner word of a relative ("mẹ tôi bị")
-        # also matches _SELF_RE, but after the relation word.
-        first = _RELATION_RE.search(text)
-        strong = _SELF_FIRST_RE.search(text) or _NEGATED_OR_RETURN_RE.search(text)
-        if strong is not None and first is not None and strong.start() < first.start():
-            return SELF
-        return relative
-    if self_match is not None or _NEGATED_OR_RETURN_RE.search(text) or _MAY_I_RE.search(text):
-        return SELF
-    return None
+    """A relative's name, SELF, or None when the message names nobody clearly."""
+    found = classify(text)
+    return None if found is WEAK else found
+
+
+@dataclass(frozen=True)
+class Resolution:
+    """Who this turn is about. ``sure`` False: ambiguous (``ask_about`` is the
+    relative to offer in "cho bạn hay cho …?") or unresolved; nothing about
+    any person is carried into such a turn."""
+    patient: str | None
+    sure: bool = True
+    ask_about: str | None = None
+
+
+def _walk(texts: Iterable[str]) -> list[tuple[str | None, bool]]:
+    """(patient, sure) of each message in order."""
+    out: list[tuple[str | None, bool]] = []
+    current: str | None = None
+    sure = True
+    known: list[str] = []
+    for text in texts:
+        found = classify(text, known)
+        if isinstance(found, str):
+            current, sure = found, True
+            known.append(found)
+        elif found is SELF:
+            current, sure = None, True
+        elif found is WEAK:
+            # "tôi nên làm gì?" after a relative: unknown; after the user: the user.
+            sure = current is None
+        out.append((current, sure))
+    return out
+
+
+def resolve(current: str, previous_user_texts: Iterable[str] = (), *, forced: object | str | None = None) -> Resolution:
+    """The patient of this turn. ``forced``: SELF or a relative chosen by the user's reply."""
+    previous = tuple(previous_user_texts)[-(WINDOW - 1):]
+    if forced is SELF:
+        return Resolution(None)
+    if isinstance(forced, str):
+        return Resolution(forced)
+    walked = _walk(previous)
+    inherited, inherited_sure = walked[-1] if walked else (None, True)
+    known = [p for p, _ in walked if p is not None]
+    found = classify(current, known)
+    if isinstance(found, str):
+        return Resolution(found)
+    if found is SELF:
+        return Resolution(None)
+    if found is WEAK and inherited is not None:
+        if re.search(rf"(?<!\w)(?<!với\s)(?<!với\s\w{{2}}\s)(?<!với\s\w{{3}}\s){re.escape(_head(inherited))}(?!\w)",
+                     current, re.IGNORECASE):
+            return Resolution(inherited)  # "tôi nên cho mẹ ăn gì?": the carer of the same relative
+        return Resolution(inherited, sure=False, ask_about=inherited)
+    return Resolution(inherited, sure=inherited_sure)
 
 
 def resolve_patient(current: str, previous_user_texts: Iterable[str] = ()) -> str | None:
     """The patient of this turn: a relative's name, or None for the user."""
-    found = explicit_patient(current)
-    if found is None:
-        for text in reversed(tuple(previous_user_texts)[-(WINDOW - 1):]):
-            found = explicit_patient(text)
-            if found is not None:
-                break
-    return found if isinstance(found, str) else None
+    return resolve(current, previous_user_texts).patient
 
 
 def patients_of(texts: Iterable[str]) -> list[str | None]:
     """The patient of each message in order: its own, else the one before it."""
-    out: list[str | None] = []
-    current: str | None = None
-    for text in texts:
-        found = explicit_patient(text)
-        if found is not None:
-            current = found if isinstance(found, str) else None
-        out.append(current)
-    return out
+    return [p for p, _ in _walk(texts)]
 
 
-def same_patient(previous: Iterable[str], current: str) -> tuple[str, ...]:
+_ANY = object()
+
+
+def same_patient(previous: Iterable[str], current: str, *, patient: object = _ANY) -> tuple[str, ...]:
     """The previous messages about the same patient as ``current`` (B4): a
-    follow-up never takes its subject from another person's message."""
+    follow-up never takes its subject from another person's message, nor from
+    a message whose patient was unsure."""
     texts = (*previous, current)
-    owners = patients_of(texts)
-    return tuple(t for t, owner in zip(texts[:-1], owners[:-1]) if owner == owners[-1])
+    walked = _walk(texts)
+    owner = walked[-1][0] if patient is _ANY else patient
+    return tuple(t for t, (p, sure) in zip(texts[:-1], walked[:-1]) if p == owner and sure)
+
+
+def patient_question(relative: str) -> str:
+    """The one question asked when a turn may be about the user or a relative."""
+    return f"Bạn đang hỏi cho chính bạn hay cho {relative}?"
 
 
 def cap(text: str) -> str:

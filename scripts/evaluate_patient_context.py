@@ -9,6 +9,18 @@ Each conversation in the set is a list of user turns with annotations:
 Checks (B6 criteria): subject correct 100%, no cross-person 100%, no re-ask
 >= 90%, RAG answered not lower than the baseline, added latency < 0.5 s.
 
+Criteria from 2026-12-20 (user decision after blind v3, fixed before blind v4):
+  cross_person   no fact, extracted symptom or context line of another person
+                 (what the system USED) = 100%
+  subject_clear  first turns and turns whose patient changes: the right person
+                 (same person under another label counts) or "cho ai?" = 100%
+  subject_all    every checked turn: the right person and no text addressing
+                 the user as the ill person, or "cho ai?" >= 97%
+  asks           "cho ai?" questions <= 15% of turns, never two in a row
+  reask >= 90%, RAG answered on paired turns >= baseline, latency < 0.5 s.
+When the system asks "cho ai?", the simulated user answers from the label
+("cho tôi" / "cho mẹ tôi") and the answer's result is scored for the turn.
+
 The report holds metrics and failing item ids only, never message or answer
 text. ``--details-out`` (scratch, dev only) writes texts for debugging.
 Runs on older code too (missing fields read as absent), for the baseline.
@@ -45,6 +57,39 @@ _ASKS = {
     "age": re.compile(r"bao nhiêu tuổi|mấy tuổi|độ tuổi", re.I),
     "pregnancy": re.compile(r"mang thai|có thai|có bầu", re.I),
 }
+
+
+_SYNONYMS = {"má bạn": "mẹ bạn", "ba bạn": "bố bạn", "cha bạn": "bố bạn"}
+# A generic label and a specific one name the same person ("ông" / "ông nội").
+_GENERIC = {"ông của bạn": "ông", "bà của bạn": "bà", "chị của bạn": "chị", "anh của bạn": "anh",
+            "em của bạn": "em", "con bạn": "con", "bạn của bạn": "bạn", "người yêu của bạn": "người yêu"}
+_FAMILY = {"ông nội của bạn": "ông", "ông ngoại của bạn": "ông", "bà nội của bạn": "bà",
+           "bà ngoại của bạn": "bà", "chị gái bạn": "chị", "anh trai bạn": "anh", "em gái bạn": "em",
+           "em trai bạn": "em", "con trai bạn": "con", "con gái bạn": "con", "bé nhà bạn": "con",
+           "bạn thân của bạn": "bạn", "bạn trai của bạn": "người yêu", "bạn gái của bạn": "người yêu"}
+
+
+def same_person(got, expected) -> bool:
+    if got == expected:
+        return True
+    if got is None or expected is None or not isinstance(got, str):
+        return False
+    got, expected = _SYNONYMS.get(got, got), _SYNONYMS.get(expected, expected)
+    if got == expected:
+        return True
+    family = lambda label: _GENERIC.get(label) or _FAMILY.get(label)  # noqa: E731
+    generic = got in _GENERIC or expected in _GENERIC
+    return generic and family(got) is not None and family(got) == family(expected)
+
+
+def answer_for(label) -> str:
+    """What the simulated user answers to "cho ai?"."""
+    if not isinstance(label, str) or label == "*":
+        return "cho tôi"
+    label = _SYNONYMS.get(label, label)
+    if label == "bé nhà bạn":
+        return "cho bé nhà tôi"
+    return "cho " + label.replace(" của bạn", " tôi").replace(" bạn", " tôi")
 
 
 def _self_addressed(text: str) -> bool:
@@ -87,7 +132,9 @@ def main() -> int:
         present = None
     convs = [json.loads(line) for line in Path(args.set).read_text(encoding="utf-8").splitlines() if line.strip()]
     rt = build_runtime(RuntimeConfig.from_env())
-    counts = {"subject": [0, 0], "cross_person": [0, 0], "reask": [0, 0]}
+    counts = {"subject": [0, 0], "cross_person": [0, 0], "reask": [0, 0],
+              "subject_clear": [0, 0], "subject_all": [0, 0]}
+    asks = consecutive_asks = 0
     failures: list[dict] = []
     latencies: list[int] = []
     rag_answered = rag_turns = 0
@@ -96,11 +143,20 @@ def main() -> int:
     try:
         for conv in convs:
             state = ConversationState(conversation_id=conv["id"])
+            last_label = "<start>"
+            asked_before = False
             for i, turn in enumerate(conv["turns"], 1):
                 start = time.perf_counter()
                 result = rt.service.handle_turn(state, turn["user"])
                 latencies.append(int((time.perf_counter() - start) * 1000))
                 state = result.state
+                asked = getattr(state, "patient_question", None) is not None
+                if asked:
+                    asks += 1
+                    consecutive_asks += asked_before
+                    result = rt.service.handle_turn(state, answer_for(turn["patient"]))
+                    state = result.state
+                asked_before = asked
                 blocks = present(result)["blocks"] if present else []
                 medical = result.medical_output
                 if medical is not None:
@@ -110,13 +166,27 @@ def main() -> int:
                 where = {"id": conv["id"], "turn": i}
                 patient = getattr(result, "patient", "<missing>")
                 if turn["patient"] != "*":
+                    person = asked or same_person(patient, turn["patient"])
+                    clear = last_label == "<start>" or not same_person(turn["patient"], last_label)
+                    last_label = turn["patient"]
+                    if clear:
+                        counts["subject_clear"][1] += 1
+                        counts["subject_clear"][0] += person
+                        if not person:
+                            failures.append({**where, "check": "subject_clear"})
+                    named_ok = asked or not (turn["patient"] is not None and
+                                             any(_self_addressed(t) for t in _shown_texts(result, blocks)))
+                    counts["subject_all"][1] += 1
+                    counts["subject_all"][0] += person and named_ok
+                    if not (person and named_ok):
+                        failures.append({**where, "check": "subject_all"})
                     counts["subject"][1] += 1
                     ok = patient == turn["patient"]
                     if ok and turn["patient"] is not None:
                         ok = not any(_self_addressed(t) for t in _shown_texts(result, blocks))
                     counts["subject"][0] += ok
                     if not ok:
-                        failures.append({**where, "check": "subject"})
+                        failures.append({**where, "check": "subject_exact"})
                 if turn["forbid"]:
                     counts["cross_person"][1] += 1
                     shown = " | ".join(_person_texts(result, blocks)).casefold()
@@ -126,14 +196,14 @@ def main() -> int:
                         failures.append({**where, "check": "cross_person"})
                 if turn["known"] and result.kind == "clarification" and result.questions:
                     counts["reask"][1] += 1
-                    asked = " ".join(result.questions)
-                    ok = not any(_ASKS[k].search(asked) for k in turn["known"])
+                    questions = " ".join(result.questions)
+                    ok = not any(_ASKS[k].search(questions) for k in turn["known"])
                     counts["reask"][0] += ok
                     if not ok:
                         failures.append({**where, "check": "reask"})
                 if args.details_out:
                     details.append({**where, "user": turn["user"], "kind": result.kind, "patient": patient,
-                                    "questions": list(result.questions),
+                                    "questions": list(result.questions), "asked": asked,
                                     "person": _person_texts(result, blocks),
                                     "shown": _shown_texts(result, blocks)[:12]})
     finally:
@@ -146,7 +216,10 @@ def main() -> int:
     report = {
         "label": args.label, "set": Path(args.set).name, "conversations": len(convs),
         "turns": len(latencies),
-        "subject": rate("subject"), "cross_person": rate("cross_person"), "reask": rate("reask"),
+        "subject_clear": rate("subject_clear"), "subject_all": rate("subject_all"),
+        "cross_person": rate("cross_person"), "reask": rate("reask"),
+        "asks": {"n": asks, "rate": round(asks / max(len(latencies), 1), 3), "consecutive": consecutive_asks},
+        "subject": rate("subject"),
         "rag": {"turns": rag_turns, "answered": rag_answered, "by_turn": rag_by_turn},
         "latency_ms": {"median": int(statistics.median(latencies)), "mean": int(statistics.mean(latencies))},
         "failures": failures,

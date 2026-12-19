@@ -64,3 +64,17 @@ def test_the_answer_shows_what_it_used():
     blocks = present(result)["blocks"]
     assert blocks[0] == {"type": "text", "level": "info",
                          "text": "Mình đang dựa trên: mẹ bạn · ợ nóng · từ tối qua. Nếu chưa đúng, bạn cứ nói lại nhé."}
+
+
+def test_no_medicine_and_no_context_line_when_the_patient_is_unsure():
+    from ai_healthcare.schemas.conversation import PatientFact
+    from ai_healthcare.schemas.medical_response import MedicalRAGOutput
+    from ai_healthcare.web.presenter import UNSURE_PATIENT_NOTE, present
+
+    result = _result("mẹ bạn").model_copy(update={"patient_sure": False})
+    block = otc_block(result, None, "tôi nên mua thuốc gì?")
+    assert block["status"] == "none" and not block["groups"] and block["intro"] == UNSURE_PATIENT_NOTE
+    shown = result.model_copy(update={
+        "patient_facts": (PatientFact(kind="onset", text="từ tối qua"),),
+        "medical_output": MedicalRAGOutput.model_construct(status="insufficient_evidence", claims=(), citations=(), closing_note=None)})
+    assert not any((b.get("text") or "").startswith("Mình đang dựa trên") for b in present(shown)["blocks"])

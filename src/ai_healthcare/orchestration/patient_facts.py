@@ -76,11 +76,18 @@ def extract_facts(text: str) -> tuple[PatientFact, ...]:
     return tuple(out)
 
 
-def facts_for(current: str, previous: Iterable[str] = ()) -> tuple[PatientFact, ...]:
+_UNSET = object()
+
+
+def facts_for(current: str, previous: Iterable[str] = (), *, patient: object = _UNSET) -> tuple[PatientFact, ...]:
     """Facts about this turn's patient: the run of messages about the same
-    patient that ends with ``current``, within the window, newest last."""
+    patient that ends with ``current``, within the window, newest last.
+    ``patient``: the resolved patient of ``current`` when it was settled
+    otherwise (the user's answer to "cho bạn hay cho …?")."""
     texts = (*tuple(previous)[-(WINDOW - 1):], current)
     owners = patients_of(texts)
+    if patient is not _UNSET:
+        owners[-1] = patient
     patient = owners[-1]
     start = len(texts) - 1
     while start > 0 and owners[start - 1] == patient:

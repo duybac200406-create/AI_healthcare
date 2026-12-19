@@ -184,6 +184,8 @@ def _context_line(result: TurnResult) -> str | None:
 
     if result.kind != "answer" or result.psychology_output is not None:
         return None
+    if not getattr(result, "patient_sure", True):
+        return None  # nothing about anyone was used (2026-12-20 redesign)
     if result.medical_output is None and result.medication_output is None:
         return None
     symptoms = [m.display_name for m in getattr(result.symptom_output, "symptoms", ())
@@ -213,6 +215,10 @@ OTC_SOURCE = (
 )
 
 
+UNSURE_PATIENT_NOTE = ("Mình chưa rõ bạn hỏi cho bản thân hay cho người thân nên không gợi ý thuốc cụ thể. "
+                       "Hãy cho mình biết người dùng thuốc là ai, hoặc hỏi dược sĩ, bác sĩ.")
+
+
 def otc_block(result: TurnResult, profile: Any = None, user_text: str = "") -> dict[str, Any] | None:
     """Add-only OTC suggestion block after a symptom or medication answer.
 
@@ -228,6 +234,13 @@ def otc_block(result: TurnResult, profile: Any = None, user_text: str = "") -> d
     block = _otc_block(result, None if patient is not None else profile, user_text)
     if block is None:
         return block
+    if not getattr(result, "patient_sure", True):
+        # Who the medicine would be for is not settled: suggest none (2026-12-20).
+        from ai_healthcare.services.otc_suggestions import load_table
+
+        return {"type": "otc", "status": "none", "intro": UNSURE_PATIENT_NOTE, "groups": [],
+                "notice": load_table()["mandatory_notice_vi"], "source": OTC_SOURCE,
+                **({"primary": True} if block.get("primary") else {})}
     # B4, add-only: a stated pregnancy or a child's age rules out any suggestion.
     reason = restricts_medicine(getattr(result, "patient_facts", ()))
     if reason is not None:

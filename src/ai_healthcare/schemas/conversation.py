@@ -135,6 +135,14 @@ class ConversationState(BaseModel):
     patient: str | None = Field(default=None, max_length=40)
     # Facts about that patient from the last 15 user messages (B4).
     patient_facts: tuple[PatientFact, ...] = Field(default=(), max_length=30)
+    # False when the turn may be about the user or a relative and it was not
+    # settled: nothing about any person is carried into it (2026-12-20 redesign).
+    patient_sure: bool = True
+    # "Cho bạn hay cho mẹ bạn?" is open: the message it is about and the relative offered.
+    patient_question: str | None = Field(default=None, max_length=8000)
+    patient_offer: str | None = Field(default=None, max_length=40)
+    # Number of user messages before the last such question (ask budget).
+    patient_asked_at: int = -1
 
     @classmethod
     def new(cls, conversation_id: str) -> "ConversationState":
@@ -188,4 +196,5 @@ class TurnResult(BaseModel):
     # profile only when it is None.
     patient: str | None = None
     patient_facts: tuple[PatientFact, ...] = ()
+    patient_sure: bool = True
     latency_ms: int = Field(default=0, ge=0)

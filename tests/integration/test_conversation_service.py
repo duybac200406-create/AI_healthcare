@@ -716,3 +716,45 @@ def test_a_question_without_its_own_topic_stays_in_the_episode():
     rig.say("nguyên nhân là gì?")
     assert len(rig.cmd.calls) == planned  # still the episode's reply
     assert "symptom-X" in rig.sym.calls[-1]
+
+
+def test_an_ambiguous_turn_after_a_relative_asks_whose_question_it_is():
+    """2026-12-20 redesign: "tôi …" with no complaint after a relative is asked
+    about; the answer settles the patient and the open message is then answered."""
+    rig = Rig()
+    rig.say("mẹ tôi bị symptom-X severe Since yesterday")
+    asked = rig.say("tôi nên làm gì bây giờ?")
+    assert asked.kind == "clarification" and asked.questions == ("Bạn đang hỏi cho chính bạn hay cho mẹ bạn?",)
+    assert not asked.patient_sure and asked.state.patient_question == "tôi nên làm gì bây giờ?"
+    calls = len(rig.sym.calls)
+    answer = rig.say("cho tôi")
+    assert answer.patient is None and answer.patient_sure
+    assert len(rig.sym.calls) == calls + 1 and "mẹ tôi" not in rig.sym.calls[-1]  # nothing of the mother
+    users = [t.text for t in answer.state.turns if t.role == "user"]
+    assert users[-2:] == ["tôi nên làm gì bây giờ?", "cho tôi"]
+    follow = rig.say("có nguy hiểm không?")
+    assert follow.patient is None  # inherits the settled choice
+
+
+def test_the_patient_question_is_not_repeated_and_unsure_turns_carry_nothing():
+    rig = Rig()
+    rig.say("mẹ tôi bị symptom-X severe Since yesterday")
+    assert rig.say("tôi nên làm gì bây giờ?").kind == "clarification"
+    unsure = rig.say("tôi có cần mua thêm gì không?")  # not an answer, still ambiguous: no second question
+    assert unsure.state.patient_question is None and not unsure.patient_sure
+    assert unsure.patient_facts == ()
+
+
+def test_no_patient_question_when_a_safety_screen_fires():
+    rig = Rig(red_flag=True)
+    rig.say("mẹ tôi bị symptom-X severe Since yesterday")
+    result = rig.say("tôi nên làm gì, tôi đau ngực dữ dội và khó thở")
+    assert "hỏi cho chính bạn" not in " ".join(result.questions)
+
+
+def test_a_weak_self_that_trips_a_safety_screen_is_the_user():
+    rig = Rig(red_flag=True)
+    rig.say("mẹ tôi bị symptom-X severe Since yesterday")
+    result = rig.say("tôi nên làm gì, tôi đau ngực dữ dội và khó thở")
+    assert result.patient is None
+    assert not result.state.patient_question

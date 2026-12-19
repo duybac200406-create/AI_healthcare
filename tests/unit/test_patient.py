@@ -33,6 +33,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2] / "src" / "ai_healthcare"
 _WORD = re.compile(r"(?<!\w)bạn(?!\w)", re.IGNORECASE)
 
 CLASSIFIED = {
+    ('web/presenter.py', 'Mình chưa rõ bạn hỏi cho bản thân hay ch'): 'user',
     ('orchestration/patient_facts.py', 'Bạn cho biết '): 'patient_param',
     ('orchestration/patient_facts.py', '. Nếu chưa đúng, bạn cứ nói lại nhé.'): 'user',
     ('orchestration/patient_facts.py', 'bạn'): 'patient_param',
@@ -217,7 +218,7 @@ def test_a_follow_up_borrows_only_from_the_same_patient():
 def test_the_user_is_recognised_behind_a_particle():
     from ai_healthcare.orchestration.patient import SELF, explicit_patient
     for text in ("Còn tôi thì bị đau lưng dưới", "À còn tôi thì bị ho khan", "Tôi thì bị nhiệt miệng",
-                 "Mắt tôi bị từ hôm qua", "Tôi có nên mua lót giày không?", "Còn tôi thì bị đau lưng giống mẹ tôi"):
+                 "Mắt tôi bị từ hôm qua", "Còn tôi thì bị đau lưng giống mẹ tôi"):
         assert explicit_patient(text) is SELF, text
     for text in ("Tôi thấy mẹ tôi hay ho", "Tôi muốn hỏi về mẹ tôi bị ho", "Mẹ tôi bị ho, tôi cũng bị"):
         assert explicit_patient(text) == "mẹ bạn", text
@@ -235,8 +236,7 @@ def test_negated_self_clause_return_and_may_i_are_the_user():
     from ai_healthcare.orchestration.patient import SELF, explicit_patient, resolve_patient
     for text in ("Tôi không ho, nhưng bị nghẹt mũi", "Mình chưa sốt mà lại hay đau đầu",
                  "Tôi thì không đau bụng như bố tôi, nhưng bị ợ nóng",
-                 "Trở lại vấn đề của tôi, có nên uống thêm nước không?", "Về phần mình thì sao",
-                 "Tôi bôi kem chống nắng được không?", "à tôi tập chạy bộ có được không?"):
+                 "Trở lại vấn đề của tôi, có nên uống thêm nước không?", "Về phần mình thì sao"):
         assert explicit_patient(text) is SELF, text
     for text in ("Tôi hỏi thêm được không?", "có uống được không?"):
         assert explicit_patient(text) is None, text
@@ -246,3 +246,40 @@ def test_negated_self_clause_return_and_may_i_are_the_user():
     previous = ("Bố tôi bị mất ngủ hai tuần nay", "bố 65 tuổi")
     assert resolve_patient("Tôi thì không mất ngủ, nhưng bị đau lưng", previous) is None
     assert resolve_patient("Tôi hỏi thêm được không?", previous) == "bố bạn"
+
+
+def test_first_person_clauses_without_a_complaint_are_weak():
+    """2026-12-20 redesign: a carer says these too; after a relative they are asked about."""
+    from ai_healthcare.orchestration.patient import WEAK, classify, explicit_patient
+    for text in ("Tôi có nên mua lót giày không?", "Tôi bôi kem chống nắng được không?",
+                 "à tôi tập chạy bộ có được không?", "tôi nên làm gì bây giờ?"):
+        assert classify(text) is WEAK, text
+        assert explicit_patient(text) is None, text
+
+
+def test_structural_self_em_speaker_and_bare_relations():
+    from ai_healthcare.orchestration.patient import SELF, classify
+    for text in ("Mình thì nứt nẻ kẽ ngón tay", "Tôi thì mỏi mắt", "Vai gáy tôi cứng đơ",
+                 "Còn em dạo này hay bị chuột rút", "Mình 27 tuổi", "cho tôi", "Không, tôi hỏi cho tôi",
+                 "Bố tôi thì khuyên tôi uống nhiều nước, tôi uống được không?"):
+        assert classify(text) is SELF, text
+    assert classify("Con trai em 7 tuổi bị sốt") == "con trai bạn"
+    assert classify("Anh em bị đau dạ dày") == "anh của bạn"
+    assert classify("còn em trai tôi bị ho") == "em trai bạn"
+    assert classify("con bị đau bụng") is None  # a child speaking of themself
+    assert classify("bà ăn xong thì đau hơn", ("ông của bạn", "bà của bạn")) == "bà của bạn"
+    assert classify("ông còn hay bị táo bón", ("ông ngoại của bạn",)) == "ông ngoại của bạn"
+    assert classify("chị ấy 38 tuổi", ("chị gái bạn",)) == "chị gái bạn"
+
+
+def test_resolution_is_unsure_only_for_a_weak_self_after_a_relative():
+    from ai_healthcare.orchestration.patient import SELF, resolve, same_patient
+    previous = ("vợ tôi bị đau họng", "vợ tôi 30 tuổi")
+    r = resolve("tôi nên làm gì bây giờ?", previous)
+    assert (r.patient, r.sure, r.ask_about) == ("vợ bạn", False, "vợ bạn")
+    assert resolve("tôi nên cho vợ uống gì?", previous).sure            # the carer of the same relative
+    assert resolve("đau nhiều về đêm", previous).sure                    # a follow-up
+    assert resolve("tôi có nên súc miệng không?", ("tôi bị đau họng",)).sure  # after the user
+    assert resolve("tôi nên làm gì?", previous, forced=SELF).patient is None
+    # an unsure message lends nothing to a later follow-up
+    assert same_patient((*previous, "tôi nên làm gì bây giờ?"), "có sao không?") == previous
