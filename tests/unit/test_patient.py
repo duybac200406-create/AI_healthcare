@@ -228,3 +228,21 @@ def test_switching_back_to_the_user_ends_the_relatives_turns():
     previous = ("Mẹ tôi năm nay 62 tuổi, bị đau khớp gối", "Đau nhiều nhất lúc sáng")
     assert resolve_patient("Còn tôi thì bị đau lưng dưới từ tuần trước", previous) is None
     assert resolve_patient("Ngồi lâu là đau", (*previous, "Còn tôi thì bị đau lưng")) is None
+
+
+def test_negated_self_clause_return_and_may_i_are_the_user():
+    """Blind v2 2026-12-19 classes, fixed on dev wording (never the blind text)."""
+    from ai_healthcare.orchestration.patient import SELF, explicit_patient, resolve_patient
+    for text in ("Tôi không ho, nhưng bị nghẹt mũi", "Mình chưa sốt mà lại hay đau đầu",
+                 "Tôi thì không đau bụng như bố tôi, nhưng bị ợ nóng",
+                 "Trở lại vấn đề của tôi, có nên uống thêm nước không?", "Về phần mình thì sao",
+                 "Tôi bôi kem chống nắng được không?", "à tôi tập chạy bộ có được không?"):
+        assert explicit_patient(text) is SELF, text
+    for text in ("Tôi hỏi thêm được không?", "có uống được không?"):
+        assert explicit_patient(text) is None, text
+    for text in ("Tôi không biết mẹ tôi bị gì", "Tôi không rõ, nhưng mẹ tôi bị sốt",
+                 "Quay lại chuyện mẹ tôi, có cần chụp phổi không?"):
+        assert explicit_patient(text) == "mẹ bạn", text
+    previous = ("Bố tôi bị mất ngủ hai tuần nay", "bố 65 tuổi")
+    assert resolve_patient("Tôi thì không mất ngủ, nhưng bị đau lưng", previous) is None
+    assert resolve_patient("Tôi hỏi thêm được không?", previous) == "bố bạn"

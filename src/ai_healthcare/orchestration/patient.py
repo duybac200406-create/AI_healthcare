@@ -65,6 +65,30 @@ _SELF_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Blind v2 2026-12-19 (classes, fixed on the dev set):
+# - a negated self clause that turns to a complaint: "Tôi không ho, nhưng bị
+#   nghẹt mũi", "Mình chưa sốt mà lại hay đau đầu";
+# - a return to the user: "Trở lại vấn đề của tôi", "Về phần mình";
+# - the user asking whether they may do something: "Tôi bôi kem được không?"
+#   (only when no relative is named; speech verbs excluded: "Tôi hỏi thêm được không?").
+_PARTICLES = r"(?:(?:thì|cũng|lại|thì\s+cũng|cũng\s+đang|đang)\s+)?"
+_NEGATED_THEN = (
+    rf"(?<!\w){_ME}\s+{_PARTICLES}(?:không|chưa|chẳng|đâu\s+có)\s+[^.?!;]{{0,60}}?"
+    r"(?:,\s*|\s+)(?:nhưng|mà|nhưng\s+mà)\s+(?:(?:lại|thì|cũng|lại\s+hay)\s+)?"
+    r"(?:bị|hay|đang|có|thấy|cảm\s+thấy|đau|nhức|mỏi)(?!\w)"
+)
+_RETURN_TO_ME = (
+    r"(?<!\w)(?:(?:quay|trở)\s+(?:lại|về)|nói\s+(?:tiếp|lại|về)|về|tiếp)\s+"
+    rf"(?:chuyện|vấn\s+đề|phần|trường\s+hợp|tình\s+trạng|bệnh)\s+(?:của\s+)?{_ME}(?!\w)"
+)
+_NEGATED_OR_RETURN_RE = re.compile(_NEGATED_THEN + "|" + _RETURN_TO_ME, re.IGNORECASE)
+_MAY_I_RE = re.compile(
+    rf"(?:^|[.?!,;:]\s*|(?<!\w)(?:à|ừ|vậy|thế|còn)\s+){_ME}\s+{_PARTICLES}(?:có\s+thể\s+|có\s+)?"
+    r"(?!(?:hỏi|nói|kể|biết|hiểu|xin|nhờ|gửi|cảm\s+ơn|thấy|nghĩ|nghe)(?!\w))\w+"
+    r"[^.?!]{0,60}?(?:được\s+không|có\s+được\s+không|được\s+chứ|được\s+không\s+ạ)",
+    re.IGNORECASE,
+)
+
 # Only a plain self-complaint outranks a relative named later in the same
 # message: "Tôi thấy mẹ tôi hay ho" and "Tôi muốn hỏi về mẹ tôi" stay about the mother.
 _SELF_FIRST_RE = re.compile(
@@ -104,11 +128,13 @@ def explicit_patient(text: str) -> object | str | None:
         # tôi" is about the user). The owner word of a relative ("mẹ tôi bị")
         # also matches _SELF_RE, but after the relation word.
         first = _RELATION_RE.search(text)
-        strong = _SELF_FIRST_RE.search(text)
+        strong = _SELF_FIRST_RE.search(text) or _NEGATED_OR_RETURN_RE.search(text)
         if strong is not None and first is not None and strong.start() < first.start():
             return SELF
         return relative
-    return SELF if self_match is not None else None
+    if self_match is not None or _NEGATED_OR_RETURN_RE.search(text) or _MAY_I_RE.search(text):
+        return SELF
+    return None
 
 
 def resolve_patient(current: str, previous_user_texts: Iterable[str] = ()) -> str | None:
