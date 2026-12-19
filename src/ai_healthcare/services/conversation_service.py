@@ -40,7 +40,8 @@ from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.orchestration.response_assembler import ResponseAssembler
 from ai_healthcare.orchestration.language_guard import LanguageGuardedAgent
 from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
-from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy, patient_subject
+from ai_healthcare.orchestration.patient import for_patient, resolve_patient
+from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
 from ai_healthcare.schemas.agent import AgentTask, CommanderPlan
 from ai_healthcare.schemas.conversation import (
     ClarificationNeeded,
@@ -258,6 +259,23 @@ def build_coverage_notice(
     return notice
 
 
+def _address_patient(result: TurnResult, patient: str | None) -> TurnResult:
+    """Carry the patient on the result and its state; fixed texts about the
+    patient name a relative (B3). Translated document text is not touched."""
+    update: dict = {"patient": patient, "state": result.state.model_copy(update={"patient": patient})}
+    if patient is not None:
+        update["coverage_notice"] = for_patient(result.coverage_notice, patient)
+        for name in ("medical_output", "medication_output"):
+            output = getattr(result, name)
+            if output is not None and getattr(output, "closing_note", None):
+                update[name] = output.model_copy(
+                    update={"closing_note": for_patient(output.closing_note, patient)})
+        if result.red_flag_output is not None and result.red_flag_output.answer_text:
+            update["red_flag_output"] = result.red_flag_output.model_copy(
+                update={"answer_text": for_patient(result.red_flag_output.answer_text, patient)})
+    return result.model_copy(update=update)
+
+
 @lru_cache(maxsize=1)
 def _symptom_lexicon() -> SymptomLexicon:
     return SymptomLexicon.load()
@@ -306,8 +324,14 @@ class ConversationService:
         enforced (user decision 2026-12-11): the Medication agent always takes
         part, first; other tabs leave routing to the Commander."""
         started = time.perf_counter()
+        # Plan step B3: who this turn is about, from this message or the
+        # recent ones; every fixed text about the patient names them.
+        previous = tuple(t.text for t in state.turns if t.role == "user")
+        patient = resolve_patient(message or "", previous)
+        state = state.model_copy(update={"patient": patient})
         with call_trace.turn_scope() as trace:
             result = self._handle(state, message, required_agent)
+            result = _address_patient(result, patient)
             trace["kind"] = result.kind
             trace["tab"] = required_agent
             plan = result.executed_plan or result.proposed_plan
@@ -704,7 +728,7 @@ class ConversationService:
             clarifier=None if follow_up_retry else self._clarifier,
             asked_questions=state.asked_questions if rounds else (),
             dialogue=dialogue,
-            subject=patient_subject(effective),
+            subject=state.patient,
         )
         rag_agent: BaseAgent = gate_agent
         plan_agents = {t.agent for t in plan.tasks}

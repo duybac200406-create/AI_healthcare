@@ -669,3 +669,18 @@ def test_which_symptom_costs_no_round_so_details_are_still_asked():
     assert rig.rag.calls == []
     third = rig.say("severe")
     assert third.kind == "answer" and len(rig.rag.calls) == 1
+
+
+def test_the_patient_is_resolved_named_and_inherited():
+    """B3: a relative named once stays the patient of later turns that name
+    nobody; the gate's question and the coverage notice name them."""
+    rig = Rig()
+    first = rig.say("mẹ tôi bị ốm")
+    assert first.patient == "mẹ bạn" and first.state.patient == "mẹ bạn"
+    assert first.questions[0].startswith("Mẹ bạn đang gặp")
+    answer = rig.say("symptom-X severe Since yesterday")  # names nobody: inherited
+    assert answer.kind == "answer" and answer.patient == "mẹ bạn"
+    assert "triệu chứng của mẹ bạn" in (answer.coverage_notice or "")
+    assert "của bạn" not in (answer.coverage_notice or "")
+    own = rig.say("tôi bị symptom-X severe Since yesterday")
+    assert own.patient is None and "triệu chứng của bạn" in (own.coverage_notice or "")

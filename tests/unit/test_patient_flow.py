@@ -1,0 +1,43 @@
+"""Plan step B3 end to end: the patient travels on the result and decides
+which profile and medicine rules apply (no model involved)."""
+
+from __future__ import annotations
+
+from datetime import date
+
+from ai_healthcare.schemas.conversation import ConversationState, TurnResult
+from ai_healthcare.schemas.profile import MedicalProfile
+from ai_healthcare.web.presenter import otc_block
+from ai_healthcare.web.server import _profile_not_applied
+from tests.unit.test_otc_suggestions import _symptoms
+
+
+def _result(patient):
+    return TurnResult(kind="answer", state=ConversationState.new("c"),
+                      symptom_output=_symptoms(("heartburn", "ợ nóng")), patient=patient)
+
+
+PREGNANT = MedicalProfile(date_of_birth=date(1995, 1, 1), sex="nữ", pregnant=True)
+
+
+def test_the_users_profile_applies_to_the_user():
+    block = otc_block(_result(None), PREGNANT, "tôi bị ợ nóng")
+    assert block["status"] != "suggest" and not block["groups"]  # pregnancy: no medicine
+
+
+def test_the_users_profile_never_applies_to_a_relative():
+    block = otc_block(_result("mẹ bạn"), PREGNANT, "mẹ tôi bị ợ nóng")
+    assert block["groups"]  # the user's pregnancy is not the mother's
+    assert "mẹ bạn" in block["intro"]  # "Nếu không đúng với mẹ bạn…"
+
+
+def test_no_medicine_for_a_relative_who_may_be_a_child():
+    block = otc_block(_result("con bạn"), None, "con tôi bị ợ nóng")
+    assert block["status"] == "none" and not block["groups"]
+    assert "con bạn" in block["intro"] and "tuổi và cân nặng" in block["intro"]
+
+
+def test_profile_note_for_a_relative_only_when_a_profile_exists():
+    assert _profile_not_applied(MedicalProfile(), _result("mẹ bạn")) == []
+    [block] = _profile_not_applied(PREGNANT, _result("mẹ bạn"))
+    assert block["items"][0]["text"].startswith("Hồ sơ y tế của bạn không được dùng cho mẹ bạn")

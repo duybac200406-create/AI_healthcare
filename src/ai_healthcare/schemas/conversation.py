@@ -117,6 +117,9 @@ class ConversationState(BaseModel):
     # follow-up with no symptom of its own ("tôi phải làm thế nào") is read
     # together with them (user decision 2026-12-10). Kept while idle.
     last_symptom_episode: tuple[str, ...] = Field(default=(), max_length=3)
+    # Who this turn is about (orchestration/patient.py, plan step B3): a
+    # relative as replies name them ("mẹ bạn"), or None for the user.
+    patient: str | None = Field(default=None, max_length=40)
 
     @classmethod
     def new(cls, conversation_id: str) -> "ConversationState":
@@ -166,4 +169,7 @@ class TurnResult(BaseModel):
     # Medication tab, no medicine named: the Medication agent answered by
     # looking up the OTC table; the web layer renders it with the profile.
     otc_requested: bool = False
+    # The patient of this turn (None = the user); the UI applies the user's
+    # profile only when it is None.
+    patient: str | None = None
     latency_ms: int = Field(default=0, ge=0)

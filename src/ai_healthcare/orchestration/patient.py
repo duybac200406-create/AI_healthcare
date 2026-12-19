@@ -1,0 +1,171 @@
+"""Who a turn is about (plan step B3, user-approved 2026-12-19).
+
+The user may ask for themself or for a relative ("mẹ tôi bị đau bụng"). The
+patient is resolved deterministically for every turn and every fixed text
+that speaks ABOUT the patient names them; texts that speak TO the user keep
+"bạn". The user's medical profile applies only when the patient is the user.
+
+Resolution (no model involved):
+1. the current message names a relative with an owner word ("mẹ tôi", "con
+   mình", "bé nhà tôi") -> that relative;
+2. the current message speaks of the user ("tôi bị", "mình đang") -> the user;
+3. otherwise the most recent of the previous ``WINDOW - 1`` user messages that
+   did 1 or 2 decides; none -> the user.
+
+A relation word counts only with an owner word after it, so "con bị đau
+bụng" (a child speaking of themself) stays about the user.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Callable, Iterable
+
+# Memory window in user messages, current one included (user decision 2026-12-19).
+WINDOW = 15
+
+_RELATIONS: tuple[tuple[str, str], ...] = (
+    ("bố mẹ", "bố mẹ bạn"), ("ba mẹ", "ba mẹ bạn"), ("cha mẹ", "cha mẹ bạn"),
+    ("ông bà", "ông bà của bạn"),
+    ("ông nội", "ông nội của bạn"), ("ông ngoại", "ông ngoại của bạn"),
+    ("bà nội", "bà nội của bạn"), ("bà ngoại", "bà ngoại của bạn"),
+    ("con trai", "con trai bạn"), ("con gái", "con gái bạn"),
+    ("anh trai", "anh trai bạn"), ("chị gái", "chị gái bạn"),
+    ("em trai", "em trai bạn"), ("em gái", "em gái bạn"),
+    ("bạn trai", "bạn trai của bạn"), ("bạn gái", "bạn gái của bạn"),
+    ("người yêu", "người yêu của bạn"), ("bạn thân", "bạn thân của bạn"),
+    ("mẹ", "mẹ bạn"), ("má", "má bạn"), ("bố", "bố bạn"), ("ba", "ba bạn"),
+    ("cha", "cha bạn"), ("vợ", "vợ bạn"), ("chồng", "chồng bạn"),
+    ("con", "con bạn"), ("bé", "bé nhà bạn"), ("cháu", "cháu của bạn"),
+    ("ông", "ông của bạn"), ("bà", "bà của bạn"),
+    ("anh", "anh của bạn"), ("chị", "chị của bạn"), ("em", "em của bạn"),
+    ("bạn", "bạn của bạn"),
+)
+_OWNERS = r"(?:của\s+)?(?:tôi|mình|tớ)|nhà\s+(?:tôi|mình)"
+# "mẹ em" is common, but "anh em", "chị em", "con em" are not about a relative.
+_EM_OWNER_RELATIONS = frozenset({"bố mẹ", "ba mẹ", "cha mẹ", "mẹ", "má", "bố", "ba", "cha", "vợ", "chồng"})
+_RELATION_RE = re.compile(
+    r"(?<!\w)(" + "|".join(re.escape(r) for r, _ in _RELATIONS) + r")\s+(" + _OWNERS + r"|em)(?!\w)",
+    re.IGNORECASE,
+)
+_RELATION_NAME = dict(_RELATIONS)
+# The user speaking of themself.
+_SELF_RE = re.compile(
+    r"(?<!\w)(?:tôi|mình|tớ)\s+(?:(?:cũng|vẫn|hay|thường|mới|vừa|đang|bị|thấy|cảm thấy|có|đã|hơi|rất|"
+    r"uống|dùng|mang thai|có thai|muốn hỏi về bản thân)\b)",
+    re.IGNORECASE,
+)
+
+
+def patient_subject(text: str) -> str | None:
+    """The relative a message names, as replies should name them, or None.
+
+    ``bé`` needs ``nhà tôi``/``nhà mình``; ``em`` as owner only after a parent or spouse.
+    """
+
+    for match in _RELATION_RE.finditer(text or ""):
+        relation = match.group(1).lower()
+        owner = re.sub(r"\s+", " ", match.group(2).lower())
+        if owner == "em" and relation not in _EM_OWNER_RELATIONS:
+            continue
+        if relation == "bé" and not owner.startswith("nhà"):
+            continue
+        return _RELATION_NAME[relation]
+    return None
+
+
+_SELF = object()
+
+
+def _explicit(text: str) -> object | str | None:
+    """A relative's name, _SELF, or None when the message names nobody."""
+    relative = patient_subject(text)
+    if relative is not None:
+        return relative
+    # The owner word of a relative ("mẹ tôi") also matches _SELF_RE ("tôi bị"
+    # in "mẹ tôi bị"); a relative was ruled out above.
+    if _SELF_RE.search(text or ""):
+        return _SELF
+    return None
+
+
+def resolve_patient(current: str, previous_user_texts: Iterable[str] = ()) -> str | None:
+    """The patient of this turn: a relative's name, or None for the user."""
+    found = _explicit(current)
+    if found is None:
+        for text in reversed(tuple(previous_user_texts)[-(WINDOW - 1):]):
+            found = _explicit(text)
+            if found is not None:
+                break
+    return found if isinstance(found, str) else None
+
+
+def cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+# --------------------------------------------------------------------------
+# Fixed texts that speak about the patient: the self wording (as written in
+# the agents) -> the wording for a relative. Applied only to fixed texts, never
+# to translated document text (that is plan step B5, measured first).
+PatientText = Callable[[str], str]
+PATIENT_TEXTS: dict[str, PatientText] = {
+    # agents/medical_rag.py FRAME_CLOSING
+    "Thông tin trên là kiến thức y khoa phổ thông, không phải chẩn đoán cho trường hợp của bạn. "
+    "Nếu triệu chứng kéo dài, nặng lên hoặc có dấu hiệu bất thường, bạn nên đi khám bác sĩ.":
+        lambda s: ("Thông tin trên là kiến thức y khoa phổ thông, không phải chẩn đoán cho trường hợp "
+                   f"của {s}. Nếu triệu chứng kéo dài, nặng lên hoặc có dấu hiệu bất thường, {s} nên "
+                   "đi khám bác sĩ."),
+    # agents/red_flag_screen.py URGENT_HEADER
+    "cần được bác sĩ khám sớm: bạn nên đi khám trong hôm nay":
+        lambda s: f"cần được bác sĩ khám sớm: {s} nên đi khám trong hôm nay",
+    # agents/medication.py LABEL_CLOSING_NOTE
+    "Sản phẩm bạn đang dùng có thể khác":
+        lambda s: f"Sản phẩm {s} đang dùng có thể khác",
+    "hoặc bác sĩ cho trường hợp của bạn.":
+        lambda s: f"hoặc bác sĩ cho trường hợp của {s}.",
+    # services/conversation_service.py coverage notice
+    "không cho biết nguyên nhân của triệu chứng của bạn.":
+        lambda s: f"không cho biết nguyên nhân của triệu chứng của {s}.",
+    "Thông tin về triệu chứng của bạn còn hạn chế":
+        lambda s: f"Thông tin về triệu chứng của {s} còn hạn chế",
+    # services/otc_suggestions.py ELIGIBILITY_NOTE (OTC block intro)
+    "Nếu không đúng với bạn, hãy hỏi dược sĩ hoặc bác sĩ trước.":
+        lambda s: f"Nếu không đúng với {s}, hãy hỏi dược sĩ hoặc bác sĩ trước.",
+    # web/presenter.py OTC_NONE
+    "bạn nên hỏi bác sĩ hoặc dược sĩ để được chọn thuốc phù hợp.":
+        lambda s: f"bạn nên hỏi bác sĩ hoặc dược sĩ để chọn thuốc phù hợp cho {s}.",
+}
+
+
+def for_patient(text: str | None, subject: str | None) -> str | None:
+    """A fixed text with every registered self wording turned to ``subject``."""
+    if not text or subject is None:
+        return text
+    for self_wording, relative in PATIENT_TEXTS.items():
+        if self_wording in text:
+            text = text.replace(self_wording, relative(subject))
+    return text
+
+
+# Relations that may be a child (or of unknown age): no medicine is suggested
+# for them, as for a profile under 12 (services/otc_suggestions.py CHILD_NOTE).
+_CHILD_OR_UNKNOWN_AGE = frozenset({
+    "con bạn", "con trai bạn", "con gái bạn", "bé nhà bạn", "cháu của bạn",
+    "em của bạn", "em trai bạn", "em gái bạn",
+})
+
+
+def may_be_child(subject: str | None) -> bool:
+    return subject in _CHILD_OR_UNKNOWN_AGE
+
+
+def child_medicine_note(subject: str) -> str:
+    return (f"Mình không gợi ý thuốc cụ thể cho {subject} vì chưa biết tuổi và cân nặng. "
+            "Hãy hỏi dược sĩ hoặc bác sĩ để có loại thuốc và liều phù hợp.")
+
+
+def profile_not_applied_note(subject: str) -> str:
+    """Shown instead of the user's profile checks when asking for a relative."""
+    return (f"Hồ sơ y tế của bạn không được dùng cho {subject}. Nếu {subject} đang mang thai, "
+            "có bệnh nền, dị ứng hoặc đang dùng thuốc khác, hãy cho mình biết hoặc hỏi bác sĩ, dược sĩ.")

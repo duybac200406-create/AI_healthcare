@@ -225,7 +225,12 @@ def create_app(
                 checker = holder.get("checker")
                 if checker is not None:
                     try:
-                        warnings = checker(store.get_profile(user.id), result)
+                        profile = store.get_profile(user.id)
+                        warnings = checker(profile, result)
+                        if result.patient is not None:
+                            # Never the user's profile for a relative (B3, user
+                            # decision 2026-12-19): say so instead.
+                            warnings = _profile_not_applied(profile, result)
                     except Exception as exc:  # a check failure never hides the answer
                         logger.warning("profile check failed: %s", type(exc).__name__)
                         warnings = []
@@ -354,6 +359,19 @@ def _not_yet_shown(warnings: list[dict[str, Any]], messages: list[dict[str, Any]
         if items:
             kept.append({**block, "items": items})
     return kept
+
+
+def _profile_not_applied(profile: Any, result: Any) -> list[dict[str, Any]]:
+    """For a relative: one note that the user's profile was not used, after an
+    answer the profile could have touched (shown once per conversation)."""
+    from ai_healthcare.orchestration.patient import profile_not_applied_note
+
+    touched = result.kind == "answer" and (
+        result.symptom_output is not None or result.medication_output is not None
+        or result.red_flag_output is not None)
+    if profile.is_empty or not touched:
+        return []
+    return [{"type": "profile", "items": [{"level": "info", "text": profile_not_applied_note(result.patient)}]}]
 
 
 def _insert_profile_blocks(reply: dict[str, Any], warnings: list[dict[str, Any]]) -> None:

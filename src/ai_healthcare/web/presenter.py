@@ -197,8 +197,26 @@ OTC_SOURCE = (
 def otc_block(result: TurnResult, profile: Any = None, user_text: str = "") -> dict[str, Any] | None:
     """Add-only OTC suggestion block after a symptom or medication answer.
 
-    Deterministic (services/otc_suggestions.py); never after a red flag.
+    Deterministic (services/otc_suggestions.py); never after a red flag. For a
+    relative (plan step B3) the user's profile is not applied, and nothing is
+    suggested for one who may be a child.
     """
+    from ai_healthcare.orchestration.patient import child_medicine_note, for_patient, may_be_child
+
+    patient = getattr(result, "patient", None)
+    block = _otc_block(result, None if patient is not None else profile, user_text)
+    if block is None or patient is None:
+        return block
+    if may_be_child(patient):
+        from ai_healthcare.services.otc_suggestions import load_table
+
+        return {"type": "otc", "status": "none", "intro": child_medicine_note(patient), "groups": [],
+                "notice": load_table()["mandatory_notice_vi"], "source": OTC_SOURCE,
+                **({"primary": True} if block.get("primary") else {})}
+    return {**block, "intro": for_patient(block.get("intro"), patient)}
+
+
+def _otc_block(result: TurnResult, profile: Any, user_text: str) -> dict[str, Any] | None:
     from ai_healthcare.services.otc_suggestions import asks_for_treatment, suggest_otc
 
     if result.kind != "answer" or result.red_flag_output is not None:

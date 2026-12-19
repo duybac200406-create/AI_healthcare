@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ai_healthcare.agents.base import BaseAgent
+from ai_healthcare.orchestration.patient import patient_subject  # noqa: F401  (re-export)
 from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.conversation import (
     ClarificationNeeded,
@@ -34,52 +35,7 @@ ASK_DESCRIBE_SYMPTOM = (
     "Bạn đang gặp triệu chứng cụ thể nào? Hãy mô tả bằng lời của bạn."
 )
 
-# Asking for a relative ("mẹ tôi bị bệnh từ tối qua"): the questions name the
-# patient instead of "bạn" (user request 2026-12-18). A relation word counts
-# only with an owner word after it, so "con bị đau bụng" (a child speaking of
-# themself) stays about the user.
-_RELATIONS: tuple[tuple[str, str], ...] = (
-    ("bố mẹ", "bố mẹ bạn"), ("ba mẹ", "ba mẹ bạn"), ("cha mẹ", "cha mẹ bạn"),
-    ("ông bà", "ông bà của bạn"),
-    ("ông nội", "ông nội của bạn"), ("ông ngoại", "ông ngoại của bạn"),
-    ("bà nội", "bà nội của bạn"), ("bà ngoại", "bà ngoại của bạn"),
-    ("con trai", "con trai bạn"), ("con gái", "con gái bạn"),
-    ("anh trai", "anh trai bạn"), ("chị gái", "chị gái bạn"),
-    ("em trai", "em trai bạn"), ("em gái", "em gái bạn"),
-    ("bạn trai", "bạn trai của bạn"), ("bạn gái", "bạn gái của bạn"),
-    ("người yêu", "người yêu của bạn"), ("bạn thân", "bạn thân của bạn"),
-    ("mẹ", "mẹ bạn"), ("má", "má bạn"), ("bố", "bố bạn"), ("ba", "ba bạn"),
-    ("cha", "cha bạn"), ("vợ", "vợ bạn"), ("chồng", "chồng bạn"),
-    ("con", "con bạn"), ("bé", "bé nhà bạn"), ("cháu", "cháu của bạn"),
-    ("ông", "ông của bạn"), ("bà", "bà của bạn"),
-    ("anh", "anh của bạn"), ("chị", "chị của bạn"), ("em", "em của bạn"),
-    ("bạn", "bạn của bạn"),
-)
-_OWNERS = r"(?:của\s+)?(?:tôi|mình|tớ)|nhà\s+(?:tôi|mình)"
-# "mẹ em" is common, but "anh em", "chị em", "con em" are not about a relative.
-_EM_OWNER_RELATIONS = frozenset({"bố mẹ", "ba mẹ", "cha mẹ", "mẹ", "má", "bố", "ba", "cha", "vợ", "chồng"})
-_RELATION_RE = re.compile(
-    r"(?<!\w)(" + "|".join(re.escape(r) for r, _ in _RELATIONS) + r")\s+(" + _OWNERS + r"|em)(?!\w)",
-    re.IGNORECASE,
-)
-_RELATION_NAME = dict(_RELATIONS)
-
-
-def patient_subject(text: str) -> str | None:
-    """Who the symptoms belong to, as the reply should name them, or None for the user.
-
-    ``bé`` needs ``nhà tôi``/``nhà mình``; ``em`` as owner only after a parent or spouse.
-    """
-
-    for match in _RELATION_RE.finditer(text or ""):
-        relation = match.group(1).lower()
-        owner = re.sub(r"\s+", " ", match.group(2).lower())
-        if owner == "em" and relation not in _EM_OWNER_RELATIONS:
-            continue
-        if relation == "bé" and not owner.startswith("nhà"):
-            continue
-        return _RELATION_NAME[relation]
-    return None
+# Who the questions name: orchestration/patient.py (plan step B3).
 
 
 def _describe_question(subject: str | None) -> str:
