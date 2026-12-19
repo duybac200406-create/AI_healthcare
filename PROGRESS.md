@@ -2861,3 +2861,9 @@ Trigger (2026-12-18): "mẹ tôi bị bệnh từ tối qua" → "mẹ tôi bị
 - Verified: unit tests; full pytest passes; live "mẹ tôi bị tiêu chảy…" → "Hãy liên hệ với bác sĩ của mẹ bạn nếu mẹ bạn gặp phải…"; demo (`reports/demo_web/20261219T092713Z_demo_B5`): 21/21, same kinds and blocks. Added latency: regex only, not measurable in turn time.
 - Known error (from the blind set, not fixed there to keep the measurement clean): a pregnancy sentence for a male relative reads "Nếu ông bạn đang mang thai…". Proposed follow-up: leave pregnancy/breastfeeding claims unchanged for male relatives. Other losses judged: a caregiver sentence ("…mà bà bạn nghĩ có thể giúp") and partner sentences.
 - Limits: medication-agent claims and the psychology agent are not rewritten; the 41 segments dropped in B1 are not re-translated.
+
+### B5 follow-up: claims for one sex (2026-12-19, user approval)
+- Root cause: the subject rewrite ignored that some claims hold for one sex only (blind judge item: "Nếu ông bạn đang mang thai…").
+- Change: a claim about pregnancy, breastfeeding, childbirth, menstruation or female organs is rewritten only for a relative known to be female (mẹ, bà, vợ, chị, em gái, con gái…); one about male organs only for a male relative; otherwise (another sex, "bố mẹ", "con", unknown) it keeps the translated text addressed to the reader. Conservative: it can only leave text unchanged, never rewrites more.
+- Scope on the cache: 412 female-only and 51 male-only segments with "bạn" (of 11,641). Not re-judged: the blind set is spent, and the change only restores the original translation on those segments.
+- Verified: unit tests (male, mixed, child, female, prostate cases); full pytest passes.

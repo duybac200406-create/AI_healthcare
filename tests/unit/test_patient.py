@@ -36,6 +36,8 @@ CLASSIFIED = {
     ('orchestration/patient_facts.py', 'Bạn cho biết '): 'patient_param',
     ('orchestration/patient_facts.py', '. Nếu chưa đúng, bạn cứ nói lại nhé.'): 'user',
     ('orchestration/patient_facts.py', 'bạn'): 'patient_param',
+    ('orchestration/translated_subject.py', '^(?:bố|ba|cha|ông|chồng|anh|em trai|con '): 'pattern',
+    ('orchestration/translated_subject.py', '^(?:mẹ|má|bà|vợ|chị|em gái|con gái|bạn g'): 'pattern',
     ('orchestration/translated_subject.py', '\\b[Bb]ạn\\b(?!\\s+(?:bè|đời|tình|trai|gái|'): 'pattern',
     ('agents/card_selector.py', 'Nếu bạn muốn thử, có một cách nhỏ có thể'): 'user',
     ('agents/card_selector.py', 'Có một điều có thể hữu ích để bạn biết:\n'): 'user',

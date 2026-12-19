@@ -33,6 +33,26 @@ _THIRD_PERSON = re.compile(
 _YOU = re.compile(r"\b[Bb]ạn\b(?!\s+(?:bè|đời|tình|trai|gái|cùng|học|thân|đồng|bạn|nhỏ)\b)")
 
 
+# Claims that hold for one sex only (blind judge 2026-12-19: "Nếu ông bạn đang
+# mang thai…"). Such a claim is rewritten only for a relative known to be of
+# that sex; otherwise it keeps addressing the reader.
+_FEMALE_ONLY = re.compile(
+    r"\b(?:mang thai|có thai|mang bầu|có bầu|thai kỳ|thai phụ|phụ nữ mang thai|cho con bú|"
+    r"sinh con|sau sinh|sau khi sinh|kinh nguyệt|hành kinh|mãn kinh|tử cung|buồng trứng|âm đạo|"
+    r"cổ tử cung|tránh thai)\b", re.IGNORECASE)
+_MALE_ONLY = re.compile(r"\b(?:tuyến tiền liệt|tinh hoàn|dương vật|tinh trùng|bìu)\b", re.IGNORECASE)
+_FEMALE = re.compile(r"^(?:mẹ|má|bà|vợ|chị|em gái|con gái|bạn gái)\b(?! (?:mẹ|bà)\b)", re.IGNORECASE)
+_MALE = re.compile(r"^(?:bố|ba|cha|ông|chồng|anh|em trai|con trai|bạn trai)\b(?! (?:mẹ|bà)\b)", re.IGNORECASE)
+
+
+def _fits_sex(text: str, patient: str) -> bool:
+    if _FEMALE_ONLY.search(text) and not _FEMALE.match(patient):
+        return False
+    if _MALE_ONLY.search(text) and not _MALE.match(patient):
+        return False
+    return True
+
+
 def apply_glossary(text: str) -> str:
     def repl(m: re.Match[str]) -> str:
         return "Bác sĩ" if m.group(0)[0].isupper() else "bác sĩ"
@@ -42,7 +62,8 @@ def apply_glossary(text: str) -> str:
 def address_patient(text: str, patient: str | None) -> str:
     """``text`` with the glossary applied and, for a relative, "bạn" → the relative."""
     text = apply_glossary(text)
-    if patient is None or not _YOU.search(text) or _THIRD_PERSON.search(text):
+    if (patient is None or not _YOU.search(text) or _THIRD_PERSON.search(text)
+            or not _fits_sex(text, patient)):
         return text
 
     def repl(m: re.Match[str]) -> str:

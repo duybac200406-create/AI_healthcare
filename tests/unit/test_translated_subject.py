@@ -21,3 +21,14 @@ def test_friends_are_not_the_reader():
 def test_a_claim_about_a_third_person_is_left_alone():
     vi = "Nếu con bạn bị sốt, bạn nên cho bé uống nhiều nước."
     assert address_patient(vi, "con bạn") == vi
+
+
+def test_a_claim_for_one_sex_names_only_a_relative_of_that_sex():
+    vi = "Nếu bạn đang mang thai, bác sĩ sẽ chọn thuốc phù hợp."
+    assert address_patient(vi, "ông của bạn") == vi
+    assert address_patient(vi, "bố mẹ bạn") == vi
+    assert address_patient(vi, "con bạn") == vi
+    assert address_patient(vi, "vợ bạn") == "Nếu vợ bạn đang mang thai, bác sĩ sẽ chọn thuốc phù hợp."
+    prostate = "Bạn nên khám tuyến tiền liệt định kỳ."
+    assert address_patient(prostate, "mẹ bạn") == prostate
+    assert address_patient(prostate, "bố bạn") == "Bố bạn nên khám tuyến tiền liệt định kỳ."
