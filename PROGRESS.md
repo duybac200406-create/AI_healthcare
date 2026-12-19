@@ -2900,3 +2900,25 @@ Trigger (2026-12-18): "mẹ tôi bị bệnh từ tối qua" → "mẹ tôi bị
 
 - Diagnosis (blind set read only to classify failures): all subject and cross-person failures are in 3 conversations, 3 wording classes the user is not recognised in: a negated self clause turning to a complaint ("tôi thì không …, nhưng bị …"), the user asking whether they may do something with a verb outside the list ("tôi <verb> … được không?"), and a return to the user ("quay lại chuyện của mình"). The relative's facts then follow the user's turns.
 - User decision 2026-12-19: keep the 100% thresholds; fix the 3 classes on the dev set; measure on a new blind v3.
+
+### B6 blind v3 (FAIL)
+- Fixes for the blind v2 classes (e0409e7, dev conversations PC-DEV-49..51): negated self clause turning to a complaint, return to the user, "tôi <verb> … được không?". Dev5 (51 conversations): subject 141/142 (known limit PC-DEV-47), cross-person 36/36, no re-ask 27/27.
+- Blind v3: 30 conversations / 263 turns by a new independent subagent asked for varied switches back to the user (not committed, sha256 ac3bef1d…), same pre-registered criteria, single run on e0409e7 (`reports/patient_context/20261219T163942Z_blind_v3`), baseline f0c0a98 (`…T172118Z_blind_v3_baseline_f0c0a98`).
+
+| Criterion | Target | New | Baseline f0c0a98 | |
+|---|---|---|---|---|
+| Subject correct | 100% | 198/240 = 82.5% | n/a | FAIL |
+| No cross-person | 100% | 125/156 = 80.1% | 146/156 = 93.6% | FAIL (worse than baseline) |
+| No re-ask | ≥ 90% | 89/92 = 96.7% | 75/80 = 93.8% | PASS |
+| RAG answered, paired turns | ≥ baseline | 89/120 | 88/120 | PASS |
+| Added latency | < 0.5 s | deterministic, end-to-end median 8.30 s vs 8.91 s | | PASS |
+
+- Diagnosis (first failing turn of each of 16 conversations, blind set read only to classify): the user is recognised by a closed list of verbs after the pronoun, and every blind set finds new wording outside it.
+  - (a) "tôi/mình thì" + a symptom with no listed verb ("Mình thì nứt nẻ…", "Tôi thì mỏi mắt…", "Tôi không chơi thể thao gì, mà dạo này…"): 7 conversations.
+  - (b) "em" as the user's own pronoun ("Còn em dạo này…", "Con gái em…", "Em gái em…", "Chị em bị…"): 4.
+  - (c) a body part with an adjective outside the list ("Vai gáy tôi cứng đơ"): 1.
+  - (d) a relative reporting advice to the user ("Mẹ tôi thì bảo tôi uống…, tôi uống được không?"): 1.
+  - (e) the label differs from the relation word ("bạn tớ" labelled "bạn thân", "chị tôi" labelled "chị gái"): 2, a label ambiguity rather than a wrong person.
+  - (f) a follow-up after a message naming the relative in a form not covered: 1.
+  Once a turn of the user's own is missed, the relative's facts follow the next turns, so cross-person falls below the baseline (which shows no facts).
+- Status: B6 not passed; blind v3 spent. Patching wording lists plateaus; a structural change is proposed to the user.

@@ -1,0 +1,2013 @@
+{
+ "label": "blind_v3_baseline_f0c0a98",
+ "set": "patient_context_blind_test_v3.jsonl",
+ "conversations": 30,
+ "turns": 263,
+ "subject": {
+  "ok": 0,
+  "n": 240,
+  "rate": 0.0
+ },
+ "cross_person": {
+  "ok": 146,
+  "n": 156,
+  "rate": 0.936
+ },
+ "reask": {
+  "ok": 75,
+  "n": 80,
+  "rate": 0.938
+ },
+ "rag": {
+  "turns": 141,
+  "answered": 104,
+  "by_turn": [
+   [
+    "PC-BLIND3-01",
+    2,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-01",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-01",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-01",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-02",
+    2,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-02",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-02",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-02",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-02",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-03",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-03",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-03",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-03",
+    7,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-03",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-04",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-04",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-04",
+    7,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-04",
+    8,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-05",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-05",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-06",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-06",
+    3,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-06",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-07",
+    2,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-07",
+    3,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-07",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-07",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-07",
+    7,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-08",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-08",
+    3,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-08",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-08",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-08",
+    6,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-08",
+    7,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-08",
+    9,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-09",
+    2,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-10",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-10",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-10",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-11",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-11",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-11",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-11",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-11",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-11",
+    9,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-12",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-12",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-12",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-12",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-12",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-12",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-13",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-13",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-13",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-13",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-13",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-13",
+    9,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-13",
+    10,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-14",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-14",
+    3,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-14",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-14",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-15",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-15",
+    7,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-15",
+    8,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-16",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-16",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-16",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-16",
+    9,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-16",
+    10,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-17",
+    2,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-17",
+    3,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-17",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-17",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-18",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-18",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-18",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-18",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-18",
+    10,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-18",
+    11,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-19",
+    2,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-19",
+    3,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-19",
+    5,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-19",
+    6,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-19",
+    7,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-20",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-20",
+    3,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-20",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-20",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-20",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-21",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-21",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-21",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-21",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-21",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-22",
+    2,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-22",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-23",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-23",
+    3,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-23",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-23",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-23",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-24",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-24",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-24",
+    5,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-24",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-24",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-24",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-25",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-25",
+    3,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-25",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-25",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-25",
+    7,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-26",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-26",
+    3,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-27",
+    4,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-27",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-27",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-27",
+    7,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-27",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-28",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-28",
+    4,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-28",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-28",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-28",
+    8,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-28",
+    9,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-28",
+    10,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-29",
+    1,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-29",
+    3,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-29",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-29",
+    5,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-29",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-29",
+    7,
+    "no_evidence"
+   ],
+   [
+    "PC-BLIND3-30",
+    2,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-30",
+    4,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-30",
+    6,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-30",
+    8,
+    "answered"
+   ],
+   [
+    "PC-BLIND3-30",
+    9,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-30",
+    10,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-30",
+    11,
+    "insufficient_evidence"
+   ],
+   [
+    "PC-BLIND3-30",
+    13,
+    "answered"
+   ]
+  ]
+ },
+ "latency_ms": {
+  "median": 8908,
+  "mean": 9479
+ },
+ "failures": [
+  {
+   "id": "PC-BLIND3-01",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-01",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-01",
+   "turn": 2,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-01",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-01",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-01",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-01",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-01",
+   "turn": 7,
+   "check": "reask"
+  },
+  {
+   "id": "PC-BLIND3-02",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-02",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-02",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-02",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-02",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-02",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-02",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-02",
+   "turn": 8,
+   "check": "reask"
+  },
+  {
+   "id": "PC-BLIND3-03",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-03",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-03",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-03",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-03",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-03",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-03",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-03",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-04",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-04",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-04",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-04",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-04",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-04",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-04",
+   "turn": 6,
+   "check": "reask"
+  },
+  {
+   "id": "PC-BLIND3-04",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 2,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 5,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-05",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-06",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-06",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-06",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-06",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-06",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-06",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-06",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-07",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-07",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-07",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-07",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-07",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-07",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-07",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 5,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-08",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-09",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-09",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-09",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-09",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-09",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-09",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-09",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-10",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-10",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-10",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-10",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-10",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-10",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-10",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-11",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-11",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-11",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-11",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-11",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-11",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-11",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-11",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-11",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-12",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-12",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-12",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-12",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-12",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-12",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-12",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 7,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-13",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-14",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-14",
+   "turn": 1,
+   "check": "reask"
+  },
+  {
+   "id": "PC-BLIND3-14",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-14",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-14",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-14",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-14",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-14",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-15",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-15",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-15",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-15",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-15",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-15",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-15",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 8,
+   "check": "reask"
+  },
+  {
+   "id": "PC-BLIND3-16",
+   "turn": 10,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-17",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-17",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-17",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-17",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-17",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-17",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-17",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 7,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 11,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 11,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-18",
+   "turn": 12,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-19",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-19",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-19",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-19",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-19",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-19",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-19",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-20",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-20",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-20",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-20",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-20",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-20",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-20",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-20",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-21",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-21",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-21",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-21",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-21",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-21",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-21",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-22",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-22",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-22",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-22",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-22",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-22",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-22",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-22",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-22",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-23",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-23",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-23",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-23",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-23",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-23",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-23",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 6,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 8,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 10,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-24",
+   "turn": 11,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-25",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-25",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-25",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-25",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-25",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-25",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-25",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-26",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-26",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-26",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-26",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-26",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-26",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-26",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-26",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-27",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-27",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-27",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-27",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-27",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-27",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-27",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-27",
+   "turn": 8,
+   "check": "cross_person"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-28",
+   "turn": 10,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-29",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-29",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-29",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-29",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-29",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-29",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 1,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 3,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 4,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 5,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 6,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 7,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 8,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 9,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 10,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 11,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 13,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 14,
+   "check": "subject"
+  },
+  {
+   "id": "PC-BLIND3-30",
+   "turn": 15,
+   "check": "subject"
+  }
+ ]
+}
