@@ -151,6 +151,9 @@ def present(result: TurnResult) -> dict[str, Any]:
     if red is not None and red.status == "emergency":
         return {"kind": result.kind, "blocks": blocks, "meta": _meta(result)}
 
+    line = _context_line(result)
+    if line is not None:
+        blocks.append({"type": "text", "level": "info", "text": line})
     if result.psychology_output is not None:
         blocks.append(_psychology_block(result))
     if result.medication_output is not None:
@@ -172,6 +175,22 @@ def present(result: TurnResult) -> dict[str, Any]:
     if not blocks:
         blocks.append({"type": "text", "level": "warning", "text": "Không thể xử lý yêu cầu."})
     return {"kind": result.kind, "blocks": blocks, "meta": _meta(result)}
+
+
+def _context_line(result: TurnResult) -> str | None:
+    """B4: what a health answer used from the conversation, so it can be corrected."""
+    from ai_healthcare.orchestration.patient_facts import context_line
+    from ai_healthcare.orchestration.sufficiency_gate import is_nonspecific
+
+    if result.kind != "answer" or result.psychology_output is not None:
+        return None
+    if result.medical_output is None and result.medication_output is None:
+        return None
+    symptoms = [m.display_name for m in getattr(result.symptom_output, "symptoms", ())
+                if m.polarity == "present" and not is_nonspecific(m)]
+    if not symptoms:  # a general question ("bệnh gút là gì") is about no one's illness
+        return None
+    return context_line(result.patient, symptoms, result.patient_facts)
 
 
 def _meta(result: TurnResult) -> dict[str, Any]:
@@ -203,9 +222,21 @@ def otc_block(result: TurnResult, profile: Any = None, user_text: str = "") -> d
     """
     from ai_healthcare.orchestration.patient import child_medicine_note, for_patient, may_be_child
 
+    from ai_healthcare.orchestration.patient_facts import medicine_restricted_note, restricts_medicine
+
     patient = getattr(result, "patient", None)
     block = _otc_block(result, None if patient is not None else profile, user_text)
-    if block is None or patient is None:
+    if block is None:
+        return block
+    # B4, add-only: a stated pregnancy or a child's age rules out any suggestion.
+    reason = restricts_medicine(getattr(result, "patient_facts", ()))
+    if reason is not None:
+        from ai_healthcare.services.otc_suggestions import load_table
+
+        return {"type": "otc", "status": "none", "intro": medicine_restricted_note(patient, reason),
+                "groups": [], "notice": load_table()["mandatory_notice_vi"], "source": OTC_SOURCE,
+                **({"primary": True} if block.get("primary") else {})}
+    if patient is None:
         return block
     if may_be_child(patient):
         from ai_healthcare.services.otc_suggestions import load_table

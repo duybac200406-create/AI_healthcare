@@ -18,6 +18,7 @@ from typing import Any
 
 from ai_healthcare.agents.base import BaseAgent
 from ai_healthcare.orchestration.patient import patient_subject  # noqa: F401  (re-export)
+from ai_healthcare.orchestration.patient_facts import asks_known, known_attributes
 from ai_healthcare.schemas.agent import AgentName, AgentTask
 from ai_healthcare.schemas.conversation import (
     ClarificationNeeded,
@@ -96,10 +97,10 @@ def _has_temporal(m: SymptomMention) -> bool:
     return bool(m.onset_text or m.duration_text)
 
 
-def _is_sufficient(m: SymptomMention, policy: GatePolicy) -> bool:
-    if policy.require_temporal and not _has_temporal(m):
+def _is_sufficient(m: SymptomMention, policy: GatePolicy, known: frozenset[str] = frozenset()) -> bool:
+    if policy.require_temporal and not (_has_temporal(m) or "temporal" in known):
         return False
-    if policy.require_severity and not m.severity_text:
+    if policy.require_severity and not (m.severity_text or "severity" in known):
         return False
     return True
 
@@ -145,6 +146,7 @@ def evaluate_sufficiency(
     policy: GatePolicy = GatePolicy(),
     asked: frozenset[str] = frozenset(),
     subject: str | None = None,
+    known: frozenset[str] = frozenset(),
 ) -> GateDecision:
     """Decide whether Medical RAG may run for a symptom-originated question.
 
@@ -182,16 +184,17 @@ def evaluate_sufficiency(
             asked=("symptom",),
         )
 
-    # 3. Enough information, whatever the round.
-    if any(_is_sufficient(m, policy) for m in present):
+    # 3. Enough information, whatever the round. Duration or severity stated
+    #    in an earlier message about the same patient counts (B4).
+    if any(_is_sufficient(m, policy, known) for m in present):
         return GateDecision(allow=True, reason_code="sufficient")
 
     # 4. Something is still missing. Work out what, and what was never asked.
     target = max(present, key=_completeness)
     missing: list[str] = []
-    if policy.require_temporal and not _has_temporal(target):
+    if policy.require_temporal and not _has_temporal(target) and "temporal" not in known:
         missing.append("temporal")
-    if policy.require_severity and not target.severity_text:
+    if policy.require_severity and not target.severity_text and "severity" not in known:
         missing.append("severity")
     unresolved = [a for a in missing if a not in asked]
 
@@ -236,6 +239,7 @@ class GatedAgent(BaseAgent):
         asked_questions: tuple[str, ...] = (),
         dialogue: str | None = None,
         subject: str | None = None,
+        facts: tuple = (),
     ) -> None:
         if not isinstance(inner, BaseAgent):
             raise TypeError("inner must be a BaseAgent.")
@@ -248,6 +252,7 @@ class GatedAgent(BaseAgent):
         self._asked_questions = asked_questions
         self._dialogue = dialogue
         self._subject = subject
+        self._facts = tuple(facts)
         self.last_decision: GateDecision | None = None
 
     @property
@@ -265,6 +270,7 @@ class GatedAgent(BaseAgent):
             policy=self._policy,
             asked=self._asked,
             subject=self._subject,
+            known=known_attributes(self._facts),
         )
         decision = self._consult_clarifier(decision, symptom_output, context)
         self.last_decision = decision
@@ -307,7 +313,19 @@ class GatedAgent(BaseAgent):
         proposed = self._clarifier.decide(**kwargs)
         if proposed is None or (final_round and not proposed.allow):
             return decision
-        return proposed
+        return self._without_known(proposed)
+
+    def _without_known(self, proposed: GateDecision) -> GateDecision:
+        """Drop clarifier questions about facts the user already stated (B4);
+        with none left, the dialogue is enough."""
+        if proposed.allow or not self._facts:
+            return proposed
+        kept = tuple(q for q in proposed.questions if not asks_known(q, self._facts))
+        if kept == proposed.questions:
+            return proposed
+        if not kept:
+            return GateDecision(allow=True, reason_code="clarifier_enough")
+        return proposed.model_copy(update={"questions": kept})
 
     @staticmethod
     def _find_symptom_output(

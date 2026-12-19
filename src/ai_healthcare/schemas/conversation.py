@@ -32,6 +32,19 @@ GateReason = Literal[
 
 # "symptom": the "which symptom?" question (step B2, 2026-12-19): asked once per
 # episode and not counted as a clarification round.
+FactKind = Literal["age", "pregnancy", "onset", "duration", "severity", "site"]
+
+
+class PatientFact(BaseModel):
+    """A fact the user stated about the patient (plan step B4): its kind and
+    the user's own words. Found by fixed patterns, never inferred."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kind: FactKind
+    text: str = Field(min_length=1, max_length=80)
+
+
 AskedAttribute = Literal["temporal", "severity", "symptom"]
 
 ConversationPhase = Literal[
@@ -120,6 +133,8 @@ class ConversationState(BaseModel):
     # Who this turn is about (orchestration/patient.py, plan step B3): a
     # relative as replies name them ("mẹ bạn"), or None for the user.
     patient: str | None = Field(default=None, max_length=40)
+    # Facts about that patient from the last 15 user messages (B4).
+    patient_facts: tuple[PatientFact, ...] = Field(default=(), max_length=30)
 
     @classmethod
     def new(cls, conversation_id: str) -> "ConversationState":
@@ -172,4 +187,5 @@ class TurnResult(BaseModel):
     # The patient of this turn (None = the user); the UI applies the user's
     # profile only when it is None.
     patient: str | None = None
+    patient_facts: tuple[PatientFact, ...] = ()
     latency_ms: int = Field(default=0, ge=0)

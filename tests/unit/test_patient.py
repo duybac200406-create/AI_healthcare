@@ -33,6 +33,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2] / "src" / "ai_healthcare"
 _WORD = re.compile(r"(?<!\w)bạn(?!\w)", re.IGNORECASE)
 
 CLASSIFIED = {
+    ('orchestration/patient_facts.py', 'Bạn cho biết '): 'patient_param',
+    ('orchestration/patient_facts.py', '. Nếu chưa đúng, bạn cứ nói lại nhé.'): 'user',
+    ('orchestration/patient_facts.py', 'bạn'): 'patient_param',
     ('agents/card_selector.py', 'Nếu bạn muốn thử, có một cách nhỏ có thể'): 'user',
     ('agents/card_selector.py', 'Có một điều có thể hữu ích để bạn biết:\n'): 'user',
     ('agents/medical_rag.py', 'Thông tin trên là kiến thức y khoa phổ t'): 'patient',
@@ -199,3 +202,10 @@ def test_child_relations_and_notes():
 def test_relation_needs_an_owner_word():
     assert patient_subject("mẹ tôi") == "mẹ bạn"
     assert patient_subject("mẹ ơi") is None
+
+
+def test_a_follow_up_borrows_only_from_the_same_patient():
+    from ai_healthcare.orchestration.patient import same_patient
+    previous = ("con tôi bị sốt", "mẹ tôi bị chóng mặt")
+    assert same_patient(previous, "con tôi có cần đi khám không?") == ("con tôi bị sốt",)
+    assert same_patient(previous, "có cần đi khám không?") == ("mẹ tôi bị chóng mặt",)

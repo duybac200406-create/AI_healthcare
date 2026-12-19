@@ -40,7 +40,8 @@ from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.orchestration.response_assembler import ResponseAssembler
 from ai_healthcare.orchestration.language_guard import LanguageGuardedAgent
 from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
-from ai_healthcare.orchestration.patient import for_patient, resolve_patient
+from ai_healthcare.orchestration.patient import SELF, explicit_patient, for_patient, resolve_patient, same_patient
+from ai_healthcare.orchestration.patient_facts import facts_for
 from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
 from ai_healthcare.schemas.agent import AgentTask, CommanderPlan
 from ai_healthcare.schemas.conversation import (
@@ -185,7 +186,7 @@ _QUESTION_SPLIT = re.compile(
 _LEADING_JOINER = re.compile(r"^(?:và|còn|à mà|mà|với lại|thêm nữa)[,\s]+", re.IGNORECASE)
 
 
-MAX_CONTEXT_USER_MESSAGES = 10  # including the current message
+MAX_CONTEXT_USER_MESSAGES = 15  # including the current message (user decision 2026-12-19, was 10)
 _CONTEXT_CHARS_PER_MESSAGE = 300
 
 
@@ -259,10 +260,12 @@ def build_coverage_notice(
     return notice
 
 
-def _address_patient(result: TurnResult, patient: str | None) -> TurnResult:
-    """Carry the patient on the result and its state; fixed texts about the
-    patient name a relative (B3). Translated document text is not touched."""
-    update: dict = {"patient": patient, "state": result.state.model_copy(update={"patient": patient})}
+def _address_patient(result: TurnResult, patient: str | None, facts: tuple = ()) -> TurnResult:
+    """Carry the patient and their stated facts on the result and its state;
+    fixed texts about the patient name a relative (B3). Translated document
+    text is not touched."""
+    update: dict = {"patient": patient, "patient_facts": facts,
+                    "state": result.state.model_copy(update={"patient": patient, "patient_facts": facts})}
     if patient is not None:
         update["coverage_notice"] = for_patient(result.coverage_notice, patient)
         for name in ("medical_output", "medication_output"):
@@ -328,10 +331,18 @@ class ConversationService:
         # recent ones; every fixed text about the patient names them.
         previous = tuple(t.text for t in state.turns if t.role == "user")
         patient = resolve_patient(message or "", previous)
-        state = state.model_copy(update={"patient": patient})
+        facts = facts_for(message or "", previous)  # B4: what the user said about them
+        named = explicit_patient(message or "")
+        if named is not None and (None if named is SELF else named) != state.patient and (
+                state.phase == "awaiting_symptom_details" or state.last_symptom_episode):
+            # B4: a message naming another person starts afresh; the open
+            # episode and the last answered one belong to the previous patient
+            # (live probe 2026-12-19: the child's "sốt" reached the mother's answer).
+            state = ConversationState(conversation_id=state.conversation_id, turns=state.turns)
+        state = state.model_copy(update={"patient": patient, "patient_facts": facts})
         with call_trace.turn_scope() as trace:
             result = self._handle(state, message, required_agent)
-            result = _address_patient(result, patient)
+            result = _address_patient(result, patient, facts)
             trace["kind"] = result.kind
             trace["tab"] = required_agent
             plan = result.executed_plan or result.proposed_plan
@@ -566,7 +577,10 @@ class ConversationService:
             # medicine ("Thế còn amoxicillin…") is a new subject: no carry-over.
             # With the follow-up resolver (post-demo step 2), a question that
             # leaves its topic out ("Có nguy hiểm không?") carries it too.
-            effective = carry_over(prior, text, names_medicine=self._names_medicine,
+            # Only messages about the same patient can lend a follow-up its
+            # subject (B4 live probe: "con tôi có cần đi khám không?" took the
+            # mother's "chóng mặt").
+            effective = carry_over(same_patient(prior, text), text, names_medicine=self._names_medicine,
                                    resolver=self._followup_resolver,
                                    resolver_for_referents=self._followup_for_referents)
 
@@ -729,6 +743,7 @@ class ConversationService:
             asked_questions=state.asked_questions if rounds else (),
             dialogue=dialogue,
             subject=state.patient,
+            facts=state.patient_facts,
         )
         rag_agent: BaseAgent = gate_agent
         plan_agents = {t.agent for t in plan.tasks}

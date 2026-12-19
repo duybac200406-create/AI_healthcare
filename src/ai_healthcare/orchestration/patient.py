@@ -74,30 +74,50 @@ def patient_subject(text: str) -> str | None:
     return None
 
 
-_SELF = object()
+SELF = object()
 
 
-def _explicit(text: str) -> object | str | None:
-    """A relative's name, _SELF, or None when the message names nobody."""
+def explicit_patient(text: str) -> object | str | None:
+    """A relative's name, SELF, or None when the message names nobody."""
     relative = patient_subject(text)
     if relative is not None:
         return relative
     # The owner word of a relative ("mẹ tôi") also matches _SELF_RE ("tôi bị"
     # in "mẹ tôi bị"); a relative was ruled out above.
     if _SELF_RE.search(text or ""):
-        return _SELF
+        return SELF
     return None
 
 
 def resolve_patient(current: str, previous_user_texts: Iterable[str] = ()) -> str | None:
     """The patient of this turn: a relative's name, or None for the user."""
-    found = _explicit(current)
+    found = explicit_patient(current)
     if found is None:
         for text in reversed(tuple(previous_user_texts)[-(WINDOW - 1):]):
-            found = _explicit(text)
+            found = explicit_patient(text)
             if found is not None:
                 break
     return found if isinstance(found, str) else None
+
+
+def patients_of(texts: Iterable[str]) -> list[str | None]:
+    """The patient of each message in order: its own, else the one before it."""
+    out: list[str | None] = []
+    current: str | None = None
+    for text in texts:
+        found = explicit_patient(text)
+        if found is not None:
+            current = found if isinstance(found, str) else None
+        out.append(current)
+    return out
+
+
+def same_patient(previous: Iterable[str], current: str) -> tuple[str, ...]:
+    """The previous messages about the same patient as ``current`` (B4): a
+    follow-up never takes its subject from another person's message."""
+    texts = (*previous, current)
+    owners = patients_of(texts)
+    return tuple(t for t, owner in zip(texts[:-1], owners[:-1]) if owner == owners[-1])
 
 
 def cap(text: str) -> str:

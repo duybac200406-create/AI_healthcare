@@ -615,9 +615,10 @@ def test_commander_sees_recent_user_messages_but_no_assistant_text():
     assert prompt.splitlines()[-1].endswith("[info] third")
 
 
-def test_commander_context_is_capped_at_ten_user_messages():
+def test_commander_context_is_capped_at_fifteen_user_messages():
+    # User decision 2026-12-19 (plan B4): 15 user messages, current one included.
     rig = Rig()
-    for i in range(12):
+    for i in range(17):
         rig.say(f"[info] question number {i:02d}")
     prompt = rig.cmd.calls[-1]
     assert "question number 02" in prompt and "question number 01" not in prompt
@@ -684,3 +685,15 @@ def test_the_patient_is_resolved_named_and_inherited():
     assert "của bạn" not in (answer.coverage_notice or "")
     own = rig.say("tôi bị symptom-X severe Since yesterday")
     assert own.patient is None and "triệu chứng của bạn" in (own.coverage_notice or "")
+
+
+def test_naming_another_patient_starts_afresh():
+    """B4 live probe 2026-12-19: with the child's episode open, the mother's
+    message was read as its reply and the child's symptom reached her answer."""
+    rig = Rig()
+    child = rig.say("con tôi bị symptom-X")
+    assert child.kind == "clarification" and child.state.phase == "awaiting_symptom_details"
+    mother = rig.say("mẹ tôi bị chóng mặt severe Since yesterday")
+    assert mother.patient == "mẹ bạn"
+    assert "con tôi" not in rig.sym.calls[-1]  # the extractor saw only the mother's message
+    assert rig.cmd.calls  # routed afresh through the Commander, not as an episode reply

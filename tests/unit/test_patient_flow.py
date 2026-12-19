@@ -41,3 +41,26 @@ def test_profile_note_for_a_relative_only_when_a_profile_exists():
     assert _profile_not_applied(MedicalProfile(), _result("mẹ bạn")) == []
     [block] = _profile_not_applied(PREGNANT, _result("mẹ bạn"))
     assert block["items"][0]["text"].startswith("Hồ sơ y tế của bạn không được dùng cho mẹ bạn")
+
+
+def test_a_stated_pregnancy_stops_medicine_even_for_the_user():
+    from ai_healthcare.schemas.conversation import PatientFact
+
+    result = _result(None).model_copy(update={"patient_facts": (PatientFact(kind="pregnancy", text="đang mang thai"),)})
+    block = otc_block(result, None, "tôi đang mang thai bị ợ nóng")
+    assert block["status"] == "none" and not block["groups"]
+    assert block["intro"].startswith("Bạn cho biết bạn đang mang thai")
+
+
+def test_the_answer_shows_what_it_used():
+    from ai_healthcare.schemas.conversation import PatientFact
+    from ai_healthcare.schemas.medical_response import MedicalRAGOutput
+    from ai_healthcare.web.presenter import present
+
+    result = _result("mẹ bạn").model_copy(update={
+        "patient_facts": (PatientFact(kind="onset", text="từ tối qua"),),
+        "medical_output": MedicalRAGOutput.model_construct(status="insufficient_evidence", claims=(), citations=(), closing_note=None),
+    })
+    blocks = present(result)["blocks"]
+    assert blocks[0] == {"type": "text", "level": "info",
+                         "text": "Mình đang dựa trên: mẹ bạn · ợ nóng · từ tối qua. Nếu chưa đúng, bạn cứ nói lại nhé."}
