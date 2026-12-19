@@ -2922,3 +2922,50 @@ Trigger (2026-12-18): "mẹ tôi bị bệnh từ tối qua" → "mẹ tôi bị
   - (f) a follow-up after a message naming the relative in a form not covered: 1.
   Once a turn of the user's own is missed, the relative's facts follow the next turns, so cross-person falls below the baseline (which shows no facts).
 - Status: B6 not passed; blind v3 spent. Patching wording lists plateaus; a structural change is proposed to the user.
+
+### B6 redesign: safe by design (2026-12-20, user decision) and blind v4 (FAIL)
+- User decisions after blind v3 (2026-12-20):
+  1. When it is not clear who a turn is about, ask "Bạn đang hỏi cho chính bạn hay cho X?". When unsure, no facts are carried over, and no OTC block or profile warning is shown. The user's reply settles the patient.
+  2. New criteria, written before blind v4 existed: cross-person 100%, subject on clear-sign turns 100%, subject on all turns ≥ 97% (asking counts as correct), asks ≤ 15% of turns with no two in a row, re-ask ≥ 90%, RAG paired ≥ baseline, deterministic latency < 0.5 s.
+  3. Blind v1–v3 (spent) become a dev regression set. Their scores are inflated because the rules were fixed on them.
+- Design (2d42280):
+  - `patient.resolve()` returns (patient, sure, ask_about).
+  - A weak first-person sign after a relative gives an unsure result and one question, within a budget of one question per 3 user messages. No question is asked in a safety phase, when the psychology screen fires, or when the red-flag lexical check fires; such a turn goes to the user, unsure.
+  - Structural self signs: pronoun + thì / bị / age / symptom, body part + pronoun, "em" as the user's own pronoun. A relative reporting speech ("mẹ tôi bảo tôi…") is the speaker, not the patient. Bare relation words map to a known relative.
+  - The presenter hides the context line and replaces the OTC block with a note when unsure.
+- Regression dev (blind v1–v3 as dev, inflated):
+  - subject_clear 369/370, then 13/13 on the affected conversations after the safety-ask fix;
+  - cross-person 383/383;
+  - re-ask 93.7%;
+  - asks 0.9%, none in a row.
+  - The deterministic simulation scored 774/774. Resolution takes 0.15 ms median.
+- Blind v4: 30 conversations / 267 turns by a new independent subagent, sha256 654baf1d…, not committed, single run on 2d42280 (`reports/patient_context/20261219T203649Z_blind_v4`), baseline f0c0a98 (`…T210842Z_blind_v4_baseline_f0c0a98`).
+
+| Criterion | Target | New | Baseline f0c0a98 | |
+|---|---|---|---|---|
+| No cross-person | 100% | 157/173 = 90.8% | 172/173 = 99.4% | FAIL (worse than baseline) |
+| Subject, clear-sign turns | 100% | 102/126 = 81.0% | n/a (no subject output) | FAIL |
+| Subject, all turns | ≥ 97% | 202/244 = 82.8% | n/a | FAIL |
+| Asks | ≤ 15%, 0 in a row | 9/267 = 3.4%, 0 | 0 | PASS |
+| No re-ask | ≥ 90% | 85/89 = 95.5% | 88/96 = 91.7% | PASS |
+| RAG answered, paired turns | ≥ baseline | 74/111 | 77/111 | FAIL (−3) |
+| Added latency | < 0.5 s | deterministic, end-to-end median 6.88 s vs 7.16 s | | PASS |
+
+- Diagnosis: the deterministic resolver was replayed on the 24 subject_clear failures. The blind set was read only to classify the failures; nothing was tuned on it.
+  - (a) The user as subject with a relative as object ("Tôi nên làm gì để mẹ…", "nhắc bố", "đưa cha đi khám", "để bà ngoại…") went to the user with sure=True: 5.
+  - (b) "ông/bà nội" was mapped to a known "ông/bà ngoại" by the bare-relation rule: 4.
+  - (c) Relations owned by "em" ("Bé nhà em", "Bạn thân em", "Bạn gái em") were missed after "em" became a self pronoun: 3.
+  - (d) A bare "bé" or pronoun referring to a relative ("Quay lại chuyện bé", "Thế còn bé", "Nó nên…", "Cô ấy…") gave no relative: 6.
+  - (e) A carer's own complaint ("Mình chăm bà nên bị đau thắt lưng", "Em chăm ông bà nên mất ngủ") went to the relative: 2.
+  - (f) "tui" was missing from the speaker rule ("Má tui nói tui…"): 1.
+  - (g) A weak return to the user ("mẩn đỏ của tớ", "chuyện của mình") stayed unsure instead of going to the user: 2.
+  - (h) A label difference ("thằng bé nhà mình" for "con trai"): 1.
+  - Because these wrong answers came back with sure=True, the question never fired. The redesign asks only on weak signs, so it does not protect the turns where a rule is confidently wrong.
+- Status:
+  - B6 not passed; blind v4 spent. Four blind sets show that the word-list resolver does not generalise to new wording.
+  - The baseline, which never shows the person's facts, has fewer cross-person errors than every rule version.
+  - Decisions for the user:
+    - (i) keep patient-specific facts and OTC only when the user states the patient in the same message;
+    - (ii) replace the resolver with a model-based classifier, measured on a new blind set;
+    - (iii) accept the current level as a documented limit.
+- Pre-existing, out of scope: the psychology screen over-triggers on "uống thuốc ngủ được không?" and "muốn uống siro". PC-DEV-47 remains a known limit.
