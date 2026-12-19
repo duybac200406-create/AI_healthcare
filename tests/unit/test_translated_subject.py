@@ -39,3 +39,17 @@ def test_family_history_names_the_relative():
     assert address_patient(vi, "bà nội của bạn").endswith("nguy cơ bà nội của bạn mắc bệnh này cũng tăng.")
     assert address_patient("Cha mẹ nên cho con uống đủ nước, bạn nhé.", "con bạn") == \
         "Cha mẹ nên cho con uống đủ nước, bạn nhé."
+
+
+def test_a_model_question_about_a_relative_names_them():
+    from ai_healthcare.orchestration.translated_subject import address_question
+    assert address_question("Bạn có bị nổi mề đay hoặc ngứa dữ dội không?", "con bạn") == \
+        "Con bạn có bị nổi mề đay hoặc ngứa dữ dội không?"
+    assert address_question("Bạn có thể mô tả vết ban không?", "con bạn") == "Bạn có thể mô tả vết ban không?"
+    assert address_question("Bạn có bị sốt không?", None) == "Bạn có bị sốt không?"
+
+
+def test_they_the_doctors_do_not_block_the_rewrite():
+    vi = "Họ sẽ hỏi về triệu chứng để xác định bạn mắc bệnh loại nào."
+    assert address_patient(vi, "má bạn") == "Họ sẽ hỏi về triệu chứng để xác định má bạn mắc bệnh loại nào."
+    assert apply_glossary("Cơ sở y tế chăm sóc sức khỏe của bạn sẽ hỏi.") == "Bác sĩ của bạn sẽ hỏi."

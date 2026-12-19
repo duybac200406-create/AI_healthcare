@@ -212,3 +212,19 @@ def test_a_follow_up_borrows_only_from_the_same_patient():
     previous = ("con tôi bị sốt", "mẹ tôi bị chóng mặt")
     assert same_patient(previous, "con tôi có cần đi khám không?") == ("con tôi bị sốt",)
     assert same_patient(previous, "có cần đi khám không?") == ("mẹ tôi bị chóng mặt",)
+
+
+def test_the_user_is_recognised_behind_a_particle():
+    from ai_healthcare.orchestration.patient import SELF, explicit_patient
+    for text in ("Còn tôi thì bị đau lưng dưới", "À còn tôi thì bị ho khan", "Tôi thì bị nhiệt miệng",
+                 "Mắt tôi bị từ hôm qua", "Tôi có nên mua lót giày không?", "Còn tôi thì bị đau lưng giống mẹ tôi"):
+        assert explicit_patient(text) is SELF, text
+    for text in ("Tôi thấy mẹ tôi hay ho", "Tôi muốn hỏi về mẹ tôi bị ho", "Mẹ tôi bị ho, tôi cũng bị"):
+        assert explicit_patient(text) == "mẹ bạn", text
+
+
+def test_switching_back_to_the_user_ends_the_relatives_turns():
+    from ai_healthcare.orchestration.patient import resolve_patient
+    previous = ("Mẹ tôi năm nay 62 tuổi, bị đau khớp gối", "Đau nhiều nhất lúc sáng")
+    assert resolve_patient("Còn tôi thì bị đau lưng dưới từ tuần trước", previous) is None
+    assert resolve_patient("Ngồi lâu là đau", (*previous, "Còn tôi thì bị đau lưng")) is None

@@ -22,15 +22,18 @@ import re
 from ai_healthcare.orchestration.patient import cap
 
 _PROVIDER = re.compile(
-    r"\b(?:nhà|người) cung cấp (?:dịch vụ )?(?:chăm sóc sức khỏe|chăm sóc y tế|y tế)\b", re.IGNORECASE)
+    r"\b(?:(?:nhà|người) cung cấp (?:dịch vụ )?(?:chăm sóc sức khỏe|chăm sóc y tế|y tế)"
+    r"|cơ sở y tế chăm sóc sức khỏe)\b", re.IGNORECASE)
 
 # A claim about someone other than the reader: "bạn" is then the caregiver.
+# "họ" is not here: in these documents it is mostly the doctors ("Họ sẽ hỏi
+# bạn…"), blind v1 2026-12-19.
 # "cha mẹ"/"bố mẹ" are not here: in family history ("Nếu có cha mẹ … mắc …,
 # nguy cơ bạn mắc …") they are the patient's family (dev PC-DEV-29, 2026-12-19);
 # advice to parents also names the child ("con", "trẻ"), which stays here.
 _THIRD_PERSON = re.compile(
     r"\b(?:con|trẻ|bé|em bé|trẻ em|trẻ sơ sinh|thai nhi|người thân|người bệnh|bệnh nhân|người đó|"
-    r"người ấy|người này|họ|ai đó|người khác|người chăm sóc|người nhà|người lớn tuổi|"
+    r"người ấy|người này|ai đó|người khác|người chăm sóc|người nhà|người lớn tuổi|"
     r"vợ|chồng|ông|bà)\b", re.IGNORECASE)
 # "bạn bè", "bạn đời", "bạn tình"… are other people, not the reader.
 _YOU = re.compile(r"\b[Bb]ạn\b(?!\s+(?:bè|đời|tình|trai|gái|cùng|học|thân|đồng|bạn|nhỏ)\b)")
@@ -56,6 +59,28 @@ def _fits_sex(text: str, patient: str) -> bool:
     return True
 
 
+# The user is asked to do something ("Bạn có thể mô tả…", "Bạn cho mình
+# biết…"): the user stays "bạn" in a clarifying question.
+_ASKS_USER = re.compile(
+    r"\b[Bb]ạn\s+(?:có thể\s+|vui lòng\s+|hãy\s+)?(?:cho\s+(?:mình|tôi)\s+biết|cho biết|mô tả|kể|nói|nhắn|"
+    r"chia sẻ|xác nhận|trả lời|nhập|gửi|ghi|đo|kiểm tra giúp|quan sát)\b")
+
+
+def address_question(text: str, patient: str | None) -> str:
+    """A clarifying question written by the model for the user's relative:
+    "Bạn có bị nổi mề đay…" about a child becomes "Con bạn có bị…" (blind v1
+    2026-12-19). A question asking the user to do something is kept."""
+    if patient is None or _ASKS_USER.search(text):
+        return text
+    return address_patient(text, patient)
+
+
+# "bạn" that ends a relative's name ("mẹ bạn", "bé nhà bạn") is not the reader.
+_NAMED_BEFORE = re.compile(
+    r"(?:mẹ|má|bố|ba|cha|vợ|chồng|con|nhà|cháu|ông|bà|anh|chị|em|trai|gái|nội|ngoại|yêu|thân)\s+$",
+    re.IGNORECASE)
+
+
 def apply_glossary(text: str) -> str:
     def repl(m: re.Match[str]) -> str:
         return "Bác sĩ" if m.group(0)[0].isupper() else "bác sĩ"
@@ -70,6 +95,8 @@ def address_patient(text: str, patient: str | None) -> str:
         return text
 
     def repl(m: re.Match[str]) -> str:
+        if _NAMED_BEFORE.search(text[:m.start()]):
+            return m.group(0)  # already a relative's name ("mẹ bạn")
         start = m.start() == 0 or re.search(r"[.!?:\n]\s*$", text[:m.start()]) is not None
         return cap(patient) if (start or m.group(0)[0] == "B") else patient
     return _YOU.sub(repl, text)

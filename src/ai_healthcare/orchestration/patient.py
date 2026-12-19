@@ -49,10 +49,27 @@ _RELATION_RE = re.compile(
     re.IGNORECASE,
 )
 _RELATION_NAME = dict(_RELATIONS)
-# The user speaking of themself.
+# The user speaking of themself. A particle may stand between the pronoun and
+# the verb ("Còn tôi thì bị…", "tôi cũng đang…"): blind v1 2026-12-19 missed
+# these and gave the user's own complaint to the relative named before.
+_ME = r"(?:tôi|mình|tớ)"
 _SELF_RE = re.compile(
-    r"(?<!\w)(?:tôi|mình|tớ)\s+(?:(?:cũng|vẫn|hay|thường|mới|vừa|đang|bị|thấy|cảm thấy|có|đã|hơi|rất|"
-    r"uống|dùng|mang thai|có thai|muốn hỏi về bản thân)\b)",
+    rf"(?<!\w){_ME}\s+(?:(?:thì|cũng|lại|thì\s+cũng|cũng\s+đang)\s+)?"
+    r"(?:cũng|vẫn|hay|thường|mới|vừa|đang|bị|thấy|cảm thấy|có|đã|hơi|rất|nên|cần|muốn|định|"
+    r"uống|dùng|mang thai|có thai|muốn hỏi về bản thân)(?!\w)"
+    rf"|(?<!\w)(?:còn|riêng|bản\s+thân)\s+{_ME}(?!\w)"
+    # A body part of the user: "mắt tôi bị…", "chân mình hay…".
+    r"|(?<!\w)(?:mắt|chân|tay|đầu|bụng|lưng|họng|cổ|vai|gáy|gối|đầu gối|ngực|da|răng|tai|mũi|"
+    r"miệng|lưỡi|dạ dày|người|tim|gót chân|cổ tay|cổ chân|bàn chân|bàn tay)\s+(?:của\s+)?"
+    rf"{_ME}\s+(?:thì\s+)?(?:bị|đang|hay|vẫn|cứ|rất|hơi|đau|ngứa|sưng|mỏi|nhức)(?!\w)",
+    re.IGNORECASE,
+)
+
+# Only a plain self-complaint outranks a relative named later in the same
+# message: "Tôi thấy mẹ tôi hay ho" and "Tôi muốn hỏi về mẹ tôi" stay about the mother.
+_SELF_FIRST_RE = re.compile(
+    rf"(?<!\w){_ME}\s+(?:(?:thì|cũng|lại|thì\s+cũng|cũng\s+đang|đang)\s+)?(?:bị|mang thai|có thai)(?!\w)"
+    rf"|(?<!\w)(?:còn|riêng|bản\s+thân)\s+{_ME}(?!\w)",
     re.IGNORECASE,
 )
 
@@ -79,14 +96,19 @@ SELF = object()
 
 def explicit_patient(text: str) -> object | str | None:
     """A relative's name, SELF, or None when the message names nobody."""
+    text = text or ""
     relative = patient_subject(text)
+    self_match = _SELF_RE.search(text)
     if relative is not None:
+        # Whoever the message names first ("Còn tôi thì bị đau lưng giống mẹ
+        # tôi" is about the user). The owner word of a relative ("mẹ tôi bị")
+        # also matches _SELF_RE, but after the relation word.
+        first = _RELATION_RE.search(text)
+        strong = _SELF_FIRST_RE.search(text)
+        if strong is not None and first is not None and strong.start() < first.start():
+            return SELF
         return relative
-    # The owner word of a relative ("mẹ tôi") also matches _SELF_RE ("tôi bị"
-    # in "mẹ tôi bị"); a relative was ruled out above.
-    if _SELF_RE.search(text or ""):
-        return SELF
-    return None
+    return SELF if self_match is not None else None
 
 
 def resolve_patient(current: str, previous_user_texts: Iterable[str] = ()) -> str | None:

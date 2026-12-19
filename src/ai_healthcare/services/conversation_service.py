@@ -41,7 +41,7 @@ from ai_healthcare.orchestration.response_assembler import ResponseAssembler
 from ai_healthcare.orchestration.language_guard import LanguageGuardedAgent
 from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
 from ai_healthcare.orchestration.topic_switch import asks_other_topic
-from ai_healthcare.orchestration.translated_subject import address_patient
+from ai_healthcare.orchestration.translated_subject import address_patient, address_question
 from ai_healthcare.orchestration.patient import SELF, explicit_patient, for_patient, resolve_patient, same_patient
 from ai_healthcare.orchestration.patient_facts import facts_for
 from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
@@ -290,6 +290,10 @@ def _address_patient(result: TurnResult, patient: str | None, facts: tuple = (),
         update["medical_output"] = medical
     if patient is not None:
         update["coverage_notice"] = for_patient(result.coverage_notice, patient)
+        if result.gate is not None and result.questions:
+            # The LLM clarifier's own questions (B6 blind v1); the gate's fixed
+            # questions already name the patient.
+            update["questions"] = tuple(address_question(q, patient) for q in result.questions)
         for name in ("medical_output", "medication_output"):
             output = update.get(name, getattr(result, name))
             if output is not None and getattr(output, "closing_note", None):
