@@ -1,0 +1,30 @@
+{
+ "label": "dev2",
+ "set": "patient_context_dev_v1.jsonl",
+ "conversations": 40,
+ "turns": 115,
+ "subject": {
+  "ok": 106,
+  "n": 106,
+  "rate": 1.0
+ },
+ "cross_person": {
+  "ok": 16,
+  "n": 16,
+  "rate": 1.0
+ },
+ "reask": {
+  "ok": 17,
+  "n": 17,
+  "rate": 1.0
+ },
+ "rag": {
+  "turns": 51,
+  "answered": 44
+ },
+ "latency_ms": {
+  "median": 7506,
+  "mean": 7711
+ },
+ "failures": []
+}

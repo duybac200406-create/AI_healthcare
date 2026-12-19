@@ -32,3 +32,10 @@ def test_a_claim_for_one_sex_names_only_a_relative_of_that_sex():
     prostate = "Bạn nên khám tuyến tiền liệt định kỳ."
     assert address_patient(prostate, "mẹ bạn") == prostate
     assert address_patient(prostate, "bố bạn") == "Bố bạn nên khám tuyến tiền liệt định kỳ."
+
+
+def test_family_history_names_the_relative():
+    vi = "Nếu có cha mẹ hoặc anh chị em mắc bệnh tiểu đường, nguy cơ bạn mắc bệnh này cũng tăng."
+    assert address_patient(vi, "bà nội của bạn").endswith("nguy cơ bà nội của bạn mắc bệnh này cũng tăng.")
+    assert address_patient("Cha mẹ nên cho con uống đủ nước, bạn nhé.", "con bạn") == \
+        "Cha mẹ nên cho con uống đủ nước, bạn nhé."

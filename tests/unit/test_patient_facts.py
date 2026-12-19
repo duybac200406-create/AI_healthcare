@@ -115,3 +115,9 @@ def test_clarifier_questions_about_stated_facts_are_dropped():
     only_known = GatedAgent(_CountingAgent(), rounds=0, facts=facts,
                             clarifier=_Clarifier(("Triệu chứng này kéo dài bao lâu rồi?",)))
     assert only_known.execute(_task(), {**_context(_pain()), "user_message": "m"}) == "inner-output"  # nothing left to ask
+
+
+def test_hours_ago_and_lasting_are_durations():
+    from ai_healthcare.orchestration.patient_facts import extract_facts
+    assert any(f.kind == "duration" for f in extract_facts("tôi bị đau bụng dữ dội từ 2 tiếng trước"))
+    assert any(f.kind == "duration" for f in extract_facts("bố tôi bị khàn tiếng kéo dài 3 tuần"))

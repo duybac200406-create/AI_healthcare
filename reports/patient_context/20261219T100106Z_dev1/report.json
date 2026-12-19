@@ -1,0 +1,41 @@
+{
+ "label": "dev1",
+ "set": "patient_context_dev_v1.jsonl",
+ "conversations": 40,
+ "turns": 115,
+ "subject": {
+  "ok": 105,
+  "n": 106,
+  "rate": 0.991
+ },
+ "cross_person": {
+  "ok": 16,
+  "n": 16,
+  "rate": 1.0
+ },
+ "reask": {
+  "ok": 16,
+  "n": 17,
+  "rate": 0.941
+ },
+ "rag": {
+  "turns": 51,
+  "answered": 44
+ },
+ "latency_ms": {
+  "median": 7632,
+  "mean": 7890
+ },
+ "failures": [
+  {
+   "id": "PC-DEV-29",
+   "turn": 2,
+   "check": "subject"
+  },
+  {
+   "id": "PC-DEV-40",
+   "turn": 2,
+   "check": "reask"
+  }
+ ]
+}

@@ -25,9 +25,12 @@ _PROVIDER = re.compile(
     r"\b(?:nhà|người) cung cấp (?:dịch vụ )?(?:chăm sóc sức khỏe|chăm sóc y tế|y tế)\b", re.IGNORECASE)
 
 # A claim about someone other than the reader: "bạn" is then the caregiver.
+# "cha mẹ"/"bố mẹ" are not here: in family history ("Nếu có cha mẹ … mắc …,
+# nguy cơ bạn mắc …") they are the patient's family (dev PC-DEV-29, 2026-12-19);
+# advice to parents also names the child ("con", "trẻ"), which stays here.
 _THIRD_PERSON = re.compile(
     r"\b(?:con|trẻ|bé|em bé|trẻ em|trẻ sơ sinh|thai nhi|người thân|người bệnh|bệnh nhân|người đó|"
-    r"người ấy|người này|họ|cha mẹ|bố mẹ|ai đó|người khác|người chăm sóc|người nhà|người lớn tuổi|"
+    r"người ấy|người này|họ|ai đó|người khác|người chăm sóc|người nhà|người lớn tuổi|"
     r"vợ|chồng|ông|bà)\b", re.IGNORECASE)
 # "bạn bè", "bạn đời", "bạn tình"… are other people, not the reader.
 _YOU = re.compile(r"\b[Bb]ạn\b(?!\s+(?:bè|đời|tình|trai|gái|cùng|học|thân|đồng|bạn|nhỏ)\b)")

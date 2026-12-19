@@ -33,7 +33,8 @@ _PATTERNS: tuple[tuple[FactKind, re.Pattern[str]], ...] = (
         r"|hôm\s+(?:qua|kia)|tuần\s+(?:trước|rồi)|tháng\s+(?:trước|rồi)|năm\s+ngoái"
         r"|mới\s+(?:đây|sáng\s+nay|tối\s+qua))(?!\w)", re.IGNORECASE)),
     ("duration", re.compile(
-        rf"(?<!\w){_NUM}\s+(?:ngày|hôm|tuần|tháng|năm|tiếng|giờ)\s+(?:nay|rồi|qua|liền|liên\s+tục)(?!\w)"
+        rf"(?<!\w){_NUM}\s+(?:ngày|hôm|tuần|tháng|năm|tiếng|giờ)\s+(?:nay|rồi|qua|liền|liên\s+tục|trước)(?!\w)"
+        rf"|(?<!\w)kéo\s+dài\s+{_NUM}\s+(?:ngày|hôm|tuần|tháng|năm|tiếng|giờ)(?!\w)"
         rf"|(?<!\w)(?:đã|được)\s+{_NUM}\s+(?:ngày|hôm|tuần|tháng|năm|tiếng|giờ)(?!\w)", re.IGNORECASE)),
     ("severity", re.compile(
         r"(?<!\w)(?:(?:rất|khá|hơi|cực\s+kỳ|cực\s+kì|quá|đau)\s+)?"
