@@ -697,3 +697,22 @@ def test_naming_another_patient_starts_afresh():
     assert mother.patient == "mẹ bạn"
     assert "con tôi" not in rig.sym.calls[-1]  # the extractor saw only the mother's message
     assert rig.cmd.calls  # routed afresh through the Commander, not as an episode reply
+
+
+def test_a_general_question_leaves_the_open_episode():
+    """Found in B4 (2026-12-19): "bệnh gút là gì" was read as the reply."""
+    rig = Rig()
+    assert rig.say("I have symptom-X.").state.phase == "awaiting_symptom_details"
+    planned = len(rig.cmd.calls)
+    rig.say("bệnh gút là gì")
+    assert len(rig.cmd.calls) == planned + 1  # planned afresh
+    assert "symptom-X" not in rig.sym.calls[-1]
+
+
+def test_a_question_without_its_own_topic_stays_in_the_episode():
+    rig = Rig()
+    rig.say("I have symptom-X.")
+    planned = len(rig.cmd.calls)
+    rig.say("nguyên nhân là gì?")
+    assert len(rig.cmd.calls) == planned  # still the episode's reply
+    assert "symptom-X" in rig.sym.calls[-1]

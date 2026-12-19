@@ -40,6 +40,7 @@ from ai_healthcare.orchestration.orchestrator import Orchestrator
 from ai_healthcare.orchestration.response_assembler import ResponseAssembler
 from ai_healthcare.orchestration.language_guard import LanguageGuardedAgent
 from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
+from ai_healthcare.orchestration.topic_switch import asks_other_topic
 from ai_healthcare.orchestration.patient import SELF, explicit_patient, for_patient, resolve_patient, same_patient
 from ai_healthcare.orchestration.patient_facts import facts_for
 from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
@@ -260,6 +261,19 @@ def build_coverage_notice(
     return notice
 
 
+def _close_episode(state: ConversationState, *, keep_last_episode: bool) -> ConversationState:
+    """Idle state with the history kept; the open episode (and, for another
+    patient, the last answered one) is dropped. A safety episode is never
+    closed here: the psychology screen owns it."""
+    if state.phase == "awaiting_safety_response":
+        return state
+    return ConversationState(
+        conversation_id=state.conversation_id,
+        turns=state.turns,
+        last_symptom_episode=state.last_symptom_episode if keep_last_episode else (),
+    )
+
+
 def _address_patient(result: TurnResult, patient: str | None, facts: tuple = ()) -> TurnResult:
     """Carry the patient and their stated facts on the result and its state;
     fixed texts about the patient name a relative (B3). Translated document
@@ -338,7 +352,11 @@ class ConversationService:
             # B4: a message naming another person starts afresh; the open
             # episode and the last answered one belong to the previous patient
             # (live probe 2026-12-19: the child's "sốt" reached the mother's answer).
-            state = ConversationState(conversation_id=state.conversation_id, turns=state.turns)
+            state = _close_episode(state, keep_last_episode=False)
+        elif state.phase == "awaiting_symptom_details" and asks_other_topic(message or ""):
+            # A general question naming its own topic ("bệnh gút là gì") is not
+            # the reply to the clarifying question (found in B4, 2026-12-19).
+            state = _close_episode(state, keep_last_episode=True)
         state = state.model_copy(update={"patient": patient, "patient_facts": facts})
         with call_trace.turn_scope() as trace:
             result = self._handle(state, message, required_agent)
