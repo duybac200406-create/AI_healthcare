@@ -1,0 +1,35 @@
+{
+ "step": "B5",
+ "judge": "independent subagent, blind A/B",
+ "items_sha256": "9313fbb8c1acffbab8ae66866f4a2a9ab25f1f3a8f9d9cb9bc342fe6aaa38a4a",
+ "criteria": "per task: preferred-or-equal >= 0.90 and rewrite-only errors <= 0.05; pre-registered, single run",
+ "sample": "held-out cache segments (dev samples excluded), seed 20261219",
+ "subject_drawn": 117,
+ "subject_left_unchanged_third_person": 17,
+ "results": {
+  "glossary": {
+   "n": 40,
+   "new_better": 38,
+   "equal": 1,
+   "old_better": 1,
+   "new_only_err": 0,
+   "old_only_err": 0,
+   "both_err": 3,
+   "pref_or_equal": 0.975,
+   "new_only_err_rate": 0.0,
+   "PASS": true
+  },
+  "subject": {
+   "n": 100,
+   "new_better": 96,
+   "equal": 0,
+   "old_better": 4,
+   "new_only_err": 1,
+   "old_only_err": 87,
+   "both_err": 5,
+   "pref_or_equal": 0.96,
+   "new_only_err_rate": 0.01,
+   "PASS": true
+  }
+ }
+}

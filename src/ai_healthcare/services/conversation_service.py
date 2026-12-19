@@ -41,6 +41,7 @@ from ai_healthcare.orchestration.response_assembler import ResponseAssembler
 from ai_healthcare.orchestration.language_guard import LanguageGuardedAgent
 from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
 from ai_healthcare.orchestration.topic_switch import asks_other_topic
+from ai_healthcare.orchestration.translated_subject import address_patient
 from ai_healthcare.orchestration.patient import SELF, explicit_patient, for_patient, resolve_patient, same_patient
 from ai_healthcare.orchestration.patient_facts import facts_for
 from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
@@ -274,16 +275,23 @@ def _close_episode(state: ConversationState, *, keep_last_episode: bool) -> Conv
     )
 
 
-def _address_patient(result: TurnResult, patient: str | None, facts: tuple = ()) -> TurnResult:
+def _address_patient(result: TurnResult, patient: str | None, facts: tuple = (),
+                     *, rewrite_claims: bool = False) -> TurnResult:
     """Carry the patient and their stated facts on the result and its state;
-    fixed texts about the patient name a relative (B3). Translated document
-    text is not touched."""
+    fixed texts about the patient name a relative (B3). With ``rewrite_claims``
+    (B5, display only, after every check) translated RAG claims get the
+    glossary and name a relative."""
     update: dict = {"patient": patient, "patient_facts": facts,
                     "state": result.state.model_copy(update={"patient": patient, "patient_facts": facts})}
+    medical = result.medical_output
+    if rewrite_claims and medical is not None and medical.claims:
+        medical = medical.model_copy(update={"claims": tuple(
+            c.model_copy(update={"text": address_patient(c.text, patient)}) for c in medical.claims)})
+        update["medical_output"] = medical
     if patient is not None:
         update["coverage_notice"] = for_patient(result.coverage_notice, patient)
         for name in ("medical_output", "medication_output"):
-            output = getattr(result, name)
+            output = update.get(name, getattr(result, name))
             if output is not None and getattr(output, "closing_note", None):
                 update[name] = output.model_copy(
                     update={"closing_note": for_patient(output.closing_note, patient)})
@@ -315,8 +323,10 @@ class ConversationService:
         clarifier: Any = None,
         followup_resolver: FollowUpResolver | None = None,
         followup_for_referents: bool = False,
+        subject_rewrite: bool = False,
     ) -> None:
         self._commander = commander
+        self._subject_rewrite = subject_rewrite
         self._followup_resolver = followup_resolver
         self._followup_for_referents = followup_for_referents
         self._symptom_agent = symptom_agent
@@ -360,7 +370,7 @@ class ConversationService:
         state = state.model_copy(update={"patient": patient, "patient_facts": facts})
         with call_trace.turn_scope() as trace:
             result = self._handle(state, message, required_agent)
-            result = _address_patient(result, patient, facts)
+            result = _address_patient(result, patient, facts, rewrite_claims=self._subject_rewrite)
             trace["kind"] = result.kind
             trace["tab"] = required_agent
             plan = result.executed_plan or result.proposed_plan
