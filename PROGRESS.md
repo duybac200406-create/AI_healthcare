@@ -2969,3 +2969,29 @@ Trigger (2026-12-18): "mẹ tôi bị bệnh từ tối qua" → "mẹ tôi bị
     - (ii) replace the resolver with a model-based classifier, measured on a new blind set;
     - (iii) accept the current level as a documented limit.
 - Pre-existing, out of scope: the psychology screen over-triggers on "uống thuốc ngủ được không?" and "muốn uống siro". PC-DEV-47 remains a known limit.
+
+### B6 option (i): facts only for a patient stated in the message (2026-12-20/21, user decision)
+- User choice after blind v4:
+  - Facts, the OTC block, the profile checks and the context line need the patient stated in the message itself (`patient.stated()`).
+  - A message that names only one person counts as stated. Two people, reported speech ("Mẹ em bảo…"), or only a pronoun or bare "bà" counts as unstated.
+  - An unstated turn gets no facts and borrows no earlier message once someone else has been named. A conversation that names nobody else stays the user's own.
+  - Naming in the answer still follows the resolver.
+- Deterministic check on dev + spent blind v1–v4 (1,117 turns, inflated):
+  - 54% of turns stated;
+  - 0 stated turns with the wrong person;
+  - 0 facts of another person;
+  - 1 borrowed message holding another person's word (the user's own "không mất ngủ").
+- Full-system regression dev, same set (inflated, not a blind result):
+
+| Criterion | Target | Result | |
+|---|---|---|---|
+| No cross-person | 100% | 556/556 | PASS |
+| Subject, clear-sign turns | 100% | 472/496 = 95.2% | FAIL (all 24 are the blind v4 naming cases) |
+| Subject, all turns | ≥ 97% | 967/1018 = 95.0% | FAIL |
+| Asks | ≤ 15%, 0 in a row | 1.5%, 0 | PASS |
+| No re-ask | ≥ 90% | 346/380 = 91.1% | PASS |
+| RAG answered, paired with the 2d42280 regression run | not lower | 309/417 vs 323/417 | −14: unstated follow-ups no longer borrow their topic |
+
+- Status:
+  - Option (i) closes the cross-person failures on dev. Who the answer is addressed to is unchanged and still fails.
+  - Blind v5 (30 conversations / 284 turns, sha256 b970a58e…, criteria written before the set) is written and locked, not run.

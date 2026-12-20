@@ -212,7 +212,10 @@ def test_a_follow_up_borrows_only_from_the_same_patient():
     from ai_healthcare.orchestration.patient import same_patient
     previous = ("con tôi bị sốt", "mẹ tôi bị chóng mặt")
     assert same_patient(previous, "con tôi có cần đi khám không?") == ("con tôi bị sốt",)
-    assert same_patient(previous, "có cần đi khám không?") == ("mẹ tôi bị chóng mặt",)
+    # option (i): a message that states nobody borrows nothing once someone else was named
+    assert same_patient(previous, "có cần đi khám không?") == ()
+    assert same_patient((*previous, "bệnh gút là gì"), "bệnh đó có lây không") == ()
+    assert same_patient(("bệnh gút là gì",), "bệnh đó có lây không") == ("bệnh gút là gì",)
 
 
 def test_the_user_is_recognised_behind_a_particle():
@@ -277,9 +280,12 @@ def test_resolution_is_unsure_only_for_a_weak_self_after_a_relative():
     previous = ("vợ tôi bị đau họng", "vợ tôi 30 tuổi")
     r = resolve("tôi nên làm gì bây giờ?", previous)
     assert (r.patient, r.sure, r.ask_about) == ("vợ bạn", False, "vợ bạn")
-    assert resolve("tôi nên cho vợ uống gì?", previous).sure            # the carer of the same relative
-    assert resolve("đau nhiều về đêm", previous).sure                    # a follow-up
-    assert resolve("tôi có nên súc miệng không?", ("tôi bị đau họng",)).sure  # after the user
+    # option (i): named for the answer, not stated in the message itself
+    assert not resolve("tôi nên cho vợ uống gì?", previous).sure        # two people in one message
+    assert resolve("tôi nên cho vợ uống gì?", previous).patient == "vợ bạn"
+    assert not resolve("đau nhiều về đêm", previous).sure                # a follow-up
+    assert resolve("vợ tôi đau nhiều về đêm", previous).sure
+    assert resolve("tôi có nên súc miệng không?", ("tôi bị đau họng",)).sure  # nobody else named
     assert resolve("tôi nên làm gì?", previous, forced=SELF).patient is None
-    # an unsure message lends nothing to a later follow-up
-    assert same_patient((*previous, "tôi nên làm gì bây giờ?"), "có sao không?") == previous
+    # a follow-up lends from the messages stating the same patient only
+    assert same_patient((*previous, "tôi nên làm gì bây giờ?"), "vợ tôi có sao không?") == previous

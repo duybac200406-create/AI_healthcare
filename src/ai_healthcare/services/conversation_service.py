@@ -43,7 +43,7 @@ from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
 from ai_healthcare.orchestration.topic_switch import asks_other_topic
 from ai_healthcare.orchestration.translated_subject import address_patient, address_question
 from ai_healthcare.orchestration.patient import (
-    SELF, Resolution, classify, explicit_patient, for_patient, patient_question, resolve, same_patient,
+    SELF, UNSTATED, Resolution, classify, explicit_patient, for_patient, patient_question, resolve, same_patient,
 )
 from ai_healthcare.orchestration.patient_facts import facts_for
 from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
@@ -688,8 +688,11 @@ class ConversationService:
             # Only messages about the same patient can lend a follow-up its
             # subject (B4 live probe: "con tôi có cần đi khám không?" took the
             # mother's "chóng mặt").
-            # Only a settled patient lends earlier messages (2026-12-20 redesign).
-            lend = same_patient(prior, text, patient=state.patient) if state.patient_sure else ()
+            # Option (i) (2026-12-20): a stated patient lends the messages that
+            # state the same patient; an unstated one only the messages just
+            # before it that state nobody.
+            lend = (same_patient(prior, text, patient=state.patient) if state.patient_sure
+                    else same_patient(prior, text, patient=UNSTATED))
             effective = carry_over(lend, text, names_medicine=self._names_medicine,
                                    resolver=self._followup_resolver,
                                    resolver_for_referents=self._followup_for_referents)

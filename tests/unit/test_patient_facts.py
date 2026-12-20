@@ -38,7 +38,7 @@ def test_extract_facts(text, expected):
 
 def test_facts_stay_with_their_patient():
     previous = ("mẹ tôi 70 tuổi bị bệnh từ tối qua", "con tôi bị sốt 39 độ", "mẹ tôi bị đau bụng")
-    mother = facts_for("đau khá nặng", previous)
+    mother = facts_for("mẹ tôi đau khá nặng", previous)
     # age is about the person (kept across the child's message); the illness
     # facts come only from the unbroken run about the mother
     assert [(f.kind, f.text) for f in mother] == [("age", "70 tuổi"), ("severity", "khá nặng")]
@@ -46,10 +46,23 @@ def test_facts_stay_with_their_patient():
     assert child == ()  # never the mother's facts
 
 
+def test_facts_need_the_patient_stated_in_the_message():
+    # Option (i), user decision 2026-12-20: a message that states nobody gets no facts.
+    previous = ("mẹ tôi 70 tuổi bị bệnh từ tối qua", "mẹ tôi bị đau bụng")
+    assert facts_for("đau khá nặng", previous) == ()
+    assert facts_for("Tôi nên làm gì để mẹ đỡ đau?", previous) == ()  # two people in one message
+    assert facts_for("Mẹ tôi bảo bầu thì không được ăn dứa, đúng không?", previous) == ()  # reported speech
+    # a message that states nobody does not end the mother's run
+    mother = facts_for("mẹ tôi có sao không", (*previous, "uống nước ấm được không"))
+    assert ("onset", "từ tối qua") in [(f.kind, f.text) for f in mother]
+    # with nobody else in the conversation, every message is the user's own
+    assert facts_for("đau khá nặng", ("bị đau bụng từ tối qua",))
+
+
 def test_window_is_fifteen_user_messages():
     stated = ("mẹ tôi bị ho từ tối qua",)
-    assert facts_for("có sao không", stated + ("mẹ tôi vẫn ho",) * 13)  # 15 in all
-    assert not facts_for("có sao không", stated + ("mẹ tôi vẫn ho",) * 14)  # 16: out
+    assert facts_for("mẹ tôi có sao không", stated + ("mẹ tôi vẫn ho",) * 13)  # 15 in all
+    assert not facts_for("mẹ tôi có sao không", stated + ("mẹ tôi vẫn ho",) * 14)  # 16: out
 
 
 def test_known_attributes_and_questions_about_them():

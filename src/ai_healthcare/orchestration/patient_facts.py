@@ -19,7 +19,7 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
-from ai_healthcare.orchestration.patient import WINDOW, patients_of
+from ai_healthcare.orchestration.patient import UNSTATED, WINDOW, stated_owners
 from ai_healthcare.schemas.conversation import FactKind, PatientFact
 
 _NUM = r"(?:\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|vài|mấy|nửa)"
@@ -85,12 +85,16 @@ def facts_for(current: str, previous: Iterable[str] = (), *, patient: object = _
     ``patient``: the resolved patient of ``current`` when it was settled
     otherwise (the user's answer to "cho bạn hay cho …?")."""
     texts = (*tuple(previous)[-(WINDOW - 1):], current)
-    owners = patients_of(texts)
+    # Option (i) (2026-12-20): only messages that state this patient themself
+    # give facts; a message that states nobody neither gives nor ends the run.
+    owners = stated_owners(texts)
     if patient is not _UNSET:
         owners[-1] = patient
     patient = owners[-1]
+    if patient is UNSTATED:
+        return ()
     start = len(texts) - 1
-    while start > 0 and owners[start - 1] == patient:
+    while start > 0 and owners[start - 1] in (patient, UNSTATED):
         start -= 1
     facts: list[PatientFact] = []
     for i, text in enumerate(texts):

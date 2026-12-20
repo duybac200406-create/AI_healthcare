@@ -261,6 +261,81 @@ def explicit_patient(text: str) -> object | str | None:
     return None if found is WEAK else found
 
 
+# Option (i) (user decision 2026-12-20, after blind v4): a person's facts, the
+# OTC block, the profile checks and the context line need the patient stated in
+# the message itself. Any other person in the same message makes it unstated.
+_I_WORD_RE = re.compile(r"(?<!\w)(?:tôi|mình|tớ|tui|em)(?!\w)", re.IGNORECASE)
+_OTHER_WORD_RE = re.compile(
+    r"(?<!\w)(?:" + "|".join(re.escape(r) for r, _ in _RELATIONS if r not in ("em", "bạn", "anh", "chị", "ba"))
+    + r"|ba(?!\s+(?:ngày|tuần|tháng|năm|lần|giờ|tiếng|viên|hôm|buổi|bữa|cữ|liều|\d))"
+    + r"|(?:anh|chị|em|bạn|cô|chú|cậu|thằng|con)\s+(?:ấy|nó|bé)|nó|họ|ổng|bả|người\s+nhà)(?!\w)",
+    re.IGNORECASE)
+
+
+_REPORTS_AFTER = re.compile(
+    r"\s+(?:(?:thì|cũng|có|lại|hay|cứ|vẫn)\s+)?(?:bảo|nói|khuyên|dặn|nhắc|giục|đòi|cho\s+rằng|nghĩ)(?!\w)",
+    re.IGNORECASE)
+
+
+def _stated_label(found: object | str | None) -> object | str | None:
+    return None if found is WEAK else found
+
+
+def stated(text: str) -> object | str | None:
+    """The patient a message states itself: a relative's label, SELF, or None
+    when it names nobody, only a pronoun, or more than one person
+    ("Tôi nên làm gì để mẹ đỡ đau?", "Mình chăm bà nên bị đau lưng")."""
+    text = text or ""
+    found = _stated_label(classify(text))
+    if found is None:
+        return None
+    owned = [m.span() for m in _RELATION_RE.finditer(text)]
+
+    def outside(match: re.Match) -> bool:
+        return not any(a <= match.start() < b for a, b in owned)
+
+    others = [m for m in _OTHER_WORD_RE.finditer(text) if outside(m)]
+    if any(_REPORTS_AFTER.match(text, b) for _, b in owned):
+        return None  # "Mẹ em bảo bầu thì không được ăn dứa": whose question is unclear
+    if found is SELF:
+        return None if owned or others else SELF
+    if any(outside(m) for m in _I_WORD_RE.finditer(text)):
+        return None
+    labels = {_RELATION_NAME[m.group(1).lower()] for m in _RELATION_RE.finditer(text)}
+    if labels - {found}:
+        return None
+    head = _head(found)
+    if any(m.group(0).lower().split()[0] != head for m in others):
+        return None
+    return found
+
+
+UNSTATED = object()
+
+
+def _owner(found: object | str | None) -> object | str | None:
+    """SELF -> None (the user); a label stays; None (unstated) -> UNSTATED."""
+    return None if found is SELF else UNSTATED if found is None else found
+
+
+def stated_owner(text: str) -> object | str | None:
+    """None for the user, a relative's label, or UNSTATED."""
+    return _owner(stated(text))
+
+
+def _names_someone(text: str) -> bool:
+    return bool(_RELATION_RE.search(text or "") or _OTHER_WORD_RE.search(text or ""))
+
+
+def stated_owners(texts: Iterable[str]) -> list[object | str | None]:
+    """``stated_owner`` of each message; in a conversation that names no other
+    person at all, every message is the user's own (nobody else to mix up)."""
+    texts = tuple(texts)
+    if not any(_names_someone(t) for t in texts):
+        return [None] * len(texts)
+    return [stated_owner(t) for t in texts]
+
+
 @dataclass(frozen=True)
 class Resolution:
     """Who this turn is about. ``sure`` False: ambiguous (``ask_about`` is the
@@ -299,19 +374,26 @@ def resolve(current: str, previous_user_texts: Iterable[str] = (), *, forced: ob
     if isinstance(forced, str):
         return Resolution(forced)
     walked = _walk(previous)
-    inherited, inherited_sure = walked[-1] if walked else (None, True)
+    inherited = walked[-1][0] if walked else None
     known = [p for p, _ in walked if p is not None]
     found = classify(current, known)
+    said = _owner(stated(current))
     if isinstance(found, str):
-        return Resolution(found)
+        return Resolution(found, sure=said == found)
     if found is SELF:
-        return Resolution(None)
+        return Resolution(None, sure=said is None)
     if found is WEAK and inherited is not None:
         if re.search(rf"(?<!\w)(?<!với\s)(?<!với\s\w{{2}}\s)(?<!với\s\w{{3}}\s){re.escape(_head(inherited))}(?!\w)",
                      current, re.IGNORECASE):
-            return Resolution(inherited)  # "tôi nên cho mẹ ăn gì?": the carer of the same relative
+            # "tôi nên cho mẹ ăn gì?": the carer of the same relative, named
+            # for the answer but not stated alone (option (i)).
+            return Resolution(inherited, sure=False)
         return Resolution(inherited, sure=False, ask_about=inherited)
-    return Resolution(inherited, sure=inherited_sure)
+    if not any(_names_someone(t) for t in (*previous, current)):
+        return Resolution(None)  # nobody else in the conversation: the user
+    # Nothing stated in this message: the relative before is named, nothing
+    # about them is carried (option (i), 2026-12-20).
+    return Resolution(inherited, sure=False)
 
 
 def resolve_patient(current: str, previous_user_texts: Iterable[str] = ()) -> str | None:
@@ -328,13 +410,18 @@ _ANY = object()
 
 
 def same_patient(previous: Iterable[str], current: str, *, patient: object = _ANY) -> tuple[str, ...]:
-    """The previous messages about the same patient as ``current`` (B4): a
-    follow-up never takes its subject from another person's message, nor from
-    a message whose patient was unsure."""
-    texts = (*previous, current)
-    walked = _walk(texts)
-    owner = walked[-1][0] if patient is _ANY else patient
-    return tuple(t for t, (p, sure) in zip(texts[:-1], walked[:-1]) if p == owner and sure)
+    """The previous messages that state the same patient as ``current`` (B4,
+    option (i)): a follow-up never takes its subject from another person's
+    message, nor from a message that does not state its patient."""
+    previous = tuple(previous)
+    owners = stated_owners((*previous, current))
+    owner = owners[-1] if patient is _ANY else patient
+    if owner is UNSTATED:
+        # A message that states nobody, in a conversation that names someone
+        # else, takes no subject from earlier messages: a run of messages
+        # naming nobody may still be the previous person's (blind v1 PC-02).
+        return ()
+    return tuple(t for t, found in zip(previous, owners[:-1]) if found == owner)
 
 
 def patient_question(relative: str) -> str:
