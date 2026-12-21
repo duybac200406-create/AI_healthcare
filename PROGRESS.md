@@ -2995,3 +2995,36 @@ Trigger (2026-12-18): "mẹ tôi bị bệnh từ tối qua" → "mẹ tôi bị
 - Status:
   - Option (i) closes the cross-person failures on dev. Who the answer is addressed to is unchanged and still fails.
   - Blind v5 (30 conversations / 284 turns, sha256 b970a58e…, criteria written before the set) is written and locked, not run.
+
+### B6 neutral wording and blind v5 (FAIL, 2026-12-21/22)
+- User decision 2026-12-21: when the message does not state its patient (in a conversation that has named someone else), the answer names nobody and uses "người bệnh" (`patient.NEUTRAL`). The user's profile is not applied to such turns. The state still follows the earlier patient (54602a5).
+- Criteria amendment, decided by the user before blind v5 was opened or run: a neutral turn counts as correct for both subject criteria, as asking does. The neutral rate is reported. The evaluator reports both ways.
+- Regression dev (dev + spent blind v1–v4, 1,117 turns, inflated), all criteria pass:
+  - cross-person 556/556;
+  - subject_clear (neutral ok) 496/496;
+  - subject_all (neutral ok) 98.6%;
+  - neutral 41.1% of checked turns;
+  - re-ask 91.1%;
+  - asks 1.5%;
+  - RAG 402/555, the same as 48ab765.
+- Blind v5: 30 conversations / 284 turns by an independent subagent, sha256 b970a58e…, not committed, single run on 54602a5 (`reports/patient_context/20261221T173244Z_blind_v5`), baseline f0c0a98 (`…T180752Z_blind_v5_baseline_f0c0a98`).
+
+| Criterion | Target | New | Baseline f0c0a98 | |
+|---|---|---|---|---|
+| No cross-person | 100% | 187/191 = 97.9% | 181/191 = 94.8% | FAIL (better than baseline) |
+| Subject, clear-sign turns (neutral ok) | 100% | 125/127 = 98.4% | n/a | FAIL |
+| Subject, all turns (neutral ok) | ≥ 97% | 260/273 = 95.2% | n/a | FAIL |
+| Neutral turns | reported | 65.6% | | |
+| Asks | ≤ 15%, 0 in a row | 2.8%, 0 | 0 | PASS |
+| No re-ask | ≥ 90% | 44/47 = 93.6% | 44/52 = 84.6% | PASS |
+| RAG answered, paired turns | ≥ baseline | 73/124 | 80/124 | FAIL (−7) |
+| Added latency | < 0.5 s | end-to-end median 6.56 s vs 7.28 s | | PASS |
+
+- Diagnosis of the 4 cross-person failures (set read only after the run, nothing tuned):
+  - (a) One conversation written without diacritics ("bo minh 70 tuoi…", "minh thi bi tri"). No person word was recognised, so the conversation counted as naming nobody else. Every turn became the user's, and the father's facts reached the user's turns.
+  - (b) Three turns named a relative without an owner ("Bà ngoại thì…", "Con gái ho…", "Ông thì…") while the previous relative's symptom episode was open. They were unstated, so the episode was not closed, and the previous relative's symptoms were extracted into the new turn.
+- RAG: −7 on paired turns. Unstated follow-ups borrow no topic.
+- Status:
+  - B6 not passed; blind v5 spent.
+  - Cross-person is better than the baseline for the first time (97.9% vs 94.8%), but not 100%.
+  - The two causes are structural: unaccented input, and an open episode that is not closed when a different relation word appears.
