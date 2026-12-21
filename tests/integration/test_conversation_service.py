@@ -679,10 +679,15 @@ def test_the_patient_is_resolved_named_and_inherited():
     first = rig.say("mẹ tôi bị ốm")
     assert first.patient == "mẹ bạn" and first.state.patient == "mẹ bạn"
     assert first.questions[0].startswith("Mẹ bạn đang gặp")
-    answer = rig.say("symptom-X severe Since yesterday")  # names nobody: inherited
-    assert answer.kind == "answer" and answer.patient == "mẹ bạn"
-    assert "triệu chứng của mẹ bạn" in (answer.coverage_notice or "")
+    answer = rig.say("symptom-X severe Since yesterday")  # names nobody
+    # user decision 2026-12-21: an unstated patient is named neutrally; the
+    # state still follows the mother
+    assert answer.kind == "answer" and answer.patient == "người bệnh" and not answer.patient_sure
+    assert answer.state.patient == "mẹ bạn"
+    assert "triệu chứng của người bệnh" in (answer.coverage_notice or "")
     assert "của bạn" not in (answer.coverage_notice or "")
+    stated = rig.say("mẹ tôi bị symptom-X severe Since yesterday")
+    assert stated.patient == "mẹ bạn" and "triệu chứng của mẹ bạn" in (stated.coverage_notice or "")
     own = rig.say("tôi bị symptom-X severe Since yesterday")
     assert own.patient is None and "triệu chứng của bạn" in (own.coverage_notice or "")
 
@@ -733,7 +738,7 @@ def test_an_ambiguous_turn_after_a_relative_asks_whose_question_it_is():
     users = [t.text for t in answer.state.turns if t.role == "user"]
     assert users[-2:] == ["tôi nên làm gì bây giờ?", "cho tôi"]
     follow = rig.say("có nguy hiểm không?")
-    assert follow.patient is None  # inherits the settled choice
+    assert follow.patient == "người bệnh" and not follow.patient_sure  # states nobody: neutral
 
 
 def test_the_patient_question_is_not_repeated_and_unsure_turns_carry_nothing():

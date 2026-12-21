@@ -18,6 +18,8 @@ Criteria from 2026-12-20 (user decision after blind v3, fixed before blind v4):
                  the user as the ill person, or "cho ai?" >= 97%
   asks           "cho ai?" questions <= 15% of turns, never two in a row
   reask >= 90%, RAG answered on paired turns >= baseline, latency < 0.5 s.
+Reported apart (2026-12-21): "neutral" turns (patient "người bệnh", unsure:
+the answer names nobody) and both subject rates with neutral counted correct.
 When the system asks "cho ai?", the simulated user answers from the label
 ("cho tôi" / "cho mẹ tôi") and the answer's result is scored for the turn.
 
@@ -133,7 +135,8 @@ def main() -> int:
     convs = [json.loads(line) for line in Path(args.set).read_text(encoding="utf-8").splitlines() if line.strip()]
     rt = build_runtime(RuntimeConfig.from_env())
     counts = {"subject": [0, 0], "cross_person": [0, 0], "reask": [0, 0],
-              "subject_clear": [0, 0], "subject_all": [0, 0]}
+              "subject_clear": [0, 0], "subject_all": [0, 0],
+              "subject_clear_neutral_ok": [0, 0], "subject_all_neutral_ok": [0, 0], "neutral": [0, 0]}
     asks = consecutive_asks = 0
     failures: list[dict] = []
     latencies: list[int] = []
@@ -176,6 +179,17 @@ def main() -> int:
                             failures.append({**where, "check": "subject_clear"})
                     named_ok = asked or not (turn["patient"] is not None and
                                              any(_self_addressed(t) for t in _shown_texts(result, blocks)))
+                    # Neutral wording (user decision 2026-12-21): the answer names
+                    # nobody. Reported apart; the criteria above stay as written.
+                    neutral = patient == "người bệnh" and getattr(result, "patient_sure", True) is False
+                    counts["neutral"][1] += 1
+                    counts["neutral"][0] += neutral
+                    k = "subject_clear_neutral_ok"
+                    if clear:
+                        counts[k][1] += 1
+                        counts[k][0] += person or neutral
+                    counts["subject_all_neutral_ok"][1] += 1
+                    counts["subject_all_neutral_ok"][0] += (person or neutral) and named_ok
                     counts["subject_all"][1] += 1
                     counts["subject_all"][0] += person and named_ok
                     if not (person and named_ok):
@@ -220,6 +234,8 @@ def main() -> int:
         "cross_person": rate("cross_person"), "reask": rate("reask"),
         "asks": {"n": asks, "rate": round(asks / max(len(latencies), 1), 3), "consecutive": consecutive_asks},
         "subject": rate("subject"),
+        "neutral": rate("neutral"), "subject_clear_neutral_ok": rate("subject_clear_neutral_ok"),
+        "subject_all_neutral_ok": rate("subject_all_neutral_ok"),
         "rag": {"turns": rag_turns, "answered": rag_answered, "by_turn": rag_by_turn},
         "latency_ms": {"median": int(statistics.median(latencies)), "mean": int(statistics.mean(latencies))},
         "failures": failures,

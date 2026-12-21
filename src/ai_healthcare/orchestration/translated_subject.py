@@ -52,6 +52,8 @@ _MALE = re.compile(r"^(?:bố|ba|cha|ông|chồng|anh|em trai|con trai|bạn tra
 
 
 def _fits_sex(text: str, patient: str) -> bool:
+    if patient == "người bệnh":  # patient.NEUTRAL: fits either sex
+        return True
     if _FEMALE_ONLY.search(text) and not _FEMALE.match(patient):
         return False
     if _MALE_ONLY.search(text) and not _MALE.match(patient):

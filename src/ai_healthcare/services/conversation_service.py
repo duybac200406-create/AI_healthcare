@@ -43,7 +43,7 @@ from ai_healthcare.orchestration.diacritics import is_unaccented_vietnamese
 from ai_healthcare.orchestration.topic_switch import asks_other_topic
 from ai_healthcare.orchestration.translated_subject import address_patient, address_question
 from ai_healthcare.orchestration.patient import (
-    SELF, UNSTATED, Resolution, classify, explicit_patient, for_patient, patient_question, resolve, same_patient,
+    NEUTRAL, SELF, UNSTATED, Resolution, classify, explicit_patient, for_patient, patient_question, resolve, same_patient,
 )
 from ai_healthcare.orchestration.patient_facts import facts_for
 from ai_healthcare.orchestration.sufficiency_gate import GatedAgent, GatePolicy
@@ -300,14 +300,19 @@ def _with_reply_in_history(result: TurnResult, message: str, reply: str) -> Turn
     return result.model_copy(update={"state": result.state.model_copy(update={"turns": tuple(turns)})})
 
 
+_SAME = object()
+
+
 def _address_patient(result: TurnResult, patient: str | None, facts: tuple = (),
-                     *, rewrite_claims: bool = False, sure: bool = True) -> TurnResult:
+                     *, rewrite_claims: bool = False, sure: bool = True,
+                     state_patient: object = _SAME) -> TurnResult:
     """Carry the patient and their stated facts on the result and its state;
     fixed texts about the patient name a relative (B3). With ``rewrite_claims``
     (B5, display only, after every check) translated RAG claims get the
     glossary and name a relative."""
+    kept = patient if state_patient is _SAME else state_patient
     update: dict = {"patient": patient, "patient_facts": facts, "patient_sure": sure,
-                    "state": result.state.model_copy(update={"patient": patient, "patient_facts": facts,
+                    "state": result.state.model_copy(update={"patient": kept, "patient_facts": facts,
                                                              "patient_sure": sure})}
     medical = result.medical_output
     if rewrite_claims and medical is not None and medical.claims:
@@ -420,8 +425,11 @@ class ConversationService:
                                          "patient_sure": resolution.sure})
         with call_trace.turn_scope() as trace:
             result = self._handle(state, message, required_agent)
-            result = _address_patient(result, patient, facts, rewrite_claims=self._subject_rewrite,
-                                      sure=resolution.sure)
+            # Unstated patient (user decision 2026-12-21): the answer names
+            # nobody; the state keeps whom the turn followed.
+            shown = patient if resolution.sure else NEUTRAL
+            result = _address_patient(result, shown, facts, rewrite_claims=self._subject_rewrite,
+                                      sure=resolution.sure, state_patient=_SAME if resolution.sure else patient)
             if reply is not None:
                 result = _with_reply_in_history(result, message, reply)
             trace["kind"] = result.kind

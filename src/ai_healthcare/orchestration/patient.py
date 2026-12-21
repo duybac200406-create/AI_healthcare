@@ -311,6 +311,9 @@ def stated(text: str) -> object | str | None:
 
 
 UNSTATED = object()
+# The answer's wording when the message does not state its patient (user
+# decision 2026-12-21): nobody is named, neither "bạn" nor a relative.
+NEUTRAL = "người bệnh"
 
 
 def _owner(found: object | str | None) -> object | str | None:
