@@ -182,6 +182,11 @@ Hai loại nhãn cần đọc đúng:
 
 Chi tiết từng lần chạy, báo cáo và commit nằm trong `PROGRESS.md` và thư mục `reports/`.
 
+**Kiểm tra lại ngày 2026-12-22** (sau bước ngữ cảnh người bệnh B1–B6). Chạy `scripts/run_demo_web.py` qua API web với DB tạm (`reports/demo_web/20261222T141413Z_demo_after_b6`). Kết quả:
+- 21/21 lượt trả về bình thường.
+- Các kịch bản tất định (1, 5, 12–15) dưới 1,4 s; kịch bản 2–4 khoảng 9 s; 6: 9,6 s + 14,3 s; 16: khoảng 6,5 s mỗi lượt.
+- Kịch bản 5 vẫn gọi đúng "bố bạn". Kịch bản 16 vẫn đúng chủ đề (Sỏi mật → Viêm ruột thừa).
+
 ## 6. Hạn chế cần nói rõ với hội đồng
 
 - **Không phải công cụ chẩn đoán.** Đây là nguyên mẫu nghiên cứu. Dữ liệu là dữ liệu tổng hợp hoặc nguồn công khai; không có dữ liệu bệnh nhân thật.
@@ -191,6 +196,10 @@ Chi tiết từng lần chạy, báo cáo và commit nằm trong `PROGRESS.md` v
 - **Câu trả lời có thể chung chung hoặc lệch chủ đề.** Hệ thống chỉ trả lời từ một tài liệu tốt nhất. Nếu tài liệu đó sai chủ đề, câu trả lời trung thành với nguồn nhưng không đúng câu hỏi. Ví dụ, ở kịch bản táo bón, câu trả lời bỏ sót danh sách việc nên làm có trong tài liệu. Một số ý cũng bị xếp nhầm mục trong khung trả lời.
 - **Red-flag còn sót mức khám sớm.** Ba trường hợp bị bỏ sót trong blind v4: zona ở thân, áp xe răng, khớp sưng nóng kèm sốt. Cảnh báo 115 nhầm cho tiền sử co giật từ nhiều năm trước (RF4-30) đã được sửa ngày 2026-12-09: dấu hiệu nằm trong mệnh đề nói về quá khứ được bỏ qua, trừ khi tin nhắn cho thấy vấn đề đang diễn ra. Bản sửa này mới được kiểm tra trên test do Claude tự viết và kiểm tra hồi quy; chưa có tập blind mới để đo độc lập.
 - **Tiếng Việt không dấu** bị yêu cầu gõ lại, vì hệ thống dễ hiểu nhầm.
+- **Ngữ cảnh người bệnh (B6, chấp nhận ngày 2026-12-22, chưa đạt ngưỡng 100%).**
+  - Dữ kiện, gợi ý OTC và hồ sơ chỉ dùng khi câu nêu rõ người bệnh. Câu không nêu rõ ai được trả lời trung tính ("người bệnh").
+  - Blind v5: không lẫn người 97,9% (bản cũ 94,8%).
+  - Câu nối tiếp không nêu tên, trong hội thoại có nhắc người thân, không mượn chủ đề của câu trước.
 - **Nhãn thuốc là nhãn FDA (Mỹ).** Hàm lượng và cách dùng có thể khác với sản phẩm bán tại Việt Nam. Câu trả lời luôn kèm thông báo này.
 - **Đánh giá dùng giám khảo AI.** Độ hữu ích do giám khảo AI chấm; faithfulness do Claude gán nhãn. Chưa có đánh giá của chuyên gia y tế.
 
