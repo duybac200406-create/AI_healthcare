@@ -3028,3 +3028,18 @@ Trigger (2026-12-18): "mẹ tôi bị bệnh từ tối qua" → "mẹ tôi bị
   - B6 not passed; blind v5 spent.
   - Cross-person is better than the baseline for the first time (97.9% vs 94.8%), but not 100%.
   - The two causes are structural: unaccented input, and an open episode that is not closed when a different relation word appears.
+
+### B6 closed: current level accepted (user decision 2026-12-22)
+- The user accepts the blind v5 level as a documented limit. B6 is closed without passing its 100% thresholds.
+- Behaviour in production (54602a5):
+  - facts, OTC, profile checks and the context line only for a patient stated in the message;
+  - neutral wording ("người bệnh") otherwise, once someone else has been named;
+  - one "cho ai?" question on ambiguous first-person turns.
+- Verified on blind v5, single run: cross-person 97.9% vs 94.8% for the pre-B6 baseline f0c0a98; re-ask 93.6% vs 84.6%. RAG answered on paired turns is lower: 73/124 vs 80/124.
+- Known limits:
+  - input without diacritics is not recognised as naming a person;
+  - a relative named without "tôi/mình" ("Bà ngoại thì…") does not close the previous relative's open symptom episode;
+  - unstated follow-ups borrow no topic, so the RAG answer rate drops;
+  - the psychology screen over-triggers on "uống thuốc ngủ được không?";
+  - PC-DEV-47.
+- Blind sets v1–v5 are spent.
