@@ -5,9 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đăng nhập · VẠN PHÚC · Trợ lý Y tế AI</title>
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css?v=20261215b">
+  <script>
+    // Theme before first paint (no flash): the stored choice, light by default.
+    (function () {
+      var t = null; try { t = localStorage.getItem("vp-theme"); } catch (e) {}
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css?v=20261222a">
 </head>
 <body class="auth-page">
+  <div class="auth-top" data-theme-slot></div>
   <main class="auth-wrap">
     <section class="auth-hero">
       <img src="/static/character/bust-greet.webp" alt="Bác sĩ VẠN PHÚC vẫy tay chào" class="auth-doctor">
@@ -20,8 +28,9 @@
       </ul>
     </section>
 
-    <section class="auth-card">
+    <section class="auth-card" id="card">
       <div class="auth-tabs" role="tablist">
+        <span class="auth-pill" id="authPill"></span>
         <button type="button" class="auth-tab" id="tabLogin" role="tab" aria-selected="true">Đăng nhập</button>
         <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Đăng ký</button>
       </div>
@@ -49,6 +58,7 @@
       <p class="auth-note">Bản thử nghiệm nghiên cứu chạy trên máy cục bộ. Chỉ nhập <strong>dữ liệu giả lập</strong>, không nhập thông tin y tế thật.</p>
     </section>
   </main>
-  <script src="/static/login.js?v=20261215b"></script>
+  <script src="/static/ui.js?v=20261222a"></script>
+  <script src="/static/login.js?v=20261222a"></script>
 </body>
 </html>

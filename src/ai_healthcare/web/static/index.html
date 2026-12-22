@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VẠN PHÚC · Trợ lý Y tế AI</title>
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css?v=20261215b">
+  <script>
+    // Theme before first paint (no flash): the stored choice, light by default.
+    (function () {
+      var t = null; try { t = localStorage.getItem("vp-theme"); } catch (e) {}
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css?v=20261222a">
 </head>
 <body class="welcome-mode">
   <div class="app">
@@ -23,6 +30,7 @@
       </button>
       <div class="history-label">Lịch sử trò chuyện</div>
       <nav class="history" id="history" aria-label="Lịch sử trò chuyện"></nav>
+      <div class="theme-row"><span>Giao diện sáng / tối</span><span data-theme-slot></span></div>
       <div class="account" id="account">
         <div class="avatar-initial" id="avatarInitial">?</div>
         <div style="min-width:0;flex:1">
@@ -50,10 +58,11 @@
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
         <span class="topbar-title" id="topTitle">VẠN PHÚC</span>
+        <span data-theme-slot></span>
       </header>
 
       <section class="welcome" id="welcome">
-        <img src="/static/character/bust-hero.webp" alt="Bác sĩ VẠN PHÚC" class="welcome-doctor" id="welcomeDoctor">
+        <div class="doctor-frame"><img src="/static/character/bust-hero.webp" alt="Bác sĩ VẠN PHÚC" class="welcome-doctor" id="welcomeDoctor"></div>
         <h1>Xin chào, mình là <span class="gradient-text">VẠN PHÚC</span></h1>
         <p class="welcome-sub">Trợ lý Y tế AI · luôn sẵn sàng lắng nghe và tra cứu thông tin sức khỏe cho bạn</p>
         <div class="features" id="features"></div>
@@ -65,9 +74,10 @@
         <div class="composer">
           <div class="tabs" role="tablist" id="tabs"></div>
           <form id="form" class="input-row">
-            <textarea id="input" rows="2" maxlength="8000" placeholder="Nhập câu hỏi…"></textarea>
+            <textarea id="input" rows="2" maxlength="8000" placeholder="Nhập câu hỏi…" aria-label="Câu hỏi"></textarea>
+            <span class="counter" id="counter" aria-live="polite"></span>
             <button id="send" class="send" type="submit" aria-label="Gửi">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 3 10.2 13.8M21 3l-6.6 18-4.2-7.2L3 9.6 21 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </form>
         </div>
@@ -84,6 +94,7 @@
       <div class="refs-list" id="refsList"></div>
     </aside>
   </div>
-  <script src="/static/app.js?v=20261215b"></script>
+  <script src="/static/ui.js?v=20261222a"></script>
+  <script src="/static/app.js?v=20261222a"></script>
 </body>
 </html>

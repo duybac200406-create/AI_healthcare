@@ -99,6 +99,14 @@ async function load() {
 async function save(event) {
   event.preventDefault();
   $("error").textContent = ""; $("saved").textContent = "";
+  // A birth date in the future is caught here and the field is brought into view.
+  // Lucian UX/UI Prompt #244 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#244 (adapted)
+  VP.markField($("dob"), "");
+  if ($("dob").value && $("dob").value > new Date().toISOString().slice(0, 10)) {
+    VP.markField($("dob"), "Ngày sinh không thể ở tương lai.");
+    VP.jumpTo($("dob"));
+    return;
+  }
   const body = {
     date_of_birth: $("dob").value || null,
     sex: $("sex").value || null,
@@ -112,8 +120,10 @@ async function save(event) {
   try {
     await api("/api/profile", { method: "PUT", body: JSON.stringify(body) });
     $("saved").textContent = "Đã lưu hồ sơ.";
+    VP.toast("Đã lưu hồ sơ y tế.", { face: "/static/character/bust-success.webp" });
   } catch (error) {
     $("error").textContent = "Chưa lưu được: hãy kiểm tra ngày sinh (không ở tương lai) và mục mang thai/cho con bú (chỉ khi giới tính là Nữ).";
+    VP.shake($("error"));
   } finally {
     $("save").disabled = false;
   }

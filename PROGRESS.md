@@ -3043,3 +3043,24 @@ Trigger (2026-12-18): "mẹ tôi bị bệnh từ tối qua" → "mẹ tôi bị
   - the psychology screen over-triggers on "uống thuốc ngủ được không?";
   - PC-DEV-47.
 - Blind sets v1–v5 are spent.
+
+## 27. UI refinement on the current layout (2026-12-22, user request)
+
+Request: improve the current interface with the lucianlabs.dev components, keeping the layout, the doctor images and the name VẠN PHÚC. The 2026-12-15 redesign (f08d040) was not restored; its components were ported one by one onto the layout of 9cc9aff.
+
+- Kept unchanged: sidebar, centred greeting, four feature cards, tab row, composer, reference panel, every doctor image and its pose per tab, the name and the subtitle.
+- Added (Lucian UX/UI Prompt components, MIT, source line kept, licence in `static/LICENSES/`):
+  - light/dark theme switch (sidebar, phone top bar, login, profile); light by default, choice kept in the browser;
+  - halo behind the doctor, staggered entrance of the greeting;
+  - feature cards with a glow border that follows the cursor;
+  - sliding pill behind the selected tab;
+  - examples typed into the empty input;
+  - character counter and paper-plane send button;
+  - step list while a turn runs (fixed server progress labels only) and thinking rings on the doctor avatar;
+  - answer blocks revealed after the whole checked answer arrives; emergency and urgent blocks are never animated;
+  - copy button, cited claim highlighted when its source number is clicked;
+  - connection error card with "Thử lại";
+  - confirm dialog for "Xóa lịch sử", toasts (the doctor's thumbs-up when the profile is saved);
+  - login: per-field messages, card shake on error, ring on success, sliding login/register pill; profile: future birth date caught and the field brought into view.
+- Fix: on phones the welcome screen was taller than the window and the top bar scrolled out of view; the welcome screen now scrolls under a sticky top bar.
+- Verified: full pytest pass (1631 passed, 12 skipped); headless Edge on a scratch server and database: login, welcome light/dark, Thuốc tab, steps, one real answer with the reference panel, an emergency answer (no reveal class, opacity 1, no animation), error card, confirm dialog, profile save, phone layout; 0 JavaScript errors. Not verified: browsers other than Edge, real phones.
