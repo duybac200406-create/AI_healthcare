@@ -283,3 +283,13 @@ def test_thalassemia_must_not_become_sickle_cell():
     from ai_healthcare.services.medical_translator import GLOSSARY
     assert glossary_violations("This form of thalassemia causes anemia.",
                                "Dạng bệnh hồng cầu hình liềm này gây thiếu máu.", GLOSSARY) == ["thalassemia"]
+
+
+def test_appendix_must_not_become_gallbladder():
+    # Demo rerun 2026-12-22: the cache read "cắt bỏ túi mật" for "removing the appendix".
+    from ai_healthcare.services.medical_translator import GLOSSARY
+    src = "Treatment almost always involves removing the appendix."
+    assert glossary_violations(src, "Phương pháp điều trị hầu như luôn bao gồm việc cắt bỏ túi mật.",
+                               GLOSSARY) == ["appendix"]
+    assert glossary_violations(src, "Phương pháp điều trị hầu như luôn bao gồm việc cắt bỏ ruột thừa.",
+                               GLOSSARY) == []

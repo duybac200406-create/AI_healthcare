@@ -87,6 +87,8 @@ GLOSSARY: dict[str, tuple[str, ...]] = {
     "MVD": ("vi mạch", "mvd"),  # was "xơ vữa động mạch vành"
     "COPD": ("phổi tắc nghẽn mạn tính", "phổi tắc nghẽn mãn tính", "copd"),  # was "hen suyễn"
     "PE": ("thuyên tắc phổi", "tắc mạch phổi", "pe"),  # was "huyết khối tĩnh mạch sâu"
+    # Demo rerun 2026-12-22: 4 of 7 cached "appendix" segments read "túi mật".
+    "appendix": ("ruột thừa",),
 }
 
 

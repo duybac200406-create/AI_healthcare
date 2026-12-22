@@ -1,0 +1,45 @@
+{
+  "label": "demo16_appendix_fix",
+  "summary": {
+    "turns": 3,
+    "failures": 0
+  },
+  "rows": [
+    {
+      "scenario": "16",
+      "turn": 1,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 7.74,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical"
+      ]
+    },
+    {
+      "scenario": "16",
+      "turn": 2,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 6.66,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical"
+      ]
+    },
+    {
+      "scenario": "16",
+      "turn": 3,
+      "tab": "health",
+      "first_progress_s": 0.0,
+      "answer_s": 7.07,
+      "end": "done",
+      "kind": "answer",
+      "blocks": [
+        "medical"
+      ]
+    }
+  ]
+}

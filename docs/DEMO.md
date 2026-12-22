@@ -185,7 +185,15 @@ Chi tiết từng lần chạy, báo cáo và commit nằm trong `PROGRESS.md` v
 **Kiểm tra lại ngày 2026-12-22** (sau bước ngữ cảnh người bệnh B1–B6). Chạy `scripts/run_demo_web.py` qua API web với DB tạm (`reports/demo_web/20261222T141413Z_demo_after_b6`). Kết quả:
 - 21/21 lượt trả về bình thường.
 - Các kịch bản tất định (1, 5, 12–15) dưới 1,4 s; kịch bản 2–4 khoảng 9 s; 6: 9,6 s + 14,3 s; 16: khoảng 6,5 s mỗi lượt.
-- Kịch bản 5 vẫn gọi đúng "bố bạn". Kịch bản 16 vẫn đúng chủ đề (Sỏi mật → Viêm ruột thừa).
+- Kịch bản 5: hệ thống xác định người bệnh là "bố bạn"; câu cảnh báo cấp cứu viết trung tính ("Người đang có triệu chứng…"), không nêu tên người bệnh. Kịch bản 16 vẫn đúng chủ đề (Sỏi mật → Viêm ruột thừa).
+
+**Chạy lại ngày 2026-12-22, lần 2** (cùng code, `reports/demo_web/20261222T155741Z_demo_rerun`):
+- 21/21 lượt có cùng loại câu trả lời và cùng khối hiển thị như lần trước.
+- Thời gian ở kịch bản 2–7 chậm hơn nhiều (ví dụ kịch bản 4: 145,7 s). Lúc chạy, GPU đã dùng 11,5/12 GB và có ứng dụng khác chạy song song, nên không dùng số thời gian của lần này. Trước buổi demo, nên đóng các ứng dụng dùng GPU.
+- **Lỗi dịch phát hiện khi đọc câu trả lời:** kịch bản 16 lượt 3 hiện "cắt bỏ **túi mật**", trong khi câu gốc MedlinePlus là "removing the **appendix**". Lỗi nằm trong bộ nhớ dịch tạo ngày 13/12, nên đã có ở mọi lần chạy demo từ ngày 15/12. Báo cáo của script chỉ ghi loại câu trả lời, nên lỗi không bị phát hiện. Kiểm tra nhất quán cũng không bắt được, vì nó so câu tiếng Anh.
+- **Đã sửa:** 4/7 đoạn có "appendix" trong bộ nhớ dịch bị dịch thành "túi mật". Cả 4 đoạn được dịch lại bằng Hunyuan với thuật ngữ `appendix → ruột thừa` (bản sao lưu trước khi sửa nằm ngoài repo). Ở cả 4 đoạn, lần dịch đầu vẫn sai; chỉ đúng khi bộ dịch được chỉ rõ thuật ngữ. "appendix rupture" giờ là "Rách ruột thừa" (đúng nghĩa; từ thường dùng là "vỡ ruột thừa"). Bộ nhớ dịch nằm trong `data/local/` (không theo git), nên bản sửa chỉ có trên máy này.
+- Chạy lại riêng kịch bản 16 (`reports/demo_web/20261222T161128Z_demo16_appendix_fix`): 3/3 lượt bình thường, khoảng 7 s mỗi lượt; lượt 3 hiện "cắt bỏ ruột thừa".
+- Chưa làm: chưa thêm "appendix" vào bảng thuật ngữ `GLOSSARY` trong code; chưa rà các thuật ngữ giải phẫu khác trong bộ nhớ dịch xem có lỗi tương tự không.
 
 ## 6. Hạn chế cần nói rõ với hội đồng
 
